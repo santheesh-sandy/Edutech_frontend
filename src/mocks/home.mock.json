@@ -1,0 +1,249 @@
+{
+  "about": {
+    "description": "InGage EduTech equips students, institutions, and corporates with emerging tech skills, Google-certified courses, and hands-on CoE labs so graduates leave campus job-ready, not just degree-ready.",
+    "cards": [
+      {
+        "id": "coe-labs",
+        "icon": "🔬",
+        "title": "CoE Labs",
+        "description": "Set up advanced tech labs inside colleges."
+      },
+      {
+        "id": "certified-courses",
+        "icon": "📑",
+        "title": "Certified Courses",
+        "description": "Google, IBM & Oracle programs global certifications."
+      },
+      {
+        "id": "practical-training",
+        "icon": "👏",
+        "title": "Practical Training",
+        "description": "Real projects building portfolio-ready skills."
+      },
+      {
+        "id": "placements",
+        "icon": "💼",
+        "title": "Placements",
+        "description": "10,000+ students placed every year."
+      },
+      {
+        "id": "internships",
+        "icon": "👨‍💻",
+        "title": "Internships",
+        "description": "Gain practical experience. Available in-person or remote."
+      },
+      {
+        "id": "hackathons",
+        "icon": "🚀",
+        "title": "Hackathons",
+        "description": "Compete and build solutions. Join in-person or remote."
+      },
+      {
+        "id": "seminars",
+        "icon": "🎤",
+        "title": "Seminars",
+        "description": "Learn from industry leaders. Attend in-person or remote."
+      },
+      {
+        "id": "bootcamps",
+        "icon": "🛠️",
+        "title": "Bootcamps",
+        "description": "Intense skill building sessions. Engage in-person or remote."
+      }
+    ]
+  },
+  "stats": [
+    {
+      "value": "5,00,000+",
+      "label": "STUDENTS TRAINED",
+      "color": "green"
+    },
+    {
+      "value": "1,750+",
+      "label": "PARTNER COLLEGES",
+      "color": "blue"
+    },
+    {
+      "value": "75+",
+      "label": "COE LABS BUILT",
+      "color": "navy"
+    },
+    {
+      "value": "50+",
+      "label": "HACKATHONS/YEAR",
+      "color": "amber"
+    },
+    {
+      "value": "10,000+",
+      "label": "PLACEMENTS/YEAR",
+      "color": "green"
+    },
+    {
+      "value": "10,000+",
+      "label": "INTERNSHIPS/SEM",
+      "color": "blue"
+    },
+    {
+      "value": "1,00,000+",
+      "label": "CAMPUS-TO-CORP",
+      "color": "orange"
+    },
+    {
+      "value": "3,000+",
+      "label": "FDPS DELIVERED",
+      "color": "navy"
+    }
+  ],
+  "enterprisePartners": {
+    "badge": "GLOBAL CERTIFICATIONS",
+    "heading": "Enterprise Partners",
+    "description": "Access massive libraries of certified programs backed by the world's leading technology",
+    "partners": [
+      {
+        "brand": "ORACLE",
+        "logo": "/assets/brand/oracle-logo.svg",
+        "headline": "20+ Courses • Foundations to Pro",
+        "badgeColor": "red",
+        "features": [
+          "Cloud Infrastructure",
+          "AI / Machine Learning"
+        ],
+        "details": "Official Oracle University curriculum covering OCI Architecture, Autonomous Database, and Enterprise AI workflows."
+      },
+      {
+        "brand": "IBM",
+        "logo": "/assets/brand/ibm-logo.png",
+        "headline": "15+ Programs • Digital Credentials",
+        "badgeColor": "blue",
+        "features": [
+          "Cybersecurity",
+          "Cloud & DevOps"
+        ],
+        "details": "Globally recognized IBM digital credentials with hands-on lab sandboxes in Red Hat OpenShift and Threat Management."
+      }
+    ]
+  },
+  "centerOfExcellence": {
+    "heading": "Complete Center of Excellence",
+    "description": "End-to-end turnkey physical laboratory setups engineered to transform campus infrastructure into Industry 4.0 innovation hubs.",
+    "technologies": [
+      {
+        "id": "drone",
+        "name": "Drone Tech",
+        "sub": "Complete Center of Excellence",
+        "desc": "Autonomous UAV assembly, telemetry flight controllers, drone mapping, and DGCA-compliant pilot training setups.",
+        "image": "/assets/coe/drone-lab.jpg"
+      },
+      {
+        "id": "agri",
+        "name": "Agri Tech",
+        "sub": "Complete Center of Excellence",
+        "desc": "Precision agriculture IoT sensors, soil moisture spectral telemetry, smart greenhouse controls, and crop health models.",
+        "image": "/assets/coe/agritech-lab.jpg"
+      },
+      {
+        "id": "metaverse",
+        "name": "Metaverse",
+        "sub": "Complete Center of Excellence",
+        "desc": "Spatial computing hardware, Unity/Unreal XR simulation suites, haptic feedback testbeds, and multi-user digital twins.",
+        "image": "/assets/coe/metaverse-lab.jpg"
+      },
+      {
+        "id": "robotics",
+        "name": "Robotics",
+        "sub": "Complete Center of Excellence",
+        "desc": "6-axis robotic arm articulation, ROS 2 firmware integration, industrial PLC programming, and kinematics test stations.",
+        "image": "/assets/coe/robotics-lab.jpg"
+      },
+      {
+        "id": "embedded",
+        "name": "Embedded",
+        "sub": "Complete Center of Excellence",
+        "desc": "ARM Cortex architectures, FreeRTOS microkernel programming, PCB design workstations, and hardware-in-the-loop debugging.",
+        "image": "/assets/coe/embedded-lab.jpg"
+      },
+      {
+        "id": "edge-iot",
+        "name": "Edge & IoT",
+        "sub": "Complete Center of Excellence",
+        "desc": "Industrial MQTT telemetry test benches, smart sensor arrays, edge AI inferencing nodes, and SCADA gateway integration.",
+        "image": "/assets/coe/embedded-lab.jpg"
+      }
+    ]
+  },
+  "ecosystem": {
+    "title": "InGage EduTech",
+    "badge": "EduTech",
+    "flagship": "TN SKILL & TNSDC GLOBAL PARTNER",
+    "partnerProgram": "AUTHORIZED ACADEMIC PARTNER",
+    "initiatives": [
+      "PAN-INDIA CAMPUS SCALING PRESENCE",
+      "STATE-WIDE DIGITAL UPSKILLING"
+    ],
+    "subBadge": "ECOSYSTEM PAN-INDIA SCALING PRESENCE",
+    "leadMessage": "Backed by technology giants including",
+    "subMessage": "Trusted active infrastructure matrix",
+    "pillars": [
+      {
+        "title": "TN Skill Integration",
+        "desc": "Direct deployment partner supporting the Tamil Nadu Government's TN Skill Development Mission (TNSDC), delivering high-impact technological literacy across engineering colleges."
+      },
+      {
+        "title": "Global Partner Ecosystem",
+        "desc": "Backed by technology giants including Google, Oracle, IBM, Skill India, and ICT Academy, establishing institutional testbeds and certified curriculum pipelines."
+      },
+      {
+        "title": "Pan-India Scaling Presence",
+        "desc": "Trusted active infrastructure matrix covering more than 1,750+ partner colleges and over 5,00,000+ students trained on campus with job-ready skills."
+      }
+    ]
+  },
+  "internshipsAndHackathons": {
+    "internships": {
+      "heading": "Structured Academic Internships",
+      "stat": "10,00,000+ INTERNSHIPS/SEM",
+      "desc": "Semester-long industrial project internships where students work on real-world engineering problem statements under guided mentorship."
+    },
+    "hackathons": {
+      "heading": "National Innovation Hackathons",
+      "stat": "50+ HACKATHONS/YEAR",
+      "desc": "Annual competitive hackathons challenging students to architect innovative solutions in Drone Tech, Agri Tech, AI, and IoT."
+    }
+  },
+  "testimonials": [
+    {
+      "quote": "The Google Cloud program was a game changer for my career. Vetting sandbox topologies and getting ACE certified paved my entry into core engineering roles.",
+      "author": "ABINESH K",
+      "institution": "TJS Engineering College",
+      "track": "Google Cloud Engineering (ACE)"
+    },
+    {
+      "quote": "Building embedded RTOS IoT telemetry probes directly on our physical lab benches was a massive level-up. The hands-on curriculum support is world-class.",
+      "author": "NANDHINI RAMESH",
+      "institution": "Ramachandra Engineering College",
+      "track": "Embedded & Edge IoT CoE"
+    }
+  ],
+  "courseFilters": [
+    {
+      "id": "ALL",
+      "label": "ALL"
+    },
+    {
+      "id": "CLOUD",
+      "label": "CLOUD"
+    },
+    {
+      "id": "AI & ML",
+      "label": "AI & ML"
+    },
+    {
+      "id": "CYBERSECURITY",
+      "label": "CYBERSECURITY"
+    },
+    {
+      "id": "DATA",
+      "label": "DATA"
+    }
+  ]
+}

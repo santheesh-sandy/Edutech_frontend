@@ -1,0 +1,299 @@
+{
+  "title": "Terms & Conditions",
+  "subtitle": "Please read these Terms & Conditions carefully before using the InGage EduTech website and services.",
+  "lastUpdated": "25 September 2026",
+  "entity": "Ingage Technologies Private Limited (InGage EduTech)",
+  "sections": [
+    {
+      "id": "acceptance-of-terms",
+      "number": "01",
+      "navLabel": "Acceptance of Terms",
+      "title": "Acceptance of Terms",
+      "lead": "By accessing and using this website, you agree to comply with and be bound by these Terms & Conditions.",
+      "paragraphs": [
+        "Welcome to InGage EduTech. This website is owned and operated by Ingage Technologies Private Limited, operating as InGage EduTech (\"InGage,\" \"we,\" \"us,\" or \"our\"), having its registered office at KG360 Degree, 7th Floor, A-1 Block, Plot No. 231/1, MGR Salai, Perungudi, Chennai, Tamil Nadu 600096, India. These Terms & Conditions (\"Terms\") constitute a legally binding agreement between you (\"User,\" \"you,\" or \"your\") and Ingage Technologies Private Limited regarding your access to and use of our website, educational offerings, portals, and related services.",
+        "By accessing, browsing, registering on, or utilizing any portion of this website, you acknowledge that you have read, understood, and agreed to be bound by these Terms, as well as our Privacy Policy. If you do not agree with any part of these Terms, you must immediately discontinue use of this website."
+      ]
+    },
+    {
+      "id": "about-our-services",
+      "number": "02",
+      "navLabel": "About Our Services",
+      "title": "About Our Services",
+      "lead": "InGage EduTech provides multi-domain skill transformation, physical lab setups, and global certification tracks.",
+      "paragraphs": [
+        "InGage EduTech acts as an industry-academia integration platform offering comprehensive workforce development programs, including but not limited to:"
+      ],
+      "items": [
+        "Delivery of official Google Career Certificates, Oracle, and IBM technical training tracks.",
+        "Turnkey Centre of Excellence (CoE) laboratory deployments across Drone Tech, Agri Tech, IoT, Robotics, AR/VR, and Embedded Systems.",
+        "Structured semester-long industrial internship modules and project cohorts.",
+        "National-level innovation hackathons, technical bootcamps, and Faculty Development Programs (FDPs).",
+        "Campus-to-corporate talent recruitment facilitation and placement enablement pipelines."
+      ],
+      "paragraphsAfter": [
+        "Program availability, batch schedules, syllabus modules, admission prerequisites, and specific institutional terms may vary based on particular cohorts or memorandums of understanding (MoUs). InGage reserves the right to modify or adjust offering details as educational standards require."
+      ]
+    },
+    {
+      "id": "website-use",
+      "number": "03",
+      "navLabel": "Website Use",
+      "title": "Website Use & User Conduct",
+      "lead": "Users agree to utilize this website exclusively for lawful, legitimate educational and professional purposes.",
+      "paragraphs": [
+        "When using this website, you expressly agree not to engage in any of the following prohibited activities:"
+      ],
+      "items": [
+        "Unauthorized Access: Attempting to gain unauthorized access to any accounts, computer systems, or networks connected to our servers.",
+        "System Interference: Deploying automated scrapers, crawlers, robots, or data-mining tools without prior explicit written permission.",
+        "Malicious Code: Introducing viruses, trojans, worms, logic bombs, or other technologically harmful materials.",
+        "Misrepresentation: Impersonating another person, student, academic advisor, or entity, or providing false background details in application forms.",
+        "Disruption: Engaging in any conduct that restricts, inhibits, or degrades any other user's ability to use or enjoy the website.",
+        "Unlawful Purpose: Utilizing the platform for any fraudulent, deceptive, or unlawful purpose in violation of applicable laws."
+      ]
+    },
+    {
+      "id": "user-information",
+      "number": "04",
+      "navLabel": "User Information",
+      "title": "User Information & Applications",
+      "lead": "Users are responsible for ensuring that all submitted information is accurate, truthful, and authentic.",
+      "paragraphs": [
+        "When submitting forms, career applications, internship registrations, or consultation inquiries through our website, you warrant that all information, academic credentials, and contact details provided are accurate, truthful, current, and complete.",
+        "Submission of an application, resume, or inquiry through the website does not constitute a binding guarantee of admission, cohort selection, internship placement, or employment. All selections remain subject to eligibility verification, assessment criteria, and batch seat availability."
+      ]
+    },
+    {
+      "id": "courses-and-training",
+      "number": "05",
+      "navLabel": "Courses & Training",
+      "title": "Courses, Training & Certification Programs",
+      "lead": "Course information, syllabi, duration, and prerequisites are published for educational guidance.",
+      "paragraphs": [
+        "Course details displayed on our website, including curriculum outlines, project descriptions, batch timelines, instructional formats, and certification pathways, are provided for general informational guidance.",
+        "InGage EduTech reserves the right to update curriculum frameworks, reschedule lecture batches, adjust instructional staff, or revise lab sandbox parameters to align with emerging industry technologies and partner certification updates.",
+        "Official certification credentials (such as Google Career Certificates) are awarded subject to the candidate successfully completing all mandatory course milestones, lab assessments, and partner evaluation criteria."
+      ]
+    },
+    {
+      "id": "pricing-and-payments",
+      "navLabel": "Pricing & Payments",
+      "title": "Pricing, Payments & Taxes",
+      "lead": "Fees are shown in Indian Rupees and are payable online through our authorised payment gateway.",
+      "items": [
+        "All fees are listed in Indian Rupees (INR) and, unless stated otherwise, include applicable Goods and Services Tax (GST).",
+        "Payments are processed securely by our authorised third-party payment gateway using UPI, debit or credit cards, net banking, or wallets. InGage does not store your card or bank credentials.",
+        "Your registration is confirmed only after we receive a successful payment confirmation from the payment gateway. A confirmation is sent to the email address or phone number you provide.",
+        "If money is debited but the payment is not confirmed (a failed or pending transaction), it is either confirmed or automatically reversed by the payment gateway or your bank in line with their timelines. Please contact us with your transaction reference if you need help.",
+        "Complimentary courses offered with a paid program have no cash value and cannot be exchanged, refunded, or transferred.",
+        "Prices and offers may change from time to time; the price shown at the time of payment applies to your registration. If a registration is made at an obviously incorrect price, we may cancel it and refund the amount paid in full.",
+        "Fees for third-party certification exams (for example, Google certification exams) are not included in the program fee unless explicitly stated."
+      ],
+      "number": "06"
+    },
+    {
+      "id": "cancellations-and-refunds",
+      "navLabel": "Cancellations & Refunds",
+      "title": "Cancellations & Refunds",
+      "lead": "Cancellations and refunds are governed by our Cancellation & Refund Policy.",
+      "paragraphs": [
+        "Our Cancellation & Refund Policy, which forms part of these Terms, explains when a registration can be cancelled, which amounts are refundable, and how long refunds take to reach you."
+      ],
+      "links": [
+        {
+          "label": "Cancellation & Refund Policy",
+          "path": "/cancellation-and-refund-policy"
+        }
+      ],
+      "number": "07"
+    },
+    {
+      "id": "delivery-of-services",
+      "navLabel": "Delivery of Services",
+      "title": "Delivery of Services",
+      "lead": "Our programs are educational services delivered online or in person. No physical goods are shipped.",
+      "paragraphs": [
+        "Program access details, schedules, and learning resources are delivered electronically to the email address and phone number provided during registration. Our Shipping & Delivery Policy explains delivery timelines and what to do if you have not received your access details."
+      ],
+      "links": [
+        {
+          "label": "Shipping & Delivery Policy",
+          "path": "/shipping-and-delivery-policy"
+        }
+      ],
+      "number": "08"
+    },
+    {
+      "id": "internships-and-careers",
+      "number": "09",
+      "navLabel": "Internships & Careers",
+      "title": "Internships & Career Opportunities",
+      "lead": "Career listings and internship pathways are provided for informational and application purposes.",
+      "paragraphs": [
+        "Opportunities listed on our career and internship portals are intended for candidate consideration and talent network registration.",
+        "Submitting an application or expressing interest in a position does not guarantee an interview, shortlisting, internship allocation, compensation, or job placement.",
+        "Candidate progression is determined based on individual merit, technical evaluation, project portfolio review, background verification, and institutional partner requirements."
+      ]
+    },
+    {
+      "id": "intellectual-property",
+      "number": "10",
+      "navLabel": "Intellectual Property",
+      "title": "Intellectual Property Rights",
+      "lead": "All proprietary materials, logos, course frameworks, and media are protected under intellectual property laws.",
+      "paragraphs": [
+        "All content, visual interfaces, graphics, brand identifiers, logos, text, course syllabi, curriculum materials, software code, videos, and documentation published on this website are the exclusive property of InGage EduTech, its affiliates, or its authorized licensing partners.",
+        "Except as explicitly permitted in writing, you may not copy, reproduce, modify, republish, distribute, sell, license, reverse engineer, or commercially exploit any website content or proprietary assets.",
+        "Third-party trademarks and logos (such as Google, Oracle, IBM, Skill India, and Naan Mudhalvan) referenced on the website are the property of their respective owners and used solely to denote authorized training partnerships and ecosystem affiliations."
+      ]
+    },
+    {
+      "id": "user-submitted-content",
+      "number": "11",
+      "navLabel": "User-Submitted Content",
+      "title": "User-Submitted Content & Submissions",
+      "lead": "You retain ownership of your submitted materials while granting InGage authorization to process your applications.",
+      "paragraphs": [
+        "By transmitting or submitting materials (including project repositories, portfolio files, feedback, or resumes) through our website:"
+      ],
+      "items": [
+        "You warrant that you own or have obtained all necessary licenses, permissions, and rights to submit such content.",
+        "You grant InGage EduTech a non-exclusive license to process, review, store, and utilize the submission strictly for evaluation, admission, certification, or recruitment purposes.",
+        "You agree that submissions shall not contain unlawful, defamatory, obscene, infringing, or objectionable content."
+      ]
+    },
+    {
+      "id": "third-party-services",
+      "number": "12",
+      "navLabel": "Third-Party Services",
+      "title": "Third-Party Links & Partner Platforms",
+      "lead": "Our website may link to third-party tools, certification portals, and enterprise platforms.",
+      "paragraphs": [
+        "The InGage EduTech website may contain hyperlinks to third-party platforms, certification assessment engines, or enterprise partner portals.",
+        "InGage EduTech does not control, endorse, or assume responsibility for the content, privacy practices, terms, or availability of third-party platforms. Your interactions with third-party websites are governed exclusively by their respective terms."
+      ]
+    },
+    {
+      "id": "website-accuracy",
+      "number": "13",
+      "navLabel": "Website Accuracy",
+      "title": "Accuracy of Information",
+      "lead": "We strive to maintain accurate, up-to-date information across all portal sections.",
+      "paragraphs": [
+        "While InGage EduTech makes reasonable efforts to ensure the accuracy and reliability of all information presented on this website, occasional typographic errors, inaccuracies, or delays in curriculum updates may occur.",
+        "We reserve the right to correct, update, modify, or remove content at any time without prior notice. We do not warrant that all website information will be completely error-free or uninterrupted at all times."
+      ]
+    },
+    {
+      "id": "disclaimer",
+      "number": "14",
+      "navLabel": "Disclaimer",
+      "title": "Disclaimer of Warranties",
+      "lead": "Website content and educational guidance are provided on an 'as is' and 'as available' basis.",
+      "paragraphs": [
+        "All information, materials, and services provided through this website are made available on an \"as is\" and \"as available\" basis without warranties of any kind, whether express, implied, or statutory.",
+        "InGage EduTech expressly disclaims all implied warranties, including warranties of merchantability, fitness for a particular purpose, non-infringement, and accuracy.",
+        "Descriptions of career certificates, internship pathways, or skill training do not constitute a representation, warranty, or guarantee of employment, specific compensation, or examination outcomes. Individual results depend upon student dedication, performance, and external hiring market dynamics."
+      ]
+    },
+    {
+      "id": "limitation-of-liability",
+      "number": "15",
+      "navLabel": "Limitation of Liability",
+      "title": "Limitation of Liability",
+      "lead": "To the maximum extent permitted by law, InGage EduTech disclaims liability for indirect or consequential damages.",
+      "paragraphs": [
+        "To the maximum extent permitted under applicable law, InGage EduTech, its directors, officers, employees, advisors, and affiliates shall not be liable for any direct, indirect, incidental, consequential, special, or punitive damages arising out of or in connection with:"
+      ],
+      "items": [
+        "Your access to, use of, or inability to access or use this website or its services.",
+        "Any temporary interruption, suspension, or termination of website availability.",
+        "Any reliance placed on information or content made available on the website.",
+        "Any unauthorized access to or alteration of transmissions or data."
+      ],
+      "paragraphsAfter": [
+        "Nothing in these Terms shall limit or exclude liability where such limitation or exclusion is prohibited by applicable statutory law."
+      ]
+    },
+    {
+      "id": "privacy",
+      "number": "16",
+      "navLabel": "Privacy",
+      "title": "Privacy & Data Protection",
+      "lead": "Your use of this website is also governed by our comprehensive Privacy Policy.",
+      "paragraphs": [
+        "Your privacy is important to us. Please review our Privacy Policy, which is incorporated into these Terms by reference, to understand how we collect, use, and protect your personal information.",
+        "By using this website, you consent to the data collection and handling practices detailed in our Privacy Policy."
+      ],
+      "hasPrivacyLink": true
+    },
+    {
+      "id": "changes-to-terms",
+      "number": "17",
+      "navLabel": "Changes to Terms",
+      "title": "Changes to These Terms",
+      "lead": "We reserve the right to revise or modify these Terms & Conditions as necessary.",
+      "paragraphs": [
+        "InGage EduTech may revise, amend, or update these Terms & Conditions from time to time to reflect modifications in our offerings, legal requirements, or operational procedures.",
+        "Any revisions will be posted directly on this page with an updated \"Last Updated\" date. Your continued access to or use of the website following the posting of updated Terms constitutes your binding acceptance of the revisions."
+      ]
+    },
+    {
+      "id": "suspension-or-termination",
+      "number": "18",
+      "navLabel": "Suspension or Termination",
+      "title": "Suspension or Termination of Access",
+      "lead": "We reserve the right to restrict or terminate access in cases of misuse or policy violations.",
+      "paragraphs": [
+        "InGage EduTech reserves the right, in its sole discretion and without prior notice, to suspend, restrict, or terminate your access to the website or specific portal modules if we determine that you have violated these Terms, engaged in fraudulent activities, or compromised platform security."
+      ]
+    },
+    {
+      "id": "governing-law",
+      "number": "19",
+      "navLabel": "Governing Law",
+      "title": "Governing Law & Jurisdiction",
+      "lead": "These Terms are governed by the laws of India.",
+      "paragraphs": [
+        "These Terms & Conditions and any disputes, claims, or controversies arising out of or related to your use of this website or our services shall be governed by and construed in accordance with the laws of India. Subject to the grievance redressal process below, the courts at Chennai, Tamil Nadu shall have exclusive jurisdiction."
+      ],
+      "callout": {
+        "label": "Applicable Jurisdiction",
+        "text": "Laws of India · Courts at Chennai, Tamil Nadu"
+      }
+    },
+    {
+      "id": "grievance-redressal",
+      "navLabel": "Grievance Redressal",
+      "title": "Grievance Redressal",
+      "lead": "Complaints about our services, payments, or this website can be raised with our Grievance Officer.",
+      "paragraphs": [
+        "In accordance with the Consumer Protection (E-Commerce) Rules, 2020 and the Information Technology Act, 2000, you may contact our Grievance Officer with any complaint. We acknowledge complaints within 48 hours and aim to resolve them within 30 days of receipt."
+      ],
+      "isGrievanceSection": true,
+      "number": "20"
+    },
+    {
+      "id": "contact-us",
+      "number": "21",
+      "navLabel": "Contact Us",
+      "title": "Questions About These Terms?",
+      "lead": "Contact our administration and legal compliance team for any inquiries regarding these Terms.",
+      "paragraphs": [
+        "If you have questions, feedback, or concerns regarding these Terms & Conditions, please contact InGage EduTech through our official communication channels:"
+      ],
+      "isContactSection": true
+    }
+  ],
+  "contact": {
+    "name": "InGage EduTech",
+    "legalName": "Ingage Technologies Private Limited",
+    "email": "info@ingageedutech.com",
+    "phone": "+919941656492",
+    "phoneDisplay": "+91 99416 56492",
+    "address": "KG360 Degree, 7th Floor, A-1 Block, Plot No. 231/1, MGR Salai, Perungudi, Chennai, Tamil Nadu 600096, India",
+    "supportHours": "Monday – Saturday, 9:00 AM – 6:30 PM IST",
+    "location": "Chennai, India"
+  }
+}

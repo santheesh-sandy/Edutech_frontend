@@ -1,0 +1,260 @@
+{
+  "hero": {
+    "badge": "ABOUT INGAGE EDUTECH",
+    "headline": "ABOUT INGAGE",
+    "supportingHeadline": "BRIDGING THE GAP BETWEEN EDUCATION AND INDUSTRY.",
+    "description": "InGage EduTech is focused on transforming the way learners, educators and organizations connect with emerging technologies and industry-relevant skills.",
+    "image": "/images/about/about-hero.jpg",
+    "ctaPrimary": "Explore Our Ecosystem",
+    "ctaSecondary": "Our Mission & Vision"
+  },
+  "intro": {
+    "badge": "WHO WE ARE",
+    "heading": "WE CONNECT LEARNING WITH REAL-WORLD OPPORTUNITY.",
+    "paragraphs": [
+      "InGage EduTech bridges the critical gap between academic learning and industry expectations by building immersive, experiential learning environments, dedicated Centers of Excellence (CoE), and vendor-certified technical curricula.",
+      "We empower students, engineering graduates, and professionals with hands-on exposure to Augmented & Virtual Reality (AR/VR), Artificial Intelligence, Industrial IoT, robotics, and cloud engineering, transforming theoretical knowledge into production-ready capability.",
+      "By partnering with premier academic institutions, state skill development initiatives (such as Tamil Nadu's TN Skill / TNSDC Mission), and global technology leaders (including Google Cloud, Oracle, IBM, and NVIDIA), InGage prepares India's next generation of engineers for high-impact careers."
+    ],
+    "metrics": [
+      {
+        "value": "CII Recognized",
+        "label": "National Technology & Industrial Excellence"
+      },
+      {
+        "value": "4+ Labs",
+        "label": "Specialized Hardware & Simulation CoE Clusters"
+      },
+      {
+        "value": "Pan-India",
+        "label": "Institutional & Enterprise Collaboration Network"
+      },
+      {
+        "value": "100% Hands-On",
+        "label": "Experiential Sandbox & Production Codebases"
+      }
+    ]
+  },
+  "mission": {
+    "badge": "OUR MISSION",
+    "heading": "MAKING LEARNING MORE RELEVANT. MORE PRACTICAL. MORE CONNECTED.",
+    "description": "To democratize access to advanced technology education and empower every learner with experiential, industry-calibrated skills that translate directly into meaningful career impact and innovation leadership.",
+    "pillars": [
+      {
+        "title": "More Relevant",
+        "desc": "Directly aligned with real workplace tech stacks and emerging industry requirements."
+      },
+      {
+        "title": "More Practical",
+        "desc": "Replacing passive lectures with active code compilation, hardware benches, and digital twins."
+      },
+      {
+        "title": "More Connected",
+        "desc": "Uniting universities, state skill missions, and enterprise leaders around the learner."
+      }
+    ]
+  },
+  "vision": {
+    "badge": "OUR VISION",
+    "heading": "BUILDING A FUTURE-READY LEARNING ECOSYSTEM.",
+    "description": "We envision a borderless learning paradigm where academia and industry seamlessly converge. By anchoring technology, skills, industry, and careers directly around the learner, InGage empowers engineers to innovate boldly and shape tomorrow's technology landscape.",
+    "nodes": [
+      {
+        "id": "edu",
+        "step": "01",
+        "name": "Education",
+        "tag": "Academic Rigor",
+        "role": "Rigorous pedagogical framework, curriculum integration, and university alignments.",
+        "theme": "blue",
+        "color": "#0066cc"
+      },
+      {
+        "id": "tech",
+        "step": "02",
+        "name": "Technology",
+        "tag": "Emerging Tech Lab",
+        "role": "Hands-on AR/VR spatial setups, AI models, cloud sandboxes, and digital twins.",
+        "theme": "cyan",
+        "color": "#00a3e0"
+      },
+      {
+        "id": "ind",
+        "step": "03",
+        "name": "Industry",
+        "tag": "Enterprise Standards",
+        "role": "Production-grade workflows calibrated to real corporate and global hiring demands.",
+        "theme": "orange",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "skills",
+        "step": "04",
+        "name": "Skills",
+        "tag": "Practical Mastery",
+        "role": "Functional code repositories, hardware troubleshooting, and applied competencies.",
+        "theme": "purple",
+        "color": "#7c3aed"
+      },
+      {
+        "id": "careers",
+        "step": "05",
+        "name": "Careers",
+        "tag": "Verified Outcomes",
+        "role": "Industry certifications, executive portfolios, and direct hiring placement pipelines.",
+        "theme": "green",
+        "color": "#16a34a"
+      }
+    ]
+  },
+  "values": [
+    {
+      "id": "learner-first",
+      "number": "01",
+      "title": "Learner First",
+      "subtitle": "Student-Centric Pedagogy",
+      "tag": "Outcome Driven",
+      "description": "Every curriculum, lab bench, and simulation is designed to maximize learner comprehension, confidence, and real career readiness."
+    },
+    {
+      "id": "innovation",
+      "number": "02",
+      "title": "Relentless Innovation",
+      "subtitle": "Emerging Tech & AI",
+      "tag": "Future Proof",
+      "description": "Pioneering novel educational paradigms through spatial computing, artificial intelligence, and interactive digital twins."
+    },
+    {
+      "id": "practicality",
+      "number": "03",
+      "title": "Hands-on Practicality",
+      "subtitle": "Production-Grade Labs",
+      "tag": "Hardware & Code",
+      "description": "Prioritizing production-grade code, physical hardware troubleshooting, and functional projects over rote theoretical memorization."
+    },
+    {
+      "id": "collaboration",
+      "number": "04",
+      "title": "Open Collaboration",
+      "subtitle": "Institutional Trust",
+      "tag": "University MoUs",
+      "description": "Working side-by-side with universities, government skill bodies, and global technology leaders as open, trusted partners."
+    },
+    {
+      "id": "accessibility",
+      "number": "05",
+      "title": "Universal Accessibility",
+      "subtitle": "Democratized Skilling",
+      "tag": "Pan-India Reach",
+      "description": "Making high-end technology education inclusive, structured, and reachable for engineering students across diverse geographies."
+    },
+    {
+      "id": "growth",
+      "number": "06",
+      "title": "Continuous Growth",
+      "subtitle": "Lifelong Adaptability",
+      "tag": "Career Agility",
+      "description": "Instilling lifelong learning habits, curiosity, and rapid adaptability to thrive in a continuously evolving technology landscape."
+    }
+  ],
+  "people": {
+    "badge": "PEOPLE & CULTURE",
+    "heading": "PEOPLE POWER OUR PURPOSE.",
+    "description": "Our team brings together software architects, research scientists, 3D artists, embedded systems engineers, and instructional designers. Rooted in high autonomy, curiosity, and craft, we collaborate closely to transform visionary ideas into scalable educational reality.",
+    "image": "/images/about/about-team.jpg",
+    "highlights": [
+      "Cross-disciplinary squad collaboration across hardware and software",
+      "Continuous learning culture with sponsored vendor certifications",
+      "Direct mentorship of university students and early-career engineers",
+      "Commitment to creating deeply meaningful and accessible learning tools"
+    ]
+  },
+  "ecosystem": {
+    "badge": "OUR ECOSYSTEM",
+    "heading": "A CONNECTED NETWORK OF IMPACT",
+    "subtitle": "How InGage brings together critical stakeholders to build a sustainable, future-ready learning lifecycle.",
+    "steps": [
+      {
+        "title": "STUDENTS",
+        "role": "Ambitious learners seeking practical mastery & career transformation"
+      },
+      {
+        "title": "EDUCATORS",
+        "role": "University faculty empowered with modern CoE tools & teaching aids"
+      },
+      {
+        "title": "INDUSTRY",
+        "role": "Enterprise organizations requiring job-ready, specialized technical talent"
+      },
+      {
+        "title": "TECH PARTNERS",
+        "role": "Global leaders (Google, Oracle, IBM, NVIDIA) providing verified curricula"
+      },
+      {
+        "title": "ORGANIZATIONS",
+        "role": "Government & academic institutions scaling skill infrastructure"
+      },
+      {
+        "title": "CAREER SUCCESS",
+        "role": "Graduates stepping into high-growth engineering & technology roles"
+      }
+    ]
+  },
+  "partners": [
+    {
+      "name": "Google Cloud",
+      "role": "Authorized Learning Partner",
+      "focus": "Associate Cloud Engineer, Data Analytics, AI & Cybersecurity tracks",
+      "logo": "/assets/brand/google-cloud-logo.svg",
+      "color": "#4285F4"
+    },
+    {
+      "name": "Oracle",
+      "role": "Official Partner",
+      "focus": "Oracle Cloud Infrastructure (OCI), Autonomous Database & AI Workflows",
+      "logo": "/assets/brand/oracle-logo.svg",
+      "color": "#EA1B25"
+    },
+    {
+      "name": "IBM",
+      "role": "Official Partner",
+      "focus": "Cloud Fundamentals, Cybersecurity Defense & Applied AI Credentials",
+      "logo": "/assets/brand/ibm-logo.png",
+      "color": "#1F70C1"
+    },
+    {
+      "name": "NVIDIA",
+      "role": "AI & GPU Partner",
+      "focus": "Deep Learning Institute, GPU Computing & Industrial Omniverse",
+      "logo": "/assets/brand/nvidia-logo.svg",
+      "color": "#76B900"
+    }
+  ],
+  "milestones": [
+    {
+      "year": "FOUNDATION",
+      "title": "Inception of InGage EduTech",
+      "desc": "Established with a clear vision to bridge the university-industry skills divide through experiential technology education."
+    },
+    {
+      "year": "INNOVATION",
+      "title": "Launch of Campus Centers of Excellence",
+      "desc": "Deployed dedicated on-campus CoE labs equipped with AR/VR headsets, robotics benches, and AI compute clusters."
+    },
+    {
+      "year": "EXPANSION",
+      "title": "State Skill Partnerships & TN Skill",
+      "desc": "Partnered with premier state initiatives to deliver structured technical training to engineering students statewide."
+    },
+    {
+      "year": "ENTERPRISE",
+      "title": "Global Technology Collaborations",
+      "desc": "Integrated official certification programs from Google Cloud, Oracle, IBM, and NVIDIA into active learning tracks."
+    }
+  ],
+  "callToAction": {
+    "heading": "LET'S BUILD THE FUTURE OF LEARNING.",
+    "description": "Explore how InGage connects learning, technology and opportunity for students, educators, and enterprise organizations.",
+    "btnCourses": "EXPLORE COURSES",
+    "btnCareers": "EXPLORE CAREERS"
+  }
+}

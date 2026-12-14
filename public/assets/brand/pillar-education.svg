@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" width="100%" height="100%">
+  <defs>
+    <linearGradient id="eduRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#0052cc" />
+      <stop offset="100%" stopColor="#0099ff" />
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="52" stroke="url(#eduRingGrad)" stroke-width="6" stroke-linecap="round" fill="#ffffff" />
+  <!-- Cap -->
+  <polygon points="60,26 96,39 60,52 24,39" fill="#0055b8" />
+  <path d="M38 46 L38 60 C38 68 82 68 82 60 L82 46 C76 50 68 53 60 53 C52 53 44 50 38 46 Z" fill="#003d82" />
+  <circle cx="60" cy="39" r="2.5" fill="#f59e0b" />
+  <path d="M60 39 Q78 45 84 56" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" fill="none" />
+  <polygon points="84,56 81,67 87,67" fill="#f59e0b" />
+  <!-- Open Radiating Book -->
+  <circle cx="60" cy="94" r="4.5" fill="#0055b8" />
+  <path d="M57 91 C46 88 32 80 18 84 C18 78 32 72 46 75 C52 76 56 79 57 81 Z" fill="#0084ff" />
+  <path d="M57 87 C44 83 28 72 16 75 C16 70 28 64 43 68 C50 69 55 74 57 76 Z" fill="#0066cc" />
+  <path d="M57 82 C44 76 28 62 16 63 C16 58 30 54 44 59 C51 61 55 68 57 70 Z" fill="#004d99" />
+  <path d="M63 91 C74 88 88 80 102 84 C102 78 88 72 74 75 C68 76 64 79 63 81 Z" fill="#0084ff" />
+  <path d="M63 87 C76 83 92 72 104 75 C104 70 92 64 77 68 C70 69 65 74 63 76 Z" fill="#0066cc" />
+  <path d="M63 82 C76 76 92 62 104 63 C104 58 90 54 76 59 C69 61 65 68 63 70 Z" fill="#004d99" />
+</svg>

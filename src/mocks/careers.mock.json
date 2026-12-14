@@ -1,0 +1,281 @@
+{
+  "hero": {
+    "stats": [
+      {
+        "value": "150+",
+        "label": "Engineers & Creators"
+      },
+      {
+        "value": "Chennai HQ",
+        "label": "Perungudi Innovation Hub"
+      },
+      {
+        "value": "4",
+        "label": "Specialized R&D Labs"
+      },
+      {
+        "value": "100%",
+        "label": "Hands-on Innovation"
+      }
+    ],
+    "storyBeats": [
+      {
+        "id": "01",
+        "label": "01 · LEARN",
+        "title": "Immersive Learning",
+        "desc": "Interact with real-world digital curricula & cloud sandboxes"
+      },
+      {
+        "id": "02",
+        "label": "02 · BUILD",
+        "title": "Hands-on Engineering",
+        "desc": "Code production pipelines, IoT nodes & 3D digital twins"
+      },
+      {
+        "id": "03",
+        "label": "03 · EXPERIENCE",
+        "title": "Spatial Computing",
+        "desc": "Enterprise AR/VR headsets & physical-digital simulation"
+      },
+      {
+        "id": "04",
+        "label": "04 · COLLABORATE",
+        "title": "Cross-Functional Squads",
+        "desc": "Engineers, 3D artists & researchers solving hard problems"
+      },
+      {
+        "id": "05",
+        "label": "05 · INNOVATE",
+        "title": "Applied AI & Robotics",
+        "desc": "Computer vision, edge intelligence & autonomous systems"
+      },
+      {
+        "id": "06",
+        "label": "06 · CAREER",
+        "title": "Impactful Growth",
+        "desc": "Lead mission-critical engineering for 500,000+ learners"
+      }
+    ]
+  },
+  "storySteps": [
+    {
+      "id": "01",
+      "tag": "LEARN",
+      "title": "Build knowledge that moves beyond the classroom.",
+      "description": "Deep dive into production cloud architectures, spatial computing paradigms, and modern engineering practices with vendor-certified pathways from Google, IBM, and Oracle.",
+      "bullets": [
+        "Mentorship from principal architects & researchers",
+        "Sponsored professional certifications",
+        "Interactive multi-modal learning sandboxes"
+      ],
+      "image": "/assets/careers/pathway-graduates.jpg",
+      "accentColor": "blue",
+      "icon": "BookOpen"
+    },
+    {
+      "id": "02",
+      "tag": "BUILD",
+      "title": "Turn ideas into practical technology.",
+      "description": "Write high-performance code, engineer low-latency IoT communication gateways, design spatial interfaces in Unreal & Unity, and deploy scalable cloud microservices.",
+      "bullets": [
+        "Direct code contribution to live enterprise platforms",
+        "Hardware-software CoE lab prototyping",
+        "Agile engineering squads with fast feedback loops"
+      ],
+      "image": "/assets/careers/pathway-experienced.jpg",
+      "accentColor": "green",
+      "icon": "Wrench"
+    },
+    {
+      "id": "03",
+      "tag": "EXPERIENCE",
+      "title": "Work with emerging technologies and real-world applications.",
+      "description": "Engage daily with enterprise AR/VR headsets, autonomous drone cages, NVIDIA GPU AI clusters, and industrial digital twins deployed across India's premier academic institutions.",
+      "bullets": [
+        "Real-world deployments touching 500,000+ students",
+        "Hands-on spatial & robotics hardware benches",
+        "Enterprise client demonstrations & CoE launches"
+      ],
+      "image": "/assets/careers/careers-hero-vivid.jpg",
+      "accentColor": "navy",
+      "icon": "Eye"
+    },
+    {
+      "id": "04",
+      "tag": "GROW",
+      "title": "Develop the skills, confidence and experience to move forward.",
+      "description": "Accelerate your career through dual-track leadership and technical specializations, intellectual property creation, conference speaking, and impactful team mentorship.",
+      "bullets": [
+        "Merit-driven progression with clear milestones",
+        "Patent co-authorship & technical writing support",
+        "Cross-disciplinary mobility across tech stacks"
+      ],
+      "image": "/assets/careers/pathway-locations.jpg",
+      "accentColor": "emerald",
+      "icon": "TrendingUp"
+    }
+  ],
+  "intro": {
+    "badge": "WHAT'S NEXT FOR YOU",
+    "heading": "EXPLORE CAREERS AT INGAGE",
+    "description": "What's next for your career? At InGage, you'll work alongside people building practical experiences with emerging technologies. From immersive learning and enterprise solutions to AI, IoT and digital experiences, every project is an opportunity to learn, create and make an impact."
+  },
+  "categories": [
+    {
+      "id": "graduates",
+      "number": "01",
+      "badge": "EARLY CAREER",
+      "title": "Graduates",
+      "description": "Accelerate your professional trajectory with structured mentoring, hands-on production codebases, and direct involvement in cutting-edge spatial computing and AI projects.",
+      "accentColor": "blue",
+      "cta": "Explore Graduate Roles",
+      "filterKey": "Graduate",
+      "image": "/assets/careers/pathway-graduates.jpg"
+    },
+    {
+      "id": "experienced",
+      "number": "02",
+      "badge": "EXPERIENCED ROLES",
+      "title": "Experienced Professionals",
+      "description": "Tackle complex technical challenges across distributed IoT gateways, computer vision pipelines, Unreal/Unity engines, and scalable educational cloud platforms.",
+      "accentColor": "green",
+      "cta": "Explore Experienced Roles",
+      "filterKey": "Experienced",
+      "image": "/assets/careers/pathway-experienced.jpg"
+    },
+    {
+      "id": "internships",
+      "number": "03",
+      "badge": "INTERNSHIPS & FELLOWSHIPS",
+      "title": "Students / Internships",
+      "description": "Gain real-world industry experience through semester-long internships, guided capstone projects, and direct collaboration with senior technical architects.",
+      "accentColor": "navy",
+      "cta": "Explore Internships",
+      "filterKey": "Internship",
+      "image": "/assets/careers/pathway-internships.jpg"
+    },
+    {
+      "id": "locations",
+      "number": "04",
+      "badge": "GLOBAL WORKPLACES",
+      "title": "Explore by Location",
+      "description": "Discover on-site opportunities at our Chennai Headquarters (Perungudi), campus research nodes across India, and flexible hybrid collaboration models.",
+      "accentColor": "charcoal",
+      "cta": "View Locations",
+      "filterKey": "Chennai",
+      "image": "/assets/careers/pathway-locations.jpg"
+    }
+  ],
+  "lifeAtIngage": [
+    {
+      "id": "culture",
+      "title": "PEOPLE & CULTURE",
+      "tag": "INCLUSIVE & PURPOSE-DRIVEN",
+      "description": "A culture rooted in curiosity, mutual respect, and high autonomy. We value makers who question assumptions, experiment boldly, and take pride in craft.",
+      "image": "/images/about/about-team.jpg"
+    },
+    {
+      "id": "growth",
+      "title": "LEARNING & GROWTH",
+      "tag": "CONTINUOUS UPSKILLING",
+      "description": "Weekly technical deep dives, sponsored certifications from Google, IBM, and Oracle, patent filing support, and access to state-of-the-art hardware sandboxes.",
+      "image": "/images/about/about-technology.jpg"
+    },
+    {
+      "id": "innovation",
+      "title": "COLLABORATION & INNOVATION",
+      "tag": "CROSS-DISCIPLINARY CRAFT",
+      "description": "Engineers, 3D artists, hardware specialists, and instructional designers collaborating closely to turn visionary concepts into scalable reality.",
+      "image": "/images/about/about-innovation.jpg"
+    }
+  ],
+  "whyIngage": [
+    {
+      "number": "01",
+      "title": "WORK WITH EMERGING TECHNOLOGY",
+      "desc": "Direct daily access to enterprise VR/AR headsets, NVIDIA GPU clusters, autonomous drone test cages, and industrial IoT testbenches."
+    },
+    {
+      "number": "02",
+      "title": "BUILD REAL-WORLD SOLUTIONS",
+      "desc": "Create impactful educational systems and industrial digital twins used by 5,00,000+ students and leading engineering enterprises across India."
+    },
+    {
+      "number": "03",
+      "title": "CONTINUOUS LEARNING",
+      "desc": "Learn through live masterclasses, hackathon mentoring, and collaborative research with tier-1 academic institutions and tech leaders."
+    },
+    {
+      "number": "04",
+      "title": "COLLABORATIVE CULTURE",
+      "desc": "Work in flat, agile squads where every voice shapes the architectural roadmap and good ideas always take precedence."
+    },
+    {
+      "number": "05",
+      "title": "GROW YOUR CAREER",
+      "desc": "Rapid merit-based career progression, dual track technical and leadership pathways, and continuous mentorship from industry veterans."
+    },
+    {
+      "number": "06",
+      "title": "MAKE AN IMPACT",
+      "desc": "Democratize high-end technology education, bridge the university-industry skills gap, and shape India's next generation of engineers."
+    }
+  ],
+  "technologies": [
+    {
+      "name": "AR",
+      "label": "Augmented Reality",
+      "desc": "Interactive spatial overlays & industrial HUDs"
+    },
+    {
+      "name": "VR",
+      "label": "Virtual Reality",
+      "desc": "High-immersion physics simulations & training bays"
+    },
+    {
+      "name": "MR",
+      "label": "Mixed Reality",
+      "desc": "Holographic interaction with physical environments"
+    },
+    {
+      "name": "AI",
+      "label": "Artificial Intelligence",
+      "desc": "Computer vision, NLP pipelines & predictive models"
+    },
+    {
+      "name": "IoT",
+      "label": "Internet of Things",
+      "desc": "Connected sensor telemetry & edge gateways"
+    },
+    {
+      "name": "IIoT",
+      "label": "Industrial IoT",
+      "desc": "SCADA integration & smart factory communication"
+    },
+    {
+      "name": "3D",
+      "label": "3D Spatial Modeling",
+      "desc": "High-fidelity photogrammetry & asset rendering"
+    },
+    {
+      "name": "DIGITAL TWINS",
+      "label": "Digital Twins",
+      "desc": "Real-time bi-directional physical system replicas"
+    },
+    {
+      "name": "METAVERSE",
+      "label": "Spatial Worlds",
+      "desc": "Multi-user networked collaborative simulation suites"
+    },
+    {
+      "name": "5G",
+      "label": "Ultra-Low Latency",
+      "desc": "Edge tele-operations & high-throughput streaming"
+    },
+    {
+      "name": "EMBEDDED SYSTEMS",
+      "label": "Embedded Hardware",
+      "desc": "ARM Cortex firmware, RTOS & custom PCB design"
+    }
+  ]
+}

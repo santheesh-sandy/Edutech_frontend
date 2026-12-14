@@ -1,0 +1,236 @@
+/* Shared additions for the Google program registration pages.
+   The build may place this file before a page's style.css, so rules that override page styles
+   are prefixed with "html body" to win on specificity rather than on source order. */
+
+/* ---------- Top bar: link back to the main site ---------- */
+.program-topbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  position: relative;
+  z-index: 30;
+}
+
+.program-topbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+}
+
+.program-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.program-topbar-brand img {
+  height: 46px;
+  width: auto;
+}
+
+.program-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  min-width: 0;
+}
+
+.program-breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.program-breadcrumb li + li::before {
+  content: "›";
+  color: #94a3b8;
+}
+
+.program-breadcrumb a {
+  color: #1d4ed8;
+  text-decoration: none;
+  padding: 6px 0;
+}
+
+.program-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.program-breadcrumb [aria-current="page"] {
+  color: #0f172a;
+}
+
+.program-breadcrumb .crumb-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .program-topbar-inner {
+    padding: 6px 14px;
+    gap: 12px;
+  }
+  .program-topbar-brand img {
+    height: 40px;
+  }
+  .program-breadcrumb {
+    font-size: 12px;
+  }
+  /* Keep the trail short on phones: Home › Programs › Current */
+  .program-breadcrumb .crumb-long {
+    display: none;
+  }
+  .program-breadcrumb .crumb-short {
+    display: inline;
+  }
+}
+
+/* ---------- Footer links ---------- */
+.program-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.program-footer-links a {
+  color: inherit;
+  opacity: 0.85;
+  text-decoration: none;
+  padding: 6px 0;
+}
+
+.program-footer-links a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.program-footer-company {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
+.program-footer-company a {
+  color: inherit;
+}
+
+/* ---------- Consent line under the submit button ---------- */
+html body .reg-consent-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #64748b;
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+html body .reg-consent-note a {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Form feedback ---------- */
+.hp-field {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.reg-form-error {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+html body .btn-submit-main[disabled] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.reg-success-panel {
+  text-align: center;
+  padding: 40px 20px 32px;
+  outline: none;
+}
+
+.reg-success-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 900;
+  color: #ffffff;
+  background: linear-gradient(135deg, #10b981, #059669);
+  box-shadow: 0 10px 30px -8px rgba(5, 150, 105, 0.55);
+}
+
+.reg-success-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.reg-success-text {
+  max-width: 520px;
+  margin: 0 auto;
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.reg-success-pay {
+  display: inline-flex;
+  width: auto;
+  margin-top: 22px;
+  padding: 14px 26px;
+  text-decoration: none;
+}
+
+/* ---------- Accessibility ---------- */
+html body a:focus-visible,
+html body button:focus-visible,
+html body [role="button"]:focus-visible,
+html body select:focus-visible,
+html body input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* ---------- Mobile readability: keep labels at 10px or more ---------- */
+@media (max-width: 768px) {
+  html body .collab-label,
+  html body .spec-badge {
+    font-size: 10px !important;
+  }
+  html body .hero-emblem-subtag {
+    font-size: 8px !important;
+  }
+}

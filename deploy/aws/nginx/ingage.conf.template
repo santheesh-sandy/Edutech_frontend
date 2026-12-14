@@ -1,0 +1,97 @@
+# InGage EduTech: one server for the website, learning portal and backend API.
+# install.sh copies this to /etc/nginx/sites-available/ingage (with __DOMAIN__ and __WEBROOT__ filled in);
+# certbot then adds HTTPS to it.
+# request limits per visitor address (on top of the backend's own limits): sign-in/forms and the rest of the API
+limit_req_zone $binary_remote_addr zone=ingage_auth___PORT__:10m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=ingage_api___PORT__:10m rate=20r/s;
+
+server {
+  listen 80;
+  listen [::]:80;
+  server_name __SERVER_NAMES__;
+
+  root __WEBROOT__;
+  index index.html;
+  server_tokens off;                 # do not show the nginx version
+  limit_req_status 429;              # too many requests from one address
+  client_max_body_size 20m;          # form uploads (CV, receipts) up to 10 MB + overhead
+
+  gzip on;
+  gzip_types text/plain text/css application/javascript application/json image/svg+xml application/xml;
+
+  # Backend (Node, pm2 app "__APP__" on port __PORT__): API, sign-in, data, files, health check.
+  # No security headers here: the backend sets its own (the CCAvenue pay page needs its own policy).
+  # sign-in, sign-up, sign-in links, password reset and website forms: 10 a minute per address (bursts of 20)
+  location ~ ^/(auth/v1/(token|signup|otp|recover)|api/forms)(/|$) {
+    limit_req zone=ingage_auth___PORT__ burst=20 nodelay;
+    proxy_pass http://127.0.0.1:__PORT__;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 120s;
+    error_page 502 503 504 = @backend_down;
+  }
+  # Admin course video upload through the server (used only when the browser cannot send it straight to Amazon S3):
+  # big files, streamed to the backend as they arrive, no 2-minute cut-off
+  location ~ ^/api/admin/media/[a-f0-9]{24}/file$ {
+    client_max_body_size 5g;
+    proxy_request_buffering off;
+    proxy_pass http://127.0.0.1:__PORT__;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+    error_page 502 503 504 = @backend_down;
+  }
+  location ~ ^/(api|auth/v1|rest/v1|storage/v1)(/|$) {
+    limit_req zone=ingage_api___PORT__ burst=60 nodelay;
+    proxy_pass http://127.0.0.1:__PORT__;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 120s;
+    # backend not running or restarting: a short JSON message (the site shows it as a popup), not nginx's 502 page
+    error_page 502 503 504 = @backend_down;
+  }
+  location = /health { proxy_pass http://127.0.0.1:__PORT__; error_page 502 503 504 = @backend_down; }
+  location @backend_down {
+    default_type application/json;
+    add_header Retry-After 30 always;
+    return 503 '{"error":"server_down","message":"The InGage server is not running right now. Please try again in a minute."}';
+  }
+
+  # Learning portal: inline scripts + jsDelivr, always the newest version
+  location /lms/ {
+    include snippets/ingage-common-headers.conf;
+    add_header Content-Security-Policy "__CSP_LMS__" always;
+    add_header Cache-Control "no-cache" always;
+    try_files $uri $uri/ =404;
+  }
+
+  # Built website files: names change on every build, so cache them for a year
+  location /static/ {
+    include snippets/ingage-common-headers.conf;
+    add_header Content-Security-Policy "__CSP_SITE__" always;
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    try_files $uri =404;
+  }
+
+  location ~ ^/(assets|images|videos)/ {
+    include snippets/ingage-common-headers.conf;
+    add_header Content-Security-Policy "__CSP_SITE__" always;
+    add_header Cache-Control "public, max-age=604800, stale-while-revalidate=86400" always;
+    try_files $uri =404;
+  }
+
+  # Website pages (/courses, /about-us, …) are React routes: unknown paths get index.html
+  location / {
+    include snippets/ingage-common-headers.conf;
+    add_header Content-Security-Policy "__CSP_SITE__" always;
+    add_header Cache-Control "no-cache" always;
+    try_files $uri $uri/ /index.html;
+  }
+}

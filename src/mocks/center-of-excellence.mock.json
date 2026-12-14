@@ -1,0 +1,138 @@
+{
+  "statCards": [
+    {
+      "value": "₹1.5 Cr",
+      "label": "Value Delivered",
+      "sub": "Enterprise tooling & hardware"
+    },
+    {
+      "value": "₹1.2 Cr",
+      "label": "Tech Stack FREE",
+      "sub": "Licensed curricula & sandboxes"
+    },
+    {
+      "value": "5",
+      "label": "Domains of Choice",
+      "sub": "Turnkey specialized tracks"
+    },
+    {
+      "value": "75+",
+      "label": "CoE Labs Built",
+      "sub": "Across premier institutions"
+    }
+  ],
+  "coeCards": [
+    {
+      "id": "drone-tech",
+      "title": "Drone Tech",
+      "description": "Autonomous UAV assembly, telemetry flight controllers, drone mapping, and DGCA-compliant pilot training setups.",
+      "bottomLabel": "Hardware & Software Calibrated",
+      "image": "/assets/coe/drone-lab.jpg"
+    },
+    {
+      "id": "agritech",
+      "title": "AgriTech",
+      "description": "Precision agriculture IoT sensors, soil moisture spectral telemetry, smart greenhouse controls, and crop health models.",
+      "bottomLabel": "Hardware & Software Calibrated",
+      "image": "/assets/coe/agritech-lab.jpg"
+    },
+    {
+      "id": "metaverse",
+      "title": "Metaverse",
+      "description": "Spatial computing hardware, Unity/Unreal XR simulation suites, haptic feedback testbeds, and multi-user digital twins.",
+      "bottomLabel": "Hardware & Software Calibrated",
+      "image": "/assets/coe/metaverse-lab.jpg"
+    },
+    {
+      "id": "robotics",
+      "title": "Robotics",
+      "description": "6-axis robotic arm articulation, ROS 2 firmware integration, industrial PLC programming, and kinematics test stations.",
+      "bottomLabel": "Hardware & Software Calibrated",
+      "image": "/assets/coe/robotics-lab.jpg"
+    },
+    {
+      "id": "embedded",
+      "title": "Embedded",
+      "description": "ARM Cortex architectures, FreeRTOS microkernel programming, PCB design workstations, and hardware-in-the-loop debugging.",
+      "bottomLabel": "Hardware & Software Calibrated",
+      "image": "/assets/coe/embedded-lab.jpg"
+    },
+    {
+      "id": "edge-iot",
+      "title": "Edge & IoT",
+      "description": "Industrial MQTT telemetry test benches, smart sensor arrays, edge AI inferencing nodes, and SCADA gateway integration.",
+      "bottomLabel": "Hardware & Software Calibrated",
+      "image": "/assets/campus/cloud-lab.jpg"
+    }
+  ],
+  "institutionalValues": [
+    {
+      "id": "student-outcomes",
+      "icon": "student-outcomes",
+      "title": "Student Outcomes",
+      "gradientClass": "val-gradient-blue-green",
+      "points": [
+        "Immersive internships inside actual enterprise sandboxes",
+        "Dedicated corporate placement drives with verified pipelines",
+        "Exclusive access nodes to regional and national hackathons",
+        "Direct weekly industry mentorship with senior engineers"
+      ]
+    },
+    {
+      "id": "institution-benefits",
+      "icon": "institution-benefits",
+      "title": "Institution Benefits",
+      "gradientClass": "val-gradient-green",
+      "points": [
+        "Full audit-ready NAAC/NBA criteria documentation support",
+        "Co-branding credentials as an official Google Partner College",
+        "Faculty Development Program (FDP) advanced cloud modules",
+        "Formalized institutional MOU sign-off with InGage"
+      ]
+    },
+    {
+      "id": "innovation-support",
+      "icon": "innovation-support",
+      "title": "Innovation Support",
+      "gradientClass": "val-gradient-purple-pink",
+      "points": [
+        "Pre-seed incubation lifecycles for student startups",
+        "Direct funding pathways for verified prototype builds",
+        "Live masterclass collaborations with emerging tech leaders",
+        "Multi-disciplinary project labs running active R&D nodes"
+      ]
+    }
+  ],
+  "setupDomains": [
+    {
+      "id": "drone-tech",
+      "title": "Drone Tech",
+      "category": "UAV & Avionics"
+    },
+    {
+      "id": "agritech",
+      "title": "AgriTech",
+      "category": "Precision Agriculture"
+    },
+    {
+      "id": "metaverse",
+      "title": "Metaverse",
+      "category": "AR / VR & Spatial"
+    },
+    {
+      "id": "robotics",
+      "title": "Robotics",
+      "category": "Automation & ROS"
+    },
+    {
+      "id": "embedded",
+      "title": "Embedded",
+      "category": "Firmware & Hardware"
+    },
+    {
+      "id": "edge-iot",
+      "title": "Edge & IoT",
+      "category": "Industrial IoT"
+    }
+  ]
+}

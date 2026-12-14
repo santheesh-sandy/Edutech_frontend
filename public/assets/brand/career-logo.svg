@@ -1,0 +1,68 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Career Official Logo">
+  <defs>
+    <clipPath id="careerCircleClip">
+      <circle cx="50" cy="50" r="48" />
+    </clipPath>
+  </defs>
+
+  <!-- Main Circular Background -->
+  <circle cx="50" cy="50" r="48" fill="#0088CC" />
+
+  <!-- Clipped Content (Shadow, Stepping Path & Character) -->
+  <g clipPath="url(#careerCircleClip)">
+    <!-- Soft Diagonal Shadow -->
+    <path
+      d="M46 10L102 66V100H22L36 46Z"
+      fill="#006FA8"
+      opacity="0.5"
+    />
+
+    <!-- Stepping Path Dots (3 Solid Circles + 2 Outline Ring Circles) -->
+    <circle cx="35" cy="92" r="5.8" fill="#FFFFFF" />
+    <circle cx="49" cy="85" r="5.8" fill="#FFFFFF" />
+    <circle cx="63" cy="78" r="5.8" fill="#FFFFFF" />
+    <circle cx="77" cy="70" r="5.8" stroke="#FFFFFF" strokeWidth="2.6" fill="none" />
+    <circle cx="91" cy="62" r="5.8" stroke="#FFFFFF" strokeWidth="2.6" fill="none" />
+
+    <!-- Character Head -->
+    <circle cx="46.5" cy="10" r="7.5" fill="#FFFFFF" />
+
+    <!-- Character Torso & Stepping Body -->
+    <path
+      d="M38 19C36 19 33 21.5 31.5 25L24 40.5C23.2 42 24.2 44 26 44C27.5 44 28.5 43 29.2 41.5L34.5 30H37L31 75C30.8 77 32.2 78.5 34.2 78.5C36 78.5 37.2 77.2 37.5 75.5L42 47.5L52 51.5L52.5 70C52.6 72 54.2 73.5 56.2 73.5C58.2 73.5 59.8 72 59.8 70V48C59.8 45.8 58.5 44.2 56.5 43.5L46.5 39V25C46.5 21.5 43 19 38 19Z"
+      fill="#FFFFFF"
+    />
+
+    <!-- Front Leg Stepping Up onto Platform -->
+    <path
+      d="M44 44L58 48C61.5 49.2 64 52 64 55.5V69.5C64 71.5 62.4 73 60.4 73C58.4 73 56.8 71.5 56.8 69.5V56.5L46 52.8L38.5 76C38 77.5 36.5 78.5 34.8 78.5C33 78.5 31.5 77 32 75L39.5 42.5C40.2 39 43 37.5 46.5 37.5L44 44Z"
+      fill="#FFFFFF"
+    />
+
+    <!-- Dark Blue Tie -->
+    <path
+      d="M43.5 18L45.5 18L47 28.5L45 34L42.5 28.5L43.5 18Z"
+      fill="#0D3558"
+    />
+
+    <!-- Forward Reaching Arm -->
+    <path
+      d="M44 21.5L56 26.5C58 27.5 60.5 29.5 63 29.5C64.6 29.5 65.8 30.8 65.8 32.2C65.8 33.8 64.5 35 62.8 35C59.8 35 56.5 33 54 31.5L44 27.5V21.5Z"
+      fill="#FFFFFF"
+    />
+
+    <!-- Left Arm Holding Briefcase -->
+    <path
+      d="M37 21C34 22 30 25.5 27 30L21 41.5C20.2 43 18.5 43.5 17 42.5C15.5 41.5 15 39.8 16 38.2L22 27C26 21 31 17.5 37 18.5V21Z"
+      fill="#FFFFFF"
+    />
+
+    <!-- Briefcase -->
+    <g transform="translate(17, 53) rotate(-14)">
+      <rect x="-13" y="-9.5" width="26" height="19" rx="3" fill="#FFFFFF" />
+      <path d="M-5 -9.5V-12.5C-5 -14 -3.5 -15.5 -2 -15.5H2C3.5 -15.5 5 -14 5 -12.5V-9.5" stroke="#FFFFFF" strokeWidth="2" fill="none" />
+      <line x1="-13" y1="-1" x2="13" y2="-1" stroke="#CCE4F5" strokeWidth="1.2" />
+      <rect x="-2" y="-3" width="4" height="3.5" rx="0.8" fill="#0D3558" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public pages of ingageedutech.com for search engines. Add new pages here; keep payment, login and admin pages out. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ingageedutech.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://ingageedutech.com/courses</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://ingageedutech.com/google-certified-career-programs/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://ingageedutech.com/google-certified-career-programs/cloud-computing-foundations/</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/google-certified-career-programs/cloud-engineering/</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/google-certified-career-programs/cyber-security/</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/google-certified-career-programs/data-analytics/</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/google-certified-career-programs/generative-ai/</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/google-courses</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/center-of-excellence</loc><priority>0.7</priority></url>
+  <url><loc>https://ingageedutech.com/hackathons</loc><priority>0.7</priority></url>
+  <url><loc>https://ingageedutech.com/webinar</loc><priority>0.7</priority></url>
+  <url><loc>https://ingageedutech.com/careers</loc><priority>0.6</priority></url>
+  <url><loc>https://ingageedutech.com/apply</loc><priority>0.6</priority></url>
+  <url><loc>https://ingageedutech.com/about-us</loc><priority>0.6</priority></url>
+  <url><loc>https://ingageedutech.com/contact-us</loc><priority>0.6</priority></url>
+  <url><loc>https://ingageedutech.com/privacy-policy</loc><priority>0.3</priority></url>
+  <url><loc>https://ingageedutech.com/terms-and-conditions</loc><priority>0.3</priority></url>
+  <url><loc>https://ingageedutech.com/cancellation-and-refund-policy</loc><priority>0.3</priority></url>
+  <url><loc>https://ingageedutech.com/shipping-and-delivery-policy</loc><priority>0.3</priority></url>
+</urlset>

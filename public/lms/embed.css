@@ -1,0 +1,76 @@
+/* Learning portal inside the Courses page (see embed.js). The site's own header and footer surround it. */
+
+/* Why Us, About, Contact and Career are not part of the Courses page */
+html.emb a[href="#home"],
+html.emb a[href="#about"],
+html.emb a[href="#contact"],
+html.emb a[href="#next"],
+html.emb #nl2,
+html.emb #nlc,
+html.emb section#home,
+html.emb section#about,
+html.emb section#contact,
+html.emb section#next {
+  display: none !important;
+}
+
+/* one header: the portal bar is hidden; its menu and Log in / Log out are shown in the website header (embed.js) */
+html.emb body > header { display: none !important; }
+
+/* the website footer below replaces the portal footer */
+html.emb body > footer { display: none !important; }
+
+/* slides and videos show the original file: no name watermark over them (still view-only: no download / right-click) */
+html.emb .wm { display: none !important; }
+
+/* Courses page: no "Our Impact" numbers and no "Our Courses" grid on the landing page ("Explore Courses" opens the
+   full list with its categories) */
+html.emb #landing #im,
+html.emb #landing h2:has(+ p.sub + #im),
+html.emb #landing p.sub:has(+ #im) { display: none !important; }
+html.emb #landing #im + h2 { margin-top: 0 !important; }
+html.emb #landing #lg,
+html.emb #landing h2:has(+ p.sub + #lg),
+html.emb #landing p.sub:has(+ #lg) { display: none !important; }
+html.emb #landing #lg + h2 { margin-top: 0 !important; }
+
+/* sign-up: no "Help us guide you" questions (they were optional; the fields stay in the page, empty, so sign-up is unchanged) */
+details.pfq { display: none !important; }
+
+/* Inside the Courses page the portal's own top bar is hidden, but its sticky parts still left room for it (64–96 px):
+ * the course page's section tabs (Overview · Learn · Syllabus …) floated over the text, and the sidebar of the student
+ * dashboard as an admin sees it (#learn without the full-height dashboard) was pushed down with Log out covering its
+ * last items. Outside the full-height dashboard (body.dash-on, which has its own bar) they now stick near the top. */
+html.emb body:not(.dash-on) .cx-nav { top: 0 !important; z-index: 6; }
+@media (min-width: 821px) { html.emb body:not(.dash-on) #cv > .two > div:last-child { top: 16px !important; } }
+html.emb body:not(.dash-on) .jx { top: 16px !important; }
+html.emb body:not(.dash-on) .us { top: 12px !important; max-height: calc(100vh - 24px) !important; }
+html.emb body:not(.dash-on) .sdrd { top: 16px !important; }
+html.emb body:not(.dash-on) .sda { top: 12px !important; max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* Capstone cards: the course-page cards carry the class "ro" (information only), which also matched the table-row rule
+   ".ro span { flex:1; padding:13px 15px }". Every part of the card then stretched and got padding, so titles started
+   at different heights from card to card. The card parts keep their own spacing again. */
+.cap-card span { flex: none !important; padding: 0 !important; font-weight: 400 !important; overflow-wrap: anywhere; }
+.cap-card .cap-e { font-size: 26px !important; line-height: 1.2; }
+.cap-card .cap-b { font-size: 13px !important; line-height: 1.45; }
+.cap-card .cap-o { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; font-size: 12.5px !important; }
+.cap-card .cap-m { font-size: 11.5px !important; margin-top: auto; padding-top: 6px !important; border-top: 1px dashed var(--ln); }
+
+/* Student dashboard sidebar (also what Admin sees under "Student dashboard"): the menu buttons fell back to plain
+   blocks, so each icon touched its label, long labels wrapped and the list grew taller than the screen, cutting off
+   Log out. Icon and label sit on one line with a gap, and the spacing is compact so the whole menu fits. */
+.sda .sdt button { display: flex !important; align-items: center; gap: 12px; width: 100%; white-space: normal; text-align: left; font: 500 14.5px/1.3 Inter, system-ui, sans-serif !important; padding: 9px 12px !important; }
+.sda .sdt button > span { min-width: 0; }
+html.emb .sda { scrollbar-width: thin; scrollbar-color: #d3dbe6 transparent; }
+.sda .sdt button .dic { flex: none; width: 20px; height: 20px; }
+.sda .sdt button.on { font-weight: 600 !important; }
+.sda .sdgh { margin: 10px 4px 2px !important; }
+.sda .dso { margin-top: 12px !important; flex: none; }
+html.emb body:not(.dash-on) .sda .dso { position: sticky; bottom: 0; box-shadow: 0 -10px 14px 4px #fff; z-index: 1; }
+html.emb body:not(.dash-on) .sda .sdt button { padding: 8px 12px !important; }
+
+/* Ingage AI Assistant for everyone: the dashboard layout (Admin, and the full-screen student dashboard) hid the chat
+   button. It shows on every page and for every login again. */
+html.emb body.dash-on .aiw { display: block !important; z-index: 1100; }
+html.emb body.dash-on .ai-fab { display: flex !important; }

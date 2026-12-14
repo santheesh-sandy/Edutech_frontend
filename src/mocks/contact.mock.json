@@ -1,0 +1,63 @@
+{
+  "officeLocation": {
+    "title": "Visit Our Office",
+    "fullAddress": "KG360 Degree, 7th Floor, A-1 Block, Plot No. 231/1, MGR Salai, Perungudi, Chennai, Tamil Nadu 600096, India",
+    "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3887.8931169656116!2d80.24278437599023!3d12.978680214728512!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a525d625d57b2ab%3A0x6b801b63eecbdf99!2sKG%20360%20IT%20Park!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
+    "landmark": "Located at KG 360 Degree IT Park, OMR Perungudi Tech Corridor",
+    "timings": "Monday – Saturday, 9:00 AM – 6:30 PM IST"
+  },
+  "enquiryCategories": [
+    {
+      "id": "coe",
+      "label": "Campus CoE Lab (₹1.5 Cr)",
+      "value": "Set Up a Campus CoE (₹1.5 Cr Lab)",
+      "icon": "Building2"
+    },
+    {
+      "id": "google",
+      "label": "Google Certifications",
+      "value": "Google Career Certifications",
+      "icon": "Award"
+    },
+    {
+      "id": "internship",
+      "label": "Internships & Hackathons",
+      "value": "Student Internships & Hackathons",
+      "icon": "Laptop"
+    },
+    {
+      "id": "fdp",
+      "label": "Faculty Development (FDP)",
+      "value": "Faculty Development (FDP)",
+      "icon": "GraduationCap"
+    },
+    {
+      "id": "general",
+      "label": "General Enquiry",
+      "value": "General Enquiry",
+      "icon": "HelpCircle"
+    }
+  ],
+  "faqs": [
+    {
+      "q": "How soon will the InGage academic team respond to our enquiry?",
+      "a": "Our institutional enablement team reviews all incoming requests continuously during working hours (Mon–Sat, 9:00 AM – 6:30 PM IST) and guarantees a direct response from a dedicated advisor within 24 business hours."
+    },
+    {
+      "q": "Can our college schedule an on-campus demonstration of the ₹1.5 Cr CoE Lab?",
+      "a": "Yes! We arrange on-premise hardware sandbox demonstrations and virtual CoE blueprints for college principals, trustees, HODs, and academic directors. Simply select 'Set Up a Campus CoE' in the form."
+    },
+    {
+      "q": "Are official Google Career Certificate exam vouchers included in institutional tie-ups?",
+      "a": "Yes. InGage EduTech is an authorized partner providing official Google curriculum, cloud credits, hands-on lab sandbox access, and verified dual-branded certification credentials."
+    },
+    {
+      "q": "What documents can we attach with our inquiry?",
+      "a": "You can upload college MoU proposals, institutional infrastructure specs, student cohort lists, or candidate resumes in PDF, DOC, or DOCX formats (up to 10MB)."
+    },
+    {
+      "q": "Where is InGage EduTech headquartered, and can we visit in person?",
+      "a": "Our corporate headquarters and flagship CoE demonstration facility is located at KG 360 Degree IT Park, 7th Floor, MGR Salai, Perungudi, Chennai (OMR Tech Corridor). Campus visits can be scheduled in advance."
+    }
+  ]
+}

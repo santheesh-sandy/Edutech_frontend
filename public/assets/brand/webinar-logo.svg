@@ -1,0 +1,58 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Webinar Official Logo">
+  <!-- 3 Radiating Wi-Fi / Live Broadcast Waves (Top Right) -->
+  <g stroke="#007AFF" stroke-width="4.8" stroke-linecap="round" fill="none">
+    <!-- Inner Broadcast Arc -->
+    <path d="M68.5 28.5C74 28 79.5 32 82.5 38" />
+    <!-- Middle Broadcast Arc -->
+    <path d="M69 19C78.5 18 87 23.5 91.5 32" />
+    <!-- Outer Broadcast Arc -->
+    <path d="M69.5 9.5C83 8.5 94.5 16 98.5 26" />
+  </g>
+
+  <!-- Laptop Base Lip (Deep Navy) -->
+  <path
+    d="M5 91C5 90 7 89 9 89H83C85 89 87 90 87 91V93C87 95.5 84.5 96.5 82 96.5H9.5C7 96.5 5 95.5 5 93V91Z"
+    fill="#003870"
+  />
+
+  <!-- Laptop Trackpad Notch (White Accent) -->
+  <rect x="38" y="91" width="16" height="3" rx="1.5" fill="#FFFFFF" />
+
+  <!-- Laptop Display Frame (Deep Navy) -->
+  <rect x="10" y="30" width="70" height="60" rx="9" fill="#003870" />
+
+  <!-- Laptop Inner Screen Display (Crisp White) -->
+  <rect x="14.5" y="34.5" width="61" height="51" rx="4.5" fill="#FFFFFF" />
+
+  <!-- Presenter Silhouette (Left Inside Screen) -->
+  <g fill="#003870">
+    <!-- Presenter Head -->
+    <circle cx="32.5" cy="50" r="7.8" />
+
+    <!-- Presenter Suit Torso & Shoulders -->
+    <path
+      d="M16.5 84C17 71 22.5 63 32.5 63C42.5 63 48 71 48.5 84H16.5Z"
+    />
+
+    <!-- Presenting Extended Right Arm & Hand -->
+    <path
+      d="M44.5 73.5L56 80.5C57.8 81.5 60.5 80.8 61.5 79L65.2 71.5C65.8 70.2 65 68.5 63.5 68.5C62.5 68.5 61.5 69.2 60.8 70.2L58 74.5L48 68.5L44.5 73.5Z"
+    />
+  </g>
+
+  <!-- White Shirt Collar & Dark Tie Details -->
+  <!-- Shirt Collar V-Opening -->
+  <path d="M29.5 63L32.5 73L35.5 63H29.5Z" fill="#FFFFFF" />
+  <!-- Navy Necktie -->
+  <path d="M31.2 63.5H33.8L34.3 71.5L32.5 76L30.7 71.5L31.2 63.5Z" fill="#003870" />
+
+  <!-- 3 Presentation Content Slide Lines (Right Side of Screen) -->
+  <g fill="#007AFF">
+    <!-- Top Content Line -->
+    <rect x="47.5" y="42.5" width="25.5" height="4.2" rx="2.1" />
+    <!-- Middle Content Line -->
+    <rect x="47.5" y="49.5" width="25.5" height="4.2" rx="2.1" />
+    <!-- Bottom Content Line -->
+    <rect x="47.5" y="56.5" width="22" height="4.2" rx="2.1" />
+  </g>
+</svg>

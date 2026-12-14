@@ -1,0 +1,563 @@
+/* ==========================================================================
+   InGage EduTech: About Us: "Our Vision" (Connected Learner Ecosystem)
+   Theme: Official Logo Colors (InGage Navy #15428f & InGage Green #76b82a)
+   Aesthetic: Ultra-Modern Connected Network, Animated Flow, High Contrast
+   ========================================================================== */
+
+.about-vision-root {
+  position: relative;
+  padding: 100px 0 110px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #ffffff 100%);
+  overflow: hidden;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Ambient Background Lights */
+.vision-bg-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(100px);
+  z-index: 0;
+}
+
+.vision-bg-glow.glow-navy {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(21, 66, 143, 0.12) 0%, transparent 70%);
+  top: 15%;
+  left: -100px;
+}
+
+.vision-bg-glow.glow-green {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(118, 184, 42, 0.14) 0%, transparent 70%);
+  bottom: 10%;
+  right: -100px;
+}
+
+.vision-grid-mesh {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.relative-container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Header */
+.about-vision-header {
+  max-width: 780px;
+  margin: 0 auto 52px auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vision-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.5px solid rgba(118, 184, 42, 0.4);
+  box-shadow: 0 4px 14px rgba(118, 184, 42, 0.12);
+  padding: 6px 18px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #15428f;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.vision-main-title {
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  margin: 0 0 16px 0;
+}
+
+.vision-title-gradient {
+  background: linear-gradient(135deg, #15428f 0%, #76b82a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+.max-w-700 {
+  max-width: 720px;
+  margin: 0 auto;
+  color: #475569;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* ==========================================================================
+   Ecosystem Network Architecture & Connections
+   ========================================================================== */
+.vision-ecosystem-network-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 24px;
+}
+
+/* 1. TOP CENTRAL HUB: THE LEARNER */
+.vision-center-hub-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  margin-bottom: 2px;
+}
+
+.hub-orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hub-orbit-ring.ring-outer {
+  width: 220px;
+  height: 220px;
+  border: 1.5px dashed rgba(118, 184, 42, 0.35);
+  animation: orbitRotate 30s linear infinite;
+}
+
+.hub-orbit-ring.ring-inner {
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(21, 66, 143, 0.2);
+  animation: orbitPulse 4s ease-in-out infinite;
+}
+
+@keyframes orbitRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitPulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.5; }
+  50% { transform: scale(1.04); opacity: 0.9; }
+}
+
+.center-hub-main-card {
+  position: relative;
+  background: #ffffff;
+  border: 2px solid #15428f;
+  border-radius: 28px;
+  padding: 20px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 16px 40px -10px rgba(21, 66, 143, 0.2), 0 0 0 6px rgba(118, 184, 42, 0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  z-index: 2;
+  max-width: 320px;
+}
+
+.center-hub-main-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 20px 50px -10px rgba(21, 66, 143, 0.3), 0 0 0 8px rgba(118, 184, 42, 0.2);
+}
+
+.hub-icon-capsule {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8eef8 0%, #f2f9e6 100%);
+  border: 2px solid #76b82a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 14px rgba(118, 184, 42, 0.25);
+}
+
+.hub-user-svg {
+  color: #15428f;
+}
+
+.hub-live-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #76b82a;
+  box-shadow: 0 0 8px #76b82a;
+  border: 2px solid #ffffff;
+}
+
+.hub-kicker-tag {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #76b82a;
+  text-transform: uppercase;
+}
+
+.hub-title-text {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 900;
+  color: #15428f;
+  margin: 2px 0;
+  letter-spacing: 0.02em;
+}
+
+.hub-desc-text {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+/* 2. DYNAMIC CONNECTING SVG CABLES */
+.vision-svg-connectors-wrapper {
+  width: 100%;
+  height: 70px;
+  position: relative;
+  margin-top: -6px;
+  margin-bottom: -6px;
+  z-index: 1;
+}
+
+.vision-connectors-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.connector-path {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 2.2px;
+  stroke-dasharray: 6 6;
+  animation: flowDash 25s linear infinite;
+  transition: all 0.3s ease;
+}
+
+@keyframes flowDash {
+  from { stroke-dashoffset: 200; }
+  to { stroke-dashoffset: 0; }
+}
+
+.connector-path.active {
+  stroke: url(#lineGradActive);
+  stroke-width: 3.5px;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 6px rgba(118, 184, 42, 0.6));
+  opacity: 1;
+}
+
+/* 3. 5 CONNECTED ECOSYSTEM NODES ROW */
+.vision-nodes-flex-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  width: 100%;
+  position: relative;
+  z-index: 3;
+}
+
+.vision-node-card-modern {
+  position: relative;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 24px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.vision-node-card-modern:hover,
+.vision-node-card-modern.is-hovered {
+  transform: translateY(-8px);
+  border-color: #15428f;
+  box-shadow: 0 20px 45px -8px rgba(21, 66, 143, 0.16), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.vision-node-card-modern.theme-blue:hover,
+.vision-node-card-modern.theme-blue.is-hovered {
+  border-color: #0066cc;
+  box-shadow: 0 20px 45px -8px rgba(0, 102, 204, 0.2), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.vision-node-card-modern.theme-cyan:hover,
+.vision-node-card-modern.theme-cyan.is-hovered {
+  border-color: #00a3e0;
+  box-shadow: 0 20px 45px -8px rgba(0, 163, 224, 0.2), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.vision-node-card-modern.theme-orange:hover,
+.vision-node-card-modern.theme-orange.is-hovered {
+  border-color: #f59e0b;
+  box-shadow: 0 20px 45px -8px rgba(245, 158, 11, 0.2), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.vision-node-card-modern.theme-purple:hover,
+.vision-node-card-modern.theme-purple.is-hovered {
+  border-color: #7c3aed;
+  box-shadow: 0 20px 45px -8px rgba(124, 58, 237, 0.2), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.vision-node-card-modern.theme-green:hover,
+.vision-node-card-modern.theme-green.is-hovered {
+  border-color: #16a34a;
+  box-shadow: 0 20px 45px -8px rgba(22, 163, 74, 0.2), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.vision-node-card-modern.is-dimmed {
+  opacity: 0.65;
+  filter: grayscale(20%);
+}
+
+/* Top Indicator Badge & Anchor Dot */
+.node-top-indicator-badge {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.node-step-number {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 800;
+  color: #15428f;
+  line-height: 1;
+}
+
+.node-connection-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #76b82a;
+}
+
+.theme-blue .node-step-number { color: #0066cc; }
+.theme-blue .node-connection-dot { background-color: #0066cc; }
+.theme-blue .node-check-icon { color: #0066cc; }
+
+.theme-cyan .node-step-number { color: #00a3e0; }
+.theme-cyan .node-connection-dot { background-color: #00a3e0; }
+.theme-cyan .node-check-icon { color: #00a3e0; }
+
+.theme-orange .node-step-number { color: #d97706; }
+.theme-orange .node-connection-dot { background-color: #f59e0b; }
+.theme-orange .node-check-icon { color: #f59e0b; }
+
+.theme-purple .node-step-number { color: #7c3aed; }
+.theme-purple .node-connection-dot { background-color: #7c3aed; }
+.theme-purple .node-check-icon { color: #7c3aed; }
+
+.theme-green .node-step-number { color: #16a34a; }
+.theme-green .node-connection-dot { background-color: #16a34a; }
+.theme-green .node-check-icon { color: #16a34a; }
+
+/* Icon Bubbles with Circular Emblem Styling */
+.node-icon-bubble {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+  margin-bottom: 14px;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+  background: #ffffff;
+  position: relative;
+}
+
+.node-icon-bubble.blue {
+  background: radial-gradient(circle, #f0f7ff 0%, #ffffff 100%);
+  border: 2px solid #0066cc;
+  box-shadow: 0 4px 14px rgba(0, 102, 204, 0.18);
+}
+
+.node-icon-bubble.cyan {
+  background: radial-gradient(circle, #f0faff 0%, #ffffff 100%);
+  border: 2px solid #00a3e0;
+  box-shadow: 0 4px 14px rgba(0, 163, 224, 0.18);
+}
+
+.node-icon-bubble.orange {
+  background: radial-gradient(circle, #fffbf0 0%, #ffffff 100%);
+  border: 2px solid #f59e0b;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.18);
+}
+
+.node-icon-bubble.purple {
+  background: radial-gradient(circle, #faf5ff 0%, #ffffff 100%);
+  border: 2px solid #7c3aed;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.18);
+}
+
+.node-icon-bubble.green {
+  background: radial-gradient(circle, #f0fdf4 0%, #ffffff 100%);
+  border: 2px solid #16a34a;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.18);
+}
+
+.vision-node-card-modern:hover .node-icon-bubble {
+  transform: scale(1.12) rotate(-3deg);
+}
+
+.node-icon-svg {
+  display: block;
+}
+
+/* Text Body */
+.node-text-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+  margin-bottom: 14px;
+}
+
+.node-category-tag {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #76b82a;
+}
+
+.theme-blue .node-category-tag { color: #0066cc; }
+.theme-cyan .node-category-tag { color: #00a3e0; }
+.theme-orange .node-category-tag { color: #d97706; }
+.theme-purple .node-category-tag { color: #7c3aed; }
+.theme-green .node-category-tag { color: #16a34a; }
+
+.node-title-heading {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.node-desc-copy {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #475569;
+  margin: 0;
+  font-weight: 450;
+}
+
+/* Bottom Status */
+.node-bottom-status {
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.node-check-icon {
+  color: #76b82a;
+  flex-shrink: 0;
+}
+
+/* Horizontal Flow Arrow Bridge */
+.node-flow-arrow-bridge {
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #15428f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Responsive Viewports
+   ========================================================================== */
+
+/* Tablet (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .vision-nodes-flex-row {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .vision-svg-connectors-wrapper {
+    display: none;
+  }
+  .node-flow-arrow-bridge {
+    display: none;
+  }
+}
+
+/* Mobile (under 767px) */
+@media (max-width: 767px) {
+  .about-vision-root {
+    padding: 72px 0 80px;
+  }
+  .vision-svg-connectors-wrapper {
+    display: none;
+  }
+  .node-flow-arrow-bridge {
+    display: none;
+  }
+  .vision-nodes-flex-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .vision-node-card-modern {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+  .center-hub-main-card {
+    padding: 16px 24px;
+  }
+}

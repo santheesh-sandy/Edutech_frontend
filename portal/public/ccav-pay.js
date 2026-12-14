@@ -1,0 +1,122 @@
+/* ingage EduTech – CCAvenue payments.
+ * One checkout for the portal's course checkout (index.html pay()) and the Registration & payment form (career-hub.js).
+ *   With the InGage backend (CFG.api.url) → the backend makes the CCAvenue order (the fee is read from the course or
+ *     program on the server, never from this page), and the learner goes to CCAvenue's secure payment page (cards, UPI,
+ *     net banking, wallets). CCAvenue sends them back to the website (/payment-success or /payment-failed) after the
+ *     backend has checked the payment; a paid course is then in "My courses".
+ *     The CCAvenue keys (merchant ID, access code, working key) are only on the backend, never in this page.
+ *   Demo mode (no backend) → TEST MODE: a dummy checkout inside the page. Nothing is charged; the learner picks
+ *     "Payment success" or "Payment failure". Payments made this way carry test:true, so Admin can tell them apart.
+ * "Scan QR & pay" (qr-pay.js) works in both modes.
+ */
+(function (w) {
+  'use strict';
+  var d = w.document;
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var BRAND = function () { return (w.CFG && w.CFG.biz && w.CFG.biz.name) || 'InGage EduTech'; };
+  var api = function () { return !!(w.sbOn && w.sbOn() && w.CFG && w.CFG.api && w.CFG.api.url); };
+  var base = function () { return String(w.CFG.api.url).replace(/\/+$/, ''); };
+  var rnd = function (n) { var a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', s = ''; for (var i = 0; i < n; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; };
+  var inr = function (n) { return '₹' + (+n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+  // the checkout inside this page (no backend): nothing is charged
+  w.payTest = function () { return !api(); };
+
+  /* o: { amount (rupees, shown only), title, name, email, phone, method,
+   *      course: <course id>, coupon  → a portal course (signed in); the server applies the same discount code
+   *      registration: { name, email, phone, college, course } → the Registration & payment form
+   *      billing: { name, phone, addr, city, state, pin } }
+   * cb(error, { id, test, method }) – called in test mode; with the backend the page goes to CCAvenue instead
+   * (cb(null, { redirect: true }) just before). error 'cancelled' when the learner closed the window. */
+  // a payment problem this browser met → MongoDB (paymentErrors), for the team. Quiet: never stops the learner.
+  w.payErr = function (stage, message, extra) {
+    try {
+      if (!api()) return;
+      var e = extra || {}, h = { 'Content-Type': 'application/json', apikey: w.CFG.api.key };
+      if (w.SBTOKEN) h.Authorization = 'Bearer ' + w.SBTOKEN;
+      var body = { stage: stage, message: String(message && message.message || message || '').slice(0, 1000), page: String(w.location.hash || '').slice(0, 100),
+        courseNumber: e.course, amount: e.amount, orderNumber: e.order, email: e.email, details: e.details };
+      w.fetch(base() + '/api/payments/errors', { method: 'POST', credentials: 'include', headers: h, body: JSON.stringify(body), keepalive: true }).catch(function () {});
+    } catch (x) { /* never in the way */ }
+  };
+
+  w.payCheckout = function (o, cb) {
+    o = o || {};
+    if (!(Math.round((+o.amount || 0) * 100) >= 100)) return cb('The amount must be at least ₹1.');
+    if (!api()) return dummy(o, cb);
+    var body = o.registration ? { registration: o.registration } : { courseNumber: o.course, couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) };
+    var h = { 'Content-Type': 'application/json', apikey: w.CFG.api.key };
+    if (w.SBTOKEN) h.Authorization = 'Bearer ' + w.SBTOKEN;
+    w.fetch(base() + '/api/payments/ccavenue/order', { method: 'POST', credentials: 'include', headers: h, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j || {} }; }); })
+      .then(function (x) {
+        if (!x.ok) {
+          // the server already keeps its own problems; this one is what the learner saw
+          w.payErr('checkout', (x.j.message || x.j.error || 'Online payment could not start.'), { course: o.course, amount: o.amount, email: o.email, details: { code: x.j.error || x.j.code || null } });
+          return cb(x.j.message || x.j.error || 'Online payment could not start.');
+        }
+        // never send the learner to pay a different amount than this page shows (e.g. a fee changed in Admin meanwhile)
+        if (Math.round(+x.j.amount) !== Math.round(+o.amount)) w.payErr('checkout', 'Fee changed: page showed ' + o.amount + ', server asked ' + x.j.amount, { course: o.course, amount: o.amount, order: x.j.orderId });
+        if (Math.round(+x.j.amount) !== Math.round(+o.amount)) return cb('The fee for this course is now ' + inr(x.j.amount) + '. Please refresh the page and try again.');
+        try { w.sessionStorage.setItem('sf_ccav_order', JSON.stringify({ id: x.j.orderId, course: o.course || null, at: Date.now() })); } catch (e) {}
+        cb(null, { redirect: true, id: x.j.orderId });
+        go(x.j);
+      }, function (err) { w.payErr('checkout', 'Could not reach the server to start the payment: ' + (err && err.message || err), { course: o.course, amount: o.amount, email: o.email }); cb('No connection. Please try again.'); });
+  };
+
+  // post the encrypted request to CCAvenue's payment page (the whole window, also when the portal is inside the website)
+  function go(j) {
+    var f = d.createElement('form');
+    f.method = 'POST'; f.action = j.gatewayUrl; f.target = w.top && w.top !== w ? '_top' : '_self'; f.style.display = 'none';
+    [['encRequest', j.encryptedRequest], ['access_code', j.accessCode]].forEach(function (p) {
+      var i = d.createElement('input'); i.type = 'hidden'; i.name = p[0]; i.value = p[1]; f.appendChild(i);
+    });
+    d.body.appendChild(f);
+    if (w.Swal) w.Swal.fire({ title: 'Opening CCAvenue…', text: 'Taking you to the secure payment page.', allowOutsideClick: false, showConfirmButton: false, didOpen: function () { w.Swal.showLoading(); } });
+    f.submit();
+  }
+
+  /* ---------- TEST MODE (demo, no backend): dummy checkout ---------- */
+  var M = [['upi', 'UPI', 'GPay · PhonePe · Paytm · BHIM'], ['card', 'Card', 'Visa · Mastercard · RuPay'], ['netbanking', 'Net banking', 'All major banks']];
+  function dummy(o, cb) {
+    css();
+    var sel = o.method && M.some(function (m) { return m[0] == o.method; }) ? o.method : 'upi';
+    var html = '<div class="rzd"><div class="rzh"><div><b>' + esc(BRAND()) + '</b><small>' + esc(o.title || 'Course fee') + '</small></div><span class="rzt">TEST MODE</span></div>' +
+      '<div class="rza"><span>Amount</span><b>' + inr(o.amount) + '</b></div>' +
+      '<div class="rzm">' + M.map(function (m) { return '<label class="rzo"><input type="radio" name="rzm" value="' + m[0] + '"' + (m[0] == sel ? ' checked' : '') + '><span><b>' + m[1] + '</b><small>' + m[2] + '</small></span></label>'; }).join('') + '</div>' +
+      '<p class="rzn">This is a dummy CCAvenue checkout: no money is charged. Choose what the bank answers.</p>' +
+      '<div class="rzf"><span>Secured by</span> <b>CCAvenue</b></div></div>';
+    var pick = function () { var r = d.querySelector('input[name="rzm"]:checked'); return r ? r.value : sel; };
+    if (!w.Swal) { var ok = w.confirm('TEST MODE – CCAvenue\n' + (o.title || '') + ' ' + inr(o.amount) + '\n\nOK = payment success, Cancel = payment failure'); return finish(ok, sel); }
+    w.Swal.fire({ html: html, showCancelButton: true, showDenyButton: true, confirmButtonText: 'Payment success', denyButtonText: 'Payment failure', cancelButtonText: 'Close',
+      reverseButtons: false, focusConfirm: false, allowOutsideClick: false, customClass: { popup: 'rzpop' }, confirmButtonColor: '#16a34a', denyButtonColor: '#dc2626', cancelButtonColor: '#64748b',
+      preConfirm: pick, preDeny: function () { return pick(); }
+    }).then(function (r) {
+      if (r.isConfirmed) return processing(function () { finish(true, r.value || sel); });
+      if (r.isDenied) return processing(function () { finish(false); });
+      cb('cancelled');
+    });
+    function finish(ok, m) {
+      if (!ok) return cb('The payment failed (test mode). No money was taken.');
+      cb(null, { id: 'CCAV_TEST' + rnd(10), test: true, method: m || sel });
+    }
+  }
+  function processing(next) {
+    if (!w.Swal) return next();
+    w.Swal.fire({ title: 'Processing payment…', text: 'Please do not close this window.', allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false, didOpen: function () { w.Swal.showLoading(); } });
+    setTimeout(function () { w.Swal.close(); next(); }, 1200);
+  }
+  function css() {
+    if (d.getElementById('rzcss')) return;
+    var s = d.createElement('style'); s.id = 'rzcss';
+    s.textContent = '.rzpop{padding:0 0 18px!important;overflow:hidden}.rzd{text-align:left;font-family:Inter,system-ui,sans-serif}' +
+      '.rzh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:linear-gradient(135deg,#0b3272,#0b3272);color:#fff;padding:18px 20px;margin:0 0 14px}' +
+      '.rzh b{display:block;font-size:17px}.rzh small{display:block;opacity:.85;font-size:13px;margin-top:3px}.rzt{flex:none;background:#f59e0b;color:#3b2500;font:800 11px Inter,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:999px}' +
+      '.rza{display:flex;justify-content:space-between;align-items:baseline;margin:0 20px 12px;font-size:14px;color:#475569}.rza b{font-size:22px;color:#0f1f3d}' +
+      '.rzm{display:grid;gap:8px;margin:0 20px}.rzo{display:flex;gap:10px;align-items:center;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;cursor:pointer;margin:0}' +
+      '.rzo input{width:auto;margin:0}.rzo b{display:block;font-size:14px;color:#0f1f3d}.rzo small{display:block;font-size:12px;color:#64748b}.rzo:has(input:checked){border-color:#0b3272;background:#f1f5fd}' +
+      '.rzn{margin:12px 20px 4px;font-size:12.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px}' +
+      '.rzf{margin:8px 20px 0;font-size:12px;color:#64748b;text-align:right}.rzf b{color:#0f1f3d}.rzpop .swal2-actions{flex-wrap:wrap;gap:6px;margin-top:12px}';
+    d.head.appendChild(s);
+  }
+})(window);

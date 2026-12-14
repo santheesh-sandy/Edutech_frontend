@@ -1,0 +1,13 @@
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-primary);
+}
+
+main {
+  flex: 1;
+}
+
+/* InGage + Google courses page (/google-courses): room for the fixed header */
+.google-courses-page { padding-top: 76px; }

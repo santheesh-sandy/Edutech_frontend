@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /payment-success
+Disallow: /payment-failed
+Disallow: /admin
+Disallow: /set-password
+Disallow: /fee-payment
+
+Sitemap: https://ingageedutech.com/sitemap.xml

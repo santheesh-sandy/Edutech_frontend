@@ -1,0 +1,129 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Job Role Based Courses Official Logo">
+  <!-- Central Blue Halo Arc Over Professional -->
+  <path
+    d="M 26 66 C 24.5 40 38.5 28.5 50 28.5 C 61.5 28.5 75.5 40 74 66"
+    stroke="#0080FF"
+    stroke-width="3"
+    stroke-linecap="round"
+    fill="none"
+  />
+
+  <!-- Professional Figure & Laptop -->
+  <!-- Professional Head -->
+  <circle cx="50" cy="45.5" r="9.5" fill="#003366" />
+
+  <!-- Professional Shoulders & Suit Torso -->
+  <path
+    d="M 33 67 C 33 55 40 54 50 54 C 60 54 67 55 67 67 H 33 Z"
+    fill="#003366"
+  />
+
+  <!-- White Shirt Collar -->
+  <path d="M 46.2 54 L 50 67 L 53.8 54 H 46.2 Z" fill="#FFFFFF" />
+
+  <!-- Navy Necktie -->
+  <path d="M 48.8 56 H 51.2 L 51.8 64.5 L 50 68.5 L 48.2 64.5 Z" fill="#003366" />
+
+  <!-- Open Laptop Lid Back -->
+  <path
+    d="M 30 69 H 70 L 67 92 H 33 L 30 69 Z"
+    fill="#003366"
+  />
+
+  <!-- Laptop Center Logo / Dot -->
+  <circle cx="50" cy="80.5" r="2.8" fill="#E2E8F0" />
+
+  <!-- Laptop Base Lip -->
+  <path
+    d="M 28 92 H 72 C 74 92 75 94.5 73.5 95.5 H 26.5 C 25 94.5 26 92 28 92 Z"
+    fill="#003366"
+  />
+
+  <!-- ==================== 7 SURROUNDING MULTI-COLORED SKILL CIRCLES ==================== -->
+
+  <!-- 1. TOP-CENTER: BLUE (Coding Brackets < / >) -->
+  <g transform="translate(50, 13)">
+    <circle cx="0" cy="0" r="11.5" fill="#1E88E5" />
+    <path d="M -3 -4.5 L -7 0 L -3 4.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <line x1="1.5" y1="-6" x2="-1.5" y2="6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M 3 -4.5 L 7 0 L 3 4.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  </g>
+
+  <!-- 2. TOP-LEFT: GREEN (Cloud & Sync Arrows) -->
+  <g transform="translate(26, 24)">
+    <circle cx="0" cy="0" r="11" fill="#43A047" />
+    <!-- Cloud Silhouette -->
+    <path
+      d="M -5 3 C -6.8 3 -7.5 1.5 -7.5 0 C -7.5 -1.8 -5.8 -2.8 -4 -2.8 C -3.5 -4.8 -1.5 -6 0.5 -6 C 3 -6 4.8 -4.2 4.8 -2 C 6.5 -1.8 7.5 -0.5 7.5 1 C 7.5 2.5 6.2 3 4.8 3 H -5 Z"
+      fill="#FFFFFF"
+    />
+    <!-- Cloud Inset Arrows -->
+    <path d="M -1.8 1.5 V -2 M -1.8 -2 L -3.2 -0.6 M -1.8 -2 L -0.4 -0.6" stroke="#43A047" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <path d="M 1.8 -1.5 V 2 M 1.8 2 L 0.4 0.6 M 1.8 2 L 3.2 0.6" stroke="#43A047" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  </g>
+
+  <!-- 3. TOP-RIGHT: ORANGE (Growth Bar Chart with Upward Trend Arrow) -->
+  <g transform="translate(74, 24)">
+    <circle cx="0" cy="0" r="11" fill="#FB8C00" />
+    <!-- 3 Bar Columns -->
+    <rect x="-6" y="1" width="2.6" height="4.5" rx="0.5" fill="#FFFFFF" />
+    <rect x="-1.8" y="-1.5" width="2.6" height="7" rx="0.5" fill="#FFFFFF" />
+    <rect x="2.4" y="-4" width="2.6" height="9.5" rx="0.5" fill="#FFFFFF" />
+    <!-- Ascending Trend Arrow -->
+    <path d="M -6.5 0 C -2.5 -0.5 1.5 -3 5.5 -6" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" fill="none" />
+    <path d="M 2.5 -6 H 5.5 V -3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  </g>
+
+  <!-- 4. MID-LEFT: PURPLE (Gear / Mechanical Settings Cog) -->
+  <g transform="translate(14, 47)">
+    <circle cx="0" cy="0" r="11" fill="#8E24AA" />
+    <!-- Gear -->
+    <path
+      d="M -2 -6 H 2 L 2.8 -4.2 L 4.8 -3.4 L 6.5 -4.5 L 8.5 -2.5 L 7.4 -0.8 L 7.8 1.2 L 9.6 2 V 4 L 7.8 4.8 L 7.4 6.8 L 8.5 8.5 L 6.5 10.5 L 4.8 9.4 L 2.8 9.8 L 2 11.6 H -2 L -2.8 9.8 L -4.8 9.4 L -6.5 10.5 L -8.5 8.5 L -7.4 6.8 L -7.8 4.8 L -9.6 4 V 2 L -7.8 1.2 L -7.4 -0.8 L -8.5 -2.5 L -6.5 -4.5 L -4.8 -3.4 L -2.8 -4.2 Z"
+      fill="#FFFFFF"
+      transform="scale(0.6) translate(0, -3)"
+    />
+    <circle cx="0" cy="-0.2" r="2.4" fill="#8E24AA" />
+  </g>
+
+  <!-- 5. MID-RIGHT: TEAL/CYAN (Stethoscope / Healthcare) -->
+  <g transform="translate(86, 47)">
+    <circle cx="0" cy="0" r="11" fill="#00ACC1" />
+    <path
+      d="M -4.5 -5.5 V -2 C -4.5 1.5 -1.8 4 1 4 C 3.8 4 6 1.8 6 -1 V -5.5"
+      stroke="#FFFFFF"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      fill="none"
+    />
+    <circle cx="-4.5" cy="-5.5" r="1.1" fill="#FFFFFF" />
+    <circle cx="6" cy="-5.5" r="1.1" fill="#FFFFFF" />
+    <!-- Tube & Chestpiece -->
+    <path d="M 0.8 4 V 6 C 0.8 7 2.2 7.5 3.5 6.5 C 4.5 5.5 5.5 5.5 5.5 6.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" fill="none" />
+    <circle cx="5.5" cy="6.5" r="1.6" fill="#FFFFFF" />
+  </g>
+
+  <!-- 6. BOTTOM-LEFT: YELLOW/GOLD (Paintbrush / Creativity) -->
+  <g transform="translate(14, 74.5)">
+    <circle cx="0" cy="0" r="11" fill="#FBC02D" />
+    <!-- Slanted Brush -->
+    <path
+      d="M 5.5 -6 C 5.5 -6 3 -3 -0.5 0.5 C -2.5 2.5 -4.5 4 -6.2 5.5 C -6.8 6 -7 6.8 -5.8 7 C -4.5 7.2 -3.5 6.5 -2 5 C 1 2 4.5 -1.8 6.5 -5 C 7.2 -6.2 6.5 -6.8 5.5 -6 Z"
+      fill="#FFFFFF"
+    />
+  </g>
+
+  <!-- 7. BOTTOM-RIGHT: RED (Construction Helmet / Hard Hat) -->
+  <g transform="translate(86, 74.5)">
+    <circle cx="0" cy="0" r="11" fill="#E53935" />
+    <!-- Hard Hat Dome -->
+    <path
+      d="M -6.5 2.5 C -6.5 -2 -3.5 -5.5 0 -5.5 C 3.5 -5.5 6.5 -2 6.5 2.5 H -6.5 Z"
+      fill="#FFFFFF"
+    />
+    <!-- Center Ridge -->
+    <rect x="-1" y="-5.5" width="2" height="8" rx="0.5" fill="#E53935" />
+    <!-- Helmet Brim Lip -->
+    <rect x="-8" y="2.5" width="16" height="2.2" rx="1.1" fill="#FFFFFF" />
+  </g>
+</svg>

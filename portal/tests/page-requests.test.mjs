@@ -1,0 +1,173 @@
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { pick, loadSite, sleep } from './helpers.mjs';
+
+const user = { id: 'learner1', email: 'learner@example.test', details: { fullName: 'Learner' }, signInMethod: 'email' };
+const session = { user, expiresIn: 3600, expiresAt: Math.floor(Date.now() / 1000) + 3600 };
+async function page(hash, storage = {}) {
+  const requests = [];
+  const s = await loadSite({
+    url: 'https://site.test/#' + hash, storage, api: { url: 'https://api.test', key: 'public' },
+    net: async (url) => {
+      const name = new URL(url).pathname.split('/').pop();
+      requests.push(name);
+      const data = {
+        'courses': { data: [] },
+        user: { ...user, isStaff: hash === 'admin', role: hash === 'admin' ? 'admin' : 'student' },
+        'staff-dashboard': { data: { questions: [], profiles: [], progress: [], staff: [], payments: [], avatar: null } },
+        'learner-dashboard': { data: { profile: { fullName: 'Learner' }, progress: { enrollments: {}, lmsData: {} },
+          student: { details: { code: 'ING-012345', email: user.email } }, payments: [] } },
+        'course-catalog': [], 'login-options': { googleClientId: 'g1' },
+        login: { ...session, user: { ...user, isStaff: hash === 'admin', role: hash === 'admin' ? 'admin' : 'student' } }, 'learner-profiles': { data: hash === 'admin' ? [] : { fullName: 'Learner' } },
+        'learning-progress': { data: hash === 'admin' ? [] : { enrollments: {}, lms: {} } },
+      }[name] || { data: [] };
+      return { ok: true, status: 200, json: async () => data, text: async () => JSON.stringify(data) };
+    },
+  });
+  return { ...s, requests };
+}
+
+test('learner sign-in skips staff, checkout and mentor requests and loads one catalog', async () => {
+  const { w, requests, errors } = await page('learn');
+  assert.deepEqual(requests, []);
+  w.$('le').value = user.email;
+  w.$('lp').value = 'Example1234';
+  w.login();
+  await sleep(250);
+  assert.equal(w.location.hash, '#learn');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(requests.slice().sort(), [
+    'login', 'learner-dashboard', 'course-catalog'
+  ].sort());
+  assert.equal(w.CLOUD.student.code, 'ING-012345');
+  requests.length = 0;
+  w.hShowDoubts();
+  await sleep(30);
+  assert.deepEqual(requests, ['mentor-questions']);
+});
+
+test('staff login opens without learner providers or catalog, closing it loads landing courses', async () => {
+  const { w, requests } = await page('admin');
+  assert.equal(w.$('s5').style.display, 'block');
+  assert.deepEqual(requests, []);
+  w.cl_();
+  await sleep(40);
+  assert.deepEqual(requests, ['course-catalog']);
+});
+
+test('embedded staff sign-in uses the login response without a second role check', async () => {
+  const { w, requests, errors } = await page('admin');
+  w.eval(readFileSync(new URL('../../public/lms/course-cloud.js', import.meta.url), 'utf8'));
+  w.$('adm_e').value = user.email;
+  w.$('adm_p').value = 'Example1234';
+  w.adminAuth();
+  await sleep(250);
+  assert.equal(w.location.hash, '#admin');
+  assert.equal(w.COURSE_CLOUD.state, 'ok');
+  assert.equal(requests.filter((n) => n === 'staff-dashboard').length, 1);
+  assert.deepEqual(requests.filter((n) => ['learner-profiles', 'learning-progress', 'payment-requests', 'mentor-questions', 'staff'].includes(n)), []);
+  assert.equal(requests.filter((n) => ['check-staff-access', 'is_staff', 'user'].includes(n)).length, 0);
+  assert.deepEqual(requests.filter((n) => ['login-accounts', 'hub_accounts', 'courses'].includes(n)), []);
+  requests.length = 0;
+  w.AT = 'husr'; w.adRender(); await sleep(40);
+  w.AT = 'hstu'; w.adRender(); await sleep(40);
+  assert.deepEqual(requests, ['login-accounts']);
+  w.AT = 'hreg'; w.adRender(); await sleep(40);
+  assert.deepEqual(requests, ['login-accounts', 'courses']);
+  assert.deepEqual(errors, []);
+});
+
+test('restored admin verifies its cookie before loading the overview once', async () => {
+  const { w, requests, errors } = await page('admin', {
+    sf_sess: JSON.stringify({ email: user.email, name: 'Admin', role: 'a' }),
+    'ingage-auth': JSON.stringify({ user, expires_at: session.expiresAt }),
+  });
+  assert.ok(!requests.includes('staff-dashboard'));
+  w.eval(readFileSync(new URL('../../public/lms/course-cloud.js', import.meta.url), 'utf8'));
+  await sleep(150);
+  assert.equal(w.COURSE_CLOUD.state, 'ok');
+  assert.deepEqual(requests.filter((n) => ['user', 'staff-dashboard', 'check-staff-access'].includes(n)), ['user', 'staff-dashboard']);
+  assert.deepEqual(errors, []);
+});
+
+test('restored learner loads dashboard data once without signing in again', async () => {
+  const { w, requests } = await page('learn', {
+    sf_sess: JSON.stringify({ email: user.email, name: 'Learner', role: 's' }),
+    'ingage-auth': JSON.stringify({ user, expires_at: session.expiresAt }),
+  });
+  w.renderLearn();
+  await sleep(100);
+  assert.deepEqual(requests.sort(), ['course-catalog', 'learner-dashboard']);
+  assert.equal(w.CLOUD.student.code, 'ING-012345');
+});
+
+test('moving between portal pages does not read the course list again, coming back to the tab does', async () => {
+  const { w, requests } = await page('home');
+  await sleep(60);
+  assert.deepEqual(requests, ['course-catalog']);
+  w.COURSE_SYNC.at -= 61000;
+  for (const hash of ['courses', 'home', 'jobs']) { w.location.hash = hash; await sleep(40); }
+  assert.deepEqual(requests, ['course-catalog']);
+  w.dispatchEvent(new w.Event('focus'));
+  await sleep(40);
+  assert.deepEqual(requests, ['course-catalog', 'course-catalog']);
+});
+
+test('Save profile makes one request and shows the saved details', async () => {
+  const { w, requests, errors } = await page('learn', {
+    sf_sess: JSON.stringify({ email: user.email, name: 'Learner', role: 's' }),
+    'ingage-auth': JSON.stringify({ user, expires_at: session.expiresAt }),
+  });
+  await sleep(100);
+  const calls = [], real = w.fetch;
+  w.fetch = async (u, o = {}) => {
+    if (!String(u).includes('learner-profiles') && !String(u).includes('auth/v1/user')) return real(u, o);
+    const body = JSON.parse(o.body); calls.push([o.method, new URL(u).pathname, body]);
+    const { fullName, phone, college, address, city, state, pinCode } = body;
+    const t = JSON.stringify({ data: { fullName, phone, college, address, city, state, pinCode } });
+    return { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t };
+  };
+  requests.length = 0;
+  w.sdTab('profile'); await sleep(20);
+  w.$('sd_n').value = 'New Name'; w.$('sd_p').value = '9123456780'; w.$('sd_o').value = 'PSG';
+  w.$('sd_a').value = '1 Main Street'; pick(w, 'sd_s', 'Tamil Nadu'); pick(w, 'sd_c', 'Coimbatore'); w.$('sd_z').value = '6410';
+  w.sdSave(); await sleep(40);
+  assert.equal(calls.length, 0, 'a wrong PIN code is not sent');
+  w.$('sd_z').value = '641004';
+  w.sdSave(); await sleep(80);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].slice(0, 2), ['PUT', '/rest/v1/learner-profiles']);
+  const v = calls[0][2];
+  assert.ok(!('action' in v) && !('userId' in v) && !('email' in v), 'only the profile itself');
+  assert.deepEqual([v.address, v.city, v.state, v.pinCode], ['1 Main Street', 'Coimbatore', 'Tamil Nadu', '641004']);
+  // the checkout starts with the saved address
+  const c = w.C.filter((x) => !x.soon && !x.hid)[2], boxes = () => ['rad', 'rs', 'rc', 'rz'].map((k) => w.$(k).value);
+  w.CK = c.i; w.ckPre(); w.ckView(); w.$('ck').classList.add('on');
+  assert.deepEqual(boxes(), ['1 Main Street', 'Tamil Nadu', 'Coimbatore', '641004']);
+  // an address typed at the checkout is kept, a changed profile updates the other boxes
+  w.CKF.rad = 'Office, 2nd floor'; w.$('rad').value = w.CKF.rad;
+  const us = w.ld('sf_users', {}); Object.assign(us[user.email], { addr: '9 New Street', pin: '600002' }); w.sv('sf_users', us);
+  w.ckFill();
+  assert.deepEqual(boxes(), ['Office, 2nd floor', 'Tamil Nadu', 'Coimbatore', '600002']);
+  w.cl_();
+  assert.deepEqual(requests, [], 'nothing else is asked');
+  assert.equal(w.US.name, 'New Name');
+  assert.equal(JSON.parse(w.localStorage.getItem('ingage-auth')).user.user_metadata.full_name, 'New Name');
+  assert.deepEqual(errors, []);
+});
+
+test('public forms skip catalog and learner sync even with a saved session', async () => {
+  const { w, requests } = await page('college-registration', {
+    sf_sess: JSON.stringify({ email: user.email, name: 'Learner', role: 's' }),
+    'ingage-auth': JSON.stringify({ user, expires_at: session.expiresAt }),
+  });
+  assert.equal(w.CLOUD.uid, user.id);
+  for (const hash of ['college-registration', 'career-readiness', 'set-password']) {
+    w.location.hash = hash;
+    await sleep(50);
+    w.courseSyncLoad();
+    // Password setup checks whether an invited student already has a login.
+    assert.deepEqual(requests, hash === 'set-password' ? ['career-records'] : [], hash);
+  }
+});

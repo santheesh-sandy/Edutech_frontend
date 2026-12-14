@@ -1,0 +1,83 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Internship Logo">
+  <!-- Tassel Cord & Pom-pom (Behind/Under Cap) -->
+  <path
+    d="M53 20.5C64 19 78 23 85 27C87 28 88.5 29.5 88.5 32V38"
+    stroke="#1877F2"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+  <circle cx="88.5" cy="42" r="4.8" fill="#1877F2" />
+
+  <!-- Graduation Cap Top Diamond Plane -->
+  <path
+    d="M52 12.5L94 27.5L49 45.5L8.5 28.5L52 12.5Z"
+    fill="#1877F2"
+  />
+  
+  <!-- Graduation Cap Top Bevel/Highlight Inner Line -->
+  <path
+    d="M52 16L87 27.5L49 42L15 28.5L52 16Z"
+    fill="#1E88E5"
+    opacity="0.2"
+  />
+
+  <!-- Cap Button / Stud -->
+  <circle cx="53" cy="20.5" r="4.2" fill="#1877F2" stroke="#FFFFFF" stroke-width="1.8" />
+
+  <!-- Cap Skull Base / Lower Band -->
+  <path
+    d="M30 40C30 40 37 47 50 47C63 47 75 40 75 40V46C75 48.5 64 51 50 51C36 51 30 48.5 30 46V40Z"
+    fill="#1877F2"
+  />
+
+  <!-- 3 Accent Slits on Cap Base (Right Side) -->
+  <line x1="64" y1="41" x2="72" y2="39.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+  <line x1="64" y1="43.8" x2="70" y2="42.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+  <line x1="66" y1="46.5" x2="71" y2="45.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+
+  <!-- Outer Orbit / Swoop Ring (Left to Bottom) -->
+  <path
+    d="M26.5 39C21 44 15.5 53.5 15.5 65C15.5 80.5 28 93 47 94C58 94.5 68 91.5 73.5 87.5L71 85C66 88.5 57 90.8 47 90.5C30.5 89.8 19.5 78.5 19.5 65C19.5 55 24 46.5 29 42.5L26.5 39Z"
+    fill="#1877F2"
+  />
+
+  <!-- Inner Globe Rim / Left Crescent Echo -->
+  <path
+    d="M24 49C21.5 53.5 20 59 20 65C20 78 28.5 88 41 89.8C30.5 87.5 23.5 77.5 23.5 65C23.5 59 25 53.5 27.5 48.5L24 49Z"
+    fill="#1877F2"
+  />
+
+  <!-- Globe Structure Group -->
+  <g transform="translate(50, 67)">
+    <!-- Globe Circular Base Fill -->
+    <circle cx="0" cy="0" r="24.5" fill="#1877F2" />
+
+    <!-- Latitudinal Gaps (White Cutout Lines) -->
+    <!-- Equator -->
+    <rect x="-24.5" y="-1.8" width="49" height="3.6" fill="#FFFFFF" />
+    <!-- Upper Latitude -->
+    <path
+      d="M -21 -10 C -12 -5 12 -5 21 -10 L 22.5 -7 C 13 -2 -13 -2 -22.5 -7 Z"
+      fill="#FFFFFF"
+    />
+    <!-- Lower Latitude -->
+    <path
+      d="M -21 10 C -12 5 12 5 21 10 L 22.5 7 C 13 2 -13 2 -22.5 7 Z"
+      fill="#FFFFFF"
+    />
+
+    <!-- Longitudinal Meridians (White Grid Openings) -->
+    <!-- Center Vertical Meridian -->
+    <rect x="-1.8" y="-24.5" width="3.6" height="49" fill="#FFFFFF" />
+    <!-- Left Meridian Arc -->
+    <path
+      d="M -1 -24 C -12 -14 -12 14 -1 24 C -15 14 -15 -14 -1 -24"
+      fill="#FFFFFF"
+    />
+    <!-- Right Meridian Arc -->
+    <path
+      d="M 1 -24 C 12 -14 12 14 1 24 C 15 14 15 -14 1 -24"
+      fill="#FFFFFF"
+    />
+  </g>
+</svg>

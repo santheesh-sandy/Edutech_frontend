@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" width="100%" height="100%">
+  <defs>
+    <linearGradient id="indRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#d97706" />
+      <stop offset="100%" stopColor="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="52" stroke="url(#indRingGrad)" stroke-width="6" stroke-linecap="round" fill="#ffffff" />
+  <!-- Smoke -->
+  <path d="M48 24 Q56 16 64 21 Q70 20 74 24 Q68 28 58 27 Q52 28 48 24 Z" fill="#f59e0b" opacity="0.9" />
+  <!-- Factory -->
+  <path d="M26 84 L26 42 L42 42 L42 56 L58 42 L58 56 L74 42 L74 65 L70 65 C68 60 64 57 60 57 L26 84 Z" fill="#0f375a" />
+  <rect x="26" y="58" width="46" height="26" fill="#13436d" />
+  <g fill="#ffffff" opacity="0.95">
+    <rect x="32" y="66" width="5" height="7" rx="1" />
+    <rect x="42" y="66" width="5" height="7" rx="1" />
+    <rect x="52" y="66" width="5" height="7" rx="1" />
+  </g>
+  <!-- Gear -->
+  <g transform="translate(80, 72)">
+    <circle cx="0" cy="0" r="18" fill="#f59e0b" />
+    <rect x="-3.5" y="-22" width="7" height="44" rx="2" fill="#f59e0b" />
+    <rect x="-22" y="-3.5" width="44" height="7" rx="2" fill="#f59e0b" />
+    <rect x="-3.5" y="-22" width="7" height="44" rx="2" transform="rotate(45)" fill="#f59e0b" />
+    <rect x="-3.5" y="-22" width="7" height="44" rx="2" transform="rotate(-45)" fill="#f59e0b" />
+    <circle cx="0" cy="0" r="7.5" fill="#ffffff" />
+  </g>
+</svg>

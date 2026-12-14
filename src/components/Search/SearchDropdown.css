@@ -1,0 +1,416 @@
+/* ==========================================================================
+   InGage EduTech - Unified Search Dropdown Styles
+   High Z-Index, Categorized Stacking, Hover Transitions, & Responsive Layout
+   ========================================================================== */
+
+.search-dropdown-container {
+  position: absolute;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(21, 66, 143, 0.14);
+  box-shadow: 0 20px 48px -8px rgba(15, 23, 42, 0.28),
+              0 6px 16px -2px rgba(0, 0, 0, 0.08),
+              0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  z-index: 99999;
+  text-align: left;
+  overflow: hidden;
+  animation: searchDropdownFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+@keyframes searchDropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Variant 1: Main Hero Search Dropdown */
+.search-dropdown-hero {
+  top: calc(100% + 12px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Variant 2: Navbar Search Dropdown */
+.search-dropdown-navbar {
+  top: calc(100% + 12px);
+  right: 0;
+  width: 480px;
+  max-width: min(480px, calc(100vw - 32px));
+}
+
+.search-dropdown-scrollable {
+  max-height: 440px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+.search-dropdown-scrollable::-webkit-scrollbar {
+  width: 6px;
+}
+
+.search-dropdown-scrollable::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+.search-dropdown-scrollable::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+/* Top bar */
+.search-dropdown-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  background: #f8fafc;
+  border-bottom: 1px solid #edf2f7;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.search-results-count strong {
+  color: #15428f;
+  font-weight: 700;
+}
+
+.search-keyboard-hint {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* Grouped Category Sections */
+.search-grouped-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-category-section {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.search-category-section:last-child {
+  border-bottom: none;
+}
+
+.search-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px 4px 18px;
+  background: #fafcff;
+}
+
+.search-category-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1e4f9a;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.search-category-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.search-category-items {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Individual Search Result Item */
+.search-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 18px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-result-item:hover,
+.search-result-item.result-item-selected {
+  background: #f0f7ff;
+}
+
+.result-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.result-item-topline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.result-cat-icon {
+  flex-shrink: 0;
+}
+
+.result-cat-icon.icon-course {
+  color: #1e4f9a;
+}
+.result-cat-icon.icon-career {
+  color: #059669;
+}
+.result-cat-icon.icon-project {
+  color: #d97706;
+}
+.result-cat-icon.icon-internship {
+  color: #2563eb;
+}
+.result-cat-icon.icon-hackathon {
+  color: #dc2626;
+}
+.result-cat-icon.icon-webinar {
+  color: #7c3aed;
+}
+.result-cat-icon.icon-coe {
+  color: #0891b2;
+}
+
+.result-item-title {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #10182b;
+  line-height: 1.3;
+  transition: color 0.15s ease;
+}
+
+.search-result-item:hover .result-item-title,
+.search-result-item.result-item-selected .result-item-title {
+  color: #1e4f9a;
+}
+
+.result-item-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 1.5px 7px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #dbeafe;
+}
+
+.result-item-desc {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.35;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 22px;
+}
+
+.result-item-arrow-wrap {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  flex-shrink: 0;
+  margin-left: 10px;
+  transition: all 0.18s ease;
+}
+
+.result-item-arrow {
+  color: #94a3b8;
+  opacity: 0.4;
+  transform: translateX(-3px);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.search-result-item:hover .result-item-arrow-wrap,
+.search-result-item.result-item-selected .result-item-arrow-wrap {
+  background: #e0edff;
+}
+
+.search-result-item:hover .result-item-arrow,
+.search-result-item.result-item-selected .result-item-arrow {
+  color: #1e4f9a;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Empty / No Results State */
+.search-no-results-box {
+  padding: 28px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.no-results-icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.no-results-title {
+  font-family: var(--font-heading, "Outfit", sans-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 6px 0;
+}
+
+.no-results-desc {
+  font-size: 12.5px;
+  color: #64748b;
+  margin: 0 0 18px 0;
+  max-width: 320px;
+  line-height: 1.45;
+}
+
+.no-results-suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.suggestions-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.suggestions-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.suggestion-chip-btn {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1e4f9a;
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 9999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.suggestion-chip-btn:hover {
+  background: #1e4f9a;
+  color: #ffffff;
+  border-color: #1e4f9a;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   - 768–991px : Tablet
+   - 576–767px : Large Mobile
+   - 375–575px : Mobile
+   - 320–374px : Small Mobile
+   ========================================================================== */
+
+@media (max-width: 991px) {
+  .search-dropdown-navbar {
+    width: 380px;
+    max-width: calc(100vw - 28px);
+  }
+}
+
+@media (max-width: 575px) {
+  .search-dropdown-container {
+    border-radius: 14px;
+  }
+  .search-dropdown-navbar {
+    position: fixed;
+    top: 74px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+  .search-dropdown-scrollable {
+    max-height: 340px;
+  }
+  .search-dropdown-topbar {
+    padding: 8px 14px;
+    font-size: 10.5px;
+  }
+  .search-keyboard-hint {
+    display: none;
+  }
+  .search-category-header {
+    padding: 6px 14px 2px 14px;
+  }
+  .search-result-item {
+    padding: 10px 14px;
+  }
+  .result-item-title {
+    font-size: 12.5px;
+  }
+  .result-item-desc {
+    display: none; /* Keep clean on small mobile */
+  }
+  .search-no-results-box {
+    padding: 20px 14px;
+  }
+}
+
+@media (max-width: 374px) {
+  .search-dropdown-navbar {
+    top: 68px;
+    left: 8px;
+    right: 8px;
+  }
+  .search-result-item {
+    padding: 8px 10px;
+  }
+  .result-item-badge {
+    display: none;
+  }
+}

@@ -1,0 +1,39 @@
+/* ==========================================================================
+   InGage EduTech brand logo (image)
+   ========================================================================== */
+
+.ingage-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.brand-logo-img {
+  display: block;
+  width: auto;
+  height: 48px;
+  max-width: none;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.ingage-brand-logo:hover .brand-logo-img {
+  transform: scale(1.02);
+}
+
+.ingage-brand-logo.logo-small .brand-logo-img {
+  height: 34px;
+}
+
+.ingage-brand-logo.logo-large .brand-logo-img {
+  height: 60px;
+}
+
+@media (max-width: 480px) {
+  .ingage-brand-logo.logo-large .brand-logo-img {
+    height: 52px;
+  }
+}

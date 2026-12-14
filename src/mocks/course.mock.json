@@ -1,0 +1,78 @@
+{
+  "hiringCompanies": {
+    "companies": [
+      {
+        "name": "Siemens",
+        "industry": "Industrial Automation & Engineering"
+      },
+      {
+        "name": "Bosch",
+        "industry": "Mobility & Embedded Solutions"
+      },
+      {
+        "name": "Google Cloud Ecosystem",
+        "industry": "Cloud & Smart IoT Infrastructure"
+      },
+      {
+        "name": "Tata Elxsi",
+        "industry": "Engineering R&D & Product Design"
+      },
+      {
+        "name": "L&T Technology Services",
+        "industry": "Enterprise Smart Manufacturing"
+      },
+      {
+        "name": "Schneider Electric",
+        "industry": "Industrial Automation & Power"
+      },
+      {
+        "name": "Qualcomm",
+        "industry": "Connected Hardware & Silicon"
+      },
+      {
+        "name": "Intel",
+        "industry": "Microarchitecture & Systems"
+      },
+      {
+        "name": "Texas Instruments",
+        "industry": "Analog & Embedded Processing"
+      },
+      {
+        "name": "ABB",
+        "industry": "Robotics & Motion Controls"
+      },
+      {
+        "name": "Cognizant",
+        "industry": "Digital Transformation & Systems"
+      },
+      {
+        "name": "Infosys",
+        "industry": "Next-Gen Engineering Services"
+      }
+    ]
+  },
+  "programBenefits": [
+    {
+      "icon": "ShieldCheck",
+      "theme": "green",
+      "title": "Full access to program content",
+      "desc": "All practical course modules, labs & exercises"
+    },
+    {
+      "icon": "Award",
+      "theme": "purple",
+      "title": "Certificate of completion",
+      "desc": "Verifiable InGage digital credential"
+    },
+    {
+      "icon": "Cloud",
+      "theme": "blue",
+      "title": "Secure checkout",
+      "desc": "Instant access via UPI, Cards, NetBanking"
+    }
+  ],
+  "projectBased": {
+    "category": "PROJECT-BASED LEARNING",
+    "certificateType": "InGage Project Credential"
+  }
+}

@@ -1,0 +1,500 @@
+/* ==========================================================================
+   COURSE HERO / LANDING SECTION COMPONENT STYLES
+   Two-column professional education platform landing hero layout
+   Left: Course Info, Badges, Heading, Info Row & CTAs
+   Right: 510px Image Frame + Dark Stats Overlay (Rating, Students, Placement)
+   ========================================================================== */
+
+.course-hero-landing-section {
+  width: 100%;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  position: relative;
+  overflow: hidden;
+  padding: 12px 0 24px 0;
+  box-sizing: border-box;
+}
+
+.course-hero-landing-container {
+  max-width: 1879px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 36px;
+  box-sizing: border-box;
+}
+
+.course-hero-two-col-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  width: 100%;
+}
+
+@media (min-width: 1400px) {
+  .course-hero-landing-container {
+    padding: 0 48px;
+  }
+
+  .course-hero-two-col-grid {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    gap: 56px;
+  }
+}
+
+@media (min-width: 1700px) {
+  .course-hero-landing-container {
+    padding: 0 64px;
+  }
+
+  .course-hero-two-col-grid {
+    grid-template-columns: minmax(0, 1.20fr) minmax(0, 1fr);
+    gap: 64px;
+  }
+}
+
+/* ==========================================================================
+   LEFT COLUMN: CONTENT & ACTION BUTTONS
+   ========================================================================== */
+.course-hero-left-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding-top: 4px;
+  animation: heroLeftSlideIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroLeftSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Top Badges Row */
+.hero-badge-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.hero-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  line-height: 1;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-badge-pill.badge-level {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+
+.hero-badge-pill.badge-category {
+  background: #e8eef8;
+  color: #15428f;
+  border: 1px solid #c7d8f2;
+}
+
+.hero-badge-pill.badge-featured {
+  background: #f2f9e6;
+  color: #5e9620;
+  border: 1px solid #b7e384;
+}
+
+/* Prominent Bold Heading */
+.hero-landing-course-title {
+  font-size: clamp(2.35rem, 3.8vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  margin: 0 0 12px 0;
+}
+
+.hero-landing-course-title .title-lead {
+  color: #0f172a;
+}
+
+.hero-landing-course-title .title-accent {
+  color: #15428f;
+}
+
+/* Course Description */
+.hero-landing-course-desc {
+  font-size: 1.05rem;
+  line-height: 1.58;
+  color: #475569;
+  margin: 0 0 18px 0;
+  max-width: 620px;
+}
+
+/* Horizontal Info Pills Row */
+.hero-info-pills-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 2px 0;
+}
+
+.hero-info-pill-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-info-pill-item:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+}
+
+.hero-info-pill-icon {
+  color: #76b82a;
+  flex-shrink: 0;
+}
+
+/* Primary & Secondary Action Buttons Group */
+.hero-action-buttons-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Primary Sign Up Button (InGage Brand Green #76b82a) */
+.btn-hero-primary-signup {
+  height: 58px;
+  padding: 0 28px;
+  background: #76b82a;
+  background: linear-gradient(135deg, #76b82a 0%, #5e9620 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px -4px rgba(118, 184, 42, 0.42), 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.btn-hero-primary-signup:hover {
+  background: linear-gradient(135deg, #88d433 0%, #76b82a 55%, #52841b 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -4px rgba(118, 184, 42, 0.52), 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.btn-hero-primary-signup:active {
+  transform: translateY(0);
+}
+
+/* Secondary Preview Curriculum Button */
+.btn-hero-secondary-preview {
+  height: 58px;
+  padding: 0 24px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  color: #0f172a;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-hero-secondary-preview:hover {
+  background: #f8fafc;
+  border-color: #c7d8f2;
+  color: #15428f;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px -3px rgba(21, 66, 143, 0.08);
+}
+
+.btn-hero-secondary-preview:hover .play-icon-fill {
+  color: #15428f;
+  fill: #15428f;
+}
+
+.play-icon-fill {
+  color: #475569;
+  fill: #475569;
+  transition: all 0.2s ease;
+}
+
+/* Share Action Button */
+.btn-hero-share-action {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-hero-share-action:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px -3px rgba(15, 23, 42, 0.08);
+}
+
+.btn-hero-share-action.copied {
+  background: #f2f9e6;
+  border-color: #b7e384;
+  color: #5e9620;
+}
+
+.share-tooltip {
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: fadeInTooltip 0.2s ease forwards;
+}
+
+@keyframes fadeInTooltip {
+  from { opacity: 0; transform: translate(-50%, 4px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ==========================================================================
+   RIGHT COLUMN: COURSE IMAGE & DARK STATS OVERLAY
+   ========================================================================== */
+.course-hero-right-media {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  animation: heroRightScaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroRightScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hero-image-display-frame {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #0a192f;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 
+    0 24px 60px -12px rgba(10, 25, 47, 0.14),
+    0 8px 24px -4px rgba(21, 66, 143, 0.08);
+}
+
+@media (min-width: 1400px) {
+  .hero-image-display-frame {
+    height: 400px;
+  }
+}
+
+.hero-display-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 500ms ease;
+}
+
+.hero-image-display-frame:hover .hero-display-img {
+  transform: scale(1.02);
+}
+
+/* Bottom Dark Gradient Statistics Overlay */
+.hero-image-stats-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(
+    to top,
+    rgba(10, 25, 47, 0.94) 0%,
+    rgba(10, 25, 47, 0.80) 60%,
+    rgba(10, 25, 47, 0.40) 85%,
+    transparent 100%
+  );
+  padding: 40px 24px 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 5;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.hero-stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #ffffff;
+}
+
+.hero-stat-top-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hero-stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.hero-star-icon {
+  color: #facc15;
+  fill: #facc15;
+}
+
+.hero-stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.hero-stat-divider {
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Tablet & Mobile Breakpoints)
+   ========================================================================== */
+@media (max-width: 991px) {
+  .course-hero-landing-section {
+    padding: 24px 0 36px 0;
+  }
+
+  .course-hero-two-col-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .hero-image-display-frame {
+    height: 400px;
+    border-radius: 22px;
+  }
+
+  .hero-landing-course-title {
+    font-size: 2.3rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .course-hero-landing-section {
+    padding: 20px 0 28px 0;
+  }
+
+  .hero-landing-course-title {
+    font-size: 1.95rem;
+    line-height: 1.12;
+  }
+
+  .hero-landing-course-desc {
+    font-size: 0.95rem;
+  }
+
+  .hero-action-buttons-group {
+    flex-direction: column;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .btn-hero-primary-signup,
+  .btn-hero-secondary-preview {
+    width: 100%;
+    height: 52px;
+  }
+
+  .btn-hero-share-action {
+    width: 100%;
+    height: 46px;
+  }
+
+  .hero-image-display-frame {
+    height: 300px;
+    border-radius: 18px;
+  }
+
+  .hero-image-stats-overlay {
+    padding: 28px 14px 16px 14px;
+  }
+
+  .hero-stat-value {
+    font-size: 1.2rem;
+  }
+
+  .hero-stat-label {
+    font-size: 0.65rem;
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "title": "Shipping & Delivery Policy",
+  "subtitle": "Our programs are educational services delivered online or in person. Here is how and when you receive access after payment.",
+  "lastUpdated": "25 September 2026",
+  "entity": "Ingage Technologies Private Limited (InGage EduTech)",
+  "sections": [
+    {
+      "id": "nature-of-services",
+      "navLabel": "Nature of Services",
+      "title": "Nature of Our Services",
+      "lead": "We provide educational and training services. No physical products are shipped.",
+      "paragraphs": [
+        "Ingage Technologies Private Limited (InGage EduTech) offers training programs, courses, workshops, and certification preparation. These are delivered as live online sessions, self-paced online content and labs, or in-person sessions at partner colleges where stated in the program details.",
+        "Because we do not sell physical goods, there is no physical shipping and no shipping charge."
+      ],
+      "number": "01"
+    },
+    {
+      "id": "delivery-timeline",
+      "navLabel": "Delivery Timeline",
+      "title": "When You Receive Access",
+      "lead": "Access details are sent to you electronically after your payment is confirmed.",
+      "items": [
+        "Payment confirmation: sent to your registered email address or phone number (SMS/WhatsApp) immediately, and in any case within 24 hours of successful payment.",
+        "Program access: login details for the learning platform, the class schedule, session links, and the student community group are shared within 48 hours of payment confirmation, and at least 24 hours before your batch starts.",
+        "Registrations made less than 48 hours before a batch starts receive access before the first session, or are moved to the next batch with your consent."
+      ],
+      "number": "02"
+    },
+    {
+      "id": "mode-of-delivery",
+      "navLabel": "Mode of Delivery",
+      "title": "Mode of Delivery",
+      "lead": "All access details and materials are delivered digitally.",
+      "items": [
+        "Live sessions are conducted online (via a video-conferencing platform) or in person, as stated in the program details.",
+        "Hands-on labs and skill badges are accessed through partner learning platforms such as Google Cloud Skills Boost.",
+        "Course materials, recordings (where offered), and announcements are shared through our learning platform, email, or the official student community group."
+      ],
+      "number": "03"
+    },
+    {
+      "id": "certificates",
+      "navLabel": "Certificates",
+      "title": "Certificates & Credentials",
+      "lead": "Certificates and badges are issued digitally.",
+      "paragraphs": [
+        "Course completion certificates and digital skill badges are issued electronically within 15 working days of your meeting the completion criteria. Certificates for third-party certification exams are issued by the respective certification body according to its own timelines."
+      ],
+      "number": "04"
+    },
+    {
+      "id": "service-area",
+      "navLabel": "Service Area",
+      "title": "Service Area",
+      "lead": "Our online programs are available to students across India.",
+      "paragraphs": [
+        "Online programs can be attended from anywhere with a stable internet connection. In-person sessions take place at the venue stated in the program details."
+      ],
+      "number": "05"
+    },
+    {
+      "id": "non-receipt",
+      "navLabel": "Not Received Access?",
+      "title": "If You Have Not Received Access",
+      "lead": "Contact us and we will fix it within 2 working days.",
+      "paragraphs": [
+        "If you have not received your confirmation or access details within 48 hours of payment, please check your spam folder and then email info@ingageedutech.com or call +91 99416 56492 with your transaction ID. We will resolve delivery issues within 2 working days. If we are unable to deliver the program you paid for, you will receive a full refund under our Cancellation & Refund Policy."
+      ],
+      "links": [
+        {
+          "label": "Cancellation & Refund Policy",
+          "path": "/cancellation-and-refund-policy"
+        }
+      ],
+      "number": "06"
+    },
+    {
+      "id": "contact-us",
+      "navLabel": "Contact Us",
+      "title": "Contact Us",
+      "lead": "Reach our support team for any delivery-related question.",
+      "paragraphs": [
+        "Our team is available Monday – Saturday, 9:00 AM – 6:30 PM IST:"
+      ],
+      "isContactSection": true,
+      "number": "07"
+    }
+  ],
+  "contact": {
+    "name": "InGage EduTech",
+    "legalName": "Ingage Technologies Private Limited",
+    "email": "info@ingageedutech.com",
+    "phone": "+919941656492",
+    "phoneDisplay": "+91 99416 56492",
+    "address": "KG360 Degree, 7th Floor, A-1 Block, Plot No. 231/1, MGR Salai, Perungudi, Chennai, Tamil Nadu 600096, India",
+    "supportHours": "Monday – Saturday, 9:00 AM – 6:30 PM IST",
+    "location": "Chennai, India"
+  }
+}

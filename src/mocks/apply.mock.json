@@ -1,0 +1,82 @@
+{
+  "hero": {
+    "badge": "CAREER OPPORTUNITIES",
+    "headline": "TAKE THE NEXT STEP WITH INGAGE.",
+    "supportingText": "Whether you're starting your career, looking for practical experience, or bringing years of expertise, discover opportunities that match your journey.",
+    "image": "/assets/careers/careers-hero-video-poster.jpg",
+    "ctaText": "EXPLORE OPPORTUNITIES"
+  },
+  "journeys": [
+    {
+      "id": "students",
+      "journeyType": "STUDENT",
+      "title": "STUDENTS",
+      "tagline": "Start building practical skills and experience.",
+      "description": "Join academic internships, gain access to physical CoE hardware benches, and build verifiable capstone projects.",
+      "badge": "INTERNSHIPS & LABS",
+      "accentColor": "blue"
+    },
+    {
+      "id": "freshers",
+      "journeyType": "FRESHER",
+      "title": "FRESHERS",
+      "tagline": "Turn your skills into your first career opportunity.",
+      "description": "Fast-track your graduate transition with structured mentorship, production-level codebases, and accelerated engineering tracks.",
+      "badge": "EARLY CAREER",
+      "accentColor": "green"
+    },
+    {
+      "id": "experienced",
+      "journeyType": "EXPERIENCED PROFESSIONAL",
+      "title": "EXPERIENCED PROFESSIONALS",
+      "tagline": "Bring your expertise to meaningful technology opportunities.",
+      "description": "Architect mission-critical platforms across spatial computing, applied artificial intelligence, and industrial IoT ecosystems.",
+      "badge": "SENIOR & LEADERSHIP",
+      "accentColor": "navy"
+    }
+  ],
+  "opportunityCategories": [
+    {
+      "key": "ALL",
+      "label": "ALL OPPORTUNITIES"
+    },
+    {
+      "key": "JOBS",
+      "label": "JOBS"
+    },
+    {
+      "key": "INTERNSHIPS",
+      "label": "INTERNSHIPS"
+    },
+    {
+      "key": "COURSES",
+      "label": "COURSES"
+    },
+    {
+      "key": "PROJECTS",
+      "label": "PROJECTS"
+    },
+    {
+      "key": "TRAINING",
+      "label": "TRAINING"
+    }
+  ],
+  "locations": [
+    "All Locations",
+    "Chennai, India",
+    "Remote / Hybrid",
+    "Online / Hybrid CoE",
+    "Chennai Innovation Hub"
+  ],
+  "departments": [
+    "All Departments",
+    "Technology",
+    "Immersive Tech",
+    "Hardware & Systems",
+    "R&D Labs",
+    "Certified Pathways",
+    "Cloud & DevOps",
+    "Quality Engineering",
+    "Data & AI"
+  ]
+}

@@ -1,0 +1,1229 @@
+/* ==========================================================================
+   InGage EduTech - Floating Capsule Pill Navbar Styles
+   ========================================================================== */
+
+.navbar-floating-wrapper {
+  position: fixed;
+  top: 18px;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 0 20px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.navbar-floating-wrapper.scrolled {
+  top: 10px;
+}
+
+/* Floating Capsule Pill Container */
+.navbar-pill-container {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 1420px;
+  height: 58px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 22px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.navbar-floating-wrapper.scrolled .navbar-pill-container {
+  height: 54px;
+  box-shadow: 0 8px 30px -4px rgba(15, 23, 42, 0.12);
+  border-color: #cbd5e1;
+}
+
+/* 1. Left Brand Logo */
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+  padding: 0;
+  margin-right: 12px;
+  line-height: 1;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.navbar-brand .brand-logo-img {
+  height: 48px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+}
+
+.navbar-brand:hover {
+  transform: scale(1.02);
+  opacity: 0.95;
+}
+
+/* 2. Center Navigation Links */
+.navbar-nav-center {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.1vw, 18px);
+  flex-shrink: 1;
+}
+
+.nav-pill-link {
+  position: relative;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #4b5563;
+  padding: 6px 8px;
+  border-radius: 9999px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-pill-link:hover {
+  color: #111827;
+}
+
+/* Active State: Clean text color with bottom underline indicator bar ONLY (no capsule background) */
+.nav-pill-link.nav-pill-active {
+  background-color: transparent;
+  color: #0b3272;
+  padding: 6px 8px;
+}
+
+.nav-active-bar {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 2.5px;
+  background-color: #0b3272;
+  border-radius: 9999px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 2.1 Careers Dropdown Menu */
+.nav-dropdown-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-dropdown-trigger {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.nav-link-dropdown-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-dropdown-chevron {
+  color: #6b7280;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.nav-dropdown-trigger:hover .nav-dropdown-chevron,
+.nav-dropdown-trigger.dropdown-open .nav-dropdown-chevron {
+  color: #15428f;
+}
+
+.nav-dropdown-chevron.chevron-rotated {
+  transform: rotate(180deg);
+  color: #15428f;
+}
+
+/* Floating Mega Dropdown Menu Card (Compact & Refined) */
+.nav-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px) scale(0.97);
+  width: max-content;
+  min-width: 220px;
+  max-width: min(340px, calc(100vw - 24px));
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 12px;
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.12), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+  padding: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1050;
+}
+
+.nav-dropdown-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.nav-dropdown-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.nav-dropdown-menu::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+/* Invisible bridge so mouse hover doesn't flicker when crossing the gap */
+.nav-dropdown-menu::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: transparent;
+}
+
+.nav-dropdown-menu.dropdown-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.nav-dropdown-items-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  color: #1e293b;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  background-color: transparent;
+}
+
+.nav-dropdown-item:hover {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  transform: translateY(-1px);
+}
+
+.nav-dropdown-item.item-active {
+  background-color: #f0f6ff;
+  border-color: #bfdbfe;
+}
+
+/* Icon Containers with domain-tailored color accents */
+.nav-dropdown-icon-box {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #1e293b;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.courses-dropdown-menu {
+  width: max-content;
+  max-width: max-content;
+}
+
+.icon-box-google {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.icon-box-ingage {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  padding: 3px;
+}
+
+.icon-box-careers,
+.icon-box-career,
+.icon-box-internships,
+.icon-box-internship,
+.icon-box-hackathons,
+.icon-box-hackathon,
+.icon-box-webinar {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.nav-dropdown-item:hover .icon-box-google {
+  background: #ffffff;
+  border-color: #93c5fd;
+  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.22);
+  transform: scale(1.08);
+}
+
+.nav-dropdown-item:hover .icon-box-ingage {
+  background: #ffffff;
+  border-color: #86efac;
+  box-shadow: 0 4px 12px rgba(118, 184, 42, 0.22);
+  transform: scale(1.08);
+}
+
+.nav-dropdown-item:hover .icon-box-careers,
+.nav-dropdown-item:hover .icon-box-career,
+.nav-dropdown-item:hover .icon-box-internships,
+.nav-dropdown-item:hover .icon-box-internship,
+.nav-dropdown-item:hover .icon-box-hackathons,
+.nav-dropdown-item:hover .icon-box-hackathon,
+.nav-dropdown-item:hover .icon-box-webinar {
+  transform: scale(1.08);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+}
+
+.nav-dropdown-content {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.nav-dropdown-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.nav-dropdown-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  flex-grow: 1;
+  white-space: nowrap;
+}
+
+.nav-dropdown-badge {
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border-radius: 9999px;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge-live-emerald,
+.badge-careers,
+.badge-career {
+  background-color: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.badge-subtle-blue,
+.badge-internships,
+.badge-internship {
+  background-color: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.badge-subtle-amber,
+.badge-hackathons,
+.badge-hackathon {
+  background-color: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.badge-subtle-purple,
+.badge-webinar {
+  background-color: #faf5ff;
+  color: #6d28d9;
+  border: 1px solid #e9d5ff;
+}
+
+/* Pulsing Status Dots */
+.pulse-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.pulse-dot.green {
+  background-color: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulseGreen 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+.pulse-dot.purple {
+  background-color: #8b5cf6;
+  box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7);
+  animation: pulsePurple 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+@keyframes pulseGreen {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes pulsePurple {
+  0% {
+    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 5px rgba(139, 92, 246, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0);
+  }
+}
+
+.nav-dropdown-item-desc {
+  font-size: 10.5px;
+  color: #64748b;
+  line-height: 1.35;
+  margin-top: 1.5px;
+  word-break: break-word;
+}
+
+.nav-dropdown-arrow-wrap {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.nav-dropdown-arrow {
+  color: #94a3b8;
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-dropdown-item:hover .nav-dropdown-arrow {
+  opacity: 1;
+  transform: translateX(0);
+  color: #0b3272;
+}
+
+.nav-dropdown-item:hover .nav-dropdown-arrow-wrap {
+  background-color: #eff6ff;
+}
+
+/* Dropdown Interactive Placement Footer */
+.nav-dropdown-footer-interactive {
+  margin-top: 3px;
+  padding: 7px 9px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+
+.nav-dropdown-footer-interactive:hover {
+  background: linear-gradient(135deg, #f0f6ff 0%, #e0edff 100%);
+  border-color: #bfdbfe;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(11, 50, 114, 0.08);
+}
+
+.nav-dropdown-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.nav-dropdown-footer-icon-pill {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #0b3272;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(11, 50, 114, 0.18);
+}
+
+.nav-dropdown-footer-texts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nav-dropdown-footer-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.nav-dropdown-footer-sub {
+  font-size: 9.5px;
+  color: #64748b;
+  line-height: 1.25;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-dropdown-footer-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #0b3272;
+  background: #ffffff;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.nav-dropdown-footer-interactive:hover .nav-dropdown-footer-cta {
+  background: #0b3272;
+  color: #ffffff;
+  border-color: #0b3272;
+  box-shadow: 0 2px 6px rgba(11, 50, 114, 0.22);
+}
+
+/* 3. Right Actions: Language Selector + Search + Apply Now */
+.navbar-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-search-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  color: #4b5563;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.nav-search-icon-btn:hover {
+  color: #15428f;
+  background-color: #f1f5f9;
+  transform: scale(1.05);
+}
+
+.nav-login-btn,
+.nav-apply-now-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: #0b3272;
+  color: #ffffff;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 22px;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(11, 50, 114, 0.22);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-login-btn:hover,
+.nav-apply-now-btn:hover {
+  background-color: #082657;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(11, 50, 114, 0.35);
+}
+
+.apply-arrow {
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.nav-apply-now-btn:hover .apply-arrow {
+  transform: translateX(3px);
+}
+
+/* 5. Mobile Hamburger Button */
+.hamburger-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: content-box;
+  width: 22px;
+  height: 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  /* 44px touch target around the 22x16 icon */
+  padding: 14px 11px;
+  margin: -14px -11px -14px -9px;
+}
+
+.hamburger-line {
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-primary, #0f172a);
+  border-radius: 2px;
+  transition: all 0.25s ease;
+}
+
+.hamburger-btn.open .hamburger-line:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.hamburger-btn.open .hamburger-line:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-btn.open .hamburger-line:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* 6. Mobile Navigation Drawer (Corporate & Clean EdTech Style) */
+.mobile-nav-drawer {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 12px;
+  right: 12px;
+  background-color: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: max-height 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.18s ease,
+              visibility 0.18s ease;
+  z-index: 1060;
+  box-sizing: border-box;
+}
+
+.mobile-nav-drawer::-webkit-scrollbar {
+  width: 4px;
+}
+
+.mobile-nav-drawer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mobile-nav-drawer::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.mobile-nav-drawer::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.mobile-nav-drawer.drawer-open {
+  pointer-events: auto;
+  max-height: calc(100dvh - 80px);
+  max-height: min(85vh, calc(100vh - 80px));
+  opacity: 1;
+  visibility: visible;
+}
+
+.mobile-nav-inner {
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Individual Mobile Nav Item Link / Button */
+.mobile-nav-link {
+  font-family: var(--font-sans, "Inter", sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #1e293b;
+  padding: 9px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.18s ease;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.mobile-nav-btn-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mobile-nav-label-text {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.mobile-nav-prefix-icon {
+  color: #15428f;
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.mobile-nav-link:hover {
+  color: #15428f;
+  background-color: #f8fafc;
+  border-color: #f1f5f9;
+}
+
+.mobile-nav-link:hover .mobile-nav-prefix-icon {
+  transform: translateX(1.5px);
+}
+
+/* Active State: Clean subtle green indicator line with soft navy-tinted background */
+.mobile-nav-link.nav-link-active {
+  color: #15428f;
+  background-color: #f0f6ff;
+  border-color: #e0edff;
+  border-left: 3px solid var(--brand-green, #76b82a);
+  padding-left: 9px;
+  font-weight: 800;
+}
+
+.mobile-nav-link.nav-link-active .mobile-nav-prefix-icon {
+  color: #15428f;
+}
+
+/* Mobile Accordion Groups */
+.mobile-nav-accordion-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.mobile-nav-accordion-btn {
+  width: 100%;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.mobile-accordion-chevron {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s ease;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.mobile-accordion-chevron.chevron-open {
+  transform: rotate(180deg);
+  color: #15428f;
+}
+
+.mobile-subnav-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 10px;
+  margin-top: 2px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.mobile-subnav-panel.panel-expanded {
+  max-height: 2500px;
+  opacity: 1;
+  padding-bottom: 4px;
+}
+
+/* Sub-Category Accordion Block (Courses) */
+.mobile-category-block {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 2px 0;
+}
+
+.mobile-category-header-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8.5px 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.mobile-category-header-btn:hover {
+  background: #f1f5f9;
+}
+
+.mobile-cat-title-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading, "Outfit", sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.mobile-cat-chevron {
+  color: #94a3b8;
+  transition: transform 0.2s ease, color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.mobile-cat-chevron.chevron-open {
+  transform: rotate(180deg);
+  color: #15428f;
+}
+
+.mobile-category-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px 8px;
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+
+/* Scrollable sub-list for 19 Project-Based Courses */
+.mobile-projects-scrollable-list {
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 4px;
+}
+
+.mobile-projects-scrollable-list::-webkit-scrollbar {
+  width: 3.5px;
+}
+
+.mobile-projects-scrollable-list::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+.mobile-projects-scrollable-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.mobile-cat-item-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.mobile-cat-item-link:hover {
+  background: #f1f5f9;
+  color: #15428f;
+  transform: translateX(1.5px);
+}
+
+.mobile-cat-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: #eff6ff;
+  color: #1E4F9A;
+  border: 1px solid #bfdbfe;
+}
+
+.mobile-cat-cta-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: 4px;
+  transition: all 0.18s ease;
+}
+
+.mobile-cat-cta-link.cta-green {
+  background: #f2f9e6;
+  color: #5B9820;
+  border: 1px solid rgba(91, 152, 32, 0.3);
+}
+
+.mobile-cat-cta-link.cta-green:hover {
+  background: #e4f4ce;
+}
+
+.mobile-cat-cta-link.cta-navy {
+  background: #f8fafc;
+  color: #10182B;
+  border: 1px solid #cbd5e1;
+}
+
+.mobile-cat-cta-link.cta-navy:hover {
+  background: #f1f5f9;
+}
+
+.mobile-cat-cta-link.cta-blue {
+  background: #eef4ff;
+  color: #1E4F9A;
+  border: 1px solid rgba(30, 79, 154, 0.3);
+}
+
+.mobile-cat-cta-link.cta-blue:hover {
+  background: #e0ecff;
+}
+
+/* Opportunities List inside Mobile Accordion */
+.mobile-opportunities-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.mobile-subnav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  background: transparent;
+}
+
+.mobile-subnav-item:hover {
+  background-color: #ffffff;
+  color: #15428f;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.mobile-subnav-item.subnav-item-active {
+  background-color: #ffffff;
+  color: #15428f;
+  border-left: 2.5px solid var(--brand-green, #76b82a);
+  padding-left: 8px;
+}
+
+.mobile-subnav-icon-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #15428f;
+  flex-shrink: 0;
+}
+
+.mobile-subnav-title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Bottom Bar: Redesigned Compact Premium Login CTA */
+.mobile-nav-bottom-cta {
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-nav-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--brand-green, #76b82a);
+  color: #ffffff;
+  font-family: var(--font-sans, "Inter", sans-serif);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 9px 24px;
+  border-radius: 9999px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(118, 184, 42, 0.25);
+  transition: all 0.18s ease;
+  width: 100%;
+}
+
+.mobile-nav-login-btn:hover {
+  background-color: var(--brand-green-dark, #5e9620);
+  box-shadow: 0 6px 16px rgba(118, 184, 42, 0.32);
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+
+.login-arrow-icon {
+  transition: transform 0.18s ease;
+}
+
+.mobile-nav-login-btn:hover .login-arrow-icon {
+  transform: translateX(2px);
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-drawer,
+  .mobile-accordion-chevron,
+  .mobile-cat-chevron,
+  .mobile-subnav-panel,
+  .mobile-nav-prefix-icon,
+  .mobile-nav-login-btn,
+  .login-arrow-icon {
+    transition: none !important;
+  }
+}
+
+/* 7. Exact Viewport Breakpoints */
+
+/* Desktop / Small Laptop : 992px to 1200px */
+@media (max-width: 1200px) {
+  .navbar-brand .brand-logo-img {
+    height: 44px;
+  }
+  .navbar-nav-center,
+  .desktop-only {
+    display: none;
+  }
+  .hamburger-btn {
+    display: flex;
+  }
+  .mobile-nav-drawer {
+    display: block;
+  }
+  .navbar-pill-container {
+    padding: 0 14px 0 16px;
+    height: 56px;
+  }
+}
+
+/* Tablet : 768px – 991px */
+@media (min-width: 768px) and (max-width: 991px) {
+  .navbar-floating-wrapper {
+    padding: 0 18px;
+    top: 12px;
+  }
+  .navbar-pill-container {
+    height: 54px;
+    padding: 0 14px 0 18px;
+  }
+}
+
+/* Large Mobile : 576px – 767px */
+@media (min-width: 576px) and (max-width: 767px) {
+  .navbar-floating-wrapper {
+    padding: 0 14px;
+    top: 10px;
+  }
+  .navbar-pill-container {
+    height: 52px;
+    padding: 0 12px 0 16px;
+  }
+  .nav-apply-now-btn {
+    padding: 6px 12px;
+    font-size: 11.5px;
+  }
+}
+
+/* Mobile : 375px – 575px */
+@media (min-width: 375px) and (max-width: 575px) {
+  .navbar-floating-wrapper {
+    padding: 0 10px;
+    top: 8px;
+  }
+  .navbar-pill-container {
+    height: 50px;
+    padding: 0 10px 0 14px;
+  }
+  .navbar-brand .brand-logo-img {
+    height: 40px;
+    max-width: none;
+  }
+  .nav-apply-now-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}
+
+/* Small Mobile : 320px – 374px */
+@media (max-width: 374px) {
+  .navbar-floating-wrapper {
+    padding: 0 6px;
+    top: 6px;
+  }
+  .navbar-pill-container {
+    height: 48px;
+    padding: 0 8px 0 10px;
+    border-radius: 9999px;
+  }
+  .navbar-brand {
+    transform: none;
+    margin-right: 4px;
+  }
+  .navbar-brand .brand-logo-img {
+    height: 36px;
+    max-width: none;
+  }
+  .nav-apply-now-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+  .nav-apply-now-btn .apply-arrow {
+    display: none;
+  }
+  .navbar-actions-right {
+    gap: 6px;
+  }
+  .mobile-nav-drawer {
+    left: 8px;
+    right: 8px;
+  }
+}
+
+/* Phones / touch: 40px search button so it is easy to tap */
+@media (max-width: 767px), (pointer: coarse) {
+  .nav-search-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Courses page: learning portal menu and Log in / Log out in this header (see Navbar.jsx, LearningPortal.jsx) */
+.nav-login-portal {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.nav-login-portal span {
+  white-space: nowrap;
+}
+.nav-portal-link .nav-link-text {
+  white-space: nowrap;
+}
+/* the portal menu adds 2–4 links: tighter spacing on laptop widths so Log in / Log out stays in view */
+@media (min-width: 1201px) and (max-width: 1439px) {
+  .navbar-on-portal .navbar-nav-center {
+    gap: 2px;
+  }
+  .navbar-on-portal .nav-pill-link {
+    padding: 6px 5px;
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Dashboard mode (student / admin dashboard open on /courses): only the dashboard shows */
+/* student / admin dashboard: only the dashboard shows (LearningPortal fills the screen) */
+body.lms-dash .navbar-floating-wrapper,
+body.lms-dash .footer-corporate-root { display: none !important; }
+body.lms-dash .learning-portal { margin-top: 0; height: 100vh; height: 100dvh; border-bottom: 0; }

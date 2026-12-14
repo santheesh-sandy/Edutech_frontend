@@ -1,0 +1,116 @@
+{
+  "title": "Cancellation & Refund Policy",
+  "subtitle": "How to cancel a program registration, which payments are refundable, and how long refunds take to reach you.",
+  "lastUpdated": "25 September 2026",
+  "entity": "Ingage Technologies Private Limited (InGage EduTech)",
+  "sections": [
+    {
+      "id": "scope",
+      "navLabel": "Scope",
+      "title": "Scope of This Policy",
+      "lead": "This policy applies to fees paid online on this website.",
+      "paragraphs": [
+        "This Cancellation & Refund Policy applies to payments made on this website to Ingage Technologies Private Limited for Google Certified Career Programs, courses, workshops, and other paid training programs (\"Programs\").",
+        "Services provided to colleges and institutions under a separate agreement, memorandum of understanding (MoU), or purchase order — such as Centre of Excellence (CoE) lab setups and Faculty Development Programs — are governed by the cancellation and refund terms of that agreement."
+      ],
+      "number": "01"
+    },
+    {
+      "id": "cancellation-by-you",
+      "navLabel": "Cancellation by You",
+      "title": "Cancellation by You",
+      "lead": "You can cancel for a full refund within 7 days of payment, as long as your program has not started.",
+      "items": [
+        "Full refund: if you request cancellation within 7 days of payment and before your program access is activated or your first session begins, whichever is earlier.",
+        "After your program access is activated, learning materials are shared, or you have attended your first session, the fee is not refundable, except in the situations described in Cancellation by InGage and Failed or Duplicate Payments below.",
+        "Batch transfer: instead of cancelling, you may request a one-time transfer to a later batch of the same program at no extra cost, at least 48 hours before your batch starts, subject to seat availability."
+      ],
+      "number": "02"
+    },
+    {
+      "id": "non-refundable",
+      "navLabel": "Non-Refundable Items",
+      "title": "Non-Refundable Items",
+      "lead": "Some items cannot be refunded once they have been provided.",
+      "items": [
+        "Complimentary (free) courses included with a paid program.",
+        "Third-party certification exam vouchers or exam fees once the voucher has been issued to you.",
+        "Programs that have been completed, or sessions that have already been delivered."
+      ],
+      "number": "03"
+    },
+    {
+      "id": "cancellation-by-ingage",
+      "navLabel": "Cancellation by InGage",
+      "title": "Cancellation or Rescheduling by InGage",
+      "lead": "If we cancel your program, you will not lose your money.",
+      "paragraphs": [
+        "If InGage cancels a program, or postpones its start by more than 30 days, you may choose either a full refund or a free transfer to another batch or program of equal value."
+      ],
+      "number": "04"
+    },
+    {
+      "id": "failed-or-duplicate-payments",
+      "navLabel": "Failed or Duplicate Payments",
+      "title": "Failed or Duplicate Payments",
+      "lead": "Money debited without a confirmed registration is always returned.",
+      "items": [
+        "Failed transactions: if your account is debited but the payment fails, the amount is usually reversed automatically by the payment gateway or your bank within 5–7 working days. If it is not, contact us with your transaction reference and we will help trace it.",
+        "Duplicate payments: if you are charged more than once for the same registration, the extra amount is refunded in full within 7 working days of it being identified."
+      ],
+      "number": "05"
+    },
+    {
+      "id": "how-to-request",
+      "navLabel": "How to Request a Refund",
+      "title": "How to Request a Cancellation or Refund",
+      "lead": "Email us with your payment details and we will respond within 2 working days.",
+      "paragraphs": [
+        "Send your request to info@ingageedutech.com with the subject \"Cancellation / Refund Request\", including:"
+      ],
+      "items": [
+        "Your full name, registered email address, and phone number.",
+        "The program name and batch.",
+        "Your payment transaction ID or order reference.",
+        "The reason for cancellation (optional, but it helps us improve)."
+      ],
+      "paragraphsAfter": [
+        "We acknowledge requests within 2 working days and confirm the outcome within 5 working days of receiving all required details."
+      ],
+      "number": "06"
+    },
+    {
+      "id": "refund-timeline",
+      "navLabel": "Refund Timeline",
+      "title": "Refund Method & Timeline",
+      "lead": "Approved refunds go back to your original payment method.",
+      "items": [
+        "Approved refunds are initiated within 5–7 working days of approval.",
+        "Refunds are credited only to the original payment method (UPI, card, net banking, or wallet) used for the payment. We do not make cash refunds.",
+        "Once initiated, the time for the amount to appear in your account depends on your bank or card issuer, typically 5–10 working days."
+      ],
+      "number": "07"
+    },
+    {
+      "id": "contact-us",
+      "navLabel": "Contact Us",
+      "title": "Questions About Refunds?",
+      "lead": "Our team is available to help with cancellations and refunds.",
+      "paragraphs": [
+        "For any question about cancellations or refunds, contact us during our working hours (Monday – Saturday, 9:00 AM – 6:30 PM IST):"
+      ],
+      "isContactSection": true,
+      "number": "08"
+    }
+  ],
+  "contact": {
+    "name": "InGage EduTech",
+    "legalName": "Ingage Technologies Private Limited",
+    "email": "info@ingageedutech.com",
+    "phone": "+919941656492",
+    "phoneDisplay": "+91 99416 56492",
+    "address": "KG360 Degree, 7th Floor, A-1 Block, Plot No. 231/1, MGR Salai, Perungudi, Chennai, Tamil Nadu 600096, India",
+    "supportHours": "Monday – Saturday, 9:00 AM – 6:30 PM IST",
+    "location": "Chennai, India"
+  }
+}

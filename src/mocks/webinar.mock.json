@@ -1,0 +1,101 @@
+{
+  "main": {
+    "kicker": "EXCLUSIVE 1-HOUR LIVE MASTERCLASS",
+    "title": "Why Are You Not Getting Shortlisted?",
+    "subtitle": "Build a Career Profile That Demands Recruiter Attention",
+    "hook": "You have a degree. You have a resume. But you're still not getting interview calls. Why?",
+    "targetAudience": "Final-Year Engineering Students · Freshers · Active Job Seekers",
+    "registrationUrl": "https://forms.gle/kdc9coyNDUX7ssiR7",
+    "posterImage": "/assets/careers/career-workshop-poster.jpg",
+    "qrImage": "/assets/careers/workshop-registration-qr.png",
+    "logoImage": "/assets/brand/ingage-edutech-logo.png",
+    "videoUrl": "/videos/webinar-masterclass.mp4",
+    "eventDetails": {
+      "duration": "1 HOUR INTENSIVE",
+      "format": "LIVE ONLINE MASTERCLASS",
+      "price": "FREE (LIMITED SEATS)",
+      "platform": "InGage Interactive Live Portal & Zoom"
+    },
+    "problemStats": [
+      {
+        "number": "250+",
+        "label": "Average resumes received per fresher job opening"
+      },
+      {
+        "number": "< 2%",
+        "label": "Typical shortlist conversion rate for generic profiles"
+      },
+      {
+        "number": "6 Sec",
+        "label": "Average time a technical recruiter spends on initial resume scan"
+      },
+      {
+        "number": "85%",
+        "label": "Recruiters prioritizing verified project proof over degree grades"
+      }
+    ],
+    "fourPillars": [
+      {
+        "id": "skills",
+        "num": "01",
+        "title": "Practical Skills",
+        "desc": "Proven project capability in cloud, AI, IoT, and spatial computing rather than textbook theory.",
+        "icon": "Cpu",
+        "tag": "Proof of Work"
+      },
+      {
+        "id": "resume",
+        "num": "02",
+        "title": "Resume Impact",
+        "desc": "ATS-compliant, metric-driven resumes that instantly communicate business value within 6 seconds.",
+        "icon": "FileText",
+        "tag": "ATS Optimization"
+      },
+      {
+        "id": "interview",
+        "num": "03",
+        "title": "Interview Readiness",
+        "desc": "Mastery over technical defense, behavioral STAR framework, and articulating project architecture.",
+        "icon": "MessageSquare",
+        "tag": "Live Defense"
+      },
+      {
+        "id": "direction",
+        "num": "04",
+        "title": "Career Direction",
+        "desc": "Clarity on high-growth industry domains, target job roles, and long-term tech progression roadmap.",
+        "icon": "Compass",
+        "tag": "Strategic Roadmap"
+      }
+    ],
+    "agendaTopics": [
+      {
+        "time": "Phase 01",
+        "title": "The Recruiter Lens: Why 90% of Fresher Resumes Get Rejected",
+        "desc": "Live teardown of applicant tracking systems (ATS), keyword filtering, and what technical hiring managers actually look for."
+      },
+      {
+        "time": "Phase 02",
+        "title": "Transforming Theory into Industry Proof",
+        "desc": "How to showcase GitHub repos, deployed cloud sandboxes, and tangible capstones that prove your day-one deployment capability."
+      },
+      {
+        "time": "Phase 03",
+        "title": "The 4-Pillar Career Profile Framework",
+        "desc": "Step-by-step methodology to align skills, resume metrics, and live interview storytelling with market demands."
+      },
+      {
+        "time": "Phase 04",
+        "title": "Live Q&A & InGage Career Connect Fast-Track",
+        "desc": "Direct guidance on current job market hiring cycles, portfolio audits, and immediate access to the InGage recruitment network."
+      }
+    ],
+    "mentorProfile": {
+      "name": "Dr. Sriharsha & Senior InGage Mentors",
+      "role": "Founding Academic & Technical Leadership",
+      "organization": "InGage EduTech & Enterprise Tech Panel",
+      "bio": "Guided over 500,000+ engineering learners across 1,750+ colleges with direct enterprise placement and COE integration.",
+      "avatarImage": "/assets/careers/pathway-experienced.jpg"
+    }
+  }
+}

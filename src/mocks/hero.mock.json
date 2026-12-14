@@ -1,0 +1,81 @@
+{
+  "categories": [
+    {
+      "id": "gccf",
+      "label": "GCCF (Google Cloud)",
+      "logo": "googleCloud",
+      "logoSize": 19,
+      "path": "/courses#gccf"
+    },
+    {
+      "id": "ace",
+      "label": "Google ACE Cloud",
+      "logo": "google",
+      "logoSize": 17,
+      "path": "/courses#ace"
+    },
+    {
+      "id": "gen-ai",
+      "label": "Gen AI & Vertex AI",
+      "logo": "googleCloud",
+      "logoSize": 19,
+      "path": "/courses#gen-ai"
+    },
+    {
+      "id": "unity-developer",
+      "label": "Unity 3D Developer",
+      "logo": "unity",
+      "logoSize": 17,
+      "path": "/courses#unity"
+    },
+    {
+      "id": "ai-ml",
+      "label": "AI/ML (NVIDIA Tech)",
+      "logo": "nvidia",
+      "logoSize": 18,
+      "path": "/courses#ai-ml"
+    },
+    {
+      "id": "ar-vr",
+      "label": "AR/VR Spatial Tech",
+      "logo": "ingage",
+      "logoSize": 18,
+      "path": "/courses#ar-vr"
+    },
+    {
+      "id": "data-analytics",
+      "label": "Data Analytics (IBM)",
+      "logo": "ibm",
+      "logoSize": 28,
+      "path": "/courses#data-analytics"
+    },
+    {
+      "id": "cyber-security",
+      "label": "Cyber Security & Defense",
+      "logo": "cyberSecurity",
+      "logoSize": 17,
+      "path": "/courses#cyber-security"
+    },
+    {
+      "id": "iot-embedded",
+      "label": "IOT & Embedded Systems",
+      "logo": "ingage",
+      "logoSize": 18,
+      "path": "/courses#iot"
+    },
+    {
+      "id": "technical-trainer",
+      "label": "InGage CoE Lab Consultant",
+      "logo": "ingage",
+      "logoSize": 18,
+      "path": "/center-of-excellence"
+    },
+    {
+      "id": "spatial-designer",
+      "label": "3D Spatial & Digital Twins",
+      "logo": "ingage",
+      "logoSize": 18,
+      "path": "/courses#3d-designer"
+    }
+  ]
+}

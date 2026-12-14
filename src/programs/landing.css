@@ -1,0 +1,1169 @@
+/* Google Certified Career Programs landing page.
+   Order mirrors the original page: custom styles first, then Tailwind (which the CDN appended last),
+   then the section styles that were inline in <body>. */
+
+/* ---- styleV2.css ---- */
+/* Custom decorations */
+.rainbow-underline {
+  background: linear-gradient(90deg, #4285F4, #EA4335, #FBBC05, #34A853);
+  height: 3px;
+  border-radius: 9999px;
+}
+
+/* Dashed connectors styling */
+.branch-line-dashed {
+  stroke-dasharray: 5, 5;
+  animation: dashFlow 20s linear infinite;
+}
+
+@keyframes dashFlow {
+  from {
+    stroke-dashoffset: 200;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Glowing pulse for connection endpoints and central hub */
+@keyframes hubPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.2), 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(66, 133, 244, 0.08), 0 15px 35px -5px rgba(66, 133, 244, 0.18);
+  }
+}
+
+.hub-glow-effect {
+  animation: hubPulse 3.5s ease-in-out infinite;
+}
+
+/* Subtle node hover float */
+.diagram-card {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.diagram-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Subdued custom pattern backgrounds */
+.dot-pattern {
+  background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+}
+
+/* Stamp border */
+.stamp-border {
+  border: 2px dashed #1dd858;
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.1);
+}
+
+/* Primary Animated Button */
+.btn-hero-primary {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-hero-primary::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(
+    60deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  transform: rotate(25deg);
+  animation: btnShimmer 3.5s infinite;
+}
+
+@keyframes btnShimmer {
+  0% {
+    left: -60%;
+  }
+  30%, 100% {
+    left: 140%;
+  }
+}
+
+.btn-hero-primary:hover {
+  transform: translateY(-2.5px) scale(1.02);
+  box-shadow: 0 14px 28px -6px rgba(37, 99, 235, 0.45), 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+.btn-hero-primary:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* Secondary Animated Button */
+.btn-hero-secondary {
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-hero-secondary:hover {
+  transform: translateY(-2.5px) scale(1.02);
+  border-color: #93c5fd;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 3px rgba(219, 234, 254, 0.7);
+  background-color: #f8fafc;
+}
+
+.btn-hero-secondary:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* Program Card Template Micro-Animations */
+.program-card-interactive {
+  position: relative;
+  transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.program-card-interactive:hover {
+  transform: translateY(-4px) scale(1.01);
+}
+
+.program-card-blue:hover {
+  box-shadow: 0 16px 32px -8px rgba(59, 130, 246, 0.22), 0 0 0 1.5px rgba(59, 130, 246, 0.4);
+}
+
+.program-card-purple:hover {
+  box-shadow: 0 16px 32px -8px rgba(147, 51, 234, 0.22), 0 0 0 1.5px rgba(147, 51, 234, 0.4);
+}
+
+.program-card-amber:hover {
+  box-shadow: 0 16px 32px -8px rgba(245, 158, 11, 0.22), 0 0 0 1.5px rgba(245, 158, 11, 0.4);
+}
+
+.flame-pulse {
+  animation: flameGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes flameGlow {
+  0% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 1px rgba(245, 158, 11, 0.3));
+  }
+  100% {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.7));
+  }
+}
+
+/* Clean White Background & Zoom Fluidity */
+html {
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'San Francisco', 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  background-color: #ffffff;
+  background-image: none;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+@keyframes ambientShift {
+  0% {
+    background-position: center top, center top, center top, center top;
+  }
+  100% {
+    background-position: 48% 18%, 88% 67%, center top, center top;
+  }
+}
+
+/* Floating Edutech Particle Glow Effect */
+@keyframes floatEdutech {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatEdutech 6s ease-in-out infinite;
+}
+
+/* Glowing Neon Borders */
+.edutech-glow {
+  box-shadow: 0 0 20px rgba(132, 204, 22, 0.25), 0 0 40px rgba(16, 185, 129, 0.15);
+}
+
+/* Apple San Francisco Typography */
+html, body, button, input, select, textarea {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'San Francisco', 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.font-sf, .font-sans, .font-display, .font-title, .font-script {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'San Francisco', 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+}
+
+.font-serif {
+  font-family: 'Lora', Georgia, Cambria, 'Times New Roman', Times, serif !important;
+}
+
+/* Desktop Typography Scale Upgrades (applied on screens >= 1024px, preserving compact badge geometry) */
+@media (min-width: 1024px) {
+  .text-sm {
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+  }
+  .text-base {
+    font-size: 16.5px !important;
+    line-height: 1.65 !important;
+  }
+  .text-lg {
+    font-size: 19px !important;
+    line-height: 1.5 !important;
+  }
+  .text-xl {
+    font-size: 21px !important;
+    line-height: 1.35 !important;
+  }
+}
+
+/* Headings scale */
+h1 {
+  line-height: 1.2 !important;
+}
+
+h2, h3 {
+  line-height: 1.3 !important;
+}
+
+/* Mobile Responsiveness & Viewport Enhancements */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+img, svg, video, canvas, audio, iframe, embed, object {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 768px) {
+  /* Prevent horizontal overflow from long titles */
+  h1, h2, h3, h4, h5, h6, p, span, a {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  /* Specific touch target accessibility for action buttons & major links */
+  button, .btn-hero-primary, .btn-hero-secondary, [data-purpose="course-card"] button, [data-purpose="course-card"] a, a[href^="mailto"] {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  /* Active tap response for interactive elements */
+  button:active, .btn-hero-primary:active, a:active, .diagram-card:active {
+    transform: scale(0.98);
+  }
+
+  /* Completely remove/disable the hover popover on mobile responsive */
+  .course-hover-popover,
+  .course-card-overlay {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Safe area handling for bottom sheet on iOS */
+  .modal-sheet-slide {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 16px));
+  }
+
+  /* Universal touch-friendly tap target accessibility */
+  [data-purpose="course-card"] .grid-cols-2 a,
+  .card-fixed-buttons a,
+  .genai-card-buttons a {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em !important;
+    padding: 10px 6px !important;
+    min-height: 44px !important;
+    border-radius: 12px !important;
+    white-space: nowrap !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Optimize diagram SVG lines on small mobile screens */
+  #diagram-svg {
+    display: none !important;
+  }
+
+  .rainbow-underline {
+    height: 2.5px;
+  }
+
+  /* Responsive card containers on mobile */
+  [data-purpose="course-card"] {
+    border-radius: 24px !important;
+  }
+
+  .diagram-card {
+    border-radius: 16px !important;
+    padding: 12px 14px !important;
+  }
+
+  /* Touch scrolling smoothness */
+  body {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Diagram Cards Pixel-Perfect Desktop & Tablet Alignment */
+@media (min-width: 768px) {
+  .diagram-card {
+    height: 96px !important;
+    min-height: 96px !important;
+    max-height: 96px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .diagram-card {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+  }
+  .diagram-card h3 {
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+  }
+  .diagram-card p {
+    font-size: 9.5px !important;
+    line-height: 1.25 !important;
+  }
+  .diagram-card .w-10 {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .diagram-card .w-10 i {
+    font-size: 13px !important;
+  }
+}
+
+/* Generative AI Card Hover Zoom In & Zoom Out */
+.genai-hover-zoom {
+  transform: scale(1);
+  transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@media (hover: hover) and (min-width: 768px) {
+  .group:hover .genai-hover-zoom,
+  .genai-card-container:hover .genai-hover-zoom {
+    transform: scale(1.08);
+  }
+}
+
+/* 3D Realistic Desk Calendar Styles */
+.calendar-desk-sheet {
+  position: relative;
+  box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.15), 0 2px 6px -1px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.2);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+}
+
+.calendar-desk-sheet::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 3px;
+  right: 3px;
+  height: 4px;
+  background: rgba(224, 231, 255, 0.95);
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+  z-index: -1;
+}
+
+.group\/cal:hover .calendar-desk-sheet {
+  transform: translateY(-3px) scale(1.04) rotate(-1deg);
+  box-shadow: 0 12px 22px -4px rgba(79, 70, 229, 0.25), 0 4px 8px -2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.35);
+}
+
+/* Modern Course Card Styles */
+.btn-ingage {
+  background-color: #8cb93c !important;
+  color: #ffffff !important;
+}
+.btn-ingage:hover {
+  background-color: #7fae32 !important;
+}
+
+.course-meta-text {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+.course-title-text {
+  font-size: 17px !important;
+  line-height: 1.35 !important;
+  font-weight: 800 !important;
+}
+.course-highlight-item {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+.course-price-main {
+  font-size: 22px !important;
+  line-height: 1.2 !important;
+  font-weight: 900 !important;
+}
+.course-price-strike {
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  text-decoration: line-through;
+}
+.course-price-discount {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+
+/* Course Card Hover Popover (Desktop only: min-width 768px with hover support) */
+@media (min-width: 768px) {
+  .course-hover-popover {
+    width: 420px !important;
+    min-height: 515px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-12px);
+    transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
+
+  .course-hover-popover.popover-left {
+    transform: translateX(12px);
+  }
+
+  /* Equalize point cards inside each popover for perfectly matching height */
+  .course-hover-popover .space-y-2 > div {
+    min-height: 74px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  [data-purpose="course-card"]:hover .course-hover-popover,
+  article:hover .course-hover-popover,
+  .group:hover .course-hover-popover {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translateX(0) !important;
+    z-index: 50 !important;
+  }
+
+  [data-purpose="course-card"]:hover,
+  article.group:hover {
+    z-index: 45 !important;
+  }
+}
+
+/* Mobile Modal / Bottom Sheet Animations */
+.modal-backdrop-fade {
+  animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-sheet-slide {
+  animation: modalSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideUp {
+  from {
+    transform: translateY(30px) scale(0.97);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Scroll lock when modal open */
+body.modal-open {
+  overflow: hidden !important;
+}
+
+/* Complimentary Course Cards: Responsive layout across mobile, tablet, and desktop */
+.complimentary-course-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 1 100% !important;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .complimentary-course-card {
+    width: calc((100% - 2rem) / 2) !important;
+    max-width: 480px !important;
+    flex: 1 1 calc((100% - 2rem) / 2) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .complimentary-course-card {
+    width: calc((100% - 3rem) / 3) !important;
+    max-width: 440px !important;
+    flex: 0 1 calc((100% - 3rem) / 3) !important;
+  }
+}
+
+/* Mobile Ultra-Clean Enhancements for Landing Page (< 768px, < 640px, < 480px) */
+@media (max-width: 768px) {
+  /* Prevent horizontal scrolling */
+  html, body {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Safe touch height for all buttons and links */
+  .btn-hero-primary,
+  .btn-hero-secondary,
+  a.btn-hero-primary {
+    min-height: 48px !important;
+    font-size: 15px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Smooth card padding */
+  .cert-step-card {
+    border-radius: 18px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Hero title line height and sizing for crisp appearance */
+  h1 {
+    font-size: 28px !important;
+    line-height: 1.18 !important;
+  }
+
+  /* Course card headings on mobile */
+  .course-title-text {
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+  }
+
+  .course-meta-text {
+    font-size: 12px !important;
+  }
+
+  .course-price-main {
+    font-size: 20px !important;
+  }
+
+  /* Clean up spacing in sections on mobile */
+  #hero {
+    padding-top: 8px !important;
+  }
+
+  section {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  /* Back to top button safe offset */
+  a[aria-label="Back to top"] {
+    bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important;
+    right: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 25px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Hub node sizing for tiny screens */
+  #hub-node {
+    width: 100px !important;
+    height: 100px !important;
+  }
+
+  #hub-node svg {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  /* Step cards image height */
+  .cert-step-img-wrap {
+    height: 160px !important;
+  }
+}
+
+/* ========================================================================= */
+/* Course Cards - 3D Card Swap Animation (All Cards)                        */
+/* ========================================================================= */
+
+.course-flip-card, #genai-flip-card {
+  min-height: 100%;
+  position: relative;
+}
+
+.card-fixed-buttons, .genai-card-buttons {
+  position: relative;
+  z-index: 20 !important;
+}
+
+/* Prevent any popover collision on swap cards */
+.course-flip-card .course-hover-popover,
+#genai-flip-card .course-hover-popover {
+  display: none !important;
+}
+
+/* Desktop & Laptop (screen width >= 769px): 3D Flip Effect Enabled */
+@media (min-width: 769px) {
+  .course-flip-card-body, .genai-flip-card-body {
+    perspective: 1200px;
+    -webkit-perspective: 1200px;
+    position: relative;
+    z-index: 1;
+    min-height: 350px;
+  }
+
+  .course-flip-inner, .genai-flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  @media (hover: hover) {
+    .course-flip-card-body:hover, .genai-flip-card-body:hover {
+      z-index: 10 !important;
+    }
+    .course-flip-card-body:hover .course-flip-inner,
+    .course-flip-card-body:hover .genai-flip-inner,
+    .genai-flip-card-body:hover .course-flip-inner,
+    .genai-flip-card-body:hover .genai-flip-inner {
+      transform: rotateY(180deg);
+    }
+    /* Absolutely prevent any swap when cursor is over the buttons */
+    .course-flip-card:has(.card-fixed-buttons:hover) .course-flip-inner,
+    .course-flip-card:has(.card-fixed-buttons:hover) .genai-flip-inner,
+    .course-flip-card:has(.genai-card-buttons:hover) .course-flip-inner,
+    .course-flip-card:has(.genai-card-buttons:hover) .genai-flip-inner,
+    #genai-flip-card:has(.genai-card-buttons:hover) .genai-flip-inner,
+    #genai-flip-card:has(.card-fixed-buttons:hover) .genai-flip-inner {
+      transform: rotateY(0deg) !important;
+    }
+  }
+
+  /* Toggled swap state on desktop/laptop */
+  .course-flip-card.is-swapped .course-flip-inner,
+  .course-flip-card.is-flipped .course-flip-inner,
+  #genai-flip-card.is-swapped .genai-flip-inner,
+  #genai-flip-card.is-flipped .genai-flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .course-flip-front, .genai-flip-front,
+  .course-flip-back, .genai-flip-back {
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    box-sizing: border-box;
+  }
+
+  .course-flip-front, .genai-flip-front {
+    position: relative;
+    transform: rotateY(0deg);
+    -webkit-transform: rotateY(0deg);
+    z-index: 2;
+  }
+
+  .course-flip-back, .genai-flip-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    -webkit-transform: rotateY(180deg);
+    z-index: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* Mobile Responsive (<= 768px): Card Flip Disabled */
+@media (max-width: 768px) {
+  .course-flip-card, #genai-flip-card {
+    cursor: default !important;
+  }
+  .course-flip-card-body, .genai-flip-card-body {
+    perspective: none !important;
+    -webkit-perspective: none !important;
+    min-height: auto !important;
+  }
+  .course-flip-inner, .genai-flip-inner {
+    transform: none !important;
+    -webkit-transform: none !important;
+    transform-style: flat !important;
+    -webkit-transform-style: flat !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+  .course-flip-card:hover .course-flip-inner,
+  .course-flip-card-body:hover .course-flip-inner,
+  .course-flip-card-body:hover .genai-flip-inner,
+  .genai-flip-card-body:hover .course-flip-inner,
+  .genai-flip-card-body:hover .genai-flip-inner,
+  .course-flip-card.is-swapped .course-flip-inner,
+  .course-flip-card.is-flipped .course-flip-inner,
+  #genai-flip-card.is-swapped .genai-flip-inner,
+  #genai-flip-card.is-flipped .genai-flip-inner {
+    transform: none !important;
+    -webkit-transform: none !important;
+  }
+  .course-flip-front, .genai-flip-front {
+    position: relative !important;
+    transform: none !important;
+    -webkit-transform: none !important;
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+    width: 100% !important;
+    height: auto !important;
+    display: flex !important;
+  }
+  .course-flip-back, .genai-flip-back {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Collaborative Learning Community Banner - Smooth Smoke Edge Fade */
+.community-banner-card {
+  background-color: #1e3a8a !important;
+}
+@media (min-width: 768px) {
+  .community-banner-img {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 5%, rgba(0, 0, 0, 0.85) 12%, black 18%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 5%, rgba(0, 0, 0, 0.85) 12%, black 18%);
+  }
+  .community-banner-fade {
+    background: linear-gradient(to right, #1e3a8a 0%, rgba(30, 58, 138, 0.8) 4%, rgba(30, 58, 138, 0.3) 10%, transparent 18%);
+  }
+}
+@media (max-width: 767px) {
+  .community-banner-img {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 4%, black 14%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 4%, black 14%);
+  }
+  .community-banner-fade {
+    background: linear-gradient(to bottom, #1e3a8a 0%, rgba(30, 58, 138, 0.6) 4%, transparent 14%);
+  }
+}
+
+/* ========================================================================= */
+/* Comprehensive Responsive Enhancements (Mobile, Tablet & Laptop)          */
+/* ========================================================================= */
+
+/* Global overflow protection at ALL viewports */
+html {
+  overflow-x: hidden;
+}
+body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+/* Ensure images and media never overflow their containers */
+img, video, iframe, svg, canvas, embed, object {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables overflow safety */
+table {
+  max-width: 100%;
+  overflow-x: auto;
+  display: block;
+}
+
+/* Word-break safety for long text on small screens */
+@media (max-width: 640px) {
+  h1, h2, h3, h4, h5, h6, p, span, a, li, td, th {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+}
+
+/* ---- Laptop Breakpoint: 1024px – 1279px ---- */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* Slightly tighter section padding on narrow laptops */
+  section {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+
+  /* Registration process step cards: smaller gap for 5-col grid */
+  .hidden.sm\:grid {
+    gap: 8px !important;
+  }
+
+  /* Cert step cards: slightly smaller image height */
+  .cert-step-img-wrap {
+    height: 180px !important;
+  }
+}
+
+/* ---- Tablet Breakpoint: 768px – 1023px ---- */
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Ensure comfortable padding */
+  section {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+
+  /* Course flip cards: ensure adequate min-height */
+  .course-flip-card-body, .genai-flip-card-body {
+    min-height: 300px;
+  }
+
+  /* Modal: full width with margins */
+  #course-modal > div:last-child {
+    max-width: 92vw;
+    max-height: 88vh;
+  }
+}
+
+/* ---- Small Mobile: ≤375px (iPhone SE, Galaxy S series) ---- */
+@media (max-width: 375px) {
+  /* Prevent text clipping on very narrow screens */
+  section {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  /* Hero title size */
+  h1 {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Hub node for branch diagram */
+  #hub-node {
+    width: 90px !important;
+    height: 90px !important;
+  }
+
+  #hub-node svg {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  /* Ensure buttons are full width */
+  .btn-hero-primary {
+    width: 100% !important;
+    font-size: 14px !important;
+  }
+}
+
+/* ---- Safe viewport for iOS notch / Android punch-hole ---- */
+@supports (padding: env(safe-area-inset-left)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* ---- Print-friendly: prevent layout breaks ---- */
+@media print {
+  .course-flip-card-body, .genai-flip-card-body {
+    perspective: none !important;
+  }
+  .course-flip-inner, .genai-flip-inner {
+    transform: none !important;
+    transform-style: flat !important;
+  }
+  .course-flip-back, .genai-flip-back {
+    display: none !important;
+  }
+}
+
+
+
+
+/* ---- page styles (were an inline <style> in <head>) ---- */
+
+  html, body, button, input, select, textarea {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "San Francisco", "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .font-sf, .font-sans, .font-display, .font-title, .font-script {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "San Francisco", "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  }
+
+  /* Base Card Rules */
+  .course-flip-card, #genai-flip-card {
+    min-height: 100%;
+    position: relative;
+  }
+  .card-fixed-buttons, .genai-card-buttons {
+    position: relative;
+    z-index: 20;
+  }
+  .course-flip-card .course-hover-popover,
+  #genai-flip-card .course-hover-popover {
+    display: none !important;
+  }
+
+  /* Desktop & Laptop (screen width >= 769px): Smooth 3D Flip Effect */
+  @media (min-width: 769px) {
+    .course-flip-card-body, .genai-flip-card-body {
+      perspective: 1200px;
+      -webkit-perspective: 1200px;
+      position: relative;
+      z-index: 1;
+      min-height: 350px;
+    }
+    .course-flip-inner, .genai-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      will-change: transform;
+    }
+    @media (hover: hover) {
+      .course-flip-card-body:hover, .genai-flip-card-body:hover {
+        z-index: 10 !important;
+      }
+      .course-flip-card-body:hover .course-flip-inner,
+      .course-flip-card-body:hover .genai-flip-inner,
+      .genai-flip-card-body:hover .course-flip-inner,
+      .genai-flip-card-body:hover .genai-flip-inner {
+        transform: rotateY(180deg);
+      }
+      /* Prevent swap when hover is directly on the fixed action buttons */
+      .course-flip-card:has(.card-fixed-buttons:hover) .course-flip-inner,
+      .course-flip-card:has(.card-fixed-buttons:hover) .genai-flip-inner,
+      .course-flip-card:has(.genai-card-buttons:hover) .course-flip-inner,
+      .course-flip-card:has(.genai-card-buttons:hover) .genai-flip-inner,
+      #genai-flip-card:has(.genai-card-buttons:hover) .genai-flip-inner,
+      #genai-flip-card:has(.card-fixed-buttons:hover) .genai-flip-inner {
+        transform: rotateY(0deg) !important;
+      }
+    }
+    .course-flip-card.is-swapped .course-flip-inner,
+    .course-flip-card.is-flipped .course-flip-inner,
+    #genai-flip-card.is-swapped .genai-flip-inner,
+    #genai-flip-card.is-flipped .genai-flip-inner {
+      transform: rotateY(180deg);
+    }
+    .course-flip-front, .genai-flip-front,
+    .course-flip-back, .genai-flip-back {
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      box-sizing: border-box;
+    }
+    .course-flip-front, .genai-flip-front {
+      position: relative;
+      transform: rotateY(0deg);
+      -webkit-transform: rotateY(0deg);
+      z-index: 2;
+    }
+    .course-flip-back, .genai-flip-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+      z-index: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+  }
+
+  /* Mobile Responsive (<= 768px): Flip Effect Completely Removed */
+  @media (max-width: 768px) {
+    .course-flip-card, #genai-flip-card {
+      cursor: default !important;
+    }
+    .course-flip-card-body, .genai-flip-card-body {
+      perspective: none !important;
+      -webkit-perspective: none !important;
+      min-height: auto !important;
+      position: relative !important;
+      z-index: 1 !important;
+    }
+    .course-flip-inner, .genai-flip-inner {
+      transform: none !important;
+      -webkit-transform: none !important;
+      transform-style: flat !important;
+      -webkit-transform-style: flat !important;
+      transition: none !important;
+      will-change: auto !important;
+    }
+    .course-flip-card:hover .course-flip-inner,
+    .course-flip-card-body:hover .course-flip-inner,
+    .course-flip-card-body:hover .genai-flip-inner,
+    .genai-flip-card-body:hover .course-flip-inner,
+    .genai-flip-card-body:hover .genai-flip-inner,
+    .course-flip-card.is-swapped .course-flip-inner,
+    .course-flip-card.is-flipped .course-flip-inner,
+    #genai-flip-card.is-swapped .genai-flip-inner,
+    #genai-flip-card.is-flipped .genai-flip-inner {
+      transform: none !important;
+      -webkit-transform: none !important;
+    }
+    .course-flip-front, .genai-flip-front {
+      position: relative !important;
+      transform: none !important;
+      -webkit-transform: none !important;
+      backface-visibility: visible !important;
+      -webkit-backface-visibility: visible !important;
+      width: 100% !important;
+      height: auto !important;
+      display: flex !important;
+      opacity: 1 !important;
+    }
+    .course-flip-back, .genai-flip-back {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  }
+  /* Collaborative Learning Community Banner - Smooth Smoke Edge Fade */
+  .community-banner-card {
+    background-color: #1e3a8a !important;
+  }
+  @media (min-width: 768px) {
+    .community-banner-img {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 5%, rgba(0, 0, 0, 0.85) 12%, black 18%);
+      mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 5%, rgba(0, 0, 0, 0.85) 12%, black 18%);
+    }
+    .community-banner-fade {
+      background: linear-gradient(to right, #1e3a8a 0%, rgba(30, 58, 138, 0.8) 4%, rgba(30, 58, 138, 0.3) 10%, transparent 18%);
+    }
+  }
+  @media (max-width: 767px) {
+    .community-banner-img {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 4%, black 14%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 4%, black 14%);
+    }
+    .community-banner-fade {
+      background: linear-gradient(to bottom, #1e3a8a 0%, rgba(30, 58, 138, 0.6) 4%, transparent 14%);
+    }
+  }
+
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---- certification step cards (were an inline <style> in <body>) ---- */
+
+      .cert-step-card {
+        background-color: #ffffff;
+        border-radius: 20px;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+      }
+
+      .cert-step-card:hover,
+      .cert-step-card.is-revealed:hover {
+        transform: translateY(-4px) !important;
+        box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+      }
+
+      .cert-step-featured {
+        border: 2px solid #10b981 !important;
+        box-shadow: 0 10px 25px rgba(16, 185, 129, 0.15) !important;
+      }
+
+      .cert-step-featured:hover,
+      .cert-step-featured.is-revealed:hover {
+        box-shadow: 0 15px 35px rgba(16, 185, 129, 0.25) !important;
+      }
+
+      .cert-step-img-wrap img {
+        transition: transform 0.5s ease-out;
+      }
+
+      .cert-step-card:hover .cert-step-img-wrap img {
+        transform: scale(1.05);
+      }
+
+      /* Scroll-reveal entrance animation matching Reg files */
+      .cert-step-card.scroll-reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: opacity, transform;
+      }
+
+      .cert-step-card.scroll-reveal.is-revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .cert-step-card:nth-child(1) { transition-delay: 0.04s; }
+      .cert-step-card:nth-child(2) { transition-delay: 0.14s; }
+      .cert-step-card:nth-child(3) { transition-delay: 0.24s; }
+    
+
+/* ---- inline SVG icons (replace the Font Awesome web font) ---- */
+.fa-icon {
+  display: inline-block;
+  height: 1em;
+  width: auto;
+  overflow: visible;
+  vertical-align: -0.125em;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+/* ---- keyboard focus ---- */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}

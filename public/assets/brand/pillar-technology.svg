@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" width="100%" height="100%">
+  <defs>
+    <linearGradient id="techRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#0083b0" />
+      <stop offset="100%" stopColor="#00b4d8" />
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="52" stroke="url(#techRingGrad)" stroke-width="6" stroke-linecap="round" fill="#ffffff" />
+  <!-- Laptop Screen -->
+  <rect x="28" y="34" width="54" height="40" rx="5" fill="#005b82" />
+  <rect x="33" y="39" width="44" height="30" rx="2" fill="#007ca8" />
+  <!-- Code Brackets -->
+  <polyline points="46,49 40,54 46,59" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="57" y1="46" x2="53" y2="62" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+  <polyline points="64,49 70,54 64,59" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Base -->
+  <path d="M20 76 L100 76 L93 83 L27 83 Z" fill="#004a6b" />
+  <rect x="52" y="77" width="16" height="2.5" rx="1.25" fill="#0099cc" />
+  <!-- Pixel Blocks -->
+  <rect x="74" y="22" width="6" height="6" rx="1.5" fill="#00b4d8" />
+  <rect x="83" y="19" width="7" height="7" rx="1.5" fill="#0090c0" />
+  <rect x="93" y="24" width="6" height="6" rx="1.5" fill="#48cae4" />
+  <rect x="85" y="29" width="8" height="8" rx="2" fill="#0077b6" />
+  <rect x="76" y="31" width="5" height="5" rx="1" fill="#90e0ef" />
+  <rect x="96" y="33" width="7" height="7" rx="1.5" fill="#0096c7" />
+  <rect x="88" y="40" width="7" height="7" rx="1.5" fill="#00b4d8" />
+</svg>

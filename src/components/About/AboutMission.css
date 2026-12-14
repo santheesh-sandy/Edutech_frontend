@@ -1,0 +1,152 @@
+/* ==========================================================================
+   InGage About Us - Mission Section Styles
+   ========================================================================== */
+
+.about-mission-root {
+  position: relative;
+  background-color: #070c18;
+  color: #ffffff;
+  padding: 96px 0 92px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.about-mission-ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  pointer-events: none;
+}
+
+.about-mission-glow {
+  position: absolute;
+  top: -100px;
+  right: 10%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(128, 188, 0, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.about-mission-container {
+  position: relative;
+  z-index: 2;
+  max-width: 980px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.about-mission-badge-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.mission-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9fe805;
+  background: rgba(15, 23, 42, 0.85);
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(128, 188, 0, 0.35);
+}
+
+.about-mission-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 4.4vw, 50px);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.about-mission-lead {
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.7;
+  color: #cbd5e1;
+  max-width: 780px;
+  margin: 0 auto 52px;
+  text-wrap: pretty;
+}
+
+.about-mission-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  text-align: left;
+}
+
+.about-mission-pillar-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-xl, 16px);
+  padding: 32px 26px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.about-mission-pillar-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(159, 232, 5, 0.55);
+  box-shadow: 0 16px 36px -8px rgba(159, 232, 5, 0.2);
+}
+
+.about-mission-pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.about-mission-pillar-num {
+  font-family: var(--font-heading, "Inter", sans-serif);
+  font-size: 16px;
+  font-weight: 800;
+  color: #9fe805;
+  letter-spacing: 0.02em;
+}
+
+.about-mission-pillar-icon {
+  color: #38bdf8;
+}
+
+.about-mission-pillar-title {
+  font-family: var(--font-heading, "Inter", sans-serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff !important;
+  margin-bottom: 12px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.about-mission-pillar-desc {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #cbd5e1 !important;
+  font-weight: 400;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+@media (max-width: 860px) {
+  .about-mission-pillars-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
