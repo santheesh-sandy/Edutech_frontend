@@ -54,6 +54,12 @@ if [ ! -f "$APP/backend/.env" ]; then
 else
   echo "Keeping your existing backend/.env"
 fi
+# the live site takes real payments: CCAvenue live mode (QA stays in test mode)
+if [ "$ENV_NAME" = "production" ] && ! grep -q "^CCAVENUE_ENV=live" "$APP/backend/.env"; then
+  cp "$APP/backend/.env" "$APP/backend/.env.bak-ccav"
+  if grep -qE "^#?[[:space:]]*CCAVENUE_ENV=" "$APP/backend/.env"; then sed -i -E "s/^#?[[:space:]]*CCAVENUE_ENV=.*/CCAVENUE_ENV=live/" "$APP/backend/.env"; else printf "\nCCAVENUE_ENV=live\n" >> "$APP/backend/.env"; fi
+  echo "CCAvenue set to live payments (CCAVENUE_ENV=live; backup: backend/.env.bak-ccav)"
+fi
 chmod 600 "$APP/backend/.env"
 
 step "3/8 Backend packages"

@@ -121,6 +121,13 @@ The browser sends the file straight to S3 when the bucket allows it. Add this in
 ```
 `bash install.sh` adds the nginx part for large uploads through the server to an existing config (backup: `…/ingage.bak-media`).
 
+## CCAvenue payments
+- The production zip and `install.sh` set `CCAVENUE_ENV=live` in `backend/.env` (backup: `backend/.env.bak-ccav`); QA stays on `test`.
+  Live keys on CCAvenue's test site give "10002 Merchant Authentication failed".
+- UPI / Card / Net banking open CCAvenue straight on that option, in a popup on the same page. The popup needs CCAvenue to
+  turn on **iframe integration** for your merchant account (ask CCAvenue support). Until then set `CCAVENUE_POPUP=off` in
+  `backend/.env` and `pm2 restart ingage`: learners then go to CCAvenue's full page. The popup also has an "Open full page" link.
+
 ## Course 1 (IT Network System Administrator) modules
 An Admin save on 11 Dec 2026 left course 1 with 1 module. To put back its 9 modules (slides, videos and MCQ test each;
 the admin's 3 IP addressing videos stay in module 1; learners keep progress and scores), on the server:

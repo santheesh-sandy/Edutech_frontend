@@ -45,6 +45,8 @@
     if (!(Math.round((+o.amount || 0) * 100) >= 100)) return cb('The amount must be at least ₹1.');
     if (!api()) return dummy(o, cb);
     var body = o.registration ? { registration: o.registration } : { courseNumber: o.course, couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) };
+    if (o.method) body.paymentMethod = o.method;
+    if (!o.registration && w.Swal) body.frame = true; // CCAvenue in a popup on this page // CCAvenue opens straight on UPI / card / net banking
     var h = { 'Content-Type': 'application/json', apikey: w.CFG.api.key };
     if (w.SBTOKEN) h.Authorization = 'Bearer ' + w.SBTOKEN;
     w.fetch(base() + '/api/payments/ccavenue/order', { method: 'POST', credentials: 'include', headers: h, body: JSON.stringify(body) })
@@ -60,20 +62,34 @@
         if (Math.round(+x.j.amount) !== Math.round(+o.amount)) return cb('The fee for this course is now ' + inr(x.j.amount) + '. Please refresh the page and try again.');
         try { w.sessionStorage.setItem('sf_ccav_order', JSON.stringify({ id: x.j.orderId, course: o.course || null, at: Date.now() })); } catch (e) {}
         cb(null, { redirect: true, id: x.j.orderId });
-        go(x.j);
+        go(x.j, cb, !!x.j.popup); // popup only when the server set up CCAvenue for it (CCAVENUE_POPUP)
       }, function (err) { w.payErr('checkout', 'Could not reach the server to start the payment: ' + (err && err.message || err), { course: o.course, amount: o.amount, email: o.email }); cb('No connection. Please try again.'); });
   };
 
-  // post the encrypted request to CCAvenue's payment page (the whole window, also when the portal is inside the website)
-  function go(j) {
-    var f = d.createElement('form');
-    f.method = 'POST'; f.action = j.gatewayUrl; f.target = w.top && w.top !== w ? '_top' : '_self'; f.style.display = 'none';
-    [['encRequest', j.encryptedRequest], ['access_code', j.accessCode]].forEach(function (p) {
-      var i = d.createElement('input'); i.type = 'hidden'; i.name = p[0]; i.value = p[1]; f.appendChild(i);
-    });
-    d.body.appendChild(f);
-    if (w.Swal) w.Swal.fire({ title: 'Opening CCAvenue…', text: 'Taking you to the secure payment page.', allowOutsideClick: false, showConfirmButton: false, didOpen: function () { w.Swal.showLoading(); } });
-    f.submit();
+  // CCAvenue's payment page in a popup on this page (CCAvenue iframe checkout). When the payment ends, the result page
+  // opens in the whole window. "Open full page" sends the same payment to CCAvenue's page instead (e.g. if the popup is blank).
+  function go(j, cb, inPopup) {
+    var post = function (target) {
+      var f = d.createElement('form');
+      f.method = 'POST'; f.action = j.gatewayUrl; f.target = target; f.style.display = 'none';
+      [['encRequest', j.encryptedRequest], ['access_code', j.accessCode]].forEach(function (p) {
+        var i = d.createElement('input'); i.type = 'hidden'; i.name = p[0]; i.value = p[1]; f.appendChild(i);
+      });
+      d.body.appendChild(f); f.submit(); setTimeout(function () { f.remove(); }, 1000);
+    };
+    var full = function () { post(w.top && w.top !== w ? '_top' : '_self'); };
+    if (!w.Swal || !inPopup) { if (w.Swal) w.Swal.fire({ title: 'Opening CCAvenue…', text: 'Taking you to the secure payment page.', allowOutsideClick: false, showConfirmButton: false, didOpen: function () { w.Swal.showLoading(); } }); return full(); }
+    w.Swal.fire({
+      html: '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font:600 14px Inter,system-ui,sans-serif;color:#0f1f3d">' +
+        '<span>🔒 Secure payment · CCAvenue</span><a href="#" id="ccavfull" style="font-weight:500;font-size:12.5px;color:#0b3272">Open full page ↗</a></div>' +
+        '<iframe name="ccavframe" id="ccavframe" title="CCAvenue payment" style="width:100%;height:min(640px,72vh);border:1px solid #e2e8f0;border-radius:12px;background:#fff" allow="payment"></iframe>',
+      width: 'min(860px,96vw)', padding: '14px', showConfirmButton: false, showCloseButton: true, allowOutsideClick: false,
+      didOpen: function () {
+        post('ccavframe');
+        var a = d.getElementById('ccavfull');
+        if (a) a.onclick = function (e) { e.preventDefault(); full(); };
+      }
+    }).then(function (r) { if (r && r.isDismissed && cb) cb('cancelled'); });
   }
 
   /* ---------- TEST MODE (demo, no backend): dummy checkout ---------- */
