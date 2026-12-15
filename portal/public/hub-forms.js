@@ -1,5 +1,6 @@
 /* ingage EduTech – public Career Hub forms
- *   #college-registration  InGage Institutional Registration – Internship Enrolment 2026–27 (Career Pathway + 9 questions)
+ *   #college-registration  College Registration: step 1 of College Registration → Fee Payment → Career Readiness;
+ *                          saved by the server in MongoDB collegeRegistrations (POST /api/college-registrations)
  *   #career-readiness      Career Readiness Challenge: 5 steps, 24 questions, score out of 125 and a 90-day plan
  *   #register              Course fee payment details + receipt (career-hub.js)
  * Answers are saved on this website only (no other portal): Admin → College registrations / Career Readiness /
@@ -97,57 +98,159 @@
   var vals = function (name) { return Array.prototype.map.call(d.querySelectorAll('input[name="' + name + '"]:checked'), function (e) { return e.value; }); };
   var txt = function (id) { return String(($(id) || {}).value || '').trim(); };
 
-  /* ===== College registration ===== */
-  var PATH = [['College Engagement', '🏛️', '#7c3aed'], ['Registration', '📋', '#2563eb'], ['Pre-Assessment', '📝', '#ea580c'], ['Domain Identification', '🔍', '#0d9488'],
-    ['Skill Development', '📚', '#65a30d', '(if required)'], ['Projects, Hackathons & Certifications', '👥', '#0284c7'], ['Internship Selection', '🪪', '#9333ea'], ['Internships & Placements', '💼', '#d97706']];
-  var DESIG = ['Principal', 'Director', 'Dean', 'Vice Principal', 'Head of Department', 'Placement Officer', 'Training & Placement Head', 'Management Representative', 'Other'];
-  var DEPTS = ['CSE', 'IT', 'ECE', 'EEE', 'Mechanical', 'Civil', 'AI & DS', 'AI & ML', 'Other'];
-  var YEARS = ['3rd Year', 'Final Year', 'Both 3rd and Final Year', 'Other'];
-  function collegePage() {
-    section('college-registration', '<div class="w fxw"><p class="fxo">Institutional registration</p><h2 class="fxt">InGage Institutional Registration – <em>Internship Enrolment 2026–27</em></h2>' +
-      '<p class="fxl">Greetings from InGage Technologies!</p><p class="fxl">We invite your institution to collaborate with InGage Technologies for the 2026–27 Internship and Career Readiness Programme, designed to equip students with industry-relevant skills, practical exposure, internship opportunities and career preparation.</p>' +
-      '<p class="fxl">Through this initiative, institutions can register their interest in facilitating internship enrolment for eligible students and connecting them with industry-oriented learning opportunities.</p>' +
-      '<div class="card fxcard"><h3 class="fxph"><em>CAREER</em> Pathway</h3><ol class="fxpath">' + PATH.map(function (p, i) { return '<li style="--c:' + p[2] + '"><span class="fxpi" aria-hidden="true">' + p[1] + '</span><span class="fxpn">' + ('0' + (i + 1)).slice(-2) + '</span><b>' + esc(p[0]) + '</b>' + (p[3] ? '<small>' + p[3] + '</small>' : '') + '</li>'; }).join('') + '</ol></div>' +
-      '<div class="card fxcard" id="crf"></div></div>');
+  /* ===== College registration =====
+   * Step 1 of College Registration → Fee Payment → Career Readiness. The server checks every field and saves it in
+   * MongoDB "collegeRegistrations" (POST /api/college-registrations); Admin → College registrations lists it. The
+   * choices are the server's (GET /api/college-registrations/options); these copies show until they arrive. */
+  var CRO = {
+    institutionTypes: ['Engineering College', 'Arts & Science College', 'Polytechnic College', 'University', 'Management / Business School', 'Medical / Paramedical College', 'School', 'Other'],
+    studentCounts: ['Below 100', '100 – 250', '251 – 500', '501 – 1000', 'Above 1000'],
+    trainingInterests: ['Internship Programme 2026–27', 'Career Readiness Programme', 'AI & Data Science', 'Full Stack Development', 'Cloud & DevOps',
+      'Cyber Security', 'Embedded Systems & IoT', 'Industry 4.0 & Robotics', 'PCB & VLSI Design', 'Other']
+  };
+  var CRMOBILE = /^(?:\+?91|0)?[6-9]\d{9}$/;
+  var ICO = {
+    bank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18M12 3 3 8h18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6.5 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    rocket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2m6-12c3-3 7-3 7-3s0 4-3 7l-6 6-4-4zM9 11l-4-1 3-3h4M13 15l1 4 3-3v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    case: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    hands: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1.4 1.4 0 0 0 2-2m-2-2 2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a2 2 0 0 0-2.8 0l-.9.9a1.4 1.4 0 0 1-2-2l2.8-2.8a3.7 3.7 0 0 1 4.6-.5l.5.3a3 3 0 0 0 2.1.4L21 7v8l-2 1M3 7l2.2.4M3 15l6 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  var CRS = { a: {}, bad: {}, done: null, step: 0 };
+  function crSteps(at) {
+    return '<ol class="crx-steps" aria-label="Registration steps">' + ['College Registration', 'Fee Payment', 'Career Readiness'].map(function (s, i) {
+      return '<li class="' + (i < at ? 'done' : i == at ? 'on' : '') + '"' + (i == at ? ' aria-current="step"' : '') + '><span>' + (i < at ? '✓' : i + 1) + '</span><b>' + s + '</b></li>';
+    }).join('') + '</ol>';
   }
-  function collegeForm(msg) {
+  function collegePage() {
+    section('college-registration', '<div class="crx"><div class="crx-hero"><div class="crx-hin"><h1>College Registration</h1>' +
+      '<p>Start your learning journey with InGage EduTech and build a successful career in the future.</p></div></div>' +
+      '<div class="crx-w"><div id="crst">' + crSteps(0) + '</div><div class="crx-card" id="crf"></div></div></div>');
+  }
+  function crField(id, key, label, inner, wide) {
+    var b = CRS.bad[key];
+    return '<div class="crx-f' + (b ? ' bad' : '') + (wide ? ' wide' : '') + '"><label for="' + id + '">' + label + ' <i aria-hidden="true">*</i></label>' + inner +
+      '<p class="crx-err" id="' + id + '_e"' + (b ? '' : ' hidden') + '>' + esc(b || '') + '</p></div>';
+  }
+  function crInput(id, key, ico, type, ph, ac, max) {
+    return '<div class="crx-in">' + ICO[ico] + '<input id="' + id + '" type="' + type + '" placeholder="' + esc(ph) + '" autocomplete="' + ac + '" maxlength="' + max + '" value="' + esc(CRS.a[key] || '') + '"' +
+      (CRS.bad[key] ? ' aria-invalid="true"' : '') + ' aria-describedby="' + id + '_e" required></div>';
+  }
+  function crSelect(id, key, ph, list) {
+    return '<div class="crx-sel"><select id="' + id + '"' + (CRS.bad[key] ? ' aria-invalid="true"' : '') + ' aria-describedby="' + id + '_e" required><option value="">' + esc(ph) + '</option>' +
+      list.map(function (o) { return '<option' + (CRS.a[key] === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>';
+  }
+  function collegeForm() {
     var f = $('crf'); if (!f) return;
-    f.innerHTML = (msg || '') + '<p class="fxreq">Please complete this institutional registration form to express your interest. <i>*</i> marks a required question.</p>' +
-      q(1, 'Name of Institution / College', '<input id="cr_c" autocomplete="organization" maxlength="200">', 1) +
-      q(2, 'Institution Location (City &amp; District)', '<input id="cr_l" maxlength="200" placeholder="e.g. Coimbatore, Coimbatore District">', 1) +
-      q(3, 'Name of Management Representative', '<input id="cr_r" autocomplete="name" maxlength="120">', 1) +
-      q(4, 'Designation', radios('cr_d', DESIG) + '<input id="cr_do" class="fxother" placeholder="Your designation" maxlength="120" hidden>', 1) +
-      q(5, 'Official Email ID', '<input id="cr_e" type="email" autocomplete="email" maxlength="200">', 1) +
-      q(6, 'Mobile Number', '<input id="cr_p" type="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20">', 1) +
-      q(7, 'Department(s) Participating', checks('cr_dp', DEPTS) + '<input id="cr_dpo" class="fxother" placeholder="Other department(s)" maxlength="200" hidden>', 1, 'Choose all that apply.') +
-      q(8, 'Target Student Year', radios('cr_y', YEARS) + '<input id="cr_yo" class="fxother" placeholder="Which students?" maxlength="200" hidden>', 1) +
-      q(9, 'Approximate Number of Students', '<input id="cr_n" type="number" min="1" max="100000" step="1" inputmode="numeric">', 1) +
-      '<button type="button" class="btn fxsub" onclick="crSubmit(this)">Submit registration →</button>';
-    // "Other" opens a text box for the details
-    var other = function (name, box) { var sync = function () { var on = Array.prototype.some.call(d.querySelectorAll('input[name="' + name + '"]:checked'), function (e) { return e.value == 'Other'; }); $(box).hidden = !on; }; Array.prototype.forEach.call(d.querySelectorAll('input[name="' + name + '"]'), function (e) { e.addEventListener('change', sync); }); };
-    other('cr_d', 'cr_do'); other('cr_dp', 'cr_dpo'); other('cr_y', 'cr_yo');
+    if ($('crst')) $('crst').innerHTML = crSteps(CRS.done ? 1 : 0);
+    var side = '<aside class="crx-side"><div class="crx-big">' + ICO.bank + '</div><h3>Let’s Get Started!</h3><p>Register your college and explore the best learning opportunities with InGage EduTech.</p>' +
+      '<ul>' + [['rocket', 'Skill Development'], ['case', 'Career Support'], ['hands', 'Industry Partnerships']].map(function (x) { return '<li>' + ICO[x[0]] + x[1] + '</li>'; }).join('') + '</ul></aside>';
+    if (CRS.done) {
+      var r = CRS.done;
+      f.innerHTML = side + '<div class="crx-main crx-done"><div class="crx-tick" aria-hidden="true">✓</div><h2>Registration received</h2>' +
+        '<p><b>' + esc(r.collegeName) + '</b> is registered. Your registration number is <b class="crx-no">' + esc(r.registrationNumber) + '</b>.</p>' +
+        '<p class="crx-sub">Our team will contact ' + esc(r.contactPersonName) + ' at ' + esc(r.collegeEmail) + ' soon. Next, complete the fee payment.</p>' +
+        '<div class="crx-act"><button type="button" class="crx-ghost" onclick="crAnother()">Register another college</button>' +
+        '<button type="button" class="crx-go" onclick="crToPayment()">Next: Proceed to Payment ' + ICO.arrow + '</button></div></div>';
+      return;
+    }
+    f.innerHTML = side + '<form class="crx-main" id="crform" novalidate onsubmit="event.preventDefault();crSubmit(document.getElementById(\'crgo\'))"><h2>College Registration</h2><p class="crx-sub">Tell us about your institution to get started.</p><div class="crx-grid">' +
+      crField('cr_c', 'collegeName', 'College Name', crInput('cr_c', 'collegeName', 'bank', 'text', 'Enter college name', 'organization', 200)) +
+      crField('cr_e', 'collegeEmail', 'College Email', crInput('cr_e', 'collegeEmail', 'mail', 'email', 'college@domain.com', 'email', 254)) +
+      crField('cr_r', 'contactPersonName', 'Contact Person Name', crInput('cr_r', 'contactPersonName', 'user', 'text', 'Enter contact person name', 'name', 120)) +
+      crField('cr_p', 'mobileNumber', 'Mobile Number', crInput('cr_p', 'mobileNumber', 'phone', 'tel', '+91 98765 43210', 'tel', 20)) +
+      crField('cr_t', 'institutionType', 'Institution Type', crSelect('cr_t', 'institutionType', 'Select Type', CRO.institutionTypes)) +
+      crField('cr_n', 'studentCount', 'Number of Students', crSelect('cr_n', 'studentCount', 'Select Number', CRO.studentCounts)) +
+      crField('cr_i', 'trainingInterest', 'Course / Training Interest', crSelect('cr_i', 'trainingInterest', 'Select Interest', CRO.trainingInterests)) +
+      '</div><div class="crx-foot"><div class="crx-f crx-terms' + (CRS.bad.termsAccepted ? ' bad' : '') + '"><label class="crx-chk"><input type="checkbox" id="cr_ok"' + (CRS.a.termsAccepted ? ' checked' : '') + ' aria-describedby="cr_ok_e">' +
+      '<span>I agree to the <a href="/terms-and-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a></span></label>' +
+      '<p class="crx-err" id="cr_ok_e"' + (CRS.bad.termsAccepted ? '' : ' hidden') + '>' + esc(CRS.bad.termsAccepted || '') + '</p></div>' +
+      '<button type="submit" class="crx-go" id="crgo">Next: Proceed to Payment ' + ICO.arrow + '</button></div></form>';
+    // a corrected field loses its red mark at once
+    Array.prototype.forEach.call(f.querySelectorAll('input,select'), function (el) {
+      el.addEventListener(el.tagName == 'SELECT' || el.type == 'checkbox' ? 'change' : 'input', function () {
+        var box = el.closest('.crx-f'); if (!box || !box.classList.contains('bad')) return;
+        crRead(); var k = crCheck()[KEY[el.id]]; if (!k) { box.classList.remove('bad'); el.removeAttribute('aria-invalid'); var e = $(el.id + '_e'); if (e) e.hidden = true; }
+      });
+    });
+  }
+  var KEY = { cr_c: 'collegeName', cr_e: 'collegeEmail', cr_r: 'contactPersonName', cr_p: 'mobileNumber', cr_t: 'institutionType', cr_n: 'studentCount', cr_i: 'trainingInterest', cr_ok: 'termsAccepted' };
+  function crRead() {
+    Object.keys(KEY).forEach(function (id) { var e = $(id); if (e) CRS.a[KEY[id]] = id == 'cr_ok' ? !!e.checked : String(e.value || '').replace(/\s+/g, ' ').trim(); });
+    return CRS.a;
+  }
+  // the same checks as the server (services/college-registration.service.js)
+  function crCheck() {
+    var a = CRS.a, b = {}, name = /^[A-Za-z\u00C0-\u024F\u0B80-\u0BFF][A-Za-z0-9\u00C0-\u024F\u0B80-\u0BFF .,'&()/-]*$/;
+    if (!a.collegeName || a.collegeName.length < 3 || !name.test(a.collegeName)) b.collegeName = 'Please enter the full name of your college.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.collegeEmail || '')) b.collegeEmail = 'Please enter a valid email address for the college.';
+    if (!a.contactPersonName || a.contactPersonName.length < 2 || !name.test(a.contactPersonName)) b.contactPersonName = 'Please enter the contact person\'s name.';
+    if (!CRMOBILE.test(String(a.mobileNumber || '').replace(/[\s()-]/g, ''))) b.mobileNumber = 'Please enter a 10-digit mobile number, like 98765 43210.';
+    if (CRO.institutionTypes.indexOf(a.institutionType) < 0) b.institutionType = 'Please choose the type of institution.';
+    if (CRO.studentCounts.indexOf(a.studentCount) < 0) b.studentCount = 'Please choose the number of students.';
+    if (CRO.trainingInterests.indexOf(a.trainingInterest) < 0) b.trainingInterest = 'Please choose a course or training interest.';
+    if (!a.termsAccepted) b.termsAccepted = 'Please agree to the Terms & Conditions and Privacy Policy.';
+    return b;
+  }
+  function crShowBad(b) {
+    CRS.bad = b; collegeForm();
+    var first = d.querySelector('#crf .crx-f.bad input,#crf .crx-f.bad select');
+    if (first) { into(first.closest('.crx-f'), 'center'); try { first.focus({ preventScroll: true }); } catch (e) { /* old browser */ } }
   }
   w.crSubmit = function (btn) {
-    var a = { college: txt('cr_c'), location: txt('cr_l'), rep: txt('cr_r'), desig: val('cr_d'), desigOther: txt('cr_do'), email: txt('cr_e'), phone: txt('cr_p'),
-      depts: vals('cr_dp'), deptsOther: txt('cr_dpo'), year: val('cr_y'), yearOther: txt('cr_yo'), students: txt('cr_n') };
-    var n = +a.students, bad = { cr_c: !a.college, cr_l: !a.location, cr_r: !a.rep, cr_d: !a.desig, cr_e: !EMAIL.test(a.email), cr_p: !PHONE.test(a.phone),
-      cr_dp: !a.depts.length, cr_y: !a.year || (a.year == 'Other' && !a.yearOther), cr_n: !(n >= 1 && n <= 100000 && Math.floor(n) == n) };
-    var miss = Object.keys(bad).filter(function (k) { return bad[k]; });
-    Object.keys(bad).forEach(function (k) { var e = $(k) || d.querySelector('input[name="' + k + '"]'), box = e && e.closest('.fxq'); if (box) box.classList.toggle('bad', bad[k]); });
-    if (miss.length) {
-      into(d.querySelector('#crf .fxq.bad'), 'center');
-      return sw({ icon: 'warning', title: 'Please answer every required question', text: miss.length + ' question' + (miss.length > 1 ? 's need' : ' needs') + ' an answer (marked in red).' + (bad.cr_n && a.students ? ' Number of students: 1 to 100000.' : ''), confirmButtonText: 'OK' });
+    crRead();
+    var b = crCheck();
+    if (Object.keys(b).length) return crShowBad(b);
+    CRS.bad = {};
+    var label = btn.innerHTML, reset = function () { btn.disabled = false; btn.innerHTML = label; };
+    btn.disabled = true; btn.textContent = 'Saving…';
+    var body = { collegeName: CRS.a.collegeName, collegeEmail: CRS.a.collegeEmail, contactPersonName: CRS.a.contactPersonName, mobileNumber: CRS.a.mobileNumber,
+      institutionType: CRS.a.institutionType, studentCount: CRS.a.studentCount, trainingInterest: CRS.a.trainingInterest, termsAccepted: true };
+    var ok = function (r) {
+      CRS.done = r; collegeForm(); into($('crst'));
+      sw({ icon: 'success', title: 'Registration submitted 🎉', html: '<b>' + esc(r.collegeName) + '</b> is registered' + (/^CR-/.test(r.registrationNumber || '') ? ' (no. <b>' + esc(r.registrationNumber) + '</b>)' : '') + '. Next: the fee payment.', confirmButtonText: 'OK' });
+    };
+    if (!(w.sbOn && w.sbOn())) { // no backend (demo): kept in this browser, as the other forms
+      return submit('college', { college: body.collegeName, rep: body.contactPersonName, email: body.collegeEmail, phone: body.mobileNumber, institutionType: body.institutionType,
+        students: body.studentCount, interest: body.trainingInterest, source: 'College registration form' }, btn, label, function () {
+        btn.innerHTML = label; ok({ collegeName: body.collegeName, contactPersonName: body.contactPersonName, collegeEmail: body.collegeEmail, registrationNumber: 'saved in this browser' });
+      });
     }
-    // what Admin → College registrations on this site shows
-    var data = { college: a.college, location: a.location, rep: a.rep, designation: a.desig == 'Other' ? (a.desigOther || 'Other') : a.desig, email: a.email, phone: a.phone,
-      departments: a.depts.filter(function (x) { return x != 'Other'; }).concat(a.depts.indexOf('Other') > -1 ? [a.deptsOther || 'Other'] : []).join(', '),
-      year: a.year == 'Other' ? a.yearOther : a.year, students: n, source: 'College registration form' };
-    submit('college', data, btn, 'Submit registration →', function () {
-      collegeForm('<div class="fxok">✅ Thank you! <b>' + esc(data.college) + '</b> is registered for the 2026–27 Internship Enrolment. Our team will contact <b>' + esc(data.rep) + '</b> at ' + esc(data.email) + ' soon.</div>');
-      into($('crf'));
-      sw({ icon: 'success', title: 'Registration submitted 🎉', html: '<b>' + esc(data.college) + '</b> is registered. Our team will contact ' + esc(data.rep) + ' soon.', confirmButtonText: 'OK' });
+    w.sbGet(function (c) {
+      c.colleges.register(body).then(function (r) {
+        if (r && r.error) {
+          reset();
+          if (r.error.fields) return crShowBad(r.error.fields);
+          var m = r.error.status === 0 ? 'Could not reach the server. Check your internet connection and try again.' : r.error.message;
+          return sw({ icon: 'error', title: 'Could not register', text: m + ' You can also WhatsApp us on 99416 56492.', confirmButtonText: 'OK' });
+        }
+        ok(r.data);
+      }, function () { reset(); sw({ icon: 'error', title: 'Could not register', text: 'Could not reach the server. Please try again.', confirmButtonText: 'OK' }); });
     });
   };
+  w.crAnother = function () { CRS = { a: {}, bad: {}, done: null }; collegeForm(); into($('crst')); };
+  // step 2: the fee payment form, with the college filled in
+  w.crToPayment = function () {
+    var r = CRS.done || {};
+    w.location.hash = '#register';
+    var fill = function (n) { var e = $('rg_co'); if (e) { if (!e.value) e.value = r.collegeName || ''; var em = $('rg_e'); if (em && !em.value && r.collegeEmail) em.value = r.collegeEmail; } else if (n < 20) setTimeout(function () { fill(n + 1); }, 100); };
+    fill(0);
+  };
+  function crOptions() {
+    if (crOptions.done || w.location.hash != '#college-registration' || !(w.sbOn && w.sbOn() && w.sbGet)) return;
+    crOptions.done = 1;
+    w.sbGet(function (c) {
+      if (!c.colleges) return;
+      c.colleges.options().then(function (r) {
+        var o = r && r.data; if (!o || !Array.isArray(o.institutionTypes) || !o.institutionTypes.length) return;
+        CRO = { institutionTypes: o.institutionTypes, studentCounts: o.studentCounts, trainingInterests: o.trainingInterests };
+        if ($('crform')) { crRead(); collegeForm(); }
+      }, function () { /* the copies above stay */ });
+    });
+  }
 
   /* ===== Career Readiness Challenge ===== */
   var RATE = [
@@ -289,6 +392,9 @@
     '@media(max-width:600px){.fxcard{padding:18px}.fxq{padding:14px}.fxbars div{grid-template-columns:100px 1fr 36px}.fxplan li{grid-template-columns:1fr}.fxsteps b{font-size:10.5px}}';
   try { var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st); } catch (e) { /* no head */ }
 
+  // College Registration (crx-…): the website's navy and green, hero, steps and two-column card
+  try { var cs = d.createElement('style'); cs.textContent = "#college-registration{padding:0!important;background:#f4f7fc}html.emb #college-registration{padding-top:0!important}.crx{--nv:#15428f;--nvd:#0f3370;--nvx:#0a192f;--gr:#76b82a;--ln:#dde5f0;--tx:#0f172a;--mu:#475569;font-family:Inter,system-ui,sans-serif;color:var(--tx);padding-bottom:56px}.crx-hero{position:relative;overflow:hidden;min-height:230px;display:flex;align-items:center;color:#fff;background:linear-gradient(100deg,var(--nvx) 0%,var(--nvd) 32%,rgba(21,66,143,.94) 48%,rgba(21,66,143,.35) 66%,rgba(21,66,143,0) 82%),url(/assets/careers/pathway-graduates.jpg) right 30%/62% auto no-repeat,var(--nvd)}.crx-hero:after{content:\"\";position:absolute;left:44%;top:-30%;width:420px;height:160%;border-radius:50%;border:38px solid rgba(118,184,42,.18);transform:rotate(18deg);pointer-events:none}.crx-hin{position:relative;z-index:1;max-width:1180px;width:100%;margin:0 auto;padding:40px 28px}.crx-hero h1{margin:0 0 12px;font-size:clamp(32px,5vw,54px);line-height:1.05;font-weight:800;letter-spacing:-.02em;color:#fff}.crx-hero p{margin:0;max-width:520px;font-size:clamp(15px,1.6vw,19px);line-height:1.5;color:#e2e8f0}.crx-w{max-width:1180px;margin:0 auto;padding:0 28px}.crx-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:26px auto 22px;padding:0;max-width:1000px;counter-reset:s}.crx-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#64748b}.crx-steps li:before{content:\"\";position:absolute;top:14px;left:calc(-50% + 18px);right:calc(50% + 18px);height:3px;border-radius:3px;background:#cfd8e6}.crx-steps li:first-child:before{display:none}.crx-steps li.on:before,.crx-steps li.done:before{background:var(--nv)}.crx-steps span{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#b8c3d4;color:#fff;font-weight:800;font-size:14px;box-shadow:0 0 0 4px #f4f7fc}.crx-steps li.on span{background:var(--nv);box-shadow:0 0 0 4px #f4f7fc,0 0 0 7px rgba(21,66,143,.18)}.crx-steps li.done span{background:var(--gr)}.crx-steps b{font-size:15px;font-weight:600}.crx-steps li.on b{color:var(--nv);font-weight:700}.crx-card{display:grid;grid-template-columns:330px 1fr;gap:34px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 18px 50px -24px rgba(15,51,112,.28);border:1px solid #e7edf6}.crx-side{position:relative;overflow:hidden;border-radius:16px;padding:34px 26px 44px;text-align:center;background:linear-gradient(180deg,#eef3fb,#e4ecf8)}.crx-side:after{content:\"\";position:absolute;left:-10%;right:-10%;bottom:-60px;height:120px;border-radius:50%;background:rgba(21,66,143,.09)}.crx-big{display:inline-grid;place-items:center;width:84px;height:84px;color:var(--nv)}.crx-big svg{width:84px;height:84px}.crx-side h3{margin:14px 0 10px;font-size:26px;font-weight:800;color:var(--nvx)}.crx-side p{margin:0 auto 20px;max-width:270px;font-size:16px;line-height:1.55;color:#334155}.crx-side ul{position:relative;z-index:1;list-style:none;margin:0 auto;padding:0;display:inline-grid;gap:14px;text-align:left}.crx-side li{display:flex;align-items:center;gap:12px;font-size:15.5px;color:#1e293b}.crx-side li svg{width:22px;height:22px;color:var(--nv);flex:none}.crx-main{padding:16px 10px 8px 0;min-width:0}.crx-main h2{margin:0;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:var(--nvx);letter-spacing:-.01em}.crx-sub{margin:4px 0 18px;font-size:17px;color:#334155}.crx-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}.crx-f{min-width:0}.crx-f.wide{grid-column:1/-1}#college-registration .crx-f>label{display:block;margin:0 0 6px;font-size:15px;font-weight:700;color:var(--nvx);text-transform:none;letter-spacing:0}#college-registration .crx-f>label.crx-chk{display:flex;font-size:15px;font-weight:500;color:#1e293b}.crx-f>label i{color:#e11d48;font-style:normal}.crx-in,.crx-sel{position:relative}.crx-in svg{position:absolute;left:14px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:#334155;pointer-events:none}.crx-in input,.crx-sel select{width:100%;box-sizing:border-box;height:46px;border:1.5px solid #cfd8e6;border-radius:10px;background:#fff;font:500 15px Inter,system-ui,sans-serif;color:var(--tx);transition:border-color .15s,box-shadow .15s}.crx-in input{padding:0 14px 0 48px}.crx-in input::placeholder{color:#64748b}.crx-sel select{appearance:none;-webkit-appearance:none;padding:0 42px 0 18px;cursor:pointer}.crx-sel:after{content:\"\";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid #0f172a;border-bottom:2px solid #0f172a;transform:translateY(-70%) rotate(45deg);pointer-events:none}.crx-in input:focus,.crx-sel select:focus{outline:none;border-color:var(--nv);box-shadow:0 0 0 4px rgba(21,66,143,.12)}.crx-f.bad input,.crx-f.bad select{border-color:#e11d48;background:#fff7f8}.crx-err{margin:6px 0 0;font-size:13px;font-weight:600;color:#be123c}.crx-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:22px}.crx-chk{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px;color:#1e293b;font-weight:500!important}.crx-chk input{width:20px;height:20px;margin:0;accent-color:var(--nv);flex:none;cursor:pointer}.crx-chk a{color:var(--nv);font-weight:600;text-decoration:none}.crx-chk a:hover{text-decoration:underline}.crx-go{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 28px;border:0;border-radius:12px;background:linear-gradient(180deg,#1a4fa8,var(--nv));color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px -12px rgba(21,66,143,.8);transition:transform .15s,box-shadow .15s}.crx-go svg{width:20px;height:20px}.crx-go:hover{transform:translateY(-1px);box-shadow:0 14px 28px -12px rgba(21,66,143,.9)}.crx-go:disabled{opacity:.7;cursor:wait;transform:none}.crx-go:focus-visible,.crx-ghost:focus-visible{outline:3px solid rgba(118,184,42,.6);outline-offset:2px}.crx-ghost{height:48px;padding:0 22px;border:1.5px solid #cfd8e6;border-radius:12px;background:#fff;color:var(--nv);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}.crx-done{display:flex;flex-direction:column;justify-content:center}.crx-tick{display:grid;place-items:center;width:58px;height:58px;margin-bottom:14px;border-radius:50%;background:var(--gr);color:#fff;font-size:30px;font-weight:800;animation:crxpop .45s cubic-bezier(.2,1.4,.4,1)}.crx-done p{margin:6px 0;font-size:16px;line-height:1.6;color:#1e293b}.crx-no{color:var(--nv);letter-spacing:.02em}.crx-act{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}@keyframes crxpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}@media(max-width:960px){.crx-card{grid-template-columns:1fr}.crx-side{padding:24px 20px 34px}.crx-side ul{grid-template-columns:repeat(3,auto);gap:10px 18px}.crx-main{padding:4px}}@media(max-width:640px){.crx-hero{min-height:190px;background:linear-gradient(180deg,rgba(10,25,47,.9),rgba(15,51,112,.92)),url(/assets/careers/pathway-graduates.jpg) center/cover}.crx-hin,.crx-w{padding-left:16px;padding-right:16px}.crx-grid{grid-template-columns:1fr}.crx-card{padding:14px;gap:18px}.crx-steps b{font-size:12.5px}.crx-side ul{grid-template-columns:1fr}.crx-go{width:100%;justify-content:center}.crx-foot{flex-direction:column;align-items:stretch}.crx-act{flex-direction:column}}@media(prefers-reduced-motion:reduce){.crx *{animation:none!important;transition:none!important}}"; d.head.appendChild(cs); } catch (e) { /* no head */ }
+
   /* ---------- stand-alone form pages ----------
    * Inside the website the three form links open without the site header and footer; a small logo on top of each
    * form leads back to the website. On the portal itself (its own header is shown) the logo stays hidden. */
@@ -298,19 +404,19 @@
     '.fxbrand .fxhome{font:600 13.5px Inter,sans-serif;color:#0b3272;text-decoration:none}.fxbrand .fxhome:hover{text-decoration:underline}';
   try { var bs = d.createElement('style'); bs.textContent = brandCss; d.head.appendChild(bs); } catch (e) { /* no head */ }
   function brand() {
-    ['college-registration', 'career-readiness', 'register', 'set-password'].forEach(function (id) {
+    ['career-readiness', 'register', 'set-password'].forEach(function (id) { // College Registration shows the website header
       var s = $(id); if (!s || s.querySelector(':scope>.fxbrand')) return;
       var b = d.createElement('div'); b.className = 'fxbrand';
       b.innerHTML = '<a class="fxlogo" href="/" target="_top" aria-label="ingage EduTech home"><b>ingage</b><span>EduTech</span></a><a class="fxhome" href="/" target="_top">← Back to website</a>';
       s.insertBefore(b, s.firstChild);
     });
   }
-  w.addEventListener('hashchange', function () { setTimeout(brand, 0); });
+  w.addEventListener('hashchange', function () { setTimeout(brand, 0); crOptions(); });
 
   /* ---------- start ---------- */
   function init() {
     collegePage(); readinessPage();
-    if ($('crf') && !$('crf').innerHTML) collegeForm();
+    if ($('crf') && !$('crf').innerHTML) { collegeForm(); crOptions(); }
     if ($('crc') && !$('crc').innerHTML) w.crReset();
     brand();
   }

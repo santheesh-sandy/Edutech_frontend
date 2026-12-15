@@ -138,65 +138,96 @@ function netLog() {
   const net = async (u) => { urls.push(u); return null; };
   return { urls, net, outside: () => urls.filter((u) => /portal\.ingageedutech|\/api\/v1\/|crt-forward/.test(u)) };
 }
-async function fillCollege(w, { year = 'Final Year', yearOther = '' } = {}) {
-  const doc = w.document;
-  w.$('cr_c').value = 'PSG College of Technology'; w.$('cr_l').value = 'Coimbatore, Coimbatore'; w.$('cr_r').value = 'Dr. Meena';
-  doc.querySelector('input[name="cr_d"][value="Training & Placement Head"]').checked = true;
-  w.$('cr_e').value = 'principal@psg.test'; w.$('cr_p').value = '+91 98765 43210';
-  for (const v of ['CSE', 'AI & DS', 'Other']) doc.querySelector(`input[name="cr_dp"][value="${v}"]`).checked = true;
-  w.$('cr_dpo').value = 'Biotech';
-  doc.querySelector(`input[name="cr_y"][value="${year}"]`).checked = true; w.$('cr_yo').value = yearOther; w.$('cr_n').value = '240';
+async function fillCollege(w, o = {}) {
+  const v = { cr_c: 'PSG College of Technology', cr_e: 'placement@psg.test', cr_r: 'Dr. Meena', cr_p: '+91 98765 43210', cr_t: 'Engineering College', cr_n: '251 – 500', cr_i: 'Internship Programme 2026–27', ...o };
+  for (const [id, val] of Object.entries(v)) w.$(id).value = val;
+  w.$('cr_ok').checked = o.cr_ok !== false;
 }
 const asAdmin = async (w, tab) => { w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd(); w.AT = tab; w.location.hash = '#admin'; await sleep(80); };
+const SBC = { url: 'https://api.test', key: 'pk_test' };
+const reply = (status, j) => ({ ok: status < 400, status, json: async () => j, text: async () => JSON.stringify(j) });
 
-test('college registration: the 9 questions are saved on this site and listed in Admin with a share link', async () => {
+test('college registration: the design (hero, 3 steps, 7 fields + terms) and every field checked before saving', async () => {
   const log = netLog();
   const s = await loadSite({ url: 'https://site.test/#college-registration', net: log.net }); const w = s.w, doc = w.document;
   assert.ok(w.$('college-registration').classList.contains('on'), 'the page opens');
-  assert.equal(doc.querySelectorAll('.fxpath li').length, 8, 'eight pathway steps');
-  assert.deepEqual([...doc.querySelectorAll('#crf .fxq legend')].map((l) => text(l).replace(/\s*\*$/, '')), ['1Name of Institution / College', '2Institution Location (City & District)', '3Name of Management Representative',
-    '4Designation', '5Official Email ID', '6Mobile Number', '7Department(s) Participating', '8Target Student Year', '9Approximate Number of Students']);
-  assert.equal(doc.querySelectorAll('input[name="cr_d"]').length, 9); assert.equal(doc.querySelectorAll('input[name="cr_dp"]').length, 9); assert.equal(doc.querySelectorAll('input[name="cr_y"]').length, 4);
-  const btn = () => doc.querySelector('#crf .fxsub');
-  w.crSubmit(btn()); await sleep(10);
-  assert.equal(doc.querySelectorAll('#crf .fxq.bad').length, 9, 'every unanswered question is marked');
-  // "Other" year needs the details
-  await fillCollege(w, { year: 'Other' });
-  assert.equal(w.$('cr_yo').hidden, true, 'the box opens only when Other is picked');
-  doc.querySelector('input[name="cr_y"][value="Other"]').dispatchEvent(new w.Event('change'));
-  assert.equal(w.$('cr_yo').hidden, false);
-  w.crSubmit(btn()); await sleep(10);
-  assert.equal(hub(w).length, 0); assert.ok(w.$('cr_yo').closest('.fxq').classList.contains('bad'));
-  w.$('cr_yo').value = 'Pre-final year MBA'; w.crSubmit(btn()); await sleep(30);
-  assert.match(text(w.$('crf')), /Thank you! PSG College of Technology is registered/);
-  const r = hub(w); assert.equal(r.length, 1); assert.equal(r[0].kind, 'college'); assert.equal(r[0].status, 'pending');
-  assert.deepEqual([r[0].data.college, r[0].data.rep, r[0].data.departments, r[0].data.designation, r[0].data.year, r[0].data.students, r[0].data.email, r[0].data.phone],
-    ['PSG College of Technology', 'Dr. Meena', 'CSE, AI & DS, Biotech', 'Training & Placement Head', 'Pre-final year MBA', 240, 'principal@psg.test', '+91 98765 43210']);
-  assert.ok(!('crt' in r[0].data), 'nothing about another portal is stored');
+  assert.equal(text(doc.querySelector('.crx-hero h1')), 'College Registration');
+  assert.deepEqual([...doc.querySelectorAll('.crx-steps li')].map((l) => text(l.querySelector('b'))), ['College Registration', 'Fee Payment', 'Career Readiness']);
+  assert.ok(doc.querySelector('.crx-steps li').classList.contains('on'), 'step 1 is the current step');
+  assert.deepEqual([...doc.querySelectorAll('#crf .crx-f>label:not(.crx-chk)')].map((l) => text(l).replace(/\s*\*$/, '')),
+    ['College Name', 'College Email', 'Contact Person Name', 'Mobile Number', 'Institution Type', 'Number of Students', 'Course / Training Interest']);
+  assert.equal(doc.querySelectorAll('#cr_t option').length, 9); assert.equal(doc.querySelectorAll('#cr_n option').length, 6); assert.equal(doc.querySelectorAll('#cr_i option').length, 11);
+  assert.match(text(doc.querySelector('.crx-chk')), /I agree to the Terms & Conditions and Privacy Policy/);
+  assert.match(text(doc.querySelector('#crgo')), /Next: Proceed to Payment/);
+  assert.equal(w.$('college-registration').querySelector('.fxbrand'), null, 'the website header is shown, no small logo bar');
+  w.crSubmit(w.$('crgo')); await sleep(10);
+  assert.equal(doc.querySelectorAll('#crf .crx-f.bad').length, 8, 'every empty field and the terms box are marked');
+  assert.match(text(w.$('cr_p_e')), /10-digit mobile number/);
+  // a wrong mobile number or a missing tick still stops it
+  await fillCollege(w, { cr_p: '12345', cr_ok: false });
+  w.crSubmit(w.$('crgo')); await sleep(10);
+  assert.deepEqual([...doc.querySelectorAll('#crf .crx-f.bad')].map((f) => f.querySelector('input,select').id), ['cr_p', 'cr_ok']);
+  assert.equal(w.$('cr_c').value, 'PSG College of Technology', 'what was typed stays');
+  // fixing a field clears its red mark at once
+  w.$('cr_p').value = '98765 43210'; w.$('cr_p').dispatchEvent(new w.Event('input'));
+  assert.ok(!w.$('cr_p').closest('.crx-f').classList.contains('bad'));
+  w.$('cr_ok').checked = true;
+  w.crSubmit(w.$('crgo')); await sleep(30);
+  // no server (demo): kept in this browser and listed in Admin
+  assert.match(text(w.$('crf')), /Registration received.*PSG College of Technology is registered/);
+  assert.ok(doc.querySelector('.crx-steps li.done'), 'step 1 done, step 2 next');
+  const r = hub(w); assert.equal(r.length, 1); assert.equal(r[0].kind, 'college');
+  assert.deepEqual([r[0].data.college, r[0].data.rep, r[0].data.email, r[0].data.phone, r[0].data.institutionType, r[0].data.students, r[0].data.interest],
+    ['PSG College of Technology', 'Dr. Meena', 'placement@psg.test', '98765 43210', 'Engineering College', '251 – 500', 'Internship Programme 2026–27']);
   assert.deepEqual(log.outside(), [], 'nothing is sent to another portal');
-  // Admin → College registrations lists it, with the link to share
+  // step 2: the fee payment form opens with the college filled in
+  w.crToPayment(); await sleep(150);
+  assert.equal(w.location.hash, '#register'); assert.equal(w.$('rg_co').value, 'PSG College of Technology');
   await asAdmin(w, 'hcol');
-  assert.match(text(doc.querySelector('.hbtbl tbody')), /PSG College of Technology.*Dr\. Meena.*Training & Placement Head.*principal@psg\.test.*CSE, AI & DS, Biotech.*Pre-final year MBA.*240/);
+  assert.match(text(doc.querySelector('.hbtbl tbody')), /PSG College of Technology.*Dr\. Meena.*placement@psg\.test.*Internship Programme 2026–27.*Engineering College.*251 – 500/);
   assert.equal(doc.querySelector('.hblu').getAttribute('href'), 'https://site.test/#college-registration');
-  assert.ok(![...doc.querySelectorAll('a')].some((a) => /portal\.ingageedutech/.test(a.href)), 'no link to another portal anywhere');
   assert.deepEqual(s.errors, []);
 });
 
-test('college registration: if saving fails the visitor is told and can try again', async () => {
-  const s = await loadSite({ url: 'https://site.test/#college-registration' }); const w = s.w;
-  const save = w.hubSave; let alerts = [];
-  w.sw = (o) => { alerts.push(o.title + ' ' + (o.text || '')); return Promise.resolve({}); };
-  w.hubSave = (k, d, cb) => cb('No connection. Please try again.');
+test('college registration with the server: saved by POST /api/college-registrations; the server\'s field errors are shown', async () => {
+  const posts = []; let answer = reply(400, { message: 'Please enter a valid email address for the college.', fields: { collegeEmail: 'Please enter a valid email address for the college.' } });
+  const net = async (u, o) => {
+    if (u.endsWith('/api/college-registrations/options')) return reply(200, { institutionTypes: ['Engineering College', 'University'], studentCounts: ['Below 100', '251 – 500'], trainingInterests: ['Internship Programme 2026–27', 'Other'] });
+    if (u.endsWith('/api/college-registrations')) { posts.push(JSON.parse(o.body)); return answer; }
+    return null;
+  };
+  const s = await loadSite({ api: SBC, net, url: 'https://site.test/#college-registration' }); const w = s.w, doc = w.document;
+  await sleep(60);
+  assert.equal(doc.querySelectorAll('#cr_t option').length, 3, 'the choices come from the server');
   await fillCollege(w);
-  w.crSubmit(w.document.querySelector('#crf .fxsub')); await sleep(30);
-  assert.doesNotMatch(text(w.$('crf')), /Thank you/);
-  assert.match(alerts.join(), /Could not submit.*internet/);
-  assert.equal(w.document.querySelector('#crf .fxsub').disabled, false, 'the button works again');
-  w.hubSave = save;
-  w.crSubmit(w.document.querySelector('#crf .fxsub')); await sleep(30);
-  assert.match(text(w.$('crf')), /Thank you/);
-  assert.equal(hub(w).length, 1);
+  w.crSubmit(w.$('crgo')); await sleep(40);
+  assert.deepEqual(posts[0], { collegeName: 'PSG College of Technology', collegeEmail: 'placement@psg.test', contactPersonName: 'Dr. Meena', mobileNumber: '+91 98765 43210',
+    institutionType: 'Engineering College', studentCount: '251 – 500', trainingInterest: 'Internship Programme 2026–27', termsAccepted: true });
+  assert.ok(w.$('cr_e').closest('.crx-f').classList.contains('bad'), 'the server\'s answer marks the field');
+  assert.match(text(w.$('cr_e_e')), /valid email address/);
+  assert.equal(w.$('crgo').disabled, false, 'the button works again');
+  answer = reply(201, { registrationNumber: 'CR-2026-00007', collegeName: 'PSG College of Technology', contactPersonName: 'Dr. Meena', collegeEmail: 'placement@psg.test' });
+  w.crSubmit(w.$('crgo')); await sleep(40);
+  assert.equal(posts.length, 2);
+  assert.match(text(w.$('crf')), /registration number is CR-2026-00007/);
+  assert.equal(hub(w).length, 0, 'nothing kept in the browser: the server has it');
   assert.deepEqual(s.errors, []);
+});
+
+test('college registration: if the server cannot be reached the visitor is told and can try again', async () => {
+  let up = false;
+  const net = async (u) => (u.endsWith('/api/college-registrations') ? (up ? reply(201, { registrationNumber: 'CR-2026-00008', collegeName: 'PSG College of Technology', contactPersonName: 'Dr. Meena', collegeEmail: 'placement@psg.test' }) : Promise.reject(new Error('offline'))) : null);
+  const s = await loadSite({ api: SBC, net, url: 'https://site.test/#college-registration' }); const w = s.w;
+  const alerts = []; w.sw = (o) => { alerts.push(o.title + ' ' + (o.text || '')); return Promise.resolve({}); };
+  w.Swal.fire = (o) => { alerts.push(o.title + ' ' + (o.text || '')); return Promise.resolve({}); };
+  await fillCollege(w);
+  w.crSubmit(w.$('crgo')); await sleep(40);
+  assert.doesNotMatch(text(w.$('crf')), /Registration received/);
+  assert.match(alerts.join(), /Could not register.*internet/);
+  assert.equal(w.$('crgo').disabled, false, 'the button works again');
+  up = true;
+  w.crSubmit(w.$('crgo')); await sleep(40);
+  assert.match(text(w.$('crf')), /CR-2026-00008/);
 });
 
 test('career readiness challenge: 5 steps, scored on this site, answers shown in Admin with readable names', async () => {

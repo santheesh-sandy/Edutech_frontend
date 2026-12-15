@@ -232,6 +232,11 @@
       }, fail);
     }, fail);
   }
+  // flow.js: Remove / Restore (and other one-course flag changes) are written to MongoDB at once, like Save
+  w.courseCloudSave = function (i, okText) {
+    var ids = {}; ids[+i] = 1;
+    asStaff(function () { upload({ ok: okText || 'Saved online – every learner now sees this', only: { ids: ids, jobs: false, dels: [] } }); });
+  };
   w.courseCloudRetry = function () { asStaff(function () { upload({}); }); };
   w.courseCloudDiscard = function () {
     sw({ icon: 'warning', title: 'Discard changes not saved online?', text: 'They exist only on this computer. The courses will show what is saved online.', showCancelButton: true, confirmButtonText: 'Discard', cancelButtonText: 'Keep' })
@@ -261,6 +266,8 @@
     var f = w.cxDel; if (typeof f != 'function' || f.__cc) return;
     var g = function (i) {
       var self = this, args = arguments;
+      // the portal asks "Delete …?" and then deletes on the server itself (course-sync.js courseSyncDelete): nothing to upload
+      if (w.courseSyncDelete) return asStaff(function () { f.apply(self, args); });
       asStaff(function () {
         var c = w.cf && w.cf(i); f.apply(self, args); if (!c) return;
         // the portal asks "Delete …?" first: upload once the course is gone, stop if the admin cancelled

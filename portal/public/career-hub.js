@@ -33,7 +33,8 @@
     college: { tab: 'hcol', label: 'College registrations', ico: 'building', title: 'College Registrations', sub: 'InGage Career Launch Programme',
       st: [['pending', 'New'], ['contacted', 'Contacted'], ['scheduled', 'Webinar scheduled'], ['done', 'Done']],
       f: [['college', 'College', 1], ['location', 'Location'], ['rep', 'Representative', 1], ['designation', 'Designation'], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'],
-        ['departments', 'Departments'], ['year', 'Year'], ['students', 'Students', 0, 'number'], ['webinar', 'Webinar date', 0, 'date']] },
+        ['institutionType', 'Institution type'], ['interest', 'Course / training interest'], ['registrationNumber', 'Registration no.'],
+        ['departments', 'Departments'], ['year', 'Year'], ['students', 'Students'], ['webinar', 'Webinar date', 0, 'date']] },
     student: { tab: 'hstu', label: 'Students', ico: 'cap', title: 'Students', sub: 'Every student account, from the queue or added here',
       st: [['active', 'Active'], ['inactive', 'Inactive']],
       f: [['code', 'Code'], ['name', 'Name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'], ['city', 'City'], ['origin', 'Origin', 0, ['Registration', 'Self sign-up', 'Hackathon / internship', 'Partner sign-on', 'Added by admin']], ['course', 'Course', 0, 'course'], ['batch', 'Batch']] },
@@ -480,9 +481,9 @@
     },
     college: function () {
       var k = 'college', rs = list(k);
-      return tools(k) + search(k, rs.length, 'Search college, location, contact or email…') + table(['College', 'Representative', 'Contact', 'Departments', 'Year', 'Students', 'Webinar date', 'Submitted', 'Status', ''], pageOf(rs).map(function (r) {
+      return tools(k) + search(k, rs.length, 'Search college, location, contact or email…') + table(['College', 'Representative', 'Contact', 'Interest / departments', 'Type / year', 'Students', 'Webinar date', 'Submitted', 'Status', ''], pageOf(rs).map(function (r) {
         var x = r.data;
-        return '<tr><td><b>' + esc(x.college || '—') + '</b><div class="meta">' + esc(x.location || '') + '</div></td><td>' + esc(x.rep || '—') + '<div class="meta">' + esc(x.designation || '') + '</div></td><td>' + (x.email ? '<a class="lk" href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + '<div class="meta">' + esc(x.phone || '') + '</div></td><td>' + esc(x.departments || '—') + '</td><td>' + esc(x.year || '—') + '</td><td style="text-align:right">' + esc(x.students || '—') + '</td><td>' + (x.webinar ? fmtDate(x.webinar) : '—') + '</td><td>' + fmtDate(r.created_at, 1) + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + ed(k, r) + '</div></td></tr>';
+        return '<tr><td><b>' + esc(x.college || '—') + '</b><div class="meta">' + esc(x.registrationNumber || x.location || '') + '</div></td><td>' + esc(x.rep || '—') + '<div class="meta">' + esc(x.designation || '') + '</div></td><td>' + (x.email ? '<a class="lk" href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + '<div class="meta">' + esc(x.phone || '') + '</div></td><td>' + esc(x.interest || x.departments || '—') + '</td><td>' + esc(x.institutionType || x.year || '—') + '</td><td style="text-align:right">' + esc(x.students || '—') + '</td><td>' + (x.webinar ? fmtDate(x.webinar) : '—') + '</td><td>' + fmtDate(r.created_at, 1) + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + ed(k, r) + '</div></td></tr>';
       }), 'No college registrations yet.') + pager(rs.length);
     },
     student: function () {

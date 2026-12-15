@@ -1,6 +1,7 @@
 // Admin → Courses saved online (server collection site_courses): every visitor sees them; staff changes are uploaded.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadSite, sleep, apiRows } from './helpers.mjs';
 
 const SB = { url: 'https://proj.api.test', key: 'pk_test' };
@@ -38,12 +39,41 @@ test('every visitor (not signed in) gets the courses saved online, and edits to 
   assert.ok(s2.w.cf(101), 'cached copy used for a fast start');
 });
 
-test('a course removed online disappears for visitors; built-in courses are never removed', async () => {
+test('MongoDB decides: a course deleted there disappears for everyone, built-in ones and old browser copies too', async () => {
   const R = rest([{ id: 101, deleted: true, data: {} }, { id: 6, deleted: true, data: {} }]);
-  const s = await loadSite({ api: SB, net: R.net, storage: { sf_cx_srv: JSON.stringify([ONLINE]) } });
+  // this browser still has an old Admin copy of 101 that was never uploaded
+  const old = { list: [{ ...ONLINE.data, t: 'Old copy' }] };
+  const s = await loadSite({ api: SB, net: R.net, storage: { sf_cx_srv: JSON.stringify([ONLINE]), sf_cx: JSON.stringify(old) } });
   await sleep(120);
   assert.equal(s.w.cf(101), undefined);
-  assert.ok(s.w.cf(6), 'Cyber Security Essentials (built in) stays');
+  assert.equal(s.w.cf(6), undefined, 'a built-in course deleted in MongoDB is gone too');
+  assert.deepEqual(JSON.parse(s.w.localStorage.getItem('sf_cx')).list, [], 'the old copy is forgotten, so it is never uploaded again');
+});
+
+test('a course added in Admin that MongoDB no longer has is removed from the page', async () => {
+  const R = rest([{ id: 7, deleted: false, data: { i: 7, f: 3499 } }]);
+  const s = await loadSite({ api: SB, net: R.net, storage: { sf_cx_srv: JSON.stringify([ONLINE]) } });
+  await sleep(120);
+  assert.equal(s.w.cf(101), undefined, 'the cached copy is gone');
+  assert.ok(s.w.cf(7), 'built-in courses stay');
+});
+
+test('live Admin (course-cloud.js): Remove is written to MongoDB, after the confirmation', async () => {
+  const s = await loadSite({ api: SB, net: rest([ONLINE]).net });
+  await sleep(120);
+  const w = s.w, ups = [];
+  w.eval(readFileSync(new URL('../../public/lms/flow.js', import.meta.url), 'utf8'));
+  w.eval(readFileSync(new URL('../../public/lms/course-cloud.js', import.meta.url), 'utf8'));
+  // any read chain (.select().in().order()…) answers with the course as it is in MongoDB
+  const q = new Proxy({}, { get: (_, k) => (k == 'then' ? (ok) => ok({ data: [{ id: 101, deleted: false, data: ONLINE.data }], error: null }) : () => q) });
+  w.sbGet = (cb) => cb({ from: () => ({ select: () => q, upsert: (rows) => { ups.push(rows); return Promise.resolve({ data: rows, error: null }); } }), auth: { getSession: () => new Promise(() => {}), onAuthStateChange: () => {} } });
+  w.COURSE_CLOUD.state = 'ok'; w.COURSE_CLOUD.at = Date.now(); w.CLOUD.uid = 'u1'; w.CLOUD.staff = true;
+  let answer; w.sw = () => new Promise((res) => { answer = answer || res; });
+  w.cxRemove(101); await sleep(30);
+  assert.equal(ups.length, 0, 'nothing is sent before the admin confirms');
+  answer({ isConfirmed: true }); await sleep(80);
+  assert.equal(ups.length, 1, 'Remove is written to MongoDB');
+  assert.deepEqual([ups[0][0].id, ups[0][0].data.hid, ups[0][0].data.rm, ups[0][0].deleted], [101, 1, 1, false]);
 });
 
 test('staff: saving in Admin → Courses uploads the change; local-only changes are uploaded too; the list says where it is saved', async () => {
@@ -107,4 +137,23 @@ test('slide viewer settings exist before the first render (opening the site stra
     const at = html.indexOf('var ' + v + '=');
     assert.ok(at > 0 && at < main, v + ' is defined at the top of the main script');
   }
+});
+
+test('Delete forever asks the server to erase the course; when the server refuses (learners enrolled), the course stays', async () => {
+  const s = await loadSite({ api: SB, net: rest([ONLINE]).net });
+  await sleep(120);
+  const w = s.w, dels = [];
+  let answer = { data: [], error: null };
+  const q = new Proxy({}, { get: (_, k) => (k == 'then' ? (ok) => ok({ data: [], error: null }) : () => q) });
+  w.sbGet = (cb) => cb({ from: (t) => ({ select: () => q, upsert: () => Promise.resolve({ data: [], error: null }),
+    delete: () => ({ in: (c, ids) => { dels.push([t, c, ids]); return Promise.resolve(answer); } }) }), auth: { getSession: () => new Promise(() => {}), onAuthStateChange: () => {} } });
+  w.CLOUD.uid = 'u1'; w.CLOUD.staff = true;
+  answer = { data: null, error: { message: '1 learner is enrolled in this course, so it cannot be deleted forever.' } };
+  let err; w.courseSyncDelete(101, (e) => { err = e; }); await sleep(30);
+  assert.equal(JSON.stringify(dels), JSON.stringify([['site_courses', 'id', [101]]]), 'one server delete, not a save');
+  assert.match(String(err), /learner is enrolled/); assert.ok(w.cf(101), 'refused: the course stays');
+  answer = { data: [{ id: 101 }], error: null };
+  w.courseSyncDelete(101, (e) => { err = e; }); await sleep(30);
+  assert.equal(err, null);
+  assert.equal(dels.length, 2);
 });

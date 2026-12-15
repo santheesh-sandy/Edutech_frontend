@@ -37,51 +37,88 @@ async function page({ enrollments = {}, latest = { report: null } } = {}) {
   return { ...s, sent, gate: () => s.w.document.getElementById('spgate') };
 }
 
-test('a learner with no skill report gets the pre-assessment first: details, questions, report, then the dashboard', async () => {
-  const { w, gate, sent } = await page();
+test('a learner with no skill report gets the pre-assessment first: one question per screen, then the report, then the dashboard', async () => {
+  const { w, gate, sent } = await page({ enrollments: { 7: { txn: 'T1', inv: 'I1', date: '1/2/2026', amt: 499, pm: 'UPI', done: [], t: 'Cyber Security Essentials' } } });
+  const text = () => gate().textContent;
   assert.ok(gate(), 'the pre-assessment opens over the dashboard');
-  assert.match(gate().textContent, /welcome to InGage/);
-  assert.doesNotMatch(gate().textContent, /Do it later/, 'a new learner cannot skip it');
+  assert.match(text(), /Welcome to InGage/);
+  assert.doesNotMatch(text(), /Do it later/, 'it cannot be skipped, even with courses');
   w.spBegin();
-  // name comes from the account; a bad mobile number is refused on the spot
+  // one field per screen: the name comes from the account
   assert.equal(w.$('pa1_n').value, 'Asha Kumar');
-  w.$('pa1_p').value = '12345';
+  assert.equal(w.$('pa1_p'), null, 'the mobile number has its own screen');
   w.spGo(1);
-  assert.match(gate().textContent, /valid 10-digit mobile/);
-  w.$('pa1_p').value = '9876543210';
+  assert.match(text(), /Nice to meet you, Asha/);
+  w.$('pa1_p').value = '12345'; w.spGo(1);
+  assert.match(text(), /valid 10-digit mobile/);
+  assert.ok(w.$('pa1_p').classList.contains('bad'));
+  w.$('pa1_p').value = '9876543210'; w.spGo(1);
+  assert.match(text(), /Where are you joining us from/);
   w.$('pa1_s').value = 'Tamil Nadu'; w.$('pa1_s').dispatchEvent(new w.Event('change', { bubbles: true }));
   await sleep(20);
-  if (w.$('pa1_c').tagName == 'SELECT') w.$('pa1_c').value = 'Chennai'; else w.$('pa1_c').value = 'Chennai';
-  w.spPick('ql', 1);
+  w.$('pa1_c').value = 'Chennai';
   w.spGo(1);
-  assert.match(gate().textContent, /Which best describes you/);
-  w.spPick('p', 0); await sleep(320);
+  assert.match(text(), /highest you’ve studied/);
+  w.spPick('ql', 1);
+  assert.match(text(), /Got it/);
+  await sleep(650);
+  assert.match(text(), /Which college or company/);
+  assert.equal(gate().querySelector('[onclick^="spSkip"]'), null, 'no Skip button');
+  w.spGo(1);
+  assert.match(text(), /Please type your college/, 'every detail is needed');
+  w.$('pa1_o').value = 'Anna University'; w.spGo(1);
+  assert.match(text(), /When did you/);
+  w.spGo(1);
+  assert.match(text(), /tap or type your year/);
+  w.spPick('yr', 2026); await sleep(650);
+  assert.match(text(), /How do you identify/);
+  w.spGo(1);
+  assert.match(text(), /Tap the one that fits you/);
+  w.spPick('g', 0); await sleep(650);
+  // about you, skills, rating, a question (each its own look)
+  assert.match(text(), /sounds most like you/);
+  assert.ok(gate().querySelector('.sptiles'));
+  w.spPick('p', 0); await sleep(650);
+  assert.match(text(), /level up/);
   w.spPick('a', 0); w.spGo(1);
-  w.spPick('r', 3); await sleep(320);
+  assert.ok(gate().querySelector('.spemo'), 'the self-rating is an emoji scale');
+  w.spPick('r', 3); await sleep(650);
+  assert.match(text(), /A firewall/);
   w.spPick('q', 0);
   w.spGo(1);
   await sleep(100);
   assert.equal(sent.length, 1);
-  assert.deepEqual({ ...sent[0].personal }, { fullName: 'Asha Kumar', phone: '9876543210', gender: '', state: 'Tamil Nadu', city: 'Chennai',
-    qualification: 'Bachelor’s degree (UG)', institution: '', passingYear: '' });
+  assert.deepEqual({ ...sent[0].personal }, { fullName: 'Asha Kumar', phone: '9876543210', gender: 'Female', state: 'Tamil Nadu', city: 'Chennai',
+    qualification: 'Bachelor’s degree (UG)', institution: 'Anna University', passingYear: '2026' });
   assert.deepEqual(sent[0].areas, ['cyber']);
-  assert.match(gate().textContent, /Building your skill report/);
+  assert.match(text(), /Building your skill report/);
   await sleep(2700);
-  assert.match(gate().textContent, /Your skill report is ready/);
-  assert.match(gate().textContent, /Intermediate/);
+  assert.match(text(), /Your skill report is ready/);
+  assert.match(text(), /Intermediate/);
   w.spFinish();
   assert.equal(gate(), null, 'the dashboard opens after it');
   assert.match(w.document.body.textContent, /Your skill level: 55%/);
 });
 
-test('a learner who already has courses may do the pre-assessment later', async () => {
-  const { w, gate } = await page({ enrollments: { 7: { txn: 'T1', inv: 'I1', date: '1/2/2026', amt: 499, pm: 'UPI', done: [], t: 'Cyber Security Essentials' } } });
-  assert.ok(gate());
-  assert.match(gate().textContent, /Do it later/);
-  w.spLater();
-  assert.equal(gate(), null);
-  w.sdTab('home'); await sleep(50);
-  assert.equal(gate(), null, 'not asked again in this visit');
+test('a question cannot be skipped: there is no "Not sure" option and Next needs an answer', async () => {
+  const { w, gate } = await page();
+  w.spBegin();
+  w.spGo(1); w.$('pa1_p').value = '9876543210'; w.spGo(1);
+  w.$('pa1_s').value = 'Tamil Nadu'; w.$('pa1_s').dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(20); w.$('pa1_c').value = 'Chennai'; w.spGo(1);
+  w.spPick('ql', 0); await sleep(650);
+  w.$('pa1_o').value = 'Anna University'; w.spGo(1);
+  w.spPick('yr', 2025); await sleep(650);
+  w.spPick('g', 3); await sleep(650);
+  w.spPick('p', 0); await sleep(650);
+  w.spPick('a', 0); w.spGo(1);
+  w.spGo(1);
+  assert.match(gate().textContent, /Choose an answer/, 'the rating is needed');
+  w.spPick('r', 2); await sleep(650);
+  assert.ok(gate().querySelector('.spo'), 'the first question is a list');
+  assert.doesNotMatch(gate().textContent, /Not sure|Skip/);
+  w.spPick('q', -1);
+  w.spGo(1);
+  assert.match(gate().textContent, /Choose an answer/);
 });
 
 test('no pre-assessment when the learner has a report, or when the server cannot say', async () => {

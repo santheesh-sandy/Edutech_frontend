@@ -342,9 +342,10 @@ function readLmsMenu() {
   }
 }
 
-// The three public forms (LearningPortal.jsx PATH_HASH): shown without the site header and footer
-const FORM_PATHS = ["/college-registration", "/career-readiness", "/fee-payment", "/set-password"];
-const FORM_HASHES = ["#college-registration", "#career-readiness", "#register", "#set-password"];
+// Public forms (LearningPortal.jsx PATH_HASH) shown without the site header and footer. College Registration keeps them:
+// it is a page of the website (hero, steps College Registration → Fee Payment → Career Readiness).
+const FORM_PATHS = ["/career-readiness", "/fee-payment", "/set-password"];
+const FORM_HASHES = ["#career-readiness", "#register", "#set-password"];
 
 
 export default function Navbar({ currentPath = "/", onNavigate }) {

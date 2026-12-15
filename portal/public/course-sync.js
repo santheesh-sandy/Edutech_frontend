@@ -4,7 +4,9 @@
  * - Staff signed in with the backend: every save, status change or delete in Admin → Courses is uploaded. Changes made
  *   earlier that exist only in this browser are uploaded the next time a staff member opens the Admin dashboard.
  * - Without the backend (demo mode) Admin changes stay in this browser only, as before, and the course list says so.
- * Courses written in the code (the *-course.js files) still come first; an online copy only adds to or overrides them.
+ * Courses written in the code (the *-course.js files) show first; the online copy (MongoDB) overrides them. MongoDB is the
+ * source of truth: a course deleted there disappears for everyone (built-in ones too), and a course added in Admin that is
+ * no longer in MongoDB is removed from the page and from the browser's saved copies, so it cannot come back.
  * Job & internship listings (Admin → Jobs & internships, or a course's editor) are shared the same way, in row 999999.
  * Learners who keep the site open get changes too: the list is checked again when they come back to the tab (at most
  * once a minute) and every 5 minutes.
@@ -53,16 +55,25 @@
     return p;
   }
 
+  function forgetLocal(id) {
+    var x = readJ('sf_cx', null);
+    if (x && Array.isArray(x.list) && x.list.some(function (o) { return o && o.i == id; })) { x.list = x.list.filter(function (o) { return !o || o.i != id; }); writeJ('sf_cx', x); if (w.MEM) w.MEM.sf_cx = x; }
+    var done = readJ(SYNCED, {}); if (done[id] != null) { delete done[id]; writeJ(SYNCED, done); }
+  }
+  function drop(id) { var c = w.cf && w.cf(id); forgetLocal(id); if (c && w.C.indexOf(c) > -1) { w.C.splice(w.C.indexOf(c), 1); return true; } return false; }
+
   /* ---------- read: everyone ---------- */
   function apply(rows) {
     var C = w.C, pend = pendingIds(), changed = false;
     if (!C) return false;
     rows.forEach(function (r) {
-      var id = +r.id; if (!id || pend[id]) return;
+      var id = +r.id; if (!id) return;
+      // deleted in MongoDB: gone for everyone, even when this browser still has an old copy waiting to upload
+      if (r.deleted && id != HACKID && id != JOBID) { if (drop(id)) changed = true; return; }
+      if (pend[id]) return;
       if (id == HACKID) { if (!r.deleted && !hackPending() && setHack(r.data)) changed = true; return; }
       if (id == JOBID) { if (!r.deleted && !jobsPending() && setJobs(r.data)) changed = true; return; }
       var c = w.cf(id);
-      if (r.deleted) { if (c && c.cx) { C.splice(C.indexOf(c), 1); changed = true; } return; } // built-in courses are never removed
       var o = Object.assign({}, r.data || {}); o.i = id;
       // capstone projects and course 1's S3 folder (its lessons are built from it by drive-media.js)
       if (o.caps) { w.CAPS = w.CAPS || {}; w.CAPS[id] = o.caps; delete o.caps; }
@@ -71,6 +82,13 @@
       if (c) { Object.assign(c, o); changed = true; }
       else if (o.t && o.d) { if (!o.cx) o.cx = 1; C.push(o); changed = true; }
     });
+    return changed;
+  }
+  // after a full answer from the server: a course added in Admin that MongoDB no longer has is removed here too
+  function prune(rows) {
+    var have = {}, pend = pendingIds(), changed = false;
+    rows.forEach(function (r) { have[+r.id] = 1; });
+    (w.C || []).slice().forEach(function (c) { if (c && c.cx && !have[c.i] && !pend[c.i] && drop(c.i)) changed = true; });
     return changed;
   }
   function refresh() {
@@ -122,7 +140,7 @@
         var g = msig(rows), same = g === S.sig;
         S.rows = rows; S.loaded = true; S.sig = g; S.at = Date.now();
         writeJ(CACHE, JSON.parse(JSON.stringify(rows).replace(/https?:\/\/[^"]*\/api\/media\/[^"]*/g, ''))); // the saved copy keeps no video links
-        if (!same) { if (apply(rows)) refresh(); }
+        if (!same) { var ch = apply(rows); if (prune(rows) || ch) refresh(); }
         else apply(rows); // same courses, fresh video links: swap them in quietly (a playing video keeps playing)
         recheck(rows);
       })
@@ -193,9 +211,26 @@
     });
   }
   w.courseSyncPush = push;
-  ['cxSave', 'cxStatus', 'cxDel', 'adJobSave', 'adJobHide', 'adJobReset', 'adHackSave', 'adHackDel'].forEach(function (n) {
+  // Delete forever: the server erases the course with its modules, lessons, quiz, capstones and uploaded files
+  // (DELETE /rest/v1/course-catalog). It refuses while a learner is enrolled; the course then stays here too.
+  w.courseSyncDelete = function (id, cb) {
+    cb = cb || function () {};
+    if (!on()) return cb(null); // demo mode: the browser copy only
+    var fail = function (m) {
+      if (w.Swal) w.Swal.fire({ icon: 'error', title: 'Not deleted', text: m, confirmButtonText: 'OK' }); else toast('error', m);
+      cb(m);
+    };
+    if (!isStaff()) return fail('Please log in to Admin with your staff email to delete courses.');
+    w.sbGet(function (c) {
+      c.from('site_courses').delete().in('id', [+id]).then(function (r) {
+        if (r && r.error) return fail(r.error.message || 'The server did not delete the course.');
+        forgetLocal(id); S.etag = null; toast('success', 'Deleted for every learner, with all its content'); cb(null);
+      }, function () { fail('Could not reach the server. Check your internet connection; nothing was deleted.'); });
+    });
+  };
+  ['cxSave', 'cxStatus', 'adJobSave', 'adJobHide', 'adJobReset', 'adHackSave', 'adHackDel'].forEach(function (n) {
     var f = w[n]; if (typeof f != 'function') return;
-    w[n] = function () { var r = f.apply(this, arguments); setTimeout(function () { push(false); }, n == 'cxDel' ? 600 : 50); return r; };
+    w[n] = function () { var r = f.apply(this, arguments); setTimeout(function () { push(false); }, 50); return r; };
   });
   // opening the Admin dashboard uploads anything that was only saved in this browser
   var _ad = w.adRender;

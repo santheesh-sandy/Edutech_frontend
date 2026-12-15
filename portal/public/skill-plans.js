@@ -52,79 +52,132 @@
     '.sphome{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;margin:0 0 16px}.sphome .ic{font-size:30px}.sphome .x{flex:1}' +
     '.spqr{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;text-align:left}.spqr .qrc{width:200px;height:200px;flex:none;border:1px solid #dfe6ee;border-radius:12px;padding:6px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#55606e;text-align:center}' +
     '.spqr .qrc img,.spqr .qrc canvas{width:186px!important;height:186px!important}' +
-    /* the pre-assessment page (full screen after sign-in) */
+    /* the pre-assessment page (full screen after sign-in): one friendly question per screen, 3D motion */
     'html.spnoscroll,html.spnoscroll body{overflow:hidden}' +
-    '#spgate{position:fixed;inset:0;z-index:9000;overflow:auto;background:#f3f6fb;color:#0f1f3d;-webkit-overflow-scrolling:touch}' +
-    '.spgbg{position:fixed;inset:0;pointer-events:none;overflow:hidden}' +
-    '.spgbg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45;animation:spfloat 14s ease-in-out infinite alternate}' +
-    '.spgbg i:nth-child(1){width:440px;height:440px;background:#8cc63f;top:-140px;right:-90px}' +
-    '.spgbg i:nth-child(2){width:380px;height:380px;background:#3d7be0;bottom:-160px;left:22%;animation-duration:19s}' +
-    '.spgbg i:nth-child(3){width:260px;height:260px;background:#bcd3ff;top:38%;right:26%;animation-duration:23s}' +
-    '@keyframes spfloat{to{transform:translate(46px,34px) scale(1.14)}}' +
-    '.spgw{position:relative;display:grid;grid-template-columns:330px 1fr;min-height:100%}' +
-    '.spgs{position:sticky;top:0;height:100vh;box-sizing:border-box;background:linear-gradient(165deg,#0b3272,#134493 60%,#1d5bc0);color:#fff;padding:34px 28px;display:flex;flex-direction:column;gap:16px;overflow:hidden}' +
-    '.spgs::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;border:40px solid rgba(140,198,63,.12);right:-150px;bottom:-110px}' +
-    '.spgl{font-weight:800;font-size:21px;color:#8cc63f}.spgl b{color:#fff}' +
-    '.spgs h1{font-size:27px;line-height:1.25;margin:14px 0 0;color:#fff}' +
-    '.spgs p{color:#c9d6ee;margin:0;font-size:14.5px;line-height:1.6}' +
-    '.spgs ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}' +
-    '.spgs li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;color:#b4c4e2;font-weight:600;transition:background .35s,color .35s}' +
-    '.spgs li span{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);flex:none;transition:all .35s}' +
-    '.spgs li.on{background:rgba(255,255,255,.13);color:#fff}.spgs li.on span{background:#8cc63f;color:#0b3272;animation:sppulse 1.8s infinite}' +
-    '.spgs li.dn{color:#fff}.spgs li.dn span{background:#fff;color:#0b3272;font-weight:800}' +
-    '@keyframes sppulse{0%,100%{box-shadow:0 0 0 0 rgba(140,198,63,.5)}50%{box-shadow:0 0 0 9px rgba(140,198,63,0)}}' +
-    '.spgf{margin-top:auto;font-size:12.5px;color:#9fb3d9;line-height:1.5;position:relative;z-index:1}' +
-    '.spgm{position:relative;padding:34px clamp(16px,4vw,56px) 40px;display:flex;flex-direction:column;align-items:center}' +
-    '.spgm>*{width:100%;max-width:780px}' +
-    '.spgtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;font-size:14px}' +
-    '.spgm .spbar{height:10px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px #e2e8f0}' +
-    '.spgm .spbar i{transition:width .5s cubic-bezier(.2,.8,.2,1)}' +
-    '.spgc{background:#fff;border-radius:24px;padding:clamp(20px,3.4vw,34px);box-shadow:0 20px 60px rgba(15,31,61,.10);border:1px solid #e6ecf5;box-sizing:border-box}' +
-    '.spgc h2{font-size:clamp(20px,2.6vw,25px)}' +
-    '.spin{animation:spslide .45s cubic-bezier(.2,.8,.2,1) both}.spinl{animation:spslidel .45s cubic-bezier(.2,.8,.2,1) both}' +
-    '@keyframes spslide{from{opacity:0;transform:translateX(40px)}}@keyframes spslidel{from{opacity:0;transform:translateX(-40px)}}' +
-    '.spgc .spo button{transition:border-color .15s,background .15s,transform .15s,box-shadow .15s}' +
-    '.spgc .spo button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,31,61,.08)}' +
-    '.spo button.on,.sprate button.on,.spchip.on{animation:sppop .28s ease-out}' +
-    '@keyframes sppop{50%{transform:scale(1.035)}}' +
-    '.spoff{text-align:center;padding:clamp(28px,5vw,48px)!important}.spoff .ic{font-size:54px;display:block;margin:0 0 8px}.spoff h2{margin:0 0 8px}.spoff p{max-width:460px;margin:0 auto 6px!important;line-height:1.6}.spetop{margin:0 0 14px!important;padding:10px 14px;background:#fef3f2;border:1px solid #fecdca;border-radius:12px;animation:spup .3s both}.spkey{margin:14px 0 0;font-size:12px;color:#94a3b8;text-align:right}' +
-    '.spform{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}.spform .full{grid-column:1/-1}' +
-    '.spform label{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px;color:#1e293b}' +
-    '#spgate .spform input,#spgate .spform select{width:100%;box-sizing:border-box;margin:0;padding:12px 14px;border:1.5px solid #d3dce8!important;border-radius:12px;font-size:15px;background:#fff;transition:border-color .15s,box-shadow .15s}' +
-    '#spgate .spform input:focus,#spgate .spform select:focus{outline:none;border-color:#0b3272!important;box-shadow:0 0 0 4px rgba(11,50,114,.12)}' +
-    '#spgate .spform .bad,#spgate .spform .bad:focus{border-color:#d92d20!important;box-shadow:0 0 0 4px rgba(217,45,32,.12)!important;animation:spshake .36s}#spgate .spchips.bad .spchip{border-color:#d92d20}' +
-    '@keyframes spshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
-    '.spph{display:flex}.spph span{display:flex;align-items:center;padding:0 12px;border:1.5px solid #d3dce8;border-right:0;border-radius:12px 0 0 12px;background:#f5f8fc;font-weight:600;color:#475569}.spph input{border-radius:0 12px 12px 0}' +
-    '.spchips{display:flex;flex-wrap:wrap;gap:8px}' +
-    '.spchip{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 15px;border:1.5px solid #dfe6ee;border-radius:99px;font-size:14px;background:#fff;transition:all .15s}' +
-    '.spchip:hover{border-color:#8cc63f}.spchip.on{background:#0b3272;border-color:#0b3272;color:#fff}.spchip:focus-visible{outline:2px solid #0b3272;outline-offset:2px}' +
-    '.spwel{text-align:center;padding:clamp(26px,5vw,48px)}' +
-    '.spwave{font-size:68px;display:inline-block;transform-origin:70% 70%;animation:spwave 1.8s ease-in-out .3s 2}' +
+    '#spgate{position:fixed;inset:0;z-index:9000;overflow:auto;background:radial-gradient(1100px 650px at 85% -10%,#e2f1cf 0,transparent 60%),radial-gradient(900px 650px at -10% 110%,#d6e4ff 0,transparent 60%),#f4f7fc;color:#0f1f3d;-webkit-overflow-scrolling:touch}' +
+    '.spgbg{position:fixed;inset:0;pointer-events:none;overflow:hidden;perspective:900px}' +
+    '.spgbg .o{position:absolute;border-radius:50%;filter:blur(60px);opacity:.42;animation:spfloat 16s ease-in-out infinite alternate}' +
+    '.spgbg .o1{width:420px;height:420px;background:#8cc63f;top:-150px;right:-100px}.spgbg .o2{width:380px;height:380px;background:#3d7be0;bottom:-170px;left:18%;animation-duration:21s}' +
+    '@keyframes spfloat{to{transform:translate(40px,30px) scale(1.15)}}' +
+    '.spcube{--h:35px;position:absolute;width:70px;height:70px;transform-style:preserve-3d;animation:spspin3 18s linear infinite}' +
+    '.spcube b{position:absolute;inset:0;border:1.5px solid rgba(11,50,114,.25);background:rgba(255,255,255,.35);border-radius:12px}' +
+    '.spcube b:nth-child(1),.sphero3 b:nth-child(1){transform:translateZ(var(--h))}.spcube b:nth-child(2),.sphero3 b:nth-child(2){transform:rotateY(180deg) translateZ(var(--h))}' +
+    '.spcube b:nth-child(3),.sphero3 b:nth-child(3){transform:rotateY(90deg) translateZ(var(--h))}.spcube b:nth-child(4),.sphero3 b:nth-child(4){transform:rotateY(-90deg) translateZ(var(--h))}' +
+    '.spcube b:nth-child(5),.sphero3 b:nth-child(5){transform:rotateX(90deg) translateZ(var(--h))}.spcube b:nth-child(6),.sphero3 b:nth-child(6){transform:rotateX(-90deg) translateZ(var(--h))}' +
+    '.spcube.c1{top:16%;left:5%}.spcube.c2{--h:23px;width:46px;height:46px;bottom:12%;right:6%;animation-duration:13s;animation-direction:reverse}.spcube.c2 b{border-color:rgba(140,198,63,.55)}' +
+    '.spgbg .spring3{position:absolute;top:60%;left:7%;width:110px;height:110px;border-radius:50%;border:10px solid rgba(61,123,224,.16);animation:sptorus 11s linear infinite}' +
+    '@keyframes spspin3{to{transform:rotateX(360deg) rotateY(720deg)}}@keyframes sptorus{to{transform:rotateX(360deg) rotateY(180deg)}}' +
+    '.spgw{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:18px clamp(14px,4vw,40px) 36px;box-sizing:border-box}' +
+    '.sphead{width:100%;max-width:820px;display:flex;align-items:center;gap:18px;margin:0 0 14px;min-height:40px}' +
+    '.spgl{font-weight:800;font-size:19px;color:#6aa52b;white-space:nowrap}.spgl b{color:#0b3272}' +
+    '.spprog{flex:1;min-width:0}.spprog .t{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;color:#475569;margin:0 0 7px}' +
+    '.spprog .tr{position:relative;height:10px;background:#fff;border-radius:99px;box-shadow:inset 0 0 0 1px #dfe6ef}' +
+    '.spprog .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#8cc63f,#3d7be0,#0b3272);transition:width .6s cubic-bezier(.2,.8,.2,1)}' +
+    '.spprog .tr em{position:absolute;top:50%;font-style:normal;font-size:20px;transform:translate(-50%,-58%) rotate(45deg);transition:left .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 3px 4px rgba(0,0,0,.2))}' +
+    '.spstage{width:100%;max-width:820px;perspective:1400px;flex:1;display:flex;flex-direction:column;justify-content:center}' +
+    '.spgc{position:relative;background:rgba(255,255,255,.93);border-radius:28px;padding:clamp(22px,4vw,44px);box-shadow:0 30px 80px rgba(15,31,61,.12);border:1px solid #e6ecf5;box-sizing:border-box;transform-style:preserve-3d}' +
+    '.sp3in{animation:sp3in .65s cubic-bezier(.2,.8,.2,1) both}.sp3back{animation:sp3back .65s cubic-bezier(.2,.8,.2,1) both}' +
+    '@keyframes sp3in{from{opacity:0;transform:rotateY(-26deg) rotateX(6deg) translate3d(80px,10px,-180px)}}@keyframes sp3back{from{opacity:0;transform:rotateY(26deg) rotateX(6deg) translate3d(-80px,10px,-180px)}}' +
+    '.spkick{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:99px;background:#eef4ff;color:#174f9c;font-weight:700;font-size:12.5px}' +
+    '#spgate .spgc h2{font-size:clamp(22px,3.2vw,30px);line-height:1.3;margin:14px 0 20px}' +
+    '.sphint{color:#64748b;margin:-12px 0 22px;font-size:14.5px;line-height:1.6}.spwel .sphint{margin:0 auto 26px}' +
+    '.spfresh .spkick{animation:spup .5s .1s both}.spfresh h2{animation:spup .5s .18s both}.spfresh .sphint{animation:spup .5s .26s both}.spfresh .spans{animation:spup .5s .3s both}' +
+    '.spfresh .spst{animation:spdrop .6s cubic-bezier(.2,.8,.2,1) both}' +
+    '@keyframes spdrop{from{opacity:0;transform:perspective(700px) rotateX(-50deg) translateY(26px)}}' +
+    '@keyframes spup{from{opacity:0;transform:translateY(16px)}}@keyframes sppop{50%{transform:scale(1.08)}}' +
+    /* one field per screen */
+    '#spgate .spbigin{width:100%;box-sizing:border-box;margin:0;padding:16px 18px;font-size:20px;font-weight:600;border:2px solid #d3dce8!important;border-radius:16px;background:#fff;transition:border-color .2s,box-shadow .2s}' +
+    '#spgate .spbigin:focus{outline:none;border-color:#0b3272!important;box-shadow:0 0 0 5px rgba(11,50,114,.12)}' +
+    '.spph{display:flex}.spph span{display:flex;align-items:center;padding:0 16px;border:2px solid #d3dce8;border-right:0;border-radius:16px 0 0 16px;background:#f5f8fc;font-weight:700;font-size:18px;color:#475569}#spgate .spph input{border-radius:0 16px 16px 0}' +
+    '.spplace{display:grid;grid-template-columns:1fr 1fr;gap:14px}.spplace label{display:block;font-weight:700;font-size:13px;margin:0 0 6px;color:#334155}' +
+    '#spgate .spplace select,#spgate .spplace input{width:100%;box-sizing:border-box;margin:0;padding:14px 16px;font-size:16px;border:2px solid #d3dce8!important;border-radius:14px;background:#fff}' +
+    '#spgate .bad,#spgate .bad:focus{border-color:#d92d20!important;box-shadow:0 0 0 5px rgba(217,45,32,.12)!important;animation:spshake .36s}' +
+    '@keyframes spshake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}' +
+    /* answers: 3D buttons that tilt with the mouse */
+    '.sp3d{all:unset;box-sizing:border-box;cursor:pointer;position:relative;transform-style:preserve-3d;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out,box-shadow .2s,border-color .2s,background .2s,opacity .2s}' +
+    '.sp3d:focus-visible{outline:3px solid #0b3272;outline-offset:3px}' +
+    '.sptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}' +
+    '.sptile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:130px;padding:18px 12px;border:2px solid #e2e8f0;border-radius:20px;background:linear-gradient(180deg,#fff,#f6f9ff);font-weight:650;font-size:14.5px;line-height:1.35;box-shadow:0 6px 0 #e3e9f2,0 10px 24px rgba(15,31,61,.06)}' +
+    '.sptile .e{font-size:40px;line-height:1;transform:translateZ(30px);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}' +
+    '.sptile:hover{border-color:#8cc63f}.sptile:hover .e{transform:translateZ(44px) scale(1.15)}' +
+    '.sptile .ck{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:#0b3272;color:#fff;font-size:13px;display:none;align-items:center;justify-content:center}' +
+    '.spstack{display:grid;gap:12px}' +
+    '.sprow{display:flex;align-items:center;gap:16px;padding:16px 20px;border:2px solid #e2e8f0;border-radius:18px;background:#fff;font-weight:650;font-size:15.5px;box-shadow:0 5px 0 #e3e9f2}' +
+    '.sprow .e{font-size:30px;flex:none;transform:translateZ(24px)}.sprow .x{flex:1}.sprow .ar{opacity:0;transform:translateX(-8px);transition:all .2s;color:#0b3272;font-weight:800}' +
+    '.sprow:hover{border-color:#8cc63f}.sprow:hover .ar{opacity:1;transform:none}' +
+    '.spbars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;height:230px}' +
+    '.spbars .sp3d{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;height:100%;text-align:center;font-weight:700;font-size:13.5px}' +
+    '.spbars .col{width:100%;border-radius:16px 16px 8px 8px;background:linear-gradient(180deg,#d7e5fb,#9dbcf0);box-shadow:inset 0 -7px 0 rgba(0,0,0,.08);transition:background .3s,box-shadow .3s;position:relative}' +
+    '.spfresh .spbars .col{animation:spgrowh .9s cubic-bezier(.2,.8,.2,1) both}@keyframes spgrowh{from{height:0}}' +
+    '.spbars .col span{position:absolute;top:10px;left:0;right:0;font-size:24px}' +
+    '.spbars .sp3d:hover .col{background:linear-gradient(180deg,#dcefc6,#8cc63f)}' +
+    '.spemo{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}' +
+    '.spemo .sp3d{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border:2px solid #e2e8f0;border-radius:18px;background:#fff;font-weight:650;font-size:13px;text-align:center;box-shadow:0 5px 0 #e3e9f2}' +
+    '.spemo .e{font-size:38px;line-height:1;transition:transform .3s cubic-bezier(.3,1.6,.5,1),filter .3s;filter:grayscale(.5)}' +
+    '.spemo .sp3d:hover .e{transform:scale(1.2) translateY(-4px);filter:none}' +
+    '.spmeter{height:12px;border-radius:99px;background:#eef2f7;margin:20px 0 0;overflow:hidden}.spmeter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f4b740,#8cc63f,#0b3272);transition:width .5s cubic-bezier(.2,.8,.2,1)}' +
+    '.spgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}' +
+    '.spgrid .sp3d{min-height:100px;padding:18px;border-radius:20px;color:#fff;font-weight:650;font-size:15px;line-height:1.45;display:flex;gap:12px;align-items:flex-start;box-shadow:0 7px 0 rgba(0,0,0,.18)}' +
+    '.spgrid .sp3d:nth-child(1){background:linear-gradient(135deg,#3d7be0,#2556b0)}.spgrid .sp3d:nth-child(2){background:linear-gradient(135deg,#8b5cf6,#6438c9)}' +
+    '.spgrid .sp3d:nth-child(3){background:linear-gradient(135deg,#0ea5a4,#0b7f7e)}.spgrid .sp3d:nth-child(4){background:linear-gradient(135deg,#f08c2e,#cf6a10)}' +
+    '.spgrid .k{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:800}' +
+    '.spgrid.has .sp3d:not(.on){opacity:.5}.spgrid .sp3d:hover{box-shadow:0 10px 0 rgba(0,0,0,.18)}' +
+    '.spbub{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:6px 0}' +
+    '.spbub .sp3d{padding:15px 24px;border-radius:99px;border:2px solid #dfe6ee;background:#fff;font-weight:650;font-size:15px;box-shadow:0 5px 0 #e3e9f2;animation:spbob 3.2s ease-in-out infinite}' +
+    '.spbub .k{display:none}.spbub .sp3d:hover{border-color:#8cc63f}@keyframes spbob{50%{translate:0 -6px}}' +
+    '.spyears{display:flex;flex-wrap:wrap;gap:10px}' +
+    '.spyr{padding:12px 18px;border:2px solid #dfe6ee;border-radius:14px;background:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 0 #e3e9f2}.spyr:hover{border-color:#8cc63f}' +
+    '.spidk{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;margin:18px auto 0;padding:10px 18px;border-radius:99px;color:#475569;font-weight:650;font-size:14px;border:1.5px dashed #cbd5e1;transition:all .2s}.spidk:hover{border-color:#94a3b8;color:#0f1f3d}' +
+    '.spidk.on{background:#fff7e6;border-color:#f4b740;color:#8a5a00}' +
+    /* picked (after the entrance rules, so the flip wins) */
+    '.sptile.on{border-color:#0b3272;background:linear-gradient(180deg,#f2f7ff,#e3edff);box-shadow:0 6px 0 #0b3272,0 14px 30px rgba(11,50,114,.18);animation:spflip .6s cubic-bezier(.2,.8,.2,1)}.sptile.on .ck{display:flex}' +
+    '.sprow.on{border-color:#0b3272;background:#f2f7ff;box-shadow:0 5px 0 #0b3272;animation:sppop .35s}.sprow.on .ar{opacity:1;transform:none}' +
+    '.spbars .on .col{background:linear-gradient(180deg,#3d7be0,#0b3272);box-shadow:0 12px 26px rgba(11,50,114,.3)}.spbars .on{color:#0b3272}' +
+    '.spemo .on{border-color:#0b3272;background:#f2f7ff;box-shadow:0 5px 0 #0b3272}.spemo .on .e{filter:none;animation:spbounce .7s}' +
+    '@keyframes spbounce{30%{transform:scale(1.7) translateY(-14px) rotate(-8deg)}60%{transform:scale(1.1)}100%{transform:scale(1.3) translateY(-6px)}}.spemo .on .e{transform:scale(1.3) translateY(-6px)}' +
+    '.spgrid .on{animation:spflip .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 0 4px #fff,0 0 0 7px #0b3272}' +
+    '.spbub .on,.spyr.on{background:#0b3272;color:#fff;border-color:#0b3272;box-shadow:0 5px 0 #061d45}' +
+    '.spo .sp3d.on{animation:sppop .35s}' +
+    '@keyframes spflip{0%{transform:perspective(700px) rotateY(0)}50%{transform:perspective(700px) rotateY(180deg) scale(1.05)}100%{transform:perspective(700px) rotateY(360deg)}}' +
+    '.splock{position:absolute;top:18px;right:18px;background:#e6f4d7;color:#3f6d10;font-weight:800;font-size:13px;padding:6px 13px;border-radius:99px;animation:sppop .35s;z-index:2}' +
+    '.spnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px}.spnav .r{display:flex;gap:14px;align-items:center}' +
+    '.spoff{text-align:center;padding:clamp(28px,5vw,48px)!important}.spoff .ic{font-size:54px;display:block;margin:0 0 8px}.spoff h2{margin:0 0 8px}.spoff p{max-width:460px;margin:0 auto 6px!important;line-height:1.6}' +
+    '.spetop{margin:0 0 14px!important;padding:10px 14px;background:#fef3f2;border:1px solid #fecdca;border-radius:12px;animation:spup .3s both}.spkey{margin:14px 0 0;font-size:12px;color:#94a3b8;text-align:right;min-height:1em}' +
+    /* welcome and "building your report": a spinning 3D cube */
+    '.spwel{text-align:center}.spwel h1{font-size:clamp(26px,3.8vw,36px);margin:8px 0 10px}' +
+    '.sphero3{--h:62px;width:124px;height:124px;margin:10px auto 26px;perspective:700px}' +
+    '.sphero3 .cb{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spspin3 16s linear infinite}.sphero3 .cb.fast{animation-duration:3.5s}' +
+    '.sphero3 b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(226,237,255,.9));border:2px solid #c9d9f5;box-shadow:inset 0 0 30px rgba(61,123,224,.15)}' +
+    '.spwave{font-size:1em;display:inline-block;transform-origin:70% 70%;animation:spwave 1.8s ease-in-out .4s 3}' +
     '@keyframes spwave{15%{transform:rotate(16deg)}30%{transform:rotate(-8deg)}45%{transform:rotate(14deg)}60%{transform:rotate(-4deg)}75%{transform:rotate(10deg)}}' +
-    '.spwel h1{font-size:clamp(24px,3.4vw,32px);margin:10px 0 10px}' +
-    '.spsteps4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0}' +
-    '.spsteps4 div{background:#f5f8fc;border:1px solid #e8eef6;border-radius:16px;padding:16px 8px;font-size:13px;font-weight:600;animation:spup .5s both}' +
-    '.spsteps4 div b{display:block;font-size:26px;margin-bottom:6px}' +
-    '.spsteps4 div:nth-child(2){animation-delay:.12s}.spsteps4 div:nth-child(3){animation-delay:.24s}.spsteps4 div:nth-child(4){animation-delay:.36s}' +
-    '@keyframes spup{from{opacity:0;transform:translateY(16px)}}' +
-    '.spbig{padding:14px 30px!important;font-size:16px!important;border-radius:14px!important}' +
-    '.spana{text-align:center;padding:46px 20px}' +
+    '.spbig{padding:15px 32px!important;font-size:16.5px!important;border-radius:16px!important}' +
+    '.sppulse{animation:spbtn 2.2s ease-in-out 1.2s infinite}@keyframes spbtn{50%{transform:scale(1.05);box-shadow:0 12px 28px rgba(140,198,63,.45)}}' +
+    '.spana{text-align:center;padding:40px 20px}' +
     '.spspin{width:88px;height:88px;margin:0 auto 20px;border-radius:50%;border:7px solid #e7edf5;border-top-color:#0b3272;border-right-color:#8cc63f;animation:sprot .9s linear infinite}' +
     '@keyframes sprot{to{transform:rotate(360deg)}}' +
     '.spana ul{list-style:none;padding:0;margin:20px auto 0;max-width:340px;text-align:left;display:grid;gap:12px}' +
     '.spana li{font-weight:600;animation:spup .45s both}.spana li:nth-child(1){animation-delay:.3s}.spana li:nth-child(2){animation-delay:1s}.spana li:nth-child(3){animation-delay:1.7s}' +
     '.spana li::before{content:"✓";display:inline-flex;width:24px;height:24px;border-radius:50%;background:#8cc63f;color:#fff;align-items:center;justify-content:center;margin-right:10px;font-size:13px}' +
-    '.spgdone{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;animation:spup .5s both}.spgdone h1{margin:0;font-size:clamp(21px,3vw,28px)}' +
-    '.spanim .sprep>*,.spanim .sprc,.spanim .sphome{animation:spup .55s both}.spanim .sprep>*:nth-child(2){animation-delay:.15s}.spanim .sprc{animation-delay:.35s}.spanim .sphome{animation-delay:.5s}' +
-    '.spanim .sparea .bar i{animation:spgrow 1.3s cubic-bezier(.2,.8,.2,1) .3s both}' +
-    '@keyframes spgrow{from{width:0}}' +
+    /* the report, fully animated */
+    '.spgdone{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 20px;animation:spup .5s both}.spgdone>div{display:flex;align-items:center;gap:14px}.spgdone h1{margin:0;font-size:clamp(21px,3vw,28px)}' +
+    '.sptrophy{font-size:58px;display:inline-block;animation:sptro 1.3s cubic-bezier(.2,.8,.2,1) both,spbob 3s 1.4s ease-in-out infinite}' +
+    '@keyframes sptro{0%{transform:perspective(500px) rotateY(-720deg) scale(.1);opacity:0}100%{transform:none;opacity:1}}' +
+    '.spanim .sprep>*{animation:sp3in .8s cubic-bezier(.2,.8,.2,1) both}.spanim .sprep>*:nth-child(2){animation-delay:.2s}' +
+    '.spanim .spring{position:relative;animation:spring3 1.1s cubic-bezier(.3,1.5,.5,1) .4s both}@keyframes spring3{from{transform:perspective(600px) rotateX(75deg) scale(.3);opacity:0}}' +
+    '.spanim .spring::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px dashed rgba(140,198,63,.7);animation:sprot 9s linear infinite}' +
+    '.spanim .sprep .spb{animation:spstamp .55s cubic-bezier(.3,1.6,.5,1) 1.5s both}@keyframes spstamp{from{transform:scale(3) rotate(-14deg);opacity:0}}' +
+    '.spanim .sparea{animation:spside .6s cubic-bezier(.2,.8,.2,1) both}@keyframes spside{from{opacity:0;transform:perspective(600px) translateX(50px) rotateY(-25deg)}}' +
+    '.spanim .sparea:nth-child(2){animation-delay:.55s}.spanim .sparea:nth-child(3){animation-delay:.75s}.spanim .sparea:nth-child(4){animation-delay:.95s}' +
+    '.spanim .sparea .bar i{animation:spgrow 1.4s cubic-bezier(.2,.8,.2,1) .9s both}@keyframes spgrow{from{width:0}}' +
+    '.spanim .sds{animation:spup .5s 1.1s both}.spanim .sprc .card{animation:spdrop .7s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s}.spanim .sprc .card:hover{transform:translateY(-4px) rotateX(4deg)}' +
+    '.spanim .sprc .card:nth-child(1){animation-delay:1.2s}.spanim .sprc .card:nth-child(2){animation-delay:1.35s}.spanim .sprc .card:nth-child(3){animation-delay:1.5s}.spanim .sprc .card:nth-child(4){animation-delay:1.65s}.spanim .sprc .card:nth-child(n+5){animation-delay:1.8s}' +
+    '.spanim .sphome{animation:spup .6s 1.9s both,spglow 2.6s 2.6s ease-in-out infinite}@keyframes spglow{50%{box-shadow:0 0 0 7px rgba(140,198,63,.25)}}' +
     '.spconf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}' +
-    '.spconf i{position:absolute;top:-40px;font-style:normal;animation:spfall 3s ease-in forwards}' +
+    '.spconf i{position:absolute;top:-40px;font-style:normal;animation:spfall 3.2s ease-in forwards}' +
     '@keyframes spfall{to{transform:translateY(112vh) rotate(560deg);opacity:0}}' +
-    '.spgmj{display:none}' +
-    '@media(max-width:880px){.spgw{grid-template-columns:1fr}.spgs{display:none}.spgmj{display:flex;gap:6px;margin:0 0 14px}.spgmj i{flex:1;height:6px;border-radius:9px;background:#dfe6ee;transition:background .3s}.spgmj i.on{background:#0b3272}.spgmj i.dn{background:#8cc63f}}' +
-    '@media(max-width:560px){.spform{grid-template-columns:1fr}.spsteps4{grid-template-columns:1fr 1fr}.spgm{padding-top:18px}}' +
-    '@media(prefers-reduced-motion:reduce){#spgate *,#spgate *::before{animation:none!important;transition:none!important}}';
+    '@media(max-width:640px){.sptiles{grid-template-columns:1fr 1fr;gap:10px}.sptile{min-height:112px;font-size:13.5px}.sptile .e{font-size:32px}.spemo{gap:6px}.spemo .sp3d{padding:12px 2px;font-size:11px}.spemo .e{font-size:28px}' +
+    '.spgrid{grid-template-columns:1fr}.spplace{grid-template-columns:1fr}.spbars{height:190px;gap:8px}.spbars .sp3d{font-size:12px}.sphead .spgl{display:none}.spcube,.spgbg .spring3{display:none}.spgc{border-radius:22px}.spnav .btn{padding:10px 16px}.spkey{display:none}}' +
+    '@media(prefers-reduced-motion:reduce){#spgate *,#spgate *::before,#spgate *::after{animation:none!important;transition:none!important}}';
   try { var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st); } catch (e) { /* no head */ }
 
   /* ---------- loading from the server ---------- */
@@ -166,47 +219,78 @@
   // a new sign-in starts fresh
   w.spReset = function () { SP.report = undefined; SP.reportOk = false; SP.mine = undefined; SP.q = null; SP.taking = false; SP.step = 0; SP.prof = {}; SP.per = null; SP.areas = []; SP.rate = {}; SP.ans = {}; SP.gate = false; SP.gateSeen = false; SP.phase = ''; };
 
-  /* ---------- step 1: personal details ---------- */
+  /* ---------- the pre-assessment: one friendly question per screen ----------
+   * welcome → name → mobile → city → studies → college → batch year → gender → about you (3) → skills → for each skill
+   * a self-rating and four questions (three different looks) → "building your report" → the animated report → dashboard */
+  var THIS_YEAR = new Date().getFullYear();
+  var FIELDS = ['name', 'phone', 'place', 'qual', 'org', 'year', 'gender'];
+  var EMO = { qual: ['📘', '🔧', '🎓', '🏅', '🔬'], gender: ['👩', '👨', '🌈', '🤐'], stage: ['🎒', '🏫', '🎓', '💼', '🔄'], goal: ['💼', '🧑‍💻', '📈', '🏅', '🚀'], hours: ['🌱', '🌿', '🌳', '🔥'] };
+  var LOOK = { stage: 'tiles', goal: 'stack', hours: 'bars' };
+  var ASK = { stage: ['🧭 About you', 'Which one sounds most like you right now?'], goal: ['🎯 Your goal', 'What’s the big thing you want from InGage?'], hours: ['⏳ Your time', 'How much time can you give each week?'] };
+  var RATE = [['🌱', 'New to it'], ['🙂', 'Know the basics'], ['😊', 'Some practice'], ['😎', 'Confident'], ['🚀', 'Expert']];
+  var KICK = ['⚡ Quick one', '🧩 Brain teaser', '🏁 Think fast', '💪 Last one'];
+  function first() { return String((SP.per && SP.per.fullName) || (w.US && w.US.name) || '').trim().split(' ')[0]; }
   function prefill() {
     if (SP.per) return;
     var em = (w.US && w.US.email) || '', u = (w.ld ? w.ld('sf_users', {}) : {})[em] || {}, last = (SP.report && SP.report.personal) || {};
     SP.per = { fullName: last.fullName || (w.US && w.US.name) || '', phone: last.phone || String(u.ph || '').replace(/\D/g, '').slice(-10), gender: last.gender || '',
       state: last.city ? last.state || '' : u.state && u.city ? u.state : '', city: last.city || (u.state && u.city ? u.city : ''), qualification: last.qualification || '', institution: last.institution || u.org || (w.US && w.US.org) || '', passingYear: last.passingYear || '' };
   }
-  // what is typed in the form → SP.per (before every repaint, so nothing typed is lost)
+  // what is typed on the screen → SP.per (before every repaint, so nothing typed is lost); one field shows at a time
   function collect() {
-    if (!SP.per || !$('pa1_n')) return;
-    var v = function (i) { var e = $(i); return e ? String(e.value || '').trim() : ''; };
-    SP.per.fullName = v('pa1_n'); SP.per.phone = v('pa1_p'); SP.per.institution = v('pa1_o'); SP.per.passingYear = v('pa1_y');
-    if ($('pa1_s')) { SP.per.state = v('pa1_s'); SP.per.city = w.placeValue ? w.placeValue('pa1_c') : v('pa1_c'); }
+    if (!SP.per) return;
+    var v = function (i) { var e = $(i); return e ? String(e.value || '').trim() : null; }, x;
+    if ((x = v('pa1_n')) !== null) SP.per.fullName = x;
+    if ((x = v('pa1_p')) !== null) SP.per.phone = x;
+    if ((x = v('pa1_o')) !== null) SP.per.institution = x;
+    if ((x = v('pa1_y')) !== null) SP.per.passingYear = x;
+    if ($('pa1_s')) { SP.per.state = v('pa1_s'); SP.per.city = (w.placeValue ? w.placeValue('pa1_c') : v('pa1_c')) || ''; }
   }
   var digits = function (p) { return String(p || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''); };
-  function detailsErr() {
+  function fieldErr(k) {
     var p = SP.per, y = String(p.passingYear || '');
-    if (String(p.fullName).length < 2) return ['pa1_n', 'Please enter your full name.'];
-    if (!/^[6-9]\d{9}$/.test(digits(p.phone))) return ['pa1_p', 'Please enter a valid 10-digit mobile number.'];
-    if (!p.city) return [$('pa1_s') && !p.state ? 'pa1_s' : 'pa1_c', 'Please choose your state and city.'];
-    if (!p.qualification) return ['pa1_q', 'Please choose your highest qualification.'];
-    if (y && !(+y >= 1970 && +y <= new Date().getFullYear() + 6)) return ['pa1_y', 'Please enter a valid year of passing.'];
+    if (k == 'name' && String(p.fullName).length < 2) return ['pa1_n', 'Please type your full name.'];
+    if (k == 'phone' && !/^[6-9]\d{9}$/.test(digits(p.phone))) return ['pa1_p', 'Please enter a valid 10-digit mobile number.'];
+    if (k == 'place' && !p.city) return [$('pa1_s') && !p.state ? 'pa1_s' : 'pa1_c', 'Please choose your state and city.'];
+    if (k == 'qual' && !p.qualification) return ['pa1_q', 'Tap the one that fits you.'];
+    if (k == 'org' && String(p.institution || '').length < 2) return ['pa1_o', 'Please type your college, school or company.'];
+    if (k == 'year' && !(/^\d{4}$/.test(y) && +y >= 1970 && +y <= THIS_YEAR + 6)) return ['pa1_y', 'Please tap or type your year, like ' + THIS_YEAR + '.'];
+    if (k == 'gender' && !p.gender) return ['', 'Tap the one that fits you.'];
     return null;
   }
-  function detailsHtml() {
-    var p = SP.per, Q = SP.q;
-    var chip = function (kind, list, cur) { return (list || []).map(function (o, i) { return '<button type="button" class="spchip' + (cur == o ? ' on' : '') + '" aria-pressed="' + (cur == o) + '" onclick="spPick(\'' + kind + '\',' + i + ')">' + esc(o) + '</button>'; }).join(''); };
-    var place = w.placeBoxes ? w.placeBoxes('pa1_s', 'pa1_c', p.state, p.city)
-      : '<div><label for="pa1_s">State</label><input id="pa1_s" maxlength="60" value="' + esc(p.state) + '"></div><div><label for="pa1_c">City</label><input id="pa1_c" maxlength="60" value="' + esc(p.city) + '"></div>';
-    return '<small>Your details</small><h2>Let’s get to know you</h2><p class="meta" style="margin:-8px 0 18px">This helps us suggest the right courses, internships and jobs for you.</p>' +
-      '<div class="spform"><div class="full"><label for="pa1_n">Full name</label><input id="pa1_n" autocomplete="name" maxlength="80" value="' + esc(p.fullName) + '" placeholder="As it should appear on your certificate"></div>' +
-      '<div><label for="pa1_p">Mobile number</label><div class="spph"><span>+91</span><input id="pa1_p" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" value="' + esc(p.phone) + '" placeholder="10-digit mobile"></div></div>' +
-      '<div><label>Gender <span class="meta">(optional)</span></label><div class="spchips">' + chip('g', Q.genders, p.gender) + '</div></div>' + place +
-      '<div class="full"><label>Highest qualification</label><div class="spchips" id="pa1_q" tabindex="-1">' + chip('ql', Q.qualifications, p.qualification) + '</div></div>' +
-      '<div><label for="pa1_o">College / organisation <span class="meta">(optional)</span></label><input id="pa1_o" maxlength="120" value="' + esc(p.institution) + '" placeholder="e.g. Anna University"></div>' +
-      '<div><label for="pa1_y">Year of passing <span class="meta">(optional)</span></label><input id="pa1_y" inputmode="numeric" maxlength="4" value="' + esc(p.passingYear) + '" placeholder="e.g. 2026"></div></div>';
+  function head(kick, q, hint) { return '<span class="spkick">' + kick + '</span><h2>' + q + '</h2>' + (hint ? '<p class="sphint">' + hint + '</p>' : ''); }
+  // one answer button; spst + the delay make them drop in one after another on a new screen
+  function opt(cls, on, act, inner, i) {
+    return '<button type="button" class="sp3d spst' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" aria-pressed="' + !!on + '" onclick="' + act + '" style="animation-delay:' + (0.3 + i * 0.07).toFixed(2) + 's">' + inner + '</button>';
+  }
+  function fieldHtml(k) {
+    var p = SP.per, Q = SP.q, nm = first(), tile = function (list, em, cur, kind) {
+      return (list || []).map(function (o, i) { return opt('sptile', cur == o, 'spPick(\'' + kind + '\',' + i + ')', '<span class="ck">✓</span><span class="e">' + (em[i] || '⭐') + '</span>' + esc(o), i); }).join('');
+    };
+    if (k == 'name') return head('👋 Let’s start', 'First things first — what should we call you?', 'This name goes on your certificates.') +
+      '<div class="spans"><input id="pa1_n" class="spbigin" autocomplete="name" maxlength="80" value="' + esc(p.fullName) + '" placeholder="Your full name"></div>';
+    if (k == 'phone') return head('📱 Stay in touch', 'Nice to meet you' + (nm ? ', ' + esc(nm) : '') + '! What’s your mobile number?', 'Only for course updates — no spam, promise.') +
+      '<div class="spans spph"><span>+91</span><input id="pa1_p" class="spbigin" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" value="' + esc(p.phone) + '" placeholder="10-digit number"></div>';
+    if (k == 'place') return head('📍 Your city', 'Where are you joining us from?', 'We use it to show internships and jobs near you.') +
+      '<div class="spans spplace">' + (w.placeBoxes ? w.placeBoxes('pa1_s', 'pa1_c', p.state, p.city)
+        : '<div><label for="pa1_s">State</label><input id="pa1_s" maxlength="60" value="' + esc(p.state) + '"></div><div><label for="pa1_c">City</label><input id="pa1_c" maxlength="60" value="' + esc(p.city) + '"></div>') + '</div>';
+    if (k == 'qual') return head('🎓 Studies', 'What’s the highest you’ve studied so far?', 'Tap one — we move on by ourselves.') +
+      '<div class="spans sptiles" id="pa1_q" tabindex="-1">' + tile(Q.qualifications, EMO.qual, p.qualification, 'ql') + '</div>';
+    if (k == 'org') return head('🏫 Campus or company', 'Which college or company are you with?', 'Your college, school or workplace.') +
+      '<div class="spans"><input id="pa1_o" class="spbigin" maxlength="120" value="' + esc(p.institution) + '" placeholder="e.g. Anna University"></div>';
+    if (k == 'year') {
+      var ys = []; for (var y = THIS_YEAR - 4; y <= THIS_YEAR + 4; y++) ys.push(y);
+      return head('🗓️ Your batch', 'When did you (or will you) finish your studies?', 'Tap a year or type another one.') +
+        '<div class="spans"><div class="spyears">' + ys.map(function (yr, i) { return opt('spyr', String(p.passingYear) == String(yr), 'spPick(\'yr\',' + yr + ')', String(yr), i); }).join('') + '</div>' +
+        '<input id="pa1_y" class="spbigin" inputmode="numeric" maxlength="4" value="' + esc(p.passingYear) + '" placeholder="Another year" style="margin-top:14px;max-width:220px"></div>';
+    }
+    return head('🙂 One last thing about you', 'How do you identify?', 'Tap one — “Prefer not to say” is fine too.') +
+      '<div class="spans sptiles">' + tile(Q.genders, EMO.gender, p.gender, 'g') + '</div>';
   }
 
   /* ---------- the steps ---------- */
   function steps() {
-    var Q = SP.q, out = [{ t: 'details' }];
+    var Q = SP.q, out = FIELDS.map(function (k) { return { t: 'f', k: k }; });
     Q.profile.forEach(function (p) { out.push({ t: 'profile', p: p }); });
     out.push({ t: 'areas' });
     SP.areas.forEach(function (code) {
@@ -217,73 +301,83 @@
     return out;
   }
   function answered(s) {
-    if (s.t == 'details') return !detailsErr();
+    if (s.t == 'f') return !fieldErr(s.k);
     if (s.t == 'profile') return !!SP.prof[s.p.code];
     if (s.t == 'areas') return SP.areas.length > 0;
     if (s.t == 'rate') return !!SP.rate[s.a.area];
-    return SP.ans[s.q.code] !== undefined;
+    return typeof SP.ans[s.q.code] == 'number';
   }
+  function sectionOf(s) { return s.t == 'f' ? '👤 About you' : s.t == 'profile' ? '🧭 Your goals' : s.t == 'areas' ? '🚀 Your skills' : s.a.icon + ' ' + esc(s.a.title); }
   var letter = function (i) { return String.fromCharCode(65 + i); };
   function stepHtml(s) {
-    if (s.t == 'details') return detailsHtml();
+    if (s.t == 'f') return fieldHtml(s.k);
     if (s.t == 'profile') {
-      return '<small>About you</small><h2>' + esc(s.p.text) + '</h2><div class="spo">' + s.p.options.map(function (o, i) {
-        return '<button type="button" class="' + (SP.prof[s.p.code] == o ? 'on' : '') + '" onclick="spPick(\'p\',' + i + ')"><span class="k">' + letter(i) + '</span>' + esc(o) + '</button>';
-      }).join('') + '</div>';
+      var code = s.p.code, look = LOOK[code] || 'tiles', em = EMO[code] || [], cur = SP.prof[code], ask = ASK[code] || ['🧭 About you', esc(s.p.text)], n = s.p.options.length;
+      var pick = function (i) { return 'spPick(\'p\',' + i + ')'; }, body;
+      if (look == 'stack') body = '<div class="spans spstack">' + s.p.options.map(function (o, i) { return opt('sprow', cur == o, pick(i), '<span class="e">' + (em[i] || '⭐') + '</span><span class="x">' + esc(o) + '</span><span class="ar">→</span>', i); }).join('') + '</div>';
+      else if (look == 'bars') body = '<div class="spans spbars">' + s.p.options.map(function (o, i) { return opt('', cur == o, pick(i), '<div class="col" style="height:' + Math.round(22 + ((i + 1) / n) * 56) + '%"><span>' + (em[i] || '⏳') + '</span></div>' + esc(o), i); }).join('') + '</div>';
+      else body = '<div class="spans sptiles">' + s.p.options.map(function (o, i) { return opt('sptile', cur == o, pick(i), '<span class="ck">✓</span><span class="e">' + (em[i] || '⭐') + '</span>' + esc(o), i); }).join('') + '</div>';
+      return head(ask[0], ask[1], look == 'bars' ? 'Be realistic — we plan your courses around it.' : 'Tap one to continue.') + body;
     }
     if (s.t == 'areas') {
-      return '<small>Your interests</small><h2>Which skills do you want to build? <span class="meta" style="font-size:15px;font-weight:500">Choose up to ' + SP.q.maxAreas + '</span></h2><div class="spo g2">' + SP.q.areas.map(function (a, i) {
-        return '<button type="button" class="' + (SP.areas.indexOf(a.area) > -1 ? 'on' : '') + '" onclick="spPick(\'a\',' + i + ')" aria-pressed="' + (SP.areas.indexOf(a.area) > -1) + '"><span class="ic">' + a.icon + '</span>' + esc(a.title) + '</button>';
-      }).join('') + '</div>';
+      return head('🚀 Level up', 'Which skills do you want to level up?', 'Pick up to ' + SP.q.maxAreas + ' · <b>' + SP.areas.length + ' / ' + SP.q.maxAreas + ' picked</b>') +
+        '<div class="spans sptiles">' + SP.q.areas.map(function (a, i) { return opt('sptile', SP.areas.indexOf(a.area) > -1, 'spPick(\'a\',' + i + ')', '<span class="ck">✓</span><span class="e">' + a.icon + '</span>' + esc(a.title), i); }).join('') + '</div>';
     }
     if (s.t == 'rate') {
-      var L = ['New to it', 'Basics', 'Some practice', 'Confident', 'Expert'];
-      return '<small>' + s.a.icon + ' ' + esc(s.a.title) + '</small><h2>How would you rate your skills in ' + esc(s.a.title) + ' today?</h2><div class="sprate">' + L.map(function (l, i) {
-        return '<button type="button" class="' + (SP.rate[s.a.area] == i + 1 ? 'on' : '') + '" onclick="spPick(\'r\',' + (i + 1) + ')"><b>' + (i + 1) + '</b>' + l + '</button>';
-      }).join('') + '</div>';
+      var r = SP.rate[s.a.area] || 0;
+      return head(s.a.icon + ' ' + esc(s.a.title), 'Be honest 😄 How good are you at ' + esc(s.a.title) + ' right now?', 'No pressure — the next few questions show the real picture.') +
+        '<div class="spans"><div class="spemo">' + RATE.map(function (x, i) { return opt('', r == i + 1, 'spPick(\'r\',' + (i + 1) + ')', '<span class="e">' + x[0] + '</span>' + x[1], i); }).join('') + '</div>' +
+        '<div class="spmeter"><i style="width:' + r * 20 + '%"></i></div></div>';
     }
-    return '<small>' + s.a.icon + ' ' + esc(s.a.title) + ' · question ' + (s.i + 1) + ' of ' + s.a.questions.length + '</small><h2>' + esc(s.q.text) + '</h2><div class="spo">' + s.q.options.map(function (o, i) {
-      return '<button type="button" class="' + (SP.ans[s.q.code] === i ? 'on' : '') + '" onclick="spPick(\'q\',' + i + ')"><span class="k">' + letter(i) + '</span>' + esc(o) + '</button>';
-    }).join('') + '<button type="button" class="' + (SP.ans[s.q.code] === null ? 'on' : '') + '" onclick="spPick(\'q\',-1)"><span class="k">?</span>I don’t know yet</button></div>';
+    // a knowledge question: list, colour tiles or floating bubbles, in turn
+    var cur2 = SP.ans[s.q.code], lastQ = s.i == s.a.questions.length - 1, look2 = ['list', 'grid', 'bubbles'][s.i % 3];
+    if (look2 == 'bubbles' && s.q.options.some(function (o) { return o.length > 48; })) look2 = 'list';
+    var cls = look2 == 'list' ? 'spo' : look2 == 'grid' ? 'spgrid' + (typeof cur2 == 'number' ? ' has' : '') : 'spbub';
+    return head(s.a.icon + ' ' + (lastQ ? KICK[3] : KICK[s.i % 3]) + ' · ' + (s.i + 1) + ' of ' + s.a.questions.length, esc(s.q.text), '') +
+      '<div class="spans ' + cls + '">' + s.q.options.map(function (o, i) { return opt('', cur2 === i, 'spPick(\'q\',' + i + ')', '<span class="k">' + letter(i) + '</span><span>' + esc(o) + '</span>', i); }).join('') + '</div>';
   }
   w.spPick = function (kind, v) {
     collect();
     var S = steps(), s = S[SP.step]; SP.err = ''; SP.errAt = '';
-    if (kind == 'g') { var g = SP.q.genders[v]; SP.per.gender = SP.per.gender == g ? '' : g; return redraw(); }
-    if (kind == 'ql') { SP.per.qualification = SP.q.qualifications[v]; return redraw(); }
-    if (kind == 'p') SP.prof[s.p.code] = s.p.options[v];
+    if (kind == 'g') SP.per.gender = SP.q.genders[v];
+    else if (kind == 'ql') SP.per.qualification = SP.q.qualifications[v];
+    else if (kind == 'yr') { SP.per.passingYear = String(v); if ($('pa1_y')) $('pa1_y').value = v; }
+    else if (kind == 'p') SP.prof[s.p.code] = s.p.options[v];
     else if (kind == 'r') SP.rate[s.a.area] = v;
-    else if (kind == 'q') SP.ans[s.q.code] = v < 0 ? null : v;
+    else if (kind == 'q') { if (!(v >= 0)) return; SP.ans[s.q.code] = v; }
     else if (kind == 'a') {
       var code = SP.q.areas[v].area, at = SP.areas.indexOf(code);
       if (at > -1) SP.areas.splice(at, 1);
-      else if (SP.areas.length >= SP.q.maxAreas) SP.err = 'You can choose up to ' + SP.q.maxAreas + ' skill areas. Tap one again to remove it.';
+      else if (SP.areas.length >= SP.q.maxAreas) SP.err = 'You can choose up to ' + SP.q.maxAreas + ' skills. Tap one again to remove it.';
       else SP.areas.push(code);
       return redraw();
     }
-    // a single choice moves on by itself, after a short moment to see it picked
-    redraw();
-    if (SP.step < S.length - 1) { var at2 = SP.step; setTimeout(function () { if (SP.step == at2) { SP.step++; SP.dir = 1; redraw(); } }, 260); }
+    // a single choice moves on by itself, after a moment to see it picked
+    SP.flash = true; redraw();
+    if (SP.step < S.length - 1) { var at2 = SP.step; setTimeout(function () { if (SP.gate && SP.step == at2) { SP.step++; SP.dir = 1; redraw(); } }, 560); }
   };
   w.spGo = function (n) {
     collect();
     var S = steps(), s = S[SP.step]; SP.err = ''; SP.errAt = '';
     if (n > 0 && !answered(s)) {
-      if (s.t == 'details') { var e = detailsErr(); SP.err = e[1]; SP.errAt = e[0]; }
-      else SP.err = s.t == 'areas' ? 'Choose at least one skill area.' : 'Choose an answer to continue.';
+      if (s.t == 'f') { var e = fieldErr(s.k); SP.err = e[1]; SP.errAt = e[0]; }
+      else SP.err = s.t == 'areas' ? 'Choose at least one skill.' : 'Choose an answer to continue.';
       return redraw();
     }
-    if (n > 0 && SP.step == S.length - 1) return submit();
+    if (n > 0 && SP.step == S.length - 1) {
+      // the details are checked again before saving (one may have been cleared after going back)
+      for (var i = 0; i < FIELDS.length; i++) { var fe = fieldErr(FIELDS[i]); if (fe) { SP.step = i; SP.dir = -1; SP.err = fe[1]; SP.errAt = fe[0]; return redraw(); } }
+      return submit();
+    }
     SP.dir = n < 0 ? -1 : 1;
     SP.step = Math.max(0, Math.min(S.length - 1, SP.step + n));
     redraw();
   };
   w.spStart = function () {
     if (SP.report || !SP.reportOk) { if (w.sdTab) w.sdTab('skills'); return; } // taken once (the report stays), or the server cannot run it (the tab says why)
-    SP.gate = true; SP.gateSeen = true; SP.canLater = true; SP.phase = ''; SP.step = 0; SP.dir = 1; SP.err = '';
+    SP.gate = true; SP.gateSeen = true; SP.phase = 'welcome'; SP.step = 0; SP.dir = 1; SP.err = '';
     SP.prof = {}; SP.areas = []; SP.rate = {}; SP.ans = {}; SP.per = null; prefill(); loadQuestions(); paint();
   };
-  w.spCancel = function () { SP.taking = false; SP.err = ''; redraw(); };
   function submit() {
     if (SP.busy) return;
     SP.busy = true; redraw();
@@ -293,7 +387,7 @@
         SP.busy = false;
         if (r.status == 409) { SP.report = undefined; SP.loadingR = false; w.spGateClose(); loadReport(); if (w.sdTab) w.sdTab('skills'); return; }
         if (r.error) { SP.err = r.error.message || 'Your answers could not be saved. Please try again.'; return redraw(); }
-        SP.report = r.data; SP.reportOk = true; SP.taking = false; SP.step = 0;
+        SP.report = r.data; SP.reportOk = true; SP.step = 0;
         // the profile page shows the same details (only fields still empty there)
         try {
           var em = w.US.email, us = w.ld('sf_users', {}), u = us[em] = us[em] || {};
@@ -310,45 +404,26 @@
     });
   }
 
-  function wizard() {
-    if (!SP.q) { loadQuestions(); return '<div class="spw"><p class="meta">' + (SP.err ? esc(SP.err) : 'Loading the questions…') + '</p></div>'; }
-    prefill();
-    var S = steps(), s = S[SP.step], last = SP.step == S.length - 1 && s.t != 'areas';
-    var pc = Math.round((SP.step / Math.max(1, S.length)) * 100);
-    return '<div class="spw"><div class="sptop"><b>Skill assessment</b><span class="meta">Step ' + (SP.step + 1) + ' of ' + S.length + ' · <button type="button" class="lk" onclick="spCancel()">Exit</button></span></div>' +
-      '<div class="spbar"><i style="width:' + pc + '%"></i></div><div class="spq spgc">' + stepHtml(s) + (SP.err ? '<p class="sperr" role="alert">' + esc(SP.err) + '</p>' : '') +
-      '<div class="spnav"><button type="button" class="btn o" onclick="spGo(-1)"' + (SP.step ? '' : ' disabled') + '>← Back</button>' +
-      '<button type="button" class="btn" onclick="spGo(1)"' + (SP.busy ? ' disabled' : '') + '>' + (SP.busy ? 'Working out your report…' : last ? 'See my skill report →' : 'Next →') + '</button></div></div></div>';
-  }
-
-  /* ---------- the pre-assessment page: full screen after sign-in, before the dashboard ----------
-   * Opens for a learner with no skill report yet: welcome → details → about you → skills → "analysing" → the report.
-   * The dashboard opens after it, with the report on its home page. A learner who already has courses may skip it. */
-  var JOURNEY = [['👤', 'Your details'], ['🧭', 'About you'], ['🧠', 'Skill questions'], ['📊', 'Skill report']];
-  function section() {
-    if (SP.phase == 'analyse' || SP.phase == 'report') return 3;
-    if (SP.phase == 'welcome' || !SP.q) return 0;
-    var t = steps()[SP.step].t;
-    return t == 'details' ? 0 : t == 'profile' ? 1 : 2;
+  /* ---------- the pre-assessment page: full screen after sign-in, before the dashboard ---------- */
+  function cube(faces, cls) { return '<div class="' + cls + '">' + faces.map(function (f) { return '<b>' + f + '</b>'; }).join('') + '</div>'; }
+  function tip(s) {
+    if (s.t == 'f') return s.k == 'qual' || s.k == 'gender' ? 'Tip: press A–' + letter((s.k == 'qual' ? SP.q.qualifications : SP.q.genders).length - 1) + ' to pick' : 'Press Enter ↵ to continue';
+    if (s.t == 'q' || s.t == 'profile') return 'Tip: press A–' + letter((s.t == 'q' ? s.q : s.p).options.length - 1) + ' to answer';
+    return s.t == 'rate' ? 'Tip: press 1–5' : '';
   }
   function gateHtml() {
-    var sec = section(), nm = String((SP.per && SP.per.fullName) || (w.US && w.US.name) || '').split(' ')[0];
-    var side = '<aside class="spgs"><div class="spgl">ingage <b>EduTech</b></div><h1>Your skill journey starts here</h1>' +
-      '<p>Answer a few quick questions. We build your skill report and match you with the right courses, internships and jobs.</p><ol>' +
-      JOURNEY.map(function (j, i) { return '<li class="' + (i < sec ? 'dn' : i == sec ? 'on' : '') + '"><span>' + (i < sec ? '✓' : j[0]) + '</span>' + j[1] + '</li>'; }).join('') +
-      '</ol><div class="spgf">⏱ About 5 minutes &nbsp;·&nbsp; 🔒 Only you and the InGage team see your answers</div></aside>';
-    var mob = '<div class="spgmj" aria-hidden="true">' + JOURNEY.map(function (j, i) { return '<i class="' + (i < sec ? 'dn' : i == sec ? 'on' : '') + '"></i>'; }).join('') + '</div>';
-    var later = SP.canLater && SP.phase != 'analyse' && SP.phase != 'report' ? '<button type="button" class="lk" onclick="spLater()">Do it later</button>' : '';
-    var body;
+    var nm = first(), body, prog = '';
     if (SP.phase == 'welcome') {
-      body = '<div class="spgc spwel"><span class="spwave">👋</span><h1>Hi' + (nm ? ' ' + esc(nm) : '') + ', welcome to InGage!</h1>' +
-        '<p class="meta" style="max-width:520px;margin:0 auto">Before your dashboard opens, let’s find your current skill level. It takes about 5 minutes and you take it once. There are no wrong answers — choose “I don’t know yet” whenever you are not sure.</p>' +
-        '<div class="spsteps4">' + JOURNEY.map(function (j, i) { return '<div><b>' + j[0] + '</b>' + (i + 1) + '. ' + j[1] + '</div>'; }).join('') + '</div>' +
-        '<button type="button" class="btn spbig" onclick="spBegin()">Let’s begin →</button></div>';
+      body = '<div class="spgc spwel"><div class="sphero3">' + cube(['🧠', '🚀', '🎯', '📊', '💡', '🏆'], 'cb') + '</div>' +
+        '<h1>Hi' + (nm ? ' ' + esc(nm) : '') + ' <span class="spwave">👋</span> Welcome to InGage!</h1>' +
+        '<p class="sphint" style="max-width:540px;margin:0 auto 26px">Let’s discover your skill level with a few quick, fun questions — about 5 minutes. Answer every question as best you can. You do it once, then your dashboard opens with your skill report.</p>' +
+        '<button type="button" class="btn spbig sppulse" onclick="spBegin()">Let’s go 🚀</button></div>';
     } else if (SP.phase == 'analyse') {
-      body = '<div class="spgc spana" role="status"><div class="spspin"></div><h2>Building your skill report…</h2><ul><li>Checking your answers</li><li>Measuring each skill area</li><li>Matching InGage courses to you</li></ul></div>';
+      body = '<div class="spgc spana" role="status"><div class="sphero3">' + cube(['🧮', '📊', '🧠', '✨', '🎯', '📚'], 'cb fast') + '</div><h2>Building your skill report…</h2>' +
+        '<ul><li>Checking your answers</li><li>Measuring each skill</li><li>Matching InGage courses to you</li></ul></div>';
     } else if (SP.phase == 'report') {
-      body = '<div class="spanim"><div class="spgdone"><h1>🎉 Your skill report is ready' + (nm ? ', ' + esc(nm) : '') + '!</h1><button type="button" class="btn spbig" onclick="spFinish()">Go to my dashboard →</button></div>' +
+      body = '<div class="spanim"><div class="spgdone"><div><span class="sptrophy">🏆</span><h1>Your skill report is ready' + (nm ? ', ' + esc(nm) : '') + '! 🎉</h1></div>' +
+        '<button type="button" class="btn spbig sppulse" onclick="spFinish()">Go to my dashboard →</button></div>' +
         report(SP.report) + '<div style="text-align:center;margin:26px 0 10px"><button type="button" class="btn spbig" onclick="spFinish()">Go to my dashboard →</button></div></div>' +
         '<div class="spconf" aria-hidden="true">' + confetti() + '</div>';
     } else if (!SP.q) {
@@ -358,29 +433,30 @@
         : '<div class="spgc spana" role="status"><div class="spspin"></div><h2>Loading the questions…</h2></div>';
     } else {
       prefill();
-      var S = steps(), s = S[SP.step], last = SP.step == S.length - 1 && s.t != 'areas', pc = Math.round(((SP.step + 1) / S.length) * 100);
-      body = '<div class="spgtop"><span class="meta">Step ' + (SP.step + 1) + ' of ' + S.length + '</span>' + later + '</div><div class="spbar"><i style="width:' + pc + '%"></i></div>' +
-        '<div class="spgc">' + (SP.err && s.t == 'details' ? '<p class="sperr spetop" role="alert">⚠️ ' + esc(SP.err) + '</p>' : '') + stepHtml(s) + (SP.err && s.t != 'details' ? '<p class="sperr" role="alert">' + esc(SP.err) + '</p>' : '') +
-        '<div class="spnav"><button type="button" class="btn o" onclick="spGo(-1)"' + (SP.step ? '' : ' disabled') + '>← Back</button>' +
-        '<button type="button" class="btn" onclick="spGo(1)"' + (SP.busy ? ' disabled' : '') + '>' + (SP.busy ? 'Saving…' : last ? 'See my skill report →' : 'Next →') + '</button></div>' +
-        (s.t == 'q' || s.t == 'profile' ? '<p class="spkey">Tip: press A–' + letter((s.t == 'q' ? s.q : s.p).options.length - 1) + ' on your keyboard to answer</p>' : s.t == 'rate' ? '<p class="spkey">Tip: press 1–5 on your keyboard</p>' : '') + '</div>';
+      var S = steps(), s = S[SP.step], last = SP.step == S.length - 1 && s.t != 'areas', pc = Math.round((SP.step / S.length) * 100);
+      prog = '<div class="spprog"><div class="t"><span>' + sectionOf(s) + '</span><span>' + (SP.step + 1) + ' / ' + S.length + '</span></div>' +
+        '<div class="tr"><i style="width:' + pc + '%"></i><em style="left:' + Math.max(2, pc) + '%">🚀</em></div></div>';
+      body = '<div class="spgc">' + (SP.flash ? '<span class="splock">✓ Got it!</span>' : '') + (SP.err ? '<p class="sperr spetop" role="alert">⚠️ ' + esc(SP.err) + '</p>' : '') + stepHtml(s) +
+        '<div class="spnav"><button type="button" class="btn o" onclick="spGo(-1)"' + (SP.step ? '' : ' disabled') + '>← Back</button><span class="r">' +
+        '<button type="button" class="btn" onclick="spGo(1)"' + (SP.busy ? ' disabled' : '') + '>' + (SP.busy ? 'Saving…' : last ? 'See my skill report ✨' : 'Next →') + '</button></span></div>' +
+        '<p class="spkey">' + tip(s) + '</p></div>';
     }
-    if (SP.phase == 'welcome' && later) body = '<div class="spgtop"><span></span>' + later + '</div>' + body;
-    return '<div class="spgbg"><i></i><i></i><i></i></div><div class="spgw">' + side + '<main class="spgm">' + mob + body + '</main></div>';
+    return '<div class="spgbg" aria-hidden="true"><i class="o o1"></i><i class="o o2"></i>' + cube(['', '', '', '', '', ''], 'spcube c1') + cube(['', '', '', '', '', ''], 'spcube c2') + '<i class="spring3"></i></div>' +
+      '<div class="spgw"><div class="sphead"><div class="spgl">ingage <b>EduTech</b></div>' + prog + '</div><main class="spstage">' + body + '</main></div>';
   }
   function confetti() {
-    var E = ['🎉', '✨', '🎊', '⭐', '💙', '💚'], out = '';
-    for (var i = 0; i < 28; i++) out += '<i style="left:' + Math.round(Math.random() * 100) + '%;animation-delay:' + (Math.random() * 0.9).toFixed(2) + 's;font-size:' + (16 + Math.round(Math.random() * 14)) + 'px">' + E[i % E.length] + '</i>';
+    var E = ['🎉', '✨', '🎊', '⭐', '💙', '💚', '🏆', '🚀'], out = '';
+    for (var i = 0; i < 40; i++) out += '<i style="left:' + Math.round(Math.random() * 100) + '%;animation-delay:' + (Math.random() * 1.6).toFixed(2) + 's;font-size:' + (16 + Math.round(Math.random() * 16)) + 'px">' + E[i % E.length] + '</i>';
     return out;
   }
   function countUp(g) {
     var b = g.querySelector('.spring b'), ring = g.querySelector('.spring'); if (!b || !ring || b.getAttribute('data-n')) return;
     b.setAttribute('data-n', '1');
-    var to = +SP.report.overallPercent || 0, t0 = Date.now();
+    var to = +SP.report.overallPercent || 0, t0 = Date.now() + 500;
     if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     (function f() {
-      var k = Math.min(1, (Date.now() - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
-      b.textContent = v + '%'; ring.style.background = 'conic-gradient(#0b3272 ' + (v * 3.6) + 'deg,#e7edf5 0)';
+      var k = Math.max(0, Math.min(1, (Date.now() - t0) / 1600)), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      b.textContent = v + '%'; ring.style.background = 'conic-gradient(#8cc63f 0deg,#0b3272 ' + (v * 3.6) + 'deg,#e7edf5 0)';
       if (k < 1) (w.requestAnimationFrame || setTimeout)(f, 16);
     })();
   }
@@ -391,41 +467,56 @@
       g = d.createElement('div'); g.id = 'spgate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'Skill assessment'); g.setAttribute('data-keep', '');
       d.body.appendChild(g); d.documentElement.classList.add('spnoscroll');
     }
-    var key = SP.phase + '|' + SP.step + '|' + !!SP.q;
+    var key = SP.phase + '|' + SP.step + '|' + !!SP.q, fresh = key !== SP.lastKey;
+    if (fresh) SP.flash = false;
     g.innerHTML = gateHtml();
-    var card = g.querySelector('.spgm .spgc');
-    if (key !== SP.lastKey) { if (card) card.classList.add(SP.dir < 0 ? 'spinl' : 'spin'); g.scrollTop = 0; }
+    var card = g.querySelector('.spstage > .spgc');
+    // a new screen turns in, in 3D (backwards when going back); the same screen repaints without moving
+    if (fresh) { if (card) card.className += ' spfresh ' + (SP.dir < 0 ? 'sp3back' : 'sp3in'); g.scrollTop = 0; }
     if (SP.errAt && $(SP.errAt)) { var bad = $(SP.errAt); bad.classList.add('bad'); try { bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* old browser */ } bad.focus({ preventScroll: true }); }
-    else if (key !== SP.lastKey && $('pa1_n') && !SP.per.fullName) $('pa1_n').focus();
+    else if (fresh && card) { var inp = card.querySelector('input.spbigin'); if (inp) inp.focus({ preventScroll: true }); }
     SP.lastKey = key;
     if (SP.phase == 'report') countUp(g);
   }
   // student-dash.js asks on every dashboard draw: a learner with no skill report gets the pre-assessment first
-  w.spGate = function (isStudent, courses) {
+  w.spGate = function (isStudent) {
     who();
-    // courses that arrive after it opened (a paying learner) still get "Do it later"
-    if (SP.gate && courses > 0 && !SP.canLater) { SP.canLater = true; redraw(); }
     if (!isStudent || SP.gate || SP.gateSeen) return;
     loadReport();
     if (SP.report !== null || !SP.reportOk) return; // still loading (it asks again), already done, or the server could not say
-    SP.gate = true; SP.gateSeen = true; SP.canLater = courses > 0; SP.phase = 'welcome'; SP.step = 0; SP.dir = 1; SP.err = '';
+    SP.gate = true; SP.gateSeen = true; SP.phase = 'welcome'; SP.step = 0; SP.dir = 1; SP.err = '';
     SP.prof = {}; SP.areas = []; SP.rate = {}; SP.ans = {}; SP.per = null; prefill(); loadQuestions(); paint();
   };
   w.spGateClose = function () { if (!SP.gate) return; SP.gate = false; SP.phase = ''; SP.errAt = ''; paint(); };
   w.spBegin = function () { SP.phase = ''; SP.dir = 1; paint(); };
+  // only when the assessment cannot load (the server says why)
   w.spLater = function () { w.spGateClose(); if (w.sdTab) w.sdTab('home'); };
   w.spFinish = function () { w.spGateClose(); if (w.sdTab) w.sdTab('home'); };
-  // keyboard: Enter = Next (in the form), A–E = answer
+  // the answer under the mouse tilts toward it (3D)
+  d.addEventListener('mousemove', function (e) {
+    if (!SP.gate) return;
+    var b = e.target && e.target.closest ? e.target.closest('#spgate .sp3d') : null;
+    if (SP.tilt && SP.tilt !== b) { SP.tilt.style.removeProperty('--rx'); SP.tilt.style.removeProperty('--ry'); }
+    SP.tilt = b; if (!b) return;
+    var r = b.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width || 1) - 0.5, y = (e.clientY - r.top) / (r.height || 1) - 0.5;
+    b.style.setProperty('--ry', (x * 16).toFixed(1) + 'deg'); b.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg');
+  });
+  // keyboard: Enter = Next, A–E = answer, 1–5 = rating
   d.addEventListener('keydown', function (e) {
-    if (!SP.gate || SP.phase || !SP.q || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!SP.gate || !SP.q || e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target, typing = t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
-    if (e.key == 'Enter' && typing) { e.preventDefault(); w.spGo(1); return; }
+    if (SP.phase == 'welcome') { if (e.key == 'Enter' && !(t && t.tagName == 'BUTTON')) { e.preventDefault(); w.spBegin(); } return; }
+    if (SP.phase) return;
+    if (e.key == 'Enter') { if (!(t && t.tagName == 'BUTTON')) { e.preventDefault(); w.spGo(1); } return; }
     if (typing) return;
-    var s = steps()[SP.step], k = String(e.key || '').toLowerCase(), i = 'abcde'.indexOf(k);
+    var s = steps()[SP.step], k = String(e.key || '').toLowerCase(), i = 'abcdefgh'.indexOf(k);
     if (s.t == 'rate' && /^[1-5]$/.test(k)) return w.spPick('r', +k);
     if (i < 0 || k.length != 1) return;
     if (s.t == 'q' && i < s.q.options.length) w.spPick('q', i);
     else if (s.t == 'profile' && i < s.p.options.length) w.spPick('p', i);
+    else if (s.t == 'areas' && i < SP.q.areas.length) w.spPick('a', i);
+    else if (s.t == 'f' && s.k == 'qual' && i < SP.q.qualifications.length) w.spPick('ql', i);
+    else if (s.t == 'f' && s.k == 'gender' && i < SP.q.genders.length) w.spPick('g', i);
   });
 
   /* ---------- the skill report ---------- */
@@ -453,15 +544,13 @@
   }
   w.spAssess = function () {
     who();
-    if (SP.taking) return wizard();
     loadReport(); loadMine();
     if (SP.report === undefined) return '<p class="meta">Loading your skill report…</p>';
     if (!SP.report && !SP.reportOk) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️</span><h2>Skill assessment unavailable</h2><p class="meta">' + esc(offWhy(SP.offStatus)) + '</p></div></div>';
     if (SP.report) return report(SP.report);
     return '<div class="spw"><div class="spq" style="text-align:center"><div style="font-size:48px">🎯</div><h2 style="margin:8px 0">Find your skill level in 5 minutes</h2>' +
       '<p class="meta" style="max-width:520px;margin:0 auto 18px">Answer a few questions about you and the skills you want. You get a skill report with your level in each area, the InGage courses that fit you, and the package that suits you best.</p>' +
-      '<div class="xs" style="justify-content:center;margin:0 0 18px"><span>1. Your details</span><span>2. About you</span><span>3. Skill questions</span><span>4. Skill report</span></div>' +
-      '<button type="button" class="btn" onclick="spStart()">Start the assessment →</button><p class="meta" style="margin:12px 0 0">You can take it once, so take your time.</p></div></div>';
+            '<button type="button" class="btn" onclick="spStart()">Start the assessment →</button><p class="meta" style="margin:12px 0 0">You can take it once, so take your time.</p></div></div>';
   };
   // the card on the dashboard home
   w.spHomeCard = function () {

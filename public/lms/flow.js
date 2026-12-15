@@ -514,7 +514,9 @@
     save('sf_cx', s);
     var c = course(i); if (c) Object.assign(c, patch);
     try { if (w.rebuildD) w.rebuildD(); if (w.render) w.render(); if (w.track) w.track(0); } catch (e) { /* page parts not ready */ }
-    if (w.courseSyncPush) setTimeout(function () { w.courseSyncPush(false); }, 50); // learners everywhere get the change
+    // learners everywhere get the change: course-cloud.js writes it to MongoDB at once (course-sync is the fallback)
+    if (w.courseCloudSave) w.courseCloudSave(i, patch.rm ? 'Course removed for every learner' : 'Saved online – every learner now sees this');
+    else if (w.courseSyncPush) setTimeout(function () { w.courseSyncPush(false); }, 50);
     w.adRender();
   }
   function enrolledN(i) { try { return w.cxEnrolled ? w.cxEnrolled(i) : 0; } catch (e) { return 0; } }

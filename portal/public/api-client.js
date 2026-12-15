@@ -40,7 +40,7 @@
     }
     function errOf(status, j) {
       var m = (j && (j.message || j.error_description || j.error)) || ('HTTP ' + status);
-      return { message: String(m), status: status, code: (j && j.code) || null };
+      return { message: String(m), status: status, code: (j && j.code) || null, fields: (j && j.fields) || null };
     }
     // the server is not running (nginx/Vite answer 503 server_down) or the connection dropped: one popup, at most every 30 s
     function down(msg) {
@@ -322,6 +322,11 @@
       from: function (t) { return new Query(t); },
       // a discount code of Admin's coupon list: { data: { couponCode, discountAmount, message } } or an error
       coupon: function (code) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code)); },
+      // College Registration form (hub-forms.js): its choices, and one registration → { registrationNumber, … }
+      colleges: {
+        options: function () { return api('GET', '/api/college-registrations/options'); },
+        register: function (body) { return api('POST', '/api/college-registrations', body); }
+      },
       // skill assessment (questions without answers → the server scores them) and the skill report (skill-plans.js)
       skills: {
         questions: function () { return api('GET', '/api/skills/questions'); },

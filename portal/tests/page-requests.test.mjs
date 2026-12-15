@@ -167,7 +167,8 @@ test('public forms skip catalog and learner sync even with a saved session', asy
     w.location.hash = hash;
     await sleep(50);
     w.courseSyncLoad();
-    // Password setup checks whether an invited student already has a login.
-    assert.deepEqual(requests, hash === 'set-password' ? ['career-records'] : [], hash);
+    // Password setup checks whether an invited student already has a login. College Registration reads its choices once.
+    assert.deepEqual(requests.filter((n) => n !== 'options'), hash === 'set-password' ? ['career-records'] : [], hash);
+    assert.equal(requests.filter((n) => n === 'options').length, 1, 'the College Registration choices are read once');
   }
 });
