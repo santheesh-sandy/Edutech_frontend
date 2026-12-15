@@ -24,6 +24,7 @@ test('with a UPI ID set, checkout opens on Scan QR with the UPI ID, exact amount
   assert.equal(s.w.PM, 'qr');
   const ck = s.w.$('ckb');
   assert.match(ck.querySelector('.pmt button.on').textContent, /Scan QR/);
+  assert.deepEqual([...ck.querySelectorAll('.pmt button')].map((b) => b.textContent.trim()), ['🔳Scan QR', '📱UPI', '💳Card', '🏦Net banking'], 'Scan QR first; the CCAvenue options (UPI / Card / Net banking) stay visible');
   assert.ok(s.w.$('qrbox'), 'QR area');
   assert.match(ck.textContent, /ingage@okicici/);
   const T = s.w.due(c);
@@ -34,6 +35,25 @@ test('with a UPI ID set, checkout opens on Scan QR with the UPI ID, exact amount
   s.w.$('pq').value = '1234'; s.w.pm('card'); s.w.pm('qr');
   assert.equal(s.w.$('pq').value, '1234');
   assert.deepEqual(s.errors, []);
+});
+
+test('online payment that cannot start says why and what to do instead', async () => {
+  const off = { error: 'payments_off', message: 'Online payment is not set up yet. Please use Scan QR & pay.' };
+  const { s } = await checkout();
+  s.w.pm('upi');
+  assert.match(s.w.$('ckb').textContent, /CCAvenue/);
+  // the backend answers the order: CCAvenue is switched off on the server
+  s.w.CFG.api.url = 'https://api.test'; s.w.sbOn = () => true;
+  s.w.fetch = async () => ({ ok: false, status: 503, json: async () => off, text: async () => JSON.stringify(off) });
+  s.w.ccav(); await sleep(60);
+  const msg = s.w.$('cker').textContent;
+  assert.match(msg, /Why: the CCAvenue payment gateway is not switched on/);
+  assert.match(msg, /Scan QR/);
+  // other reasons, in plain words
+  assert.match(s.w.payWhy(0, {}), /could not reach our server/);
+  assert.match(s.w.payWhy(401, { error: 'no_session' }), /you are signed out/);
+  assert.match(s.w.payWhy(502, { message: 'CCAvenue is busy' }), /Why: CCAvenue is busy\./);
+  assert.equal(s.w.payWhy(409, { error: 'already_enrolled', message: 'You are already enrolled in this course.' }), 'You are already enrolled in this course.');
 });
 
 test('without a UPI ID or QR picture the QR tab says it is being set up and cannot be submitted; UPI stays the default', async () => {

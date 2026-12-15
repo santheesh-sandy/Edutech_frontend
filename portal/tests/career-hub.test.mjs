@@ -36,9 +36,9 @@ test('student dashboard: learning, career tools and profile; a course opens its 
   const s = await learner([1, 12]); const w = s.w;
   w.location.hash = '#learn'; await sleep(80);
   const tabs = [...w.document.querySelectorAll('.sdt button')].map(text);
-  assert.deepEqual(tabs, ['Dashboard', 'My Courses (2)', 'Explore', 'Resume Builder', 'Internships & Jobs', 'Placement Preparation', 'Certification', 'Alumni Community', 'Profile']);
-  assert.equal(w.document.querySelectorAll('.sdt button svg.dic').length, 9, 'a line icon on every menu item');
-  assert.deepEqual([...w.document.querySelectorAll('.sdt .sdgh')].map(text), ['LEARNING', 'CAREER', 'ACCOUNT']);
+  assert.deepEqual(tabs, ['Dashboard', 'My Courses (2)', 'Explore', 'Skill Assessment', 'Packages', 'Resume Builder', 'Internships & Jobs', 'Placement Preparation', 'Certification', 'Alumni Community', 'Profile']);
+  assert.equal(w.document.querySelectorAll('.sdt button svg.dic').length, 11, 'a line icon on every menu item');
+  assert.deepEqual([...w.document.querySelectorAll('.sdt .sdgh')].map(text), ['LEARNING', 'GROW', 'CAREER', 'ACCOUNT']);
   // the Dashboard page: welcome, the course to continue, numbers, my courses and career readiness
   assert.match(text(w.document.querySelector('.sdwel')), /Student dashboard\s*Welcome back, Test/);
   assert.match(text(w.document.querySelector('.sdhero')), /Next lesson · .*0%.*Start learning/);

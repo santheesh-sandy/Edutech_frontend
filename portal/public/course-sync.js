@@ -67,6 +67,7 @@
       // capstone projects and course 1's S3 folder (its lessons are built from it by drive-media.js)
       if (o.caps) { w.CAPS = w.CAPS || {}; w.CAPS[id] = o.caps; delete o.caps; }
       if ('mediaBase' in o) { if (w.DRIVE_MEDIA) w.DRIVE_MEDIA.s3 = o.mediaBase; delete o.mediaBase; }
+      if ('mediaFiles' in o) { if (w.DRIVE_MEDIA) w.DRIVE_MEDIA.files = o.mediaFiles || null; delete o.mediaFiles; }
       if (c) { Object.assign(c, o); changed = true; }
       else if (o.t && o.d) { if (!o.cx) o.cx = 1; C.push(o); changed = true; }
     });

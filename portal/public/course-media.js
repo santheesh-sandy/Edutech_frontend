@@ -70,6 +70,69 @@
     });
   }
 
+  /* ---------- admin: the course photo → Amazon S3 course-image/<course number>.jpg ---------- */
+  // blob: the resized JPEG. Returns false when it cannot go to S3 (no backend / not staff): the page keeps it in the
+  // course instead. done(err, link): err 'fallback' = S3 is not set up on the server; link = /api/course-image/<n>?v=…
+  w.cxCoverS3 = function (blob, done) {
+    if (!staff() || !w.CED) return false;
+    var f = blob, n = 'cover.jpg';
+    w.sbGet(function (c) {
+      if (!c || !c.media) { done('fallback'); return; }
+      w.sw({ title: 'Uploading photo to Amazon S3…', html: '<span class="meta" id="cxuppc">0%</span><div style="height:10px;background:var(--sf2,#eee);border-radius:6px;margin:10px 0;overflow:hidden"><div id="cxupbar" style="height:100%;width:0;background:var(--brand,#0b2a5b);transition:width .3s"></div></div>',
+        allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false });
+      var close = function () { if (w.Swal && w.Swal.close) w.Swal.close(); };
+      c.media.start({ courseNumber: w.CED.i, courseTitle: w.CED.t || '', fileName: n, size: f.size, part: 'cover' }).then(function (r) {
+        if (r.error) { close(); done(r.error.code == 's3_off' ? 'fallback' : r.error.message); return; }
+        var up = r.data, end = function () {
+          c.media.finish(up.id).then(function (q) { close(); if (q.error) done(q.error.message); else done(null, q.data.imageUrl || q.data.fileUrl); });
+        };
+        c.media.direct(up.uploadUrl, f, up.contentType, function (p) { progress(f, p); }).then(function (d) {
+          if (d.ok) { end(); return; }
+          c.media.put(up.id, f, function (p) { progress(f, p, 'through the InGage server'); }).then(function (s) { if (s.ok) end(); else { close(); done((s.error && s.error.message) || 'network error'); } });
+        });
+      });
+    });
+    return true;
+  };
+
+  /* ---------- admin: lessons from the course's S3 folder ---------- */
+  // shows the files no lesson uses yet (by module), then adds them; "automatically" = the server adds new files itself
+  w.cxS3Sync = function () {
+    if (!staff() || !w.CED) { w.sw({ icon: 'info', title: 'Staff sign-in needed', text: 'Log in to Admin with your staff email on the live site.', confirmButtonText: 'OK' }); return; }
+    var n = w.CED.i;
+    w.sbGet(function (c) {
+      if (!c || !c.media || !c.media.sync) return;
+      w.sw({ title: 'Reading the S3 folder…', allowOutsideClick: false, showConfirmButton: false, didOpen: function () { if (w.Swal.showLoading) w.Swal.showLoading(); } });
+      c.media.sync(n).then(function (r) {
+        if (r.error) { w.sw({ icon: 'error', title: 'Could not read S3', text: r.error.message, confirmButtonText: 'OK' }); return; }
+        var p = r.data, by = {}, order = [];
+        (p.add || []).forEach(function (f) { if (!by[f.moduleTitle]) { by[f.moduleTitle] = []; order.push(f.moduleTitle); } by[f.moduleTitle].push(f); });
+        var list = order.map(function (m) {
+          return '<div style="margin:10px 0 4px;font-weight:700">' + w.esc(m) + ' · ' + by[m].length + '</div>' + by[m].map(function (f) {
+            return '<div class="meta" style="font-size:12px;padding:2px 0">' + (f.type == 'video' ? '🎬' : '📄') + ' ' + w.esc(f.title) + ' <span style="opacity:.6">← ' + w.esc(f.file) + '</span></div>';
+          }).join('');
+        }).join('');
+        var auto = '<label style="display:flex;gap:8px;align-items:center;margin:14px 0 0;text-transform:none;letter-spacing:0;font-weight:600"><input type="checkbox" id="s3auto" style="width:auto"' + (p.auto ? ' checked' : '') + '> Add new files from this folder automatically (every 10 minutes)</label>';
+        var count = (p.add || []).length;
+        w.sw({ title: count ? count + ' new file' + (count == 1 ? '' : 's') + ' in S3' : 'Nothing new in S3',
+          html: '<p class="meta" style="margin:0 0 6px">Folder: <b>' + w.esc(p.folder || '—') + '/</b>' + (p.note ? '<br>' + w.esc(p.note) : '') + '</p>' +
+            (count ? '<div style="text-align:left;max-height:46vh;overflow:auto;border:1px solid var(--ln,#e2e8f0);border-radius:10px;padding:4px 12px">' + list + '</div><p class="meta" style="font-size:12px;margin:8px 0 0">Existing lessons, titles and tests stay as they are. You can rename or move the new lessons afterwards.</p>' : '') +
+            (p.folder ? auto : ''),
+          width: 'min(760px,96vw)', showCancelButton: true, confirmButtonText: count ? 'Add ' + count + ' lesson' + (count == 1 ? '' : 's') : 'Save', cancelButtonText: 'Close',
+          preConfirm: function () { var a = w.document.getElementById('s3auto'); return { auto: a ? a.checked : !!p.auto }; }
+        }).then(function (x) {
+          if (!x || !x.isConfirmed) return;
+          c.media.sync(n, { apply: count > 0, auto: x.value.auto }).then(function (q) {
+            if (q.error) { w.sw({ icon: 'error', title: 'Not added', text: q.error.message, confirmButtonText: 'OK' }); return; }
+            // the editor holds the old lessons: open the course again from the server, so a later save keeps the new ones
+            w.sw({ icon: 'success', title: count ? (q.data.added || 0) + ' lessons added ✓' : 'Saved ✓', text: 'The page reloads to show the course as it is now.', confirmButtonText: 'OK' })
+              .then(function () { w.location.reload(); });
+          });
+        });
+      });
+    });
+  };
+
   /* ---------- admin: upload a file for a lesson / module ---------- */
   w.cxUp = function (inp, path) {
     var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;

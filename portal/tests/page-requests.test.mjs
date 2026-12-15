@@ -38,7 +38,7 @@ test('learner sign-in skips staff, checkout and mentor requests and loads one ca
   assert.equal(w.location.hash, '#learn');
   assert.deepEqual(errors, []);
   assert.deepEqual(requests.slice().sort(), [
-    'login', 'learner-dashboard', 'course-catalog'
+    'login', 'learner-dashboard', 'course-catalog', 'latest', 'questions' // latest: the skill report; no report yet → the pre-assessment opens and loads its questions (skill-plans.js)
   ].sort());
   assert.equal(w.CLOUD.student.code, 'ING-012345');
   requests.length = 0;
@@ -98,7 +98,7 @@ test('restored learner loads dashboard data once without signing in again', asyn
   });
   w.renderLearn();
   await sleep(100);
-  assert.deepEqual(requests.sort(), ['course-catalog', 'learner-dashboard']);
+  assert.deepEqual(requests.sort(), ['course-catalog', 'latest', 'learner-dashboard', 'questions']); // latest: the skill report; none yet → the pre-assessment loads its questions
   assert.equal(w.CLOUD.student.code, 'ING-012345');
 });
 

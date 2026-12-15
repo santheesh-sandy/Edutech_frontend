@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { COMPANY, PROGRAMS_PATH } from "../config/site";
 
-// The InGage backend sends CCAvenue payments back here with ?order_id=…&kind=course|registration[&course=<id>]
+// The InGage backend sends CCAvenue payments back here with ?order_id=…&kind=course|registration|package[&course=<id>]
 // (other gateways' payment links append their own reference parameters)
 const REFERENCE_PARAMS = [
   "order_id",
@@ -21,7 +21,8 @@ function readPaymentParams() {
   const gatewayStatus = (params.get("status") || "").toLowerCase();
   // a portal course bought online: the learner is already enrolled and can start at once
   const courseBought = params.get("kind") === "course" && /^\d{1,6}$/.test(params.get("course") || "");
-  return { reference, gatewayStatus, courseBought };
+  const packageBought = params.get("kind") === "package";
+  return { reference, gatewayStatus, courseBought, packageBought };
 }
 
 // InGage orders (ING…): ask the server whether the order was really paid, so a typed or shared link cannot show
@@ -44,7 +45,7 @@ function useOrderStatus(reference) {
 }
 
 export default function PaymentStatus({ outcome = "success", onNavigate }) {
-  const { reference, gatewayStatus, courseBought } = readPaymentParams();
+  const { reference, gatewayStatus, courseBought, packageBought } = readPaymentParams();
   // A gateway may send users to the success URL with a non-paid status (e.g. cancelled)
   const failedStatuses = ["failed", "failure", "cancelled", "canceled", "expired"];
   const server = useOrderStatus(reference);
@@ -81,7 +82,12 @@ export default function PaymentStatus({ outcome = "success", onNavigate }) {
 
         <h1 className="page-status-title">{isSuccess ? "Payment successful" : "Payment not completed"}</h1>
 
-        {isSuccess && courseBought ? (
+        {isSuccess && packageBought ? (
+          <p className="page-status-text">
+            Thank you! Your yearly package is active. Log in to the learning portal with the same account and open
+            Dashboard → Packages to choose your courses.
+          </p>
+        ) : isSuccess && courseBought ? (
           <p className="page-status-text">
             Thank you! Your payment has been received and you are enrolled. Log in to the learning portal with the same
             account to start your course. Your invoice is in My Learning.
@@ -107,16 +113,16 @@ export default function PaymentStatus({ outcome = "success", onNavigate }) {
         )}
 
         <div className="page-status-actions">
-          {isSuccess && courseBought ? (
+          {isSuccess && (courseBought || packageBought) ? (
             <a href="/courses#learn" className="btn btn-primary">
-              Start learning
+              {packageBought ? "Choose your courses" : "Start learning"}
             </a>
           ) : isSuccess ? (
             <a href="/" className="btn btn-primary" onClick={(e) => go(e, "/")}>
               Back to homepage
             </a>
           ) : (
-            <a href={courseBought ? "/courses" : PROGRAMS_PATH} className="btn btn-primary">
+            <a href={courseBought || packageBought ? "/courses" : PROGRAMS_PATH} className="btn btn-primary">
               Try again
             </a>
           )}

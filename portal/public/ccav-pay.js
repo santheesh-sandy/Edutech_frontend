@@ -40,22 +40,37 @@
     } catch (x) { /* never in the way */ }
   };
 
+  // why online payment could not start, in plain words, and what the learner can do instead
+  var OTHER = ' You can pay with Scan QR instead, or WhatsApp 99416 56492 for help.';
+  function why(status, j) {
+    var code = (j && (j.error || j.code)) || '', msg = (j && j.message) || '';
+    if (code == 'payments_off') return 'Online payment is not available right now. Why: the CCAvenue payment gateway is not switched on for this website yet.' + OTHER;
+    if (status == 401 || code == 'no_session') return 'Online payment could not start. Why: you are signed out. Please log in again and pay.';
+    if (code == 'already_enrolled') return msg || 'You are already enrolled in this course.';
+    if (status == 400 || status == 409) return msg || 'Please check the details you entered.';
+    if (status == 429) return 'Online payment could not start. Why: too many tries in a short time. Please wait a minute and try again.';
+    if (!status) return 'Online payment could not start. Why: we could not reach our server (no internet, or the server is restarting). Please check your connection and try again.' + OTHER;
+    return 'Online payment could not start. Why: ' + (msg ? msg.replace(/\.?$/, '.') : 'CCAvenue did not accept the order (error ' + status + ').') + ' Please try again in a minute.' + OTHER;
+  }
+  w.payWhy = why;
+
   w.payCheckout = function (o, cb) {
     o = o || {};
     if (!(Math.round((+o.amount || 0) * 100) >= 100)) return cb('The amount must be at least ₹1.');
     if (!api()) return dummy(o, cb);
-    var body = o.registration ? { registration: o.registration } : { courseNumber: o.course, couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) };
+    var body = o.registration ? { registration: o.registration } : o.packageCode ? { packageCode: o.packageCode, billing: w.API_NAMES.billing(o.billing || {}) } // a yearly package (skill-plans.js)
+      : { courseNumber: o.course, couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) };
     if (o.method) body.paymentMethod = o.method;
     if (!o.registration && w.Swal) body.frame = true; // CCAvenue in a popup on this page // CCAvenue opens straight on UPI / card / net banking
     var h = { 'Content-Type': 'application/json', apikey: w.CFG.api.key };
     if (w.SBTOKEN) h.Authorization = 'Bearer ' + w.SBTOKEN;
     w.fetch(base() + '/api/payments/ccavenue/order', { method: 'POST', credentials: 'include', headers: h, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j || {} }; }); })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }, function () { return { ok: false, status: r.status, j: {} }; }); })
       .then(function (x) {
         if (!x.ok) {
           // the server already keeps its own problems; this one is what the learner saw
           w.payErr('checkout', (x.j.message || x.j.error || 'Online payment could not start.'), { course: o.course, amount: o.amount, email: o.email, details: { code: x.j.error || x.j.code || null } });
-          return cb(x.j.message || x.j.error || 'Online payment could not start.');
+          return cb(why(x.status, x.j));
         }
         // never send the learner to pay a different amount than this page shows (e.g. a fee changed in Admin meanwhile)
         if (Math.round(+x.j.amount) !== Math.round(+o.amount)) w.payErr('checkout', 'Fee changed: page showed ' + o.amount + ', server asked ' + x.j.amount, { course: o.course, amount: o.amount, order: x.j.orderId });
@@ -63,7 +78,7 @@
         try { w.sessionStorage.setItem('sf_ccav_order', JSON.stringify({ id: x.j.orderId, course: o.course || null, at: Date.now() })); } catch (e) {}
         cb(null, { redirect: true, id: x.j.orderId });
         go(x.j, cb, !!x.j.popup); // popup only when the server set up CCAvenue for it (CCAVENUE_POPUP)
-      }, function (err) { w.payErr('checkout', 'Could not reach the server to start the payment: ' + (err && err.message || err), { course: o.course, amount: o.amount, email: o.email }); cb('No connection. Please try again.'); });
+      }, function (err) { w.payErr('checkout', 'Could not reach the server to start the payment: ' + (err && err.message || err), { course: o.course, amount: o.amount, email: o.email }); cb(why(0, {})); });
   };
 
   // CCAvenue's payment page in a popup on this page (CCAvenue iframe checkout). When the payment ends, the result page
@@ -80,9 +95,16 @@
     var full = function () { post(w.top && w.top !== w ? '_top' : '_self'); };
     if (!w.Swal || !inPopup) { if (w.Swal) w.Swal.fire({ title: 'Opening CCAvenue…', text: 'Taking you to the secure payment page.', allowOutsideClick: false, showConfirmButton: false, didOpen: function () { w.Swal.showLoading(); } }); return full(); }
     w.Swal.fire({
-      html: '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font:600 14px Inter,system-ui,sans-serif;color:#0f1f3d">' +
+      // the header leaves room on the right for the close (×) button
+      html: '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 44px 8px 0;min-height:32px;font:600 14px Inter,system-ui,sans-serif;color:#0f1f3d">' +
         '<span>🔒 Secure payment · CCAvenue</span><a href="#" id="ccavfull" style="font-weight:500;font-size:12.5px;color:#0b3272">Open full page ↗</a></div>' +
-        '<iframe name="ccavframe" id="ccavframe" title="CCAvenue payment" style="width:100%;height:min(640px,72vh);border:1px solid #e2e8f0;border-radius:12px;background:#fff" allow="payment"></iframe>',
+        '<iframe name="ccavframe" id="ccavframe" title="CCAvenue payment" style="width:100%;height:min(600px,66vh);border:1px solid #e2e8f0;border-radius:12px;background:#fff" allow="payment"></iframe>' +
+        // CCAvenue's own error pages show only a code: what the common ones mean, and what to do
+        '<details style="margin:10px 2px 0;text-align:left;font:13px/1.55 Inter,system-ui,sans-serif;color:#475569"><summary style="cursor:pointer;font-weight:600;color:#0f1f3d">CCAvenue shows an error? Why it happens and what to do</summary>' +
+        '<ul style="margin:8px 0 0;padding-left:18px"><li><b>10002 · Merchant Authentication failed</b>: CCAvenue has not yet approved this website address for our account, so it cannot take the payment here. Nothing was charged.</li>' +
+        '<li><b>Invalid request / session expired</b>: the payment page was open too long. Close this and press Pay again.</li>' +
+        '<li><b>Transaction declined by bank</b>: your bank stopped it. Try another card or UPI app.</li></ul>' +
+        '<p style="margin:8px 0 0">Close this window and pay with <b>Scan QR</b>, or WhatsApp <b>99416 56492</b>, and we will help you finish.</p></details>',
       width: 'min(860px,96vw)', padding: '14px', showConfirmButton: false, showCloseButton: true, allowOutsideClick: false,
       didOpen: function () {
         post('ccavframe');

@@ -46,6 +46,7 @@
     function down(msg) {
       if (down.at && Date.now() - down.at < 30000) return; down.at = Date.now();
       var text = msg || (w.navigator && w.navigator.onLine === false ? 'You are offline. Please check your internet connection.' : 'We could not reach the InGage server. Please try again in a minute.');
+      if (w.ingageMaintenance) return; // maintenance.js watches every API call and shows its screen when the server is down
       if (w.sw) w.sw({ icon: 'error', title: 'Server not reachable', text: text, confirmButtonText: 'OK' });
       else if (w.console) w.console.warn(text);
     }
@@ -319,6 +320,21 @@
         });
       },
       from: function (t) { return new Query(t); },
+      // a discount code of Admin's coupon list: { data: { couponCode, discountAmount, message } } or an error
+      coupon: function (code) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code)); },
+      // skill assessment (questions without answers → the server scores them) and the skill report (skill-plans.js)
+      skills: {
+        questions: function () { return api('GET', '/api/skills/questions'); },
+        submit: function (body) { return api('POST', '/api/skills', body); },
+        latest: function () { return api('GET', '/api/skills/latest'); }
+      },
+      // yearly packages: the list, mine (active / pending / past), pay by Scan QR (UTR), open a course with the package
+      packages: {
+        list: function () { return api('GET', '/api/packages'); },
+        mine: function () { return api('GET', '/api/packages/mine'); },
+        qr: function (body) { return api('POST', '/api/packages/qr', body); },
+        unlock: function (courseNumber) { return api('POST', '/api/packages/unlock', { courseNumber: courseNumber }); }
+      },
       // staff reports (/api/admin/…): { data, error }; e.g. admin('payment-errors', { days: 90 })
       admin: function (what, q) {
         var qs = Object.keys(q || {}).filter(function (k) { return q[k] != null && q[k] !== ''; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
@@ -331,7 +347,9 @@
         list: function (q) { return api('GET', '/api/admin/media' + (q && q.courseNumber ? '?courseNumber=' + encodeURIComponent(q.courseNumber) : '')); },
         // the file through this server (when the browser cannot reach S3 itself); onProgress(0…1)
         put: function (id, file, onProgress) { return fresh().then(function () { return xhrPut(base + '/api/admin/media/' + encodeURIComponent(id) + '/file', file, onProgress, true); }); },
-        direct: function (url, file, type, onProgress) { return xhrPut(url, file, onProgress, false, type); }
+        direct: function (url, file, type, onProgress) { return xhrPut(url, file, onProgress, false, type); },
+        // lessons from the course's S3 folder: no body = what would be added; { apply, auto } = add / auto on-off
+        sync: function (n, body) { var p = '/api/admin/s3-sync/' + encodeURIComponent(n); return body ? api('POST', p, body) : api('GET', p); }
       },
       rpc: function (fn) {
         var call = { hub_accounts: ['GET', 'login-accounts'], hub_password_set: ['POST', 'confirm-password-setup'] }[fn];

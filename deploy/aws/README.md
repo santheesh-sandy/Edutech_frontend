@@ -121,6 +121,51 @@ The browser sends the file straight to S3 when the bucket allows it. Add this in
 ```
 `bash install.sh` adds the nginx part for large uploads through the server to an existing config (backup: `…/ingage.bak-media`).
 
+## Under maintenance screen
+
+- **Server down** (backend stopped, crashed or restarting): website and learning portal show a full "We are under
+  maintenance" screen (public/maintenance.js). It checks /health every 20 s and reloads the page by itself when the
+  server is back. Nothing to do on the server.
+- **Planned maintenance** (show it on purpose, e.g. while updating): needs the nginx config of this folder
+  (location @maintenance). Then in PuTTY:
+  - on:  `touch ~/ingage/ingage-frontend/maintenance.on`
+  - off: `rm ~/ingage/ingage-frontend/maintenance.on`
+  No nginx reload needed. Open pages go back to the site by themselves within 20 s after it is off.
+
+## Lessons from Amazon S3 (automatic)
+
+Upload lesson files to the course's S3 folder (the folder its lessons already use, else a folder named like the course),
+then in **Admin → Courses → Edit → 🔄 Lessons from S3**:
+
+- the list shows every file no lesson uses yet, and the module it goes to. Nothing changes until you click **Add**.
+- module from the file or folder name: `Module_02_…`, `Module-02_Session-1_…`, `M02-L01-P01_…`, `Mod 4 - T3`, `Module 02/…`.
+  A module that does not exist yet is added at the end ("Module 7"). Files without a module number go to the module
+  **More videos & slides**. Videos become video lessons; .pptx / .pdf / .docx / .xlsx become slide/document lessons.
+- existing modules, lessons, titles, order and tests never change. Rename or move the new lessons in the editor afterwards.
+- tick **Add new files automatically** and the server adds new files of that course every 10 minutes
+  (`S3_SYNC_MINUTES` in `backend/.env` changes the interval). Learners' progress is worked out again after each add.
+- course 1 (IT Network System Administrator) already builds its lessons from its folder and is left alone.
+- the editor reloads after an add. Do not keep an old editor tab open and save it: it would not have the new lessons.
+
+Videos and slides open straight from AWS: enrolled learners and staff get signed S3 links (valid `MEDIA_LINK_HOURS`,
+default 6 hours), so the bucket stays private and `PUBLIC_API_URL` is not involved.
+
+## Course photos (Amazon S3)
+
+Course photos are kept in the bucket folder `course-image/`, so the bucket stays private:
+
+- **Admin → Courses → Edit → Cover image**: the photo is resized and uploaded to `course-image/<course number>.jpg`
+  (a new upload replaces the old one) and shows at once.
+- **Or in the AWS console**: upload a .jpg / .png / .webp named after the course title or number, for example
+  `course-image/Game Development.jpg` or `course-image/20.jpg`. It shows within a minute.
+- If two files fit one course, the newest wins. A photo in S3 wins over an older photo stored in MongoDB.
+- To remove a photo, delete its file from `course-image/`.
+- Learners get the photo through `https://ingageedutech.com/api/course-image/<course number>`, which sends them on to a
+  short-lived signed S3 link. The IAM user needs `s3:ListBucket` (already needed for videos) and `s3:GetObject`.
+- The bucket CORS must allow PUT from the site (same as video uploads). Otherwise the photo is sent through the server.
+- `PUBLIC_API_URL` in `backend/.env` must be `https://ingageedutech.com`. If it is `http://localhost:8787`, photo links
+  point at the visitor's own computer and every photo fails.
+
 ## CCAvenue payments
 - The production zip and `install.sh` set `CCAVENUE_ENV=live` in `backend/.env` (backup: `backend/.env.bak-ccav`); QA stays on `test`.
   Live keys on CCAvenue's test site give "10002 Merchant Authentication failed".

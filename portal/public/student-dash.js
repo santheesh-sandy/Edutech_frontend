@@ -50,7 +50,7 @@
   function pct(ci) { var e = w.myE()[ci], t = w.nTot(ci) || 1; return Math.min(100, Math.round(w.dnCnt(e, ci) / t * 100)); }
 
   function bar() {
-    var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book'], ['explore', 'Explore', 'compass'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['profile', 'Profile', 'user']];
+    var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book'], ['explore', 'Explore', 'compass'], ['GROW'], ['skills', 'Skill Assessment', 'chart'], ['plans', 'Packages', 'card'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['profile', 'Profile', 'user']];
     var ic = function (k) { return w.dashIco ? w.dashIco(k) : ''; };
     var nm = String((w.US && w.US.name) || '').split(' ')[0] || 'there';
     return '<div class="sdh"><div><h2 style="margin:0">Hi, ' + esc(nm) + ' 👋</h2><p class="meta" style="margin:4px 0 0">Your student dashboard</p></div></div>' +
@@ -95,7 +95,7 @@
       '<button type="button" class="sdcrl" onclick="sdTab(\'jobs\')">' + ic('brief') + '<span>Internships &amp; Jobs</span>' + ic('next') + '</button>' +
       '<button type="button" class="sdcrl" onclick="sdTab(\'prep\')">' + ic('target') + '<span>Placement Practice</span>' + ic('next') + '</button>' +
       '<button type="button" class="sdcrl" onclick="sdTab(\'cert\')">' + ic('award') + '<span>Certification</span>' + ic('next') + '</button></aside>';
-    return '<div class="sdwel"><small>Student dashboard</small><h1>Welcome back, ' + esc(nm) + '</h1></div><div class="sdhome"><div class="sdhm">' + hero + '<div class="sdkpi">' + kpi + '</div>' +
+    return '<div class="sdwel"><small>Student dashboard</small><h1>Welcome back, ' + esc(nm) + '</h1></div><div class="sdhome"><div class="sdhm">' + (w.spHomeCard ? w.spHomeCard() : '') + hero + '<div class="sdkpi">' + kpi + '</div>' +
       (list ? '<div class="sdsh"><h3>My courses</h3>' + (ids.length > 4 ? '<button type="button" class="lk" onclick="sdTab(\'mine\')">View all ' + ids.length + ' →</button>' : '') + '</div><div class="sdmc">' + list + '</div>' : '') + '</div>' + side + '</div>';
   }
   // search box in the top bar: Explore, filtered
@@ -300,7 +300,8 @@
   /* ---------- drawing ---------- */
   var orig = null;
   function snap() { return [w.LC, w.LS, w.LTAB].join('|'); }
-  function draw() { try { draw0(); } finally { SD.snap = snap(); if (w.dashTopBar) w.dashTopBar(); if (w.pageKeep) w.pageKeep(); } }
+  // a learner with no skill report yet: the pre-assessment page opens over the dashboard first (skill-plans.js)
+  function draw() { try { draw0(); } finally { SD.snap = snap(); if (w.dashTopBar) w.dashTopBar(); if (w.pageKeep) w.pageKeep(); if (w.spGate) w.spGate(student(), Object.keys(w.myE ? w.myE() : {}).length); } }
   // a refresh opens the same dashboard page again (page-memory.js)
   w.dashHere = function () {
     var p = SD.tab == 'prog' && SD.P && SD.P[SD.pv];
@@ -334,7 +335,7 @@
       return;
     }
     if (w.vpStopAll) w.vpStopAll();
-    lw.innerHTML = '<div class="sdl">' + side() + '<div class="sdm"><div class="sdpanel">' + ({ home: home, mine: mine, explore: explore, view: view, prog: prog, resume: resume, jobs: jobs, prep: prep, cert: cert, alumni: alumni, profile: profile }[SD.tab] || mine)() + '</div></div></div>';
+    lw.innerHTML = '<div class="sdl">' + side() + '<div class="sdm"><div class="sdpanel">' + ({ home: home, mine: mine, explore: explore, view: view, prog: prog, resume: resume, jobs: jobs, prep: prep, cert: cert, alumni: alumni, profile: profile, skills: function () { return w.spAssess ? w.spAssess() : ''; }, plans: function () { return w.spPlans ? w.spPlans() : ''; } }[SD.tab] || mine)() + '</div></div></div>';
     if (SD.tab == 'explore' || (SD.tab == 'cert' && !SD.cert)) programs();
     loadStudent();
   }
@@ -356,6 +357,8 @@
     if (cloud && cloud.student !== undefined && cloud.user && cloud.user.email === em) received(cloud.student);
     else w.hubMyStudent(received);
   }
+  // skill-plans.js: redraw after its data arrives (only while the dashboard shows one of its panels)
+  w.sdDraw = function () { if (inDash() && w.US && !(SD.tab == 'mine' && SD.play)) draw(); };
   w.sdTab = function (t) { if (t != 'explore') SD.q = ''; SD.tab = t; SD.play = false; SD.cert = 0; draw(); w.scrollTo(0, 0); };
   w.sdOpen = function (k) { w.LC = k; w.LS = null; SD.tab = 'mine'; SD.play = true; draw(); w.scrollTo(0, 0); };
   // open a dashboard tab from anywhere (e.g. the Internships link → "Internships & Jobs")

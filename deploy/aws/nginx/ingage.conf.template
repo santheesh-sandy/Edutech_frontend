@@ -64,8 +64,28 @@ server {
     return 503 '{"error":"server_down","message":"The InGage server is not running right now. Please try again in a minute."}';
   }
 
+  # Planned maintenance: while the file maintenance.on is in the web folder, every page shows maintenance.html
+  # (on:  touch __WEBROOT__/maintenance.on   off:  rm __WEBROOT__/maintenance.on — no nginx reload needed)
+  location = /maintenance.html {
+    include snippets/ingage-common-headers.conf;
+    add_header Content-Security-Policy "__CSP_SITE__" always;
+    add_header Cache-Control "no-store" always;
+    try_files $uri =404;
+  }
+  location = /maintenance.js { add_header Cache-Control "no-cache" always; try_files $uri =404; }
+  location = /maintenance-page.js { add_header Cache-Control "no-cache" always; try_files $uri =404; }
+  location @maintenance {
+    include snippets/ingage-common-headers.conf;
+    add_header Content-Security-Policy "__CSP_SITE__" always;
+    add_header Cache-Control "no-store" always;
+    add_header Retry-After 300 always;
+    rewrite ^ /maintenance.html break;
+  }
+
   # Learning portal: inline scripts + jsDelivr, always the newest version
   location /lms/ {
+    error_page 503 @maintenance;
+    if (-f $document_root/maintenance.on) { return 503; }
     include snippets/ingage-common-headers.conf;
     add_header Content-Security-Policy "__CSP_LMS__" always;
     add_header Cache-Control "no-cache" always;
@@ -89,6 +109,8 @@ server {
 
   # Website pages (/courses, /about-us, …) are React routes: unknown paths get index.html
   location / {
+    error_page 503 @maintenance;
+    if (-f $document_root/maintenance.on) { return 503; }
     include snippets/ingage-common-headers.conf;
     add_header Content-Security-Policy "__CSP_SITE__" always;
     add_header Cache-Control "no-cache" always;

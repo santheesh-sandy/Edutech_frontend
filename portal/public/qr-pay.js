@@ -125,6 +125,7 @@
 
   /* ---------- approve / reject ---------- */
   function grant(e, ci, r) {
+    if (+ci >= 9000000) return; // a yearly package (skill-plans.js): the server starts it; it is not a course
     var en = w.enr(); en[e] = en[e] || {};
     if (en[e][ci]) return;
     // the invoice number is given by the server when this enrolment is saved (cloud-sync.js reads it back)

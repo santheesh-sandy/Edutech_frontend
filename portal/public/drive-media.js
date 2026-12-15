@@ -90,8 +90,10 @@
 
   // S3 addresses: spaces become "+", everything else is URL-encoded
   function s3enc(p) { return String(p).split('/').map(function (s) { return encodeURIComponent(s).replace(/%20/g, '+'); }).join('/'); }
-  DM.s3Slide = function (deck, pdf) { return DM.s3 + (pdf ? 'slides/pdf/' + deck + '.pdf' : 'slides/' + deck + '.pptx'); };
-  DM.s3Video = function (path) { return DM.s3 + s3enc(path) + '.mp4'; }; // e.g. videos/1-cisco-packet-tracer → …/videos/1-cisco-packet-tracer.mp4
+  // with the backend, every file of the folder comes with its own signed S3 link (DM.files: path → link), used first
+  function at(rel) { return (DM.files && DM.files[rel]) || DM.s3 + rel; }
+  DM.s3Slide = function (deck, pdf) { return at(pdf ? 'slides/pdf/' + deck + '.pdf' : 'slides/' + deck + '.pptx'); };
+  DM.s3Video = function (path) { return at(s3enc(path) + '.mp4'); }; // e.g. videos/1-cisco-packet-tracer → …/videos/1-cisco-packet-tracer.mp4
 
   function esc(s) { return w.esc(String(s)); }
 
