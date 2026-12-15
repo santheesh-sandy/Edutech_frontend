@@ -95,7 +95,19 @@ test('one time only: with a report there is no Retake, and starting again opens 
   const { w, gate } = await page({ latest: { report: REPORT } });
   w.sdTab('skills'); await sleep(50);
   assert.match(w.document.body.textContent, /Your skill report/);
-  assert.doesNotMatch(w.document.body.textContent, /Retake/);
+  assert.doesNotMatch([...w.document.querySelectorAll('.spw, .sdsh, .sprep')].map((e) => e.textContent).join(' ') + w.document.body.innerText, /Retake/);
   w.spStart(); await sleep(20);
   assert.equal(gate(), null);
+});
+
+test('a server without the assessment (not updated yet): no start buttons, and the tab says why', async () => {
+  const { w, gate } = await page({ latest: 404 });
+  assert.equal(gate(), null);
+  const shown = () => [...w.document.querySelectorAll('.sphome, .spw, .spq')].map((e) => e.textContent).join(' ');
+  assert.doesNotMatch(shown(), /Take your free skill assessment/);
+  w.spStart(); await sleep(50);
+  assert.equal(gate(), null, 'nothing opens');
+  w.sdTab('skills'); await sleep(50);
+  assert.match(shown(), /Skill assessment unavailable/);
+  assert.match(shown(), /Why: the InGage server has not been updated with it/);
 });

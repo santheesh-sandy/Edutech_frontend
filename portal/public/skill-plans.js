@@ -87,7 +87,7 @@
     '.spgc .spo button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,31,61,.08)}' +
     '.spo button.on,.sprate button.on,.spchip.on{animation:sppop .28s ease-out}' +
     '@keyframes sppop{50%{transform:scale(1.035)}}' +
-    '.spetop{margin:0 0 14px!important;padding:10px 14px;background:#fef3f2;border:1px solid #fecdca;border-radius:12px;animation:spup .3s both}.spkey{margin:14px 0 0;font-size:12px;color:#94a3b8;text-align:right}' +
+    '.spoff{text-align:center;padding:clamp(28px,5vw,48px)!important}.spoff .ic{font-size:54px;display:block;margin:0 0 8px}.spoff h2{margin:0 0 8px}.spoff p{max-width:460px;margin:0 auto 6px!important;line-height:1.6}.spetop{margin:0 0 14px!important;padding:10px 14px;background:#fef3f2;border:1px solid #fecdca;border-radius:12px;animation:spup .3s both}.spkey{margin:14px 0 0;font-size:12px;color:#94a3b8;text-align:right}' +
     '.spform{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}.spform .full{grid-column:1/-1}' +
     '.spform label{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px;color:#1e293b}' +
     '#spgate .spform input,#spgate .spform select{width:100%;box-sizing:border-box;margin:0;padding:12px 14px;border:1.5px solid #d3dce8!important;border-radius:12px;font-size:15px;background:#fff;transition:border-color .15s,box-shadow .15s}' +
@@ -128,12 +128,19 @@
   try { var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st); } catch (e) { /* no head */ }
 
   /* ---------- loading from the server ---------- */
+  // why the assessment cannot open, in plain words
+  function offWhy(status) {
+    if (status == 404) return 'The skill assessment is not available yet. Why: the InGage server has not been updated with it. Please try again later.';
+    if (status == 401) return 'The skill assessment could not open. Why: you are signed out. Please log in again.';
+    if (!status) return 'The skill assessment could not open. Why: we could not reach the InGage server (no internet, or the server is restarting). Please try again in a minute.';
+    return 'The skill assessment could not open. Why: the server answered with error ' + status + '. Please try again in a minute.';
+  }
   function loadReport() {
     if (SP.report !== undefined || SP.loadingR) return;
     SP.loadingR = true;
     client(function (c) {
       if (!c.skills) { SP.report = null; SP.loadingR = false; return; }
-      c.skills.latest().then(function (r) { SP.loadingR = false; SP.reportOk = !r.error; SP.report = (r.data && r.data.report) || null; redraw(); }, function () { SP.loadingR = false; SP.report = null; });
+      c.skills.latest().then(function (r) { SP.loadingR = false; SP.reportOk = !r.error; SP.offStatus = r.error ? r.status || 0 : null; SP.report = (r.data && r.data.report) || null; redraw(); }, function () { SP.loadingR = false; SP.reportOk = false; SP.offStatus = 0; SP.report = null; redraw(); });
     });
   }
   function loadMine(force) {
@@ -141,7 +148,7 @@
     SP.loadingM = true;
     client(function (c) {
       if (!c.packages) { SP.mine = null; SP.loadingM = false; return; }
-      c.packages.mine().then(function (r) { SP.loadingM = false; SP.mine = r.data || null; redraw(); }, function () { SP.loadingM = false; SP.mine = null; redraw(); });
+      c.packages.mine().then(function (r) { SP.loadingM = false; SP.mineStatus = r.error ? r.status || 0 : null; SP.mine = r.data || null; redraw(); }, function () { SP.loadingM = false; SP.mineStatus = 0; SP.mine = null; redraw(); });
     });
   }
   function loadQuestions() {
@@ -151,7 +158,7 @@
       if (!c.skills) { SP.loadingQ = false; SP.err = 'The skill assessment is not available right now.'; return redraw(); }
       c.skills.questions().then(function (r) {
         SP.loadingQ = false;
-        if (r.error) { SP.err = r.error.message || 'The questions could not load. Please try again.'; } else SP.q = r.data;
+        if (r.error) SP.err = offWhy(r.status); else SP.q = r.data;
         redraw();
       }, function () { SP.loadingQ = false; SP.err = 'The questions could not load. Please try again.'; redraw(); });
     });
@@ -272,7 +279,7 @@
     redraw();
   };
   w.spStart = function () {
-    if (SP.report) { if (w.sdTab) w.sdTab('skills'); return; } // taken once: the report stays, no second attempt
+    if (SP.report || !SP.reportOk) { if (w.sdTab) w.sdTab('skills'); return; } // taken once (the report stays), or the server cannot run it (the tab says why)
     SP.gate = true; SP.gateSeen = true; SP.canLater = true; SP.phase = ''; SP.step = 0; SP.dir = 1; SP.err = '';
     SP.prof = {}; SP.areas = []; SP.rate = {}; SP.ans = {}; SP.per = null; prefill(); loadQuestions(); paint();
   };
@@ -346,7 +353,9 @@
         '<div class="spconf" aria-hidden="true">' + confetti() + '</div>';
     } else if (!SP.q) {
       loadQuestions();
-      body = '<div class="spgc"><p class="meta">' + (SP.err ? esc(SP.err) + ' <button type="button" class="lk" onclick="spLater()">Go to the dashboard</button>' : 'Loading the questions…') + '</p></div>';
+      body = SP.err ? '<div class="spgc spoff" role="alert"><span class="ic">🛠️</span><h2>Skill assessment unavailable</h2><p class="meta">' + esc(SP.err) + '</p>' +
+        '<div class="spnav" style="justify-content:center"><button type="button" class="btn" onclick="spLater()">Go to my dashboard →</button></div></div>'
+        : '<div class="spgc spana" role="status"><div class="spspin"></div><h2>Loading the questions…</h2></div>';
     } else {
       prefill();
       var S = steps(), s = S[SP.step], last = SP.step == S.length - 1 && s.t != 'areas', pc = Math.round(((SP.step + 1) / S.length) * 100);
@@ -447,6 +456,7 @@
     if (SP.taking) return wizard();
     loadReport(); loadMine();
     if (SP.report === undefined) return '<p class="meta">Loading your skill report…</p>';
+    if (!SP.report && !SP.reportOk) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️</span><h2>Skill assessment unavailable</h2><p class="meta">' + esc(offWhy(SP.offStatus)) + '</p></div></div>';
     if (SP.report) return report(SP.report);
     return '<div class="spw"><div class="spq" style="text-align:center"><div style="font-size:48px">🎯</div><h2 style="margin:8px 0">Find your skill level in 5 minutes</h2>' +
       '<p class="meta" style="max-width:520px;margin:0 auto 18px">Answer a few questions about you and the skills you want. You get a skill report with your level in each area, the InGage courses that fit you, and the package that suits you best.</p>' +
@@ -458,7 +468,7 @@
     who();
     loadReport();
     var R = SP.report;
-    if (R === undefined) return '';
+    if (R === undefined || (!R && !SP.reportOk)) return ''; // the server cannot say (e.g. not updated yet): no start card
     if (!R) return '<div class="sphome"><span class="ic">🎯</span><div class="x"><b>Take your free skill assessment</b><div class="meta">5 minutes · get your skill report and the courses that fit you.</div></div><button type="button" class="btn" onclick="spStart()">Start →</button></div>';
     return '<div class="sphome"><span class="ic">📊</span><div class="x"><b>Your skill level: ' + R.overallPercent + '%</b> ' + badge(R.overallLevel) + '<div class="meta">' + R.scores.map(function (s) { return esc(s.title) + ' ' + s.percent + '%'; }).join(' · ') + '</div></div>' +
       '<button type="button" class="btn o" onclick="sdTab(\'skills\')">View report</button></div>';
@@ -483,7 +493,7 @@
     loadMine(); loadReport();
     var M = SP.mine;
     if (M === undefined) return '<p class="meta">Loading packages…</p>';
-    if (!M || !M.packages) return '<div class="card sde"><h3>Packages are not available right now</h3><p class="meta">Please try again later.</p></div>';
+    if (!M || !M.packages) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️</span><h2>Packages unavailable</h2><p class="meta">' + esc(SP.mineStatus == 404 ? 'Packages are not available yet. Why: the InGage server has not been updated with them. Please try again later.' : offWhy(SP.mineStatus).replace('The skill assessment', 'Packages').replace('could not open', 'could not load')) + '</p></div></div>';
     var rec = SP.report && SP.report.recommendedPackage, A = M.active, pend = (M.subscriptions || []).filter(function (s) { return s.status == 'pending'; })[0];
     var cards = M.packages.map(function (p) {
       var isRec = p.packageCode == rec, n = p.courseLimit == null ? 'All courses (unlimited)' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's');
@@ -496,7 +506,7 @@
       return '<div class="spcl"><div><b>' + esc(s.packageName) + '</b> · ' + rs(s.amountPaid || s.price) + '<div class="meta">' + dt(s.createdAt) + ' · ' + esc(s.paymentMethod || '') + (s.paymentReference ? ' · ' + esc(s.paymentReference) : '') + '</div></div>' + st + '</div>';
     }).join('');
     return (A ? activeView(A) : '<div class="sdsh"><div><h3 style="margin:0">Yearly packages</h3><p class="meta" style="margin:4px 0 0">One payment, many courses: open the courses you choose, any time during the year.</p></div>' +
-        (SP.report ? '' : '<button type="button" class="lk" onclick="spStart()">Not sure? Take the skill assessment →</button>') + '</div>') +
+        (SP.report || !SP.reportOk ? '' : '<button type="button" class="lk" onclick="spStart()">Not sure? Take the skill assessment →</button>') + '</div>') +
       (pend ? '<div class="card" style="margin:0 0 16px;border-color:#f3d48b;background:#fffaf0"><b>⏳ ' + esc(pend.packageName) + ' package: payment under verification</b><p class="meta" style="margin:6px 0 0">UTR ' + esc(pend.paymentReference || '') + '. Your package starts as soon as our team confirms the payment, usually within a few working hours.</p></div>' : '') +
       (A ? '<h3 class="sds">Upgrade or renew</h3>' : '') + '<div class="sppk">' + cards + '</div>' +
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments</h3><div class="card" style="margin:0" data-keep>' + hist + '</div>' : '');
