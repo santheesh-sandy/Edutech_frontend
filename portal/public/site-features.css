@@ -256,6 +256,7 @@ footer{padding-bottom:64px}
 .cap-head .lk{font-size:13px}
 .cap-ask{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:14px 16px;margin:0 0 16px;border-radius:14px;border:1.5px dashed var(--brd);background:var(--sf2)}
 .cap-ask span{flex:1 1 240px;color:var(--mu);font-size:14px}
+.cap-ask.cap-under{margin:14px 0 16px}
 
 /* resume import, locked career steps, placement prep, MCQ review */
 .cv-imp{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 16px;margin:0 0 16px;border-radius:14px;border:1px solid var(--ln);background:var(--soft)}

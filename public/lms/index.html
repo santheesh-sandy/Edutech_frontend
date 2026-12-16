@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mxpraz5i"></script>
+<script src="embed-early.js?v=mxprnah3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Courses – InGage EduTech</title>
@@ -1392,6 +1392,7 @@ footer{padding-bottom:64px}
 .cap-head .lk{font-size:13px}
 .cap-ask{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:14px 16px;margin:0 0 16px;border-radius:14px;border:1.5px dashed var(--brd);background:var(--sf2)}
 .cap-ask span{flex:1 1 240px;color:var(--mu);font-size:14px}
+.cap-ask.cap-under{margin:14px 0 16px}
 
 /* resume import, locked career steps, placement prep, MCQ review */
 .cv-imp{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 16px;margin:0 0 16px;border-radius:14px;border:1px solid var(--ln);background:var(--soft)}
@@ -1526,7 +1527,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mxpraz5i">
+<link rel="stylesheet" href="embed.css?v=mxprnah3">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1640,7 +1641,7 @@ body.ai-open .ai-fab:after{color:#fff}
 <script>/* course content comes from the InGage backend (course-sync.js) */
 window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,EV_IMG,DT_CUR,PCB_CUR,PCB_IMG,ROBOT_CUR,ROBOT_IMG,IOT_CUR,IOT_IMG,CABLING_CUR,CABLING_IMG,LANWAN_CUR,LANWAN_IMG,ADA_CUR,ADA_IMG,I40_CUR,I40_IMG,NE_CUR,NE_IMG,ISI_CUR,ISI_IMG,DM_CUR,DM_IMG,DW_CUR;
 </script>
-<script src="content.js?v=mxpraz5i"></script>
+<script src="content.js?v=mxprnah3"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -7283,7 +7284,9 @@ window.INDIA_PLACES={
     var ci = +w.LC, c = w.cf(ci); if (!c || !enrolled(ci) || !capList(ci).length) return;
     var cp = capOf(c), ush = lw.querySelector('.ush'), ug = lw.querySelector('.ug');
     if (cp && ush) ush.insertAdjacentHTML('afterend', '<div class="cap-head">🎯 <div><small>Capstone project<\/small><b>' + esc(cp.t) + '<\/b><\/div><a class="lk" onclick="capModal(' + ci + ',\'change\')">Change<\/a><\/div>');
-    if (!cp && ug) ug.insertAdjacentHTML('beforebegin', '<div class="cap-ask"><b>🛠️ Choose your capstone project<\/b><span>Pick 1 of ' + capList(ci).length +
+    // under the lesson video (before the lesson title), or above the lessons when there is no video area
+    var under = lw.querySelector('.um .ult'), at = under || ug;
+    if (!cp && at) at.insertAdjacentHTML('beforebegin', '<div class="cap-ask' + (under ? ' cap-under' : '') + '"><b>🛠️ Choose your capstone project<\/b><span>Pick 1 of ' + capList(ci).length +
       ' projects and we will show only the lessons it needs.<\/span><button class="btn" onclick="capModal(' + ci + ',\'change\')">Choose project →<\/button><\/div>');
   };
 
@@ -10666,10 +10669,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mxpraz5i"></script>
-<script src="flow.js?v=mxpraz5i"></script>
-<script src="course-cloud.js?v=mxpraz5i"></script>
-<script src="site-live.js?v=mxpraz5i"></script>
-<script src="course-page.js?v=mxpraz5i"></script>
+<script src="embed.js?v=mxprnah3"></script>
+<script src="flow.js?v=mxprnah3"></script>
+<script src="course-cloud.js?v=mxprnah3"></script>
+<script src="site-live.js?v=mxprnah3"></script>
+<script src="course-page.js?v=mxprnah3"></script>
 </body>
 </html>

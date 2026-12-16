@@ -193,7 +193,9 @@
     var ci = +w.LC, c = w.cf(ci); if (!c || !enrolled(ci) || !capList(ci).length) return;
     var cp = capOf(c), ush = lw.querySelector('.ush'), ug = lw.querySelector('.ug');
     if (cp && ush) ush.insertAdjacentHTML('afterend', '<div class="cap-head">🎯 <div><small>Capstone project</small><b>' + esc(cp.t) + '</b></div><a class="lk" onclick="capModal(' + ci + ',\'change\')">Change</a></div>');
-    if (!cp && ug) ug.insertAdjacentHTML('beforebegin', '<div class="cap-ask"><b>🛠️ Choose your capstone project</b><span>Pick 1 of ' + capList(ci).length +
+    // under the lesson video (before the lesson title), or above the lessons when there is no video area
+    var under = lw.querySelector('.um .ult'), at = under || ug;
+    if (!cp && at) at.insertAdjacentHTML('beforebegin', '<div class="cap-ask' + (under ? ' cap-under' : '') + '"><b>🛠️ Choose your capstone project</b><span>Pick 1 of ' + capList(ci).length +
       ' projects and we will show only the lessons it needs.</span><button class="btn" onclick="capModal(' + ci + ',\'change\')">Choose project →</button></div>');
   };
 

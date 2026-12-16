@@ -58,6 +58,8 @@ test('the capstone is chosen in My Learning only: learners without one are asked
   const s = await learner({});
   s.w.LC = 1; s.w.location.hash = '#learn'; await sleep(80); s.w.sdOpen(s.w.LC || +Object.keys(s.w.myE())[0]); await sleep(20); // opens the course from the student dashboard
   assert.match(text(s.w.$('lw').querySelector('.cap-ask')), /Choose your capstone project/);
+  const ask = s.w.$('lw').querySelector('.cap-ask');
+  assert.ok(ask.parentElement.classList.contains('um') && ask.previousElementSibling && ask.nextElementSibling.classList.contains('ult'), 'shown under the lesson video, above the lesson title');
   s.w.capModal(1, 'change'); await sleep(10);
   s.w.capSel(1, 'linux'); await sleep(10);
   s.w.capSave(1); await sleep(30);
