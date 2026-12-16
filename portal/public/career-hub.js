@@ -779,7 +779,7 @@
       q('rg_p', 'Student Phone Number', inp('rg_p', 'tel', '', '+91 98765 43210', ' autocomplete="tel"')) +
       q('rg_co', 'College Name', inp('rg_co', 'text', '', 'Your college')) +
       q('rg_c', 'Course Name', sel) +
-      q('rg_a', 'Paid Amount (₹)', inp('rg_a', 'number', '', 'Select the course first', ' min="0" step="1" inputmode="numeric"') + '<p class="meta rgah" id="rg_ah"></p>') +
+      q('rg_a', 'Paid Amount (₹)', inp('rg_a', 'number', '', 'Select the course first', ' min="0" step="1" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"') + '<p class="meta rgah" id="rg_ah"></p>') +
       q('rg_pn', 'Payee Name (Paid Account Holder Name)', inp('rg_pn', 'text', '', 'Name on the bank / UPI account that paid'), '', 'rgman') +
       q('rg_d', 'Fee Paid Date', inp('rg_d', 'date', new Date().toISOString().slice(0, 10), '', ' max="' + new Date().toISOString().slice(0, 10) + '"'), '', 'rgman') +
       q('rg_t', 'Transaction ID', inp('rg_t', 'text', '', 'From your payment app or bank'), '', 'rgman') +
@@ -812,9 +812,10 @@
     var c = $('rg_c'), a = $('rg_a'), h = $('rg_ah'), qa = $('rg_qa'); if (!c || !a) return;
     var t = c.value, set = function (p) {
       if ($('rg_c') !== c || c.value != t) return; // the form changed meanwhile
-      a.readOnly = p > 0; a.value = p > 0 ? p : '';
-      a.placeholder = !t ? 'Select the course first' : p === 0 ? '—' : 'Enter the amount you paid';
-      if (h) h.innerHTML = !t ? '' : p > 0 ? 'Course fee for <b>' + esc(t) + '</b>: ₹' + p.toLocaleString('en-IN') + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.') : p === 0 ? '<b>' + esc(t) + '</b> is complimentary: no payment is needed. WhatsApp 99416 56492 to enrol.' : 'Enter the amount shown in your payment app.';
+      // the amount is the course fee: never typed by the learner (and the fee, not this box, is what is saved)
+      a.readOnly = true; a.value = p > 0 ? p : ''; a.setAttribute('data-fee', p > 0 ? String(p) : '');
+      a.placeholder = !t ? 'Select the course first' : p === 0 ? '—' : 'Confirmed by our team';
+      if (h) h.innerHTML = !t ? '' : p > 0 ? 'Course fee for <b>' + esc(t) + '</b>: ₹' + p.toLocaleString('en-IN') + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.') : p === 0 ? '<b>' + esc(t) + '</b> is complimentary: no payment is needed. WhatsApp 99416 56492 to enrol.' : 'The fee for this course is confirmed by our team when they check your receipt. WhatsApp 99416 56492 if you are not sure how much to pay.';
       if (qa) qa.textContent = p > 0 ? 'Pay ₹' + p.toLocaleString('en-IN') : '';
       var rb = $('rg_b'); if (rb && !rb.disabled) rb.textContent = btnLabel();
     };
@@ -841,7 +842,7 @@
   // Pay online: CCAvenue (ccav-pay.js). With the backend the registration is saved by the server once CCAvenue confirms the
   // payment; in demo mode (test checkout) it is saved here with the payment ID. Admin verifies it either way.
   function payOnline(b, v) {
-    var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: v('rg_a') === '' ? '' : +v('rg_a'), email: v('rg_e'), source: 'Fee payment form' };
+    var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: paidAmount(), email: v('rg_e'), source: 'Fee payment form' };
     var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
       !(data.amount > 0) ? 'the amount to pay' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : '';
     if (bad) return w.sw({ icon: 'warning', title: 'Please enter ' + bad, confirmButtonText: 'OK' });
@@ -864,13 +865,15 @@
       });
     });
   }
+  // the Paid Amount box is read-only: the amount saved is the course fee it shows ('' when our team confirms it)
+  function paidAmount() { var a = $('rg_a'), f = a ? a.getAttribute('data-fee') : ''; return f ? +f : ''; }
   w.hubRegister = function (b) {
     var v = function (i) { return String(($(i) || {}).value || '').trim(); };
     var fe = $('rg_f'), file = fe && fe.files && fe.files[0];
     if (payMode() == 'rzp') return payOnline(b, v);
-    var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: v('rg_a') === '' ? '' : +v('rg_a'), payee: v('rg_pn'), paid: v('rg_d'), txn: v('rg_t'), utr: v('rg_u').replace(/\s/g, ''), email: v('rg_e'), source: 'Fee payment form' };
+    var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: paidAmount(), payee: v('rg_pn'), paid: v('rg_d'), txn: v('rg_t'), utr: v('rg_u').replace(/\s/g, ''), email: v('rg_e'), source: 'Fee payment form' };
     var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
-      !(data.amount > 0) ? 'the paid amount' : !data.payee ? 'the payee name' : !data.paid ? 'the fee paid date' : !data.txn ? 'the transaction ID' : !/^[A-Za-z0-9]{6,22}$/.test(data.utr) ? 'a valid UTR number' :
+      feeOf(data.course, PROG) === 0 ? 'a course that has a fee (this one is complimentary)' : !data.payee ? 'the payee name' : !data.paid ? 'the fee paid date' : !data.txn ? 'the transaction ID' : !/^[A-Za-z0-9]{6,22}$/.test(data.utr) ? 'a valid UTR number' :
       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : !file ? 'the receipt screenshot' : file.size > 5 * 1024 * 1024 ? 'a receipt of 5 MB or smaller' : '';
     if (bad) return w.sw({ icon: 'warning', title: 'Please enter ' + bad, confirmButtonText: 'OK' });
     data.receiptName = file.name;

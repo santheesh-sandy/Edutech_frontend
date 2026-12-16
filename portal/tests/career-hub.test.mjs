@@ -106,7 +106,9 @@ test('registration form → queue → verify payment creates the student account
   assert.ok(w.$('register').classList.contains('on'), 'the form page opens');
   w.$('rg_n').value = 'Asha R'; w.$('rg_e').value = 'asha@test.in'; w.$('rg_p').value = '9000000001';
   w.$('rg_c').value = 'Google Generative AI Program'; w.$('rg_t').value = 'TXN1';
-  w.$('rg_co').value = 'PSG College'; w.$('rg_a').value = '4999'; w.$('rg_pn').value = 'R Kumar'; w.$('rg_u').value = '412345678901';
+  w.hubFee();
+  assert.ok(w.$('rg_a').readOnly, 'Paid Amount cannot be edited'); assert.equal(w.$('rg_a').value, '499', 'it is the course fee');
+  w.$('rg_co').value = 'PSG College'; w.$('rg_a').value = '1'; w.$('rg_pn').value = 'R Kumar'; /* rg_a changed by hand (devtools): not used */ w.$('rg_u').value = '412345678901';
   w.document.querySelector('input[name="rg_m"][value="qr"]').checked = true; w.hubPayMode(); // "I already paid" (QR / bank)
   const btn = w.document.querySelector('#rgf .fxsub');
   w.hubRegister(btn); await sleep(10);
@@ -116,7 +118,7 @@ test('registration form → queue → verify payment creates the student account
   assert.match(text(w.$('rgf')), /Thank you, Asha R/);
   assert.equal(hub(w).length, 1); assert.equal(hub(w)[0].status, 'pending');
   const r = hub(w)[0].data;
-  assert.equal(r.college, 'PSG College'); assert.equal(r.amount, 4999); assert.equal(r.payee, 'R Kumar'); assert.equal(r.utr, '412345678901');
+  assert.equal(r.college, 'PSG College'); assert.equal(r.amount, 499, 'the course fee is saved, not what was typed'); assert.equal(r.payee, 'R Kumar'); assert.equal(r.utr, '412345678901');
   assert.equal(r.receiptName, 'receipt.png'); assert.match(r.receipt, /^data:image\/png;base64,/, 'without Google Sheet the small receipt is kept with the record');
 
   w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd();
