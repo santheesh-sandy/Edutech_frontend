@@ -623,7 +623,7 @@
     }
   }
   /* admin layout: a left menu (Learning tabs, then Career Hub) and the page on the right */
-  var LICO = { ov: 'chart', crs: 'book', ln: 'users', pay: 'card', qr: 'qr', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
+  var LICO = { ov: 'chart', crs: 'book', ln: 'users', sk: 'target', pay: 'card', qr: 'qr', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
   function layout(b) {
     if (b.querySelector(':scope > .adl')) return;
     var bar = b.querySelector(':scope > .xo'), row = b.querySelector(':scope > .hbrow'); if (!bar && !row) return;
@@ -770,8 +770,9 @@
     };
     var sel = '<select id="rg_c" onchange="hubFee()">' + opts() + '</select>', first = pre;
     f.innerHTML = (msg || '') +
-      '<div class="rgpm" role="radiogroup" aria-label="How do you want to pay?"><label class="fxpick"><input type="radio" name="rg_m" value="rzp" checked onchange="hubPayMode()"><span>💳 <b>Pay online now</b><small>CCAvenue · UPI, cards, net banking' + (w.rzpTest && w.rzpTest() ? ' · test mode, no money is charged' : '') + '</small></span></label>' +
-      '<label class="fxpick"><input type="radio" name="rg_m" value="qr" onchange="hubPayMode()"><span>🔳 <b>I already paid</b><small>By the QR code or a bank transfer: upload the receipt</small></span></label></div>' +
+      // online payment (CCAvenue) off: only "I already paid" (QR / bank + receipt), so no choice is shown
+      (w.onlinePayOn && !w.onlinePayOn() ? '' : '<div class="rgpm" role="radiogroup" aria-label="How do you want to pay?"><label class="fxpick"><input type="radio" name="rg_m" value="rzp" checked onchange="hubPayMode()"><span>💳 <b>Pay online now</b><small>CCAvenue · UPI, cards, net banking' + (w.rzpTest && w.rzpTest() ? ' · test mode, no money is charged' : '') + '</small></span></label>' +
+      '<label class="fxpick"><input type="radio" name="rg_m" value="qr" onchange="hubPayMode()"><span>🔳 <b>I already paid</b><small>By the QR code or a bank transfer: upload the receipt</small></span></label></div>') +
       (w.qrPic && w.qrPic() ? '<div class="rgqr rgman"><img src="' + esc(w.qrPic()) + '" alt="UPI QR code to pay ingage EduTech" onerror="this.parentNode.style.display=\'none\'"><div><b>Scan &amp; pay</b><p class="meta" style="margin:6px 0 0">Scan this QR in GPay, PhonePe, Paytm, BHIM or any UPI app (or pay by RuPay, Visa or Mastercard) to INGAGE TECHNOLOGIES and pay the course fee. Then fill in the details below and upload the payment screenshot.</p><span class="rgamt" id="rg_qa"></span></div></div>' : '') +
       '<p class="fxreq"><i>*</i> marks a required question.</p>' +
       q('rg_n', 'Student Name', inp('rg_n', 'text', u.name, 'Full name', ' autocomplete="name"')) +

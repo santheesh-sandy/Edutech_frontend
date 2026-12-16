@@ -96,7 +96,7 @@
         var P = 'mat.' + k;
         return '<div class="cxl"><div class="cxlr" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end"><div><label>Title *</label>' + inp(P + '.t', x.t, 'e.g. Lab manual') + '</div>' +
           '<div style="display:flex;gap:4px">' + btn('upmat', [k], '↑', 'Move up') + btn('dnmat', [k], '↓', 'Move down') + btn('delmat', [k], '✕', 'Remove material') + '</div></div>' +
-          '<label>File link or upload *</label><div class="cxrow">' + inp(P + '.url', x.url, 'https://… or upload') + up(P + '.url', DOCS, 'Upload') + '</div></div>';
+          '<label>File link or upload *</label><div class="cxrow">' + inp(P + '.url', x.url, 'https://… or upload') + up(P + '.url', DOCS + ',.zip', 'Upload') + '</div></div>';
       }).join('') + btn('addmat', [], '+ Add material', '');
   };
 
@@ -346,6 +346,14 @@
     if (!el.open) return;
     var b = el.querySelector('.matb'); if (!b || b.getAttribute('data-on')) return; b.setAttribute('data-on', '1');
     var x = mats(w.cf(ci))[k]; if (!x) return;
+    // a .zip (lab files, code) cannot be shown in the page: the learner downloads it
+    if (/\.zip(\?|#|$)/i.test(x.url) || /\.zip$/i.test(String(x.t || ''))) {
+      var url = String(x.url).trim(), key = w.sbmKey && w.sbmKey(url);
+      var a = function (u) { b.innerHTML = '<p class="meta" style="margin:8px 0">ZIP file: download it and open it on your computer.</p><a class="btn" href="' + esc(u) + '" download target="_blank" rel="noopener">⬇ Download ' + esc(x.t || 'ZIP') + '</a>'; };
+      if (!key) return a(url);
+      b.innerHTML = '<p class="meta">⏳ Preparing the download…</p>';
+      return w.sbmSigned ? w.sbmSigned(key, function (u) { if (u) a(u); else b.innerHTML = '<p class="meta">🔒 This file opens only for enrolled learners. Please log in again.</p>'; }) : null;
+    }
     var v = /\.(mp4|m4v|webm|mov|ogg)(\?|#|$)/i.test(x.url) || /youtu|vimeo/i.test(x.url);
     b.innerHTML = w.cxPlayer({ id: 'mat_' + ci + '_' + k, t: x.t, cx: { ty: v ? 'video' : 'doc', url: String(x.url).trim() } });
   };

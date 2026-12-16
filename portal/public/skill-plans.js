@@ -47,6 +47,7 @@
     '.sppk .pk.rec{border-color:#0b3272;box-shadow:0 8px 26px rgba(11,50,114,.12)}.sppk .pk .sptag{position:absolute;top:-11px;left:16px;background:#0b3272;color:#fff;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px}' +
     '.sppk .pk .dot{width:34px;height:34px;border-radius:50%}.sppk .pk h3{margin:2px 0 0;font-size:19px}.sppk .pk .pr{font-size:26px;font-weight:800;color:#0f1f3d}.sppk .pk .pr small{font-size:13px;font-weight:500;color:#64748b}' +
     '.spcr{display:grid;gap:4px;padding:9px 11px;border-radius:12px;background:#f3f8ec;font-size:13px;color:#3f6d10}.spcr span{display:flex;justify-content:space-between;gap:8px}.spcr b{color:#0f1f3d}' +
+    '.sprc{margin:10px 0 0;padding:9px 11px;border-radius:12px;border:1px solid #dbe4f3;background:#f6f9ff;font-size:13px;color:#15428f}.sprc b{display:block;margin:0 0 4px;font-size:12px;letter-spacing:.02em}.pk .sprc{display:block!important;grid-template-columns:none!important}.pk .sprc ul{width:auto!important;margin:0!important;padding:0 0 0 16px!important;color:#0f1f3d;list-style:disc}.pk .sprc li{margin:2px 0!important;padding:0!important;overflow-wrap:anywhere}.pk .sprc li::before{content:none!important;display:none!important}.sprc small{display:block;margin-top:4px;color:#64748b}' +
     '.pk .pr s{margin-left:6px;font-size:.55em;font-weight:600;color:#94a3b8}.spcr .eff{margin-top:3px;padding-top:6px;border-top:1px dashed #c9dcae;font-weight:700}.spnote{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#f5f3ff;border:1px solid #e4defc;color:#334155;font-size:13.5px}' +
     '.sppickl{max-height:min(52vh,440px);overflow:auto;text-align:left;border:1px solid #e2e8f0;border-radius:14px;padding:4px 12px}.sppickl h4{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:#64748b}' +
     '.swal2-html-container .sppick,.sppick{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;margin:0;text-transform:none;letter-spacing:normal;font-weight:400;color:#0f1f3d;border-bottom:1px solid #eef2f7;cursor:pointer}.sppick:last-child{border:0}.sppick input{margin-top:4px;width:18px;height:18px;flex:none}' +
@@ -582,6 +583,14 @@
     return '<div class="spcr"><span>Price <b>' + rs(p.price) + '</b></span>' + (p.skillCredit ? '<span>Skill credit <b>− ' + rs(p.skillCredit) + '</b></span>' : '') +
       '<span class="eff">Effective value <b>' + rs(effective(p)) + '</b></span></div>';
   }
+  // the learner's recommended courses (skill report) that this package covers
+  function recIn(p) {
+    var R = ((SP.report && SP.report.recommendedCourses) || []).filter(function (c) { return c && c.title; });
+    var k = p.courseLimit == null ? R.length : Math.min(R.length, p.courseLimit);
+    if (!k) return '';
+    return '<div class="sprc"><b>Recommended for you</b><ul>' + R.slice(0, k).map(function (c) { return '<li>' + esc(c.title) + '</li>'; }).join('') + '</ul>' +
+      (R.length > k ? '<small>+' + (R.length - k) + ' more in a bigger package</small>' : '') + '</div>';
+  }
   var CREDIT_NOTE = '<p class="spnote">Effective value = price − skill credit. The effective value is the final amount you pay.</p>';
   var nCourses = function (k) { return k == null ? 'all courses' : k + ' course' + (k == 1 ? '' : 's'); };
   function activeView(A) {
@@ -606,7 +615,7 @@
       var isRec = p.packageCode == rec, n = p.courseLimit == null ? 'All courses (unlimited)' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's');
       return '<div class="pk' + (isRec ? ' rec' : '') + '">' + (isRec ? '<span class="sptag">Best for you</span>' : '') + '<span class="dot" style="background:' + esc(p.color || '#0b3272') + '"></span><h3>' + esc(p.name) + '</h3>' +
         '<div class="pr">' + rs(effective(p)) + (effective(p) < p.price ? ' <s>' + rs(p.price) + '</s>' : '') + '</div>' + priceBox(p) +
-        '<ul><li>' + n + '</li><li>Certificates &amp; projects</li><li>Internship &amp; placement support</li></ul>' +
+        recIn(p) + '<ul><li>' + n + '</li><li>Certificates &amp; projects</li><li>Internship &amp; placement support</li></ul>' +
         '<button type="button" class="btn' + (isRec ? '' : ' o') + '" onclick="spBuy(\'' + esc(p.packageCode) + '\')"' + (pend ? ' disabled' : '') + '>Choose ' + esc(p.name) + '</button></div>';
     }).join('');
     var hist = (M.subscriptions || []).map(function (s) {
@@ -660,6 +669,8 @@
         if (err && err != 'cancelled') w.Swal.fire({ icon: 'error', title: /not available|could not start/.test(String(err)) ? 'Online payment unavailable' : 'Payment could not start', text: String(err), confirmButtonText: 'OK' });
       });
     };
+    var onlineOn = !w.onlinePayOn || w.onlinePayOn();
+    if (!useQr && !onlineOn) return w.Swal.fire({ icon: 'info', title: 'Payment by QR is not set up yet', html: 'Please WhatsApp <b>99416 56492</b> and we will help you buy the ' + esc(p.name) + ' package.' });
     if (!useQr) {
       return w.Swal.fire({ title: p.name + ' package', html: 'Pay <b>' + rs(effective(p)) + '</b> (' + nCourses(p.courseLimit) + ').' + list +
         '<div style="max-width:300px;margin:12px auto 0;text-align:left">' + priceBox(p) + '</div>' + CREDIT_NOTE, showCancelButton: true, confirmButtonText: 'Pay online →' }).then(function (r) {
@@ -676,7 +687,7 @@
         '<label for="sputr" style="display:block;text-align:left;margin:14px 0 4px;font-weight:600">UPI transaction ID (UTR)</label><input id="sputr" class="swal2-input" style="margin:0;width:100%" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="12-digit UTR">' +
         list + '<p class="meta" style="font-size:12.5px;text-align:left;margin:8px 0 0">Your package and these courses start after our team confirms the payment.</p>',
       width: 'min(620px,96vw)', showCancelButton: true, confirmButtonText: 'Submit for verification', focusConfirm: false,
-      showDenyButton: true, denyButtonText: '💳 Pay online instead', denyButtonColor: '#0b3272', // UPI / card / net banking on CCAvenue
+      showDenyButton: onlineOn, denyButtonText: '💳 Pay online instead', denyButtonColor: '#0b3272', // UPI / card / net banking on CCAvenue
       didOpen: function () {
         if (pic || !link) return;
         var draw = function () { var b = $('spqrbox'); if (!b || !w.QRCode) return; b.innerHTML = ''; try { new w.QRCode(b, { text: link, width: 186, height: 186, correctLevel: w.QRCode.CorrectLevel.M }); } catch (e) { b.textContent = 'Pay to the UPI ID shown here.'; } };
@@ -721,5 +732,52 @@
         }, function () { w.Swal.fire({ icon: 'error', title: 'No connection', text: 'Please try again.' }); });
       });
     });
+  };
+
+  /* ---------- Admin → Skill scores: every learner's skill assessment (GET /api/admin/skills-packages) ---------- */
+  var AS = { rows: null, subs: [], busy: false, err: '', q: '' };
+  function adSkillsLoad() {
+    if (AS.busy) return; AS.busy = true; AS.err = '';
+    client(function (c) {
+      if (!c.admin) { AS.busy = false; AS.err = 'The InGage server is not connected.'; return w.adRender && w.adRender(); }
+      c.admin('skills-packages', { limit: 500 }).then(function (r) {
+        AS.busy = false;
+        if (r.error) AS.err = r.status == 401 || r.status == 403 ? 'Only staff can see the skill scores. Please log in again as staff.' : (r.error.message || 'Could not load the skill scores (error ' + (r.status || '?') + ').');
+        else { AS.rows = (r.data && r.data.assessments) || []; AS.subs = (r.data && r.data.subscriptions) || []; }
+        if (location.hash == '#admin' && w.AT == 'sk' && w.adRender) w.adRender();
+      }, function () { AS.busy = false; AS.err = 'No connection to the InGage server.'; if (w.adRender) w.adRender(); });
+    });
+  }
+  var lvlColor = function (l) { return /advanced|expert/i.test(l) ? '#15803d' : /intermediate/i.test(l) ? '#b45309' : '#b91c1c'; };
+  w.adSkillsQ = function (v) { AS.q = v; var b = $('adskt'); if (b) b.innerHTML = adSkillsRows(); };
+  w.adSkillsReload = function () { AS.rows = null; adSkillsLoad(); if (w.adRender) w.adRender(); };
+  function adSkillsRows() {
+    var q = String(AS.q || '').trim().toLowerCase();
+    // only the newest assessment of each learner (the list comes newest first)
+    var seen = {}, list = (AS.rows || []).filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+    var pkg = {}; AS.subs.forEach(function (x) { var k = String(x.email || '').toLowerCase(); if (!pkg[k] && (x.status == 'active' || x.status == 'pending')) pkg[k] = x; });
+    list = list.filter(function (a) { var p = a.personal || {}; return !q || [p.fullName, a.email, p.institution, p.city].join(' ').toLowerCase().indexOf(q) > -1; });
+    if (!list.length) return '<tr><td colspan="7" class="meta" style="padding:14px 8px">' + (q ? 'No learner matches “' + esc(AS.q) + '”.' : 'No learner has taken the skill assessment yet.') + '</td></tr>';
+    return list.map(function (a) {
+      var p = a.personal || {}, k = String(a.email || '').toLowerCase(), sub = pkg[k];
+      var areas = (a.scores || []).map(function (x) { return '<div style="margin:0 0 3px">' + esc(x.title || x.area) + ': <b>' + (x.percent != null ? x.percent : '—') + '%</b> <span class="meta" style="font-size:12px">(' + (x.correct || 0) + '/' + (x.total || 0) + ' right' + (x.selfRating ? ', self ' + x.selfRating + '/5' : '') + ')</span></div>'; }).join('');
+      var recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
+      return '<tr><td><b>' + esc(p.fullName || '—') + '</b><div class="meta" style="font-size:12px">' + esc(a.email || '') + (p.phone ? '<br>' + esc(p.phone) : '') + '</div></td>' +
+        '<td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '<div class="meta" style="font-size:12px">' + esc([p.city, p.state].filter(Boolean).join(', ')) + '</div></td>' +
+        '<td><b style="font-size:18px">' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '</b><div style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '</div></td>' +
+        '<td style="font-size:13px">' + (areas || '—') + '</td>' +
+        '<td style="font-size:13px">' + (recs.length ? esc(recs.join(', ')) : '—') + '</td>' +
+        '<td>' + esc(pkName(a.recommendedPackage) || '—') + (sub ? '<div class="meta" style="font-size:12px">Bought: ' + esc(sub.packageName) + (sub.status == 'pending' ? ' (verifying)' : '') + '</div>' : '') + '</td>' +
+        '<td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '</td></tr>';
+    }).join('');
+  }
+  w.adSkills = function () {
+    if (AS.rows === null && !AS.err) adSkillsLoad();
+    var n = AS.rows ? Object.keys(AS.rows.reduce(function (m, a) { m[String(a.email || a.id).toLowerCase()] = 1; return m; }, {})).length : 0;
+    return '<div class="card"><div class="jb"><b>Skill assessment scores' + (AS.rows ? ' (' + n + ' learner' + (n == 1 ? '' : 's') + ')' : '') + '</b><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<input placeholder="Search name, email, college…" value="' + esc(AS.q) + '" oninput="adSkillsQ(this.value)" style="max-width:280px"><button class="btn o" type="button" onclick="adSkillsReload()">↻ Refresh</button></div></div>' +
+      '<p class="meta" style="margin:6px 0 10px">Each learner’s latest skill assessment: overall score and level, the score in every area they chose, the courses and package recommended to them.</p>' +
+      (AS.err ? '<p style="color:#b91c1c">' + esc(AS.err) + '</p>' : AS.rows === null ? '<p class="meta">Loading…</p>' :
+        '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner</th><th align="left">College / qualification</th><th align="left">Overall</th><th align="left">Score by area</th><th align="left">Recommended courses</th><th align="left">Package</th><th align="left">Taken on</th></tr></thead><tbody id="adskt">' + adSkillsRows() + '</tbody></table></div>') + '</div>';
   };
 })(window);

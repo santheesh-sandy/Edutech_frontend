@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mxps9je6"></script>
+<script src="embed-early.js?v=mxpz614u"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Courses – InGage EduTech</title>
@@ -1527,7 +1527,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mxps9je6">
+<link rel="stylesheet" href="embed.css?v=mxpz614u">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1641,7 +1641,7 @@ body.ai-open .ai-fab:after{color:#fff}
 <script>/* course content comes from the InGage backend (course-sync.js) */
 window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,EV_IMG,DT_CUR,PCB_CUR,PCB_IMG,ROBOT_CUR,ROBOT_IMG,IOT_CUR,IOT_IMG,CABLING_CUR,CABLING_IMG,LANWAN_CUR,LANWAN_IMG,ADA_CUR,ADA_IMG,I40_CUR,I40_IMG,NE_CUR,NE_IMG,ISI_CUR,ISI_IMG,DM_CUR,DM_IMG,DW_CUR;
 </script>
-<script src="content.js?v=mxps9je6"></script>
+<script src="content.js?v=mxpz614u"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -1796,11 +1796,11 @@ function fmtC(el){el.value=el.value.replace(/\D/g,'').slice(0,16).replace(/(.{4}
 function fmtE(el){var v=el.value.replace(/\D/g,'').slice(0,4);el.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v}
 var PF=['pu','pc','pe','pv','pn','pb','pq'];
 function ckView(){PF.forEach(function(k){var el=$(k);if(el)CKF['_'+k]=el.value});ckView0();PF.forEach(function(k){var el=$(k);if(el&&CKF['_'+k]!=null)el.value=CKF['_'+k]});var cb=$('pc');if(cb&&cb.value)fmtC(cb);if(PM=='qr'&&window.qrDraw)qrDraw()}
-function ckView0(){var c=cf(CK),T=due(c),tx=Math.round(T/1.18*100)/100,gst=Math.round((T-tx)*100)/100,m2=function(n){return "₹"+n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})},
+function ckView0(){if(window.onlinePayOn&&!onlinePayOn())PM='qr';/* online payment (CCAvenue) off: Scan QR only */var c=cf(CK),T=due(c),tx=Math.round(T/1.18*100)/100,gst=Math.round((T-tx)*100)/100,m2=function(n){return "₹"+n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})},
 f={upi:'<label>UPI ID<\/label><input id="pu" placeholder="name@bank">',card:'<label>Card number <span id="cbr" class="meta"><\/span><\/label><input id="pc" inputmode="numeric" placeholder="1234 5678 9012 3456" oninput="fmtC(this)"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label>Expiry<\/label><input id="pe" placeholder="MM/YY" oninput="fmtE(this)"><\/div><div><label>CVV<\/label><input id="pv" type="password" inputmode="numeric" maxlength="4" placeholder="•••"><\/div><\/div><label>Name on card<\/label><input id="pn">',nb:'<label>Select bank<\/label><select id="pb"><option value="">Choose…<\/option><option>State Bank of India<\/option><option>HDFC Bank<\/option><option>ICICI Bank<\/option><option>Axis Bank<\/option><option>Indian Bank<\/option><\/select>'};
 f.upi=f.card=f.nb='<p class="meta">Pay securely with UPI, cards, net banking or wallets on CCAvenue\'s payment page.<span class="payment-test"'+(window.payTest&&payTest()?'':' hidden')+'> <b>Test mode:<\/b> no money is charged.<\/span><\/p>';f.qr=window.qrBox?qrBox(T,c):'';
 var g2='display:grid;grid-template-columns:1fr 1fr;gap:12px';
-$('ckb').innerHTML='<div class="xs"><span class="ok">✓ Signed in<\/span><span class="ok">2. Registration &amp; payment<\/span><span>3. Start learning<\/span><\/div><div class="two"><div><h2 style="font-size:24px;margin-bottom:4px">Registration<\/h2><p class="meta" style="margin:0 0 6px">Tell us who is learning. Your certificate will carry this name.<\/p><div style="'+g2+'"><div><label>First name<\/label>'+ci('rf','First name')+'<\/div><div><label>Last name<\/label>'+ci('rl','Last name')+'<\/div><\/div><label>Email<\/label><input value="'+esc(US.email)+'" readonly><div style="'+g2+'"><div><label>Phone<\/label>'+ci('rp','10-digit mobile','inputmode="numeric" maxlength="10"')+'<\/div><div><label>Age<\/label>'+ci('ra','Age','inputmode="numeric" maxlength="2"')+'<\/div><\/div><h3 style="font-size:18px;margin:22px 0 0">Billing address<\/h3><label>Address<\/label>'+ci('rad','House / street / area','maxlength="150"')+'<div style="'+g2+'">'+placeBoxes('rs','rc',CKF.rs,CKF.rc,'ckPlace')+'<\/div><label>Pincode<\/label>'+ci('rz','6-digit pincode','inputmode="numeric" maxlength="6"')+'<div class="gstb"><label style="display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:600;align-items:center;margin:0"><input type="checkbox" id="rg" style="width:auto" '+(CKF.rg?'checked':'')+' onchange="cc(\'rg\',this.checked);ckView()"><span>I need a GST invoice (company / college)<\/span><\/label>'+(CKF.rg?'<div style="'+g2+'"><div><label>Company / college name<\/label>'+ci('rco','Registered name')+'<\/div><div><label>GSTIN<\/label>'+ci('rgs','15-character GSTIN','maxlength="15" style="text-transform:uppercase"')+'<\/div><\/div>':'')+'<\/div><h3 style="font-size:18px;margin:22px 0 10px">Payment method<\/h3><div class="pmt">'+(window.qrOn&&qrOn()?[['qr','🔳','Scan QR']]:[]).concat([['upi','📱','UPI'],['card','💳','Card'],['nb','🏦','Net banking']]).map(function(x){return '<button type="button" class="'+(PM==x[0]?'on':'')+'" onclick="pm(\''+x[0]+'\')"><i>'+x[1]+'<\/i>'+x[2]+'<\/button>'}).join('')+'<\/div>'+f[PM]+'<\/div><div class="card" style="position:sticky;top:12px"><b style="font-size:18px">Your order<\/b><div style="display:flex;gap:12px;align-items:center;margin:14px 0"><div class="ico" style="margin:0;flex:none">'+c.e+'<\/div><div style="flex:1"><b>'+c.t+'<\/b><div class="meta">⏱ '+c.h+' hours · lifetime access<\/div><\/div><\/div><div style="display:flex;gap:8px;margin:12px 0"><input id="cpn" placeholder="Promo code"><button class="btn o" onclick="applyCp()">Apply<\/button><\/div><div style="display:flex;justify-content:space-between"><span>Course fee<\/span><span>'+m2(c.f)+'<\/span><\/div>'+((CP||CPA)&&c.f>T?'<div style="display:flex;justify-content:space-between;color:var(--brt)"><span>Promo '+CPC+' ('+(CP?CP+'%':fee(CPA)+' off')+')<\/span><span>−'+m2(c.f-T)+'<\/span><\/div>':'')+'<div class="meta" style="display:flex;justify-content:space-between;margin-top:6px"><span>Taxable value<\/span><span>'+m2(tx)+'<\/span><\/div><div class="meta" style="display:flex;justify-content:space-between"><span>Includes GST @ 18%<\/span><span>'+m2(gst)+'<\/span><\/div>'+(T==MINP&&(CP||CPA)?'<p class="meta" style="font-size:12px;margin:8px 0 0">Minimum course price is '+fee(MINP)+'.<\/p>':'')+'<div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:20px;margin:14px 0;padding-top:14px;border-top:1px solid var(--ln)"><span>Due today<\/span><span style="color:var(--brt)">'+m2(T)+'<\/span><\/div><ul class="inc"><li>Videos + MCQ tests, step by step<\/li><li>Lifetime access<\/li><li>Certificate on completion<\/li><li>GST invoice available<\/li><\/ul><div class="er" id="cker"><\/div><label style="display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:500;align-items:flex-start;margin:8px 0"><input type="checkbox" id="rt" style="width:auto;margin-top:4px" '+(CKF.rt?'checked':'')+' onchange="cc(\'rt\',this.checked)"><span>I agree to the Terms &amp; Conditions and the refund policy.<\/span><\/label><button class="btn pb" id="pbtn" onclick="pay()">'+(PM=='qr'?'Submit for verification →':'Pay '+fee(T)+' securely →')+'<\/button><p class="meta" style="font-size:12px">'+(PM=='qr'?'Scan the QR, pay in your UPI app, then submit the UTR. Your course opens after verification.':'Secured by CCAvenue.<span class="payment-test"'+(window.payTest&&payTest()?'':' hidden')+'> Test mode: no money is charged.<\/span>')+'<\/p><div class="tb"><span>🔒 Encrypted checkout<\/span><span>🧾 GST invoice<\/span><span>🎓 Certificate<\/span><span>💬 WhatsApp support<\/span><\/div><p class="meta" style="font-size:12px;margin:0">Signed in as '+esc(US.email)+'<\/p><\/div><\/div>'}
+$('ckb').innerHTML='<div class="xs"><span class="ok">✓ Signed in<\/span><span class="ok">2. Registration &amp; payment<\/span><span>3. Start learning<\/span><\/div><div class="two"><div><h2 style="font-size:24px;margin-bottom:4px">Registration<\/h2><p class="meta" style="margin:0 0 6px">Tell us who is learning. Your certificate will carry this name.<\/p><div style="'+g2+'"><div><label>First name<\/label>'+ci('rf','First name')+'<\/div><div><label>Last name<\/label>'+ci('rl','Last name')+'<\/div><\/div><label>Email<\/label><input value="'+esc(US.email)+'" readonly><div style="'+g2+'"><div><label>Phone<\/label>'+ci('rp','10-digit mobile','inputmode="numeric" maxlength="10"')+'<\/div><div><label>Age<\/label>'+ci('ra','Age','inputmode="numeric" maxlength="2"')+'<\/div><\/div><h3 style="font-size:18px;margin:22px 0 0">Billing address<\/h3><label>Address<\/label>'+ci('rad','House / street / area','maxlength="150"')+'<div style="'+g2+'">'+placeBoxes('rs','rc',CKF.rs,CKF.rc,'ckPlace')+'<\/div><label>Pincode<\/label>'+ci('rz','6-digit pincode','inputmode="numeric" maxlength="6"')+'<div class="gstb"><label style="display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:600;align-items:center;margin:0"><input type="checkbox" id="rg" style="width:auto" '+(CKF.rg?'checked':'')+' onchange="cc(\'rg\',this.checked);ckView()"><span>I need a GST invoice (company / college)<\/span><\/label>'+(CKF.rg?'<div style="'+g2+'"><div><label>Company / college name<\/label>'+ci('rco','Registered name')+'<\/div><div><label>GSTIN<\/label>'+ci('rgs','15-character GSTIN','maxlength="15" style="text-transform:uppercase"')+'<\/div><\/div>':'')+'<\/div><h3 style="font-size:18px;margin:22px 0 10px">Payment method<\/h3><div class="pmt">'+(window.qrOn&&qrOn()?[['qr','🔳','Scan QR']]:[]).concat(window.onlinePayOn&&!onlinePayOn()?[]:[['upi','📱','UPI'],['card','💳','Card'],['nb','🏦','Net banking']]).map(function(x){return '<button type="button" class="'+(PM==x[0]?'on':'')+'" onclick="pm(\''+x[0]+'\')"><i>'+x[1]+'<\/i>'+x[2]+'<\/button>'}).join('')+'<\/div>'+f[PM]+'<\/div><div class="card" style="position:sticky;top:12px"><b style="font-size:18px">Your order<\/b><div style="display:flex;gap:12px;align-items:center;margin:14px 0"><div class="ico" style="margin:0;flex:none">'+c.e+'<\/div><div style="flex:1"><b>'+c.t+'<\/b><div class="meta">⏱ '+c.h+' hours · lifetime access<\/div><\/div><\/div><div style="display:flex;gap:8px;margin:12px 0"><input id="cpn" placeholder="Promo code"><button class="btn o" onclick="applyCp()">Apply<\/button><\/div><div style="display:flex;justify-content:space-between"><span>Course fee<\/span><span>'+m2(c.f)+'<\/span><\/div>'+((CP||CPA)&&c.f>T?'<div style="display:flex;justify-content:space-between;color:var(--brt)"><span>Promo '+CPC+' ('+(CP?CP+'%':fee(CPA)+' off')+')<\/span><span>−'+m2(c.f-T)+'<\/span><\/div>':'')+'<div class="meta" style="display:flex;justify-content:space-between;margin-top:6px"><span>Taxable value<\/span><span>'+m2(tx)+'<\/span><\/div><div class="meta" style="display:flex;justify-content:space-between"><span>Includes GST @ 18%<\/span><span>'+m2(gst)+'<\/span><\/div>'+(T==MINP&&(CP||CPA)?'<p class="meta" style="font-size:12px;margin:8px 0 0">Minimum course price is '+fee(MINP)+'.<\/p>':'')+'<div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:20px;margin:14px 0;padding-top:14px;border-top:1px solid var(--ln)"><span>Due today<\/span><span style="color:var(--brt)">'+m2(T)+'<\/span><\/div><ul class="inc"><li>Videos + MCQ tests, step by step<\/li><li>Lifetime access<\/li><li>Certificate on completion<\/li><li>GST invoice available<\/li><\/ul><div class="er" id="cker"><\/div><label style="display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:500;align-items:flex-start;margin:8px 0"><input type="checkbox" id="rt" style="width:auto;margin-top:4px" '+(CKF.rt?'checked':'')+' onchange="cc(\'rt\',this.checked)"><span>I agree to the Terms &amp; Conditions and the refund policy.<\/span><\/label><button class="btn pb" id="pbtn" onclick="pay()">'+(PM=='qr'?'Submit for verification →':'Pay '+fee(T)+' securely →')+'<\/button><p class="meta" style="font-size:12px">'+(PM=='qr'?'Scan the QR, pay in your UPI app, then submit the UTR. Your course opens after verification.':'Secured by CCAvenue.<span class="payment-test"'+(window.payTest&&payTest()?'':' hidden')+'> Test mode: no money is charged.<\/span>')+'<\/p><div class="tb"><span>🔒 Encrypted checkout<\/span><span>🧾 GST invoice<\/span><span>🎓 Certificate<\/span><span>💬 WhatsApp support<\/span><\/div><p class="meta" style="font-size:12px;margin:0">Signed in as '+esc(US.email)+'<\/p><\/div><\/div>'}
 function luhn(v){v=v.replace(/\s/g,'');if(!/^\d{13,19}$/.test(v))return false;var t=0,d=0;for(var i=v.length-1;i>=0;i--){var n=+v[i];if(d){n*=2;if(n>9)n-=9}t+=n;d=!d}return t%10==0}
 function due(c){return Math.max(Math.min(MINP,c.f),CPA?c.f-CPA:Math.floor(c.f*(100-CP)/100))} /* never below the minimum, unless the course costs less (same rule as the server) */
 function esc(v){return String(v||'').replace(/[&<>"']/g,function(x){return '&#'+x.charCodeAt(0)+';'})}
@@ -2071,7 +2071,7 @@ function adData(){var us=ld('sf_users',{}),en=enr(),lm=ld('sf_lms',{}),tot=adTot
  Object.keys(lm).forEach(function(e){var u=lm[e],nm=(us[e]&&us[e].n)||e;if(u.task)D.ts.push([e,nm,u.task]);(u.doubts||[]).forEach(function(d,i){D.ds.push([e,nm,d,i])});(u.apps||[]).forEach(function(j){D.apps.push({e:e,n:nm,j:j,st:(u.appSt||{})[j]||'Applied'})})});
  D.openD=D.ds.filter(function(x){return !x[2].a}).length;D.openT=D.ts.filter(function(x){return x[2].st!='Reviewed'}).length;D.newA=D.apps.filter(function(x){return x.st=='Applied'}).length;return D}
 function adRender(){var D=adData(),h='';
- var T=[['ov','📊 Overview'],['crs','📚 Courses'],['ln','👩‍🎓 Learners'],['pay','💳 Payments'],['qr','🔳 QR payments'+(window.qrPendN&&qrPendN()?' ('+qrPendN()+')':'')],['dbt','💬 Doubts'+(D.openD?' ('+D.openD+')':'')],['task','🧪 Practical tasks'+(D.openT?' ('+D.openT+')':'')],['jobs','💼 Jobs & internships'],['apps','📨 Applications'+(D.newA?' ('+D.newA+')':'')],['hack','🏆 Hackathons'],['cert','🎓 Certificates'],['mcq','📝 MCQ results'],['perr','⚠️ Payment errors']];
+ var T=[['ov','📊 Overview'],['crs','📚 Courses'],['ln','👩‍🎓 Learners'],['sk','📈 Skill scores'],['pay','💳 Payments'],['qr','🔳 QR payments'+(window.qrPendN&&qrPendN()?' ('+qrPendN()+')':'')],['dbt','💬 Doubts'+(D.openD?' ('+D.openD+')':'')],['task','🧪 Practical tasks'+(D.openT?' ('+D.openT+')':'')],['jobs','💼 Jobs & internships'],['apps','📨 Applications'+(D.newA?' ('+D.newA+')':'')],['hack','🏆 Hackathons'],['cert','🎓 Certificates'],['mcq','📝 MCQ results'],['perr','⚠️ Payment errors']];
  h+='<div class="xo" style="margin:6px 0 20px;display:flex;flex-wrap:wrap;gap:8px">'+T.map(function(x){return '<span style="flex:0 0 auto" class="chip'+(AT==x[0]?' on':'')+'" onclick="AT=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div>';
  var st=function(n,l,t){return '<div class="card"'+(t?' style="cursor:pointer" onclick="AT=\''+t+'\';adRender()"':'')+'><div class="stat">'+n+'<\/div>'+l+'<\/div>'};
  var tbl=function(hd,rows,empty){return '<div class="tw"><table style="width:100%"><thead><tr>'+hd.map(function(x){return '<th align="left">'+x+'<\/th>'}).join('')+'<\/tr><\/thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+hd.length+'" class="meta">'+empty+'<\/td><\/tr>')+'<\/tbody><\/table><\/div>'};
@@ -2081,6 +2081,7 @@ function adRender(){var D=adData(),h='';
  else if(AT=='ln'){h+='<div class="card"><div class="jb"><b>Learners<\/b><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="adq" placeholder="Search name, email, organisation…" value="'+esc(AQ)+'" oninput="adSearch(this.value)" style="max-width:280px"><button class="btn o" onclick="adExport(\'l\')">⬇ Export CSV<\/button><\/div><\/div><div class="tw"><table style="width:100%"><thead><tr><th align="left">Name<\/th><th align="left">Email<\/th><th align="left">Organisation<\/th><th align="left">Signed in with<\/th><th align="left">Status<\/th><th align="left">Progress<\/th><th align="left">MCQ scores<\/th><th><\/th><\/tr><\/thead><tbody id="adlt">'+adLearners()+'<\/tbody><\/table><\/div><\/div>'}
  else if(AT=='pay'){h+='<div class="card"><div class="jb"><b>Payments &amp; invoices<\/b><button class="btn o" onclick="adExport(\'p\')">⬇ Export CSV<\/button><\/div>'+tbl(['Invoice','Learner','Company / GSTIN','Mode','Amount','Date',''],D.pays.map(function(p){var b=p.x.bill||{};return '<tr><td>'+esc(p.x.inv||'—')+'<\/td><td>'+esc(p.n)+'<div class="meta" style="font-size:12px">'+esc(p.e)+'<br>📚 '+esc(cf(p.ci).t)+'<\/div><\/td><td>'+(b.co?esc(b.co)+'<div class="meta" style="font-size:12px">'+esc(b.gstin||'')+'<\/div>':'—')+'<\/td><td>'+esc(p.x.pm||'—')+'<\/td><td>'+fee(p.x.amt)+'<\/td><td>'+esc(p.x.date)+'<\/td><td><button class="btn o" onclick="rcpt(\''+esc(p.e)+'\','+p.ci+')">Invoice<\/button><\/td><\/tr>'}),'No payments yet.')+'<\/div>'}
  else if(AT=='perr'){h+=window.adPerr?adPerr():''}
+ else if(AT=='sk'){h+=window.adSkills?adSkills():''}
  else if(AT=='qr'){h+=window.qrAdmin?qrAdmin():''}else if(AT=='dbt'){var ds=D.ds.filter(function(x){return ADF=='all'||(ADF=='open'?!x[2].a:!!x[2].a)});
   h+='<div class="card"><div class="jb"><b>Student doubts<\/b><div class="xo">'+[['open','Open ('+D.openD+')'],['ans','Answered ('+(D.ds.length-D.openD)+')'],['all','All ('+D.ds.length+')']].map(function(x){return '<span class="chip'+(ADF==x[0]?' on':'')+'" onclick="ADF=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div><\/div><p class="meta" style="margin-top:6px">Doubts come from the chat assistant and the LMS. Learners see your reply under <b>My doubts<\/b> in the chat.<\/p>'+
   (ds.length?ds.map(function(x){var d=x[2],k=x[0]+'_'+x[3];return '<div style="padding:12px 0;border-bottom:1px solid var(--ln)"><b>'+esc(x[1])+'<\/b> <span class="meta">· '+esc(x[0])+' · '+esc(d.d||'')+'<\/span><div style="margin:4px 0">❓ '+esc(d.q)+'<\/div>'+(d.a&&ADE!=k?'<div class="ok" style="display:block">💬 '+esc(d.a)+' <a class="lk" style="font-size:13px;margin-left:8px" onclick="ADE=\''+esc(k)+'\';adRender()">Edit<\/a><\/div>':'<div style="display:flex;gap:8px;margin-top:8px"><input id="adr_'+esc(k)+'" placeholder="Type reply…" value="'+esc(d.a||'')+'"><button class="btn" onclick="adReply(\''+esc(x[0])+'\','+x[3]+',\''+esc(k)+'\')">'+(d.a?'Save':'Reply')+'<\/button><\/div>')+'<\/div>'}).join(''):'<p class="meta">Nothing here.<\/p>')+'<\/div>'}
@@ -4025,6 +4026,36 @@ window.INDIA_PLACES={
   // the checkout inside this page (no backend): nothing is charged
   w.payTest = function () { return !api(); };
 
+  // Online payment (CCAvenue) is switched OFF: learners pay by Scan QR or "I already paid" (receipt).
+  // Every "Pay online" option (course checkout, Fee Payment, packages) asks this. CFG.onlinePay = true turns it back on.
+  w.onlinePayOn = function () { return !!(w.CFG && w.CFG.onlinePay === true); };
+
+  // The learner went to CCAvenue ("Opening CCAvenue…") and came back without finishing (browser Back, or the page
+  // was opened again): ask the server about that order and, unless it was paid, say "Payment failed".
+  var ORDER = 'sf_ccav_order';
+  function cameBack() {
+    var o = null;
+    try { o = JSON.parse(w.sessionStorage.getItem(ORDER) || 'null'); } catch (e) { /* storage blocked */ }
+    if (!o || !o.id || !api()) return;
+    if (Date.now() - (+o.at || 0) > 6 * 3600e3) { try { w.sessionStorage.removeItem(ORDER); } catch (e) {} return; }
+    w.fetch(base() + '/api/payments/ccavenue/status/' + encodeURIComponent(o.id), { cache: 'no-store', credentials: 'include' })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        var st = j && j.status;
+        try { w.sessionStorage.removeItem(ORDER); } catch (e) {}
+        if (st == 'paid') return;
+        Array.prototype.forEach.call(d.querySelectorAll('button'), function (b) { if (/Opening CCAvenue/.test(b.textContent)) { b.disabled = false; b.textContent = 'Try again'; } });
+        var show = function () {
+          w.Swal.fire({ icon: 'error', title: 'Payment failed', confirmButtonText: 'OK',
+            html: 'The payment was not completed, so nothing was confirmed.<br><span style="font-size:14px;color:#475569">If money was taken from your account, your bank returns it, or WhatsApp <b>99416 56492<\/b> with the details and we will help.<\/span>' });
+        };
+        if (w.Swal) show(); else w.alert('Payment failed. The payment was not completed.');
+        w.payErr('return', 'Came back from CCAvenue without paying (' + (st || 'unknown') + ')', { order: o.id, course: o.course });
+      }, function () { /* offline: ask again next time */ });
+  }
+  w.payCameBack = cameBack;
+  w.addEventListener('pageshow', function (e) { if (e.persisted) cameBack(); });   // Back button (page kept in memory)
+  setTimeout(cameBack, 1500);                                                      // the page opened again
+
   /* o: { amount (rupees, shown only), title, name, email, phone, method,
    *      course: <course id>, coupon  → a portal course (signed in); the server applies the same discount code
    *      registration: { name, email, phone, college, course } → the Registration & payment form
@@ -4182,7 +4213,7 @@ window.INDIA_PLACES={
   var MIME = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', ogg: 'video/ogg', ogv: 'video/ogg',
     pdf: 'application/pdf', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', zip: 'application/zip' };
   function maxMB() { return (w.CFG && +w.CFG.maxUploadMB) || 50; }
   function sbReady() { return !!(w.sbOn && w.sbOn() && w.sbGet); }
   function staff() { return sbReady() && !!(w.CLOUD && w.CLOUD.staff); }
@@ -4302,9 +4333,9 @@ window.INDIA_PLACES={
   /* ---------- admin: upload a file for a lesson / module ---------- */
   w.cxUp = function (inp, path) {
     var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
-    var x = ext(f.name), video = /^video\//.test(f.type) || /^(mp4|m4v|webm|mov|ogg|ogv)$/.test(x), deck = /^(pptx?|pdf|docx?|xlsx?)$/.test(x);
+    var x = ext(f.name), video = /^video\//.test(f.type) || /^(mp4|m4v|webm|mov|ogg|ogv)$/.test(x), deck = /^(pptx?|pdf|docx?|xlsx?)$/.test(x) || (x == 'zip' && /^mat\./.test(path)); // a .zip only as a course material
     var wantV = /\.ev$|^mv\./.test(path) || (inp.accept || '').indexOf('video') > -1 && (inp.accept || '').indexOf('pdf') < 0;
-    if (wantV ? !video : !(video || deck)) { w.sw({ icon: 'warning', title: 'Choose a ' + (wantV ? 'video file' : 'video, slides or document file'), text: wantV ? 'Use .mp4 (best), .webm or .mov.' : 'Use .mp4 / .webm / .mov videos, or .pptx / .pdf / .docx / .xlsx files.', confirmButtonText: 'OK' }); return; }
+    if (wantV ? !video : !(video || deck)) { w.sw({ icon: 'warning', title: 'Choose a ' + (wantV ? 'video file' : 'video, slides or document file'), text: wantV ? 'Use .mp4 (best), .webm or .mov.' : 'Use .mp4 / .webm / .mov videos, or .pptx / .pdf / .docx / .xlsx files' + (/^mat\./.test(path) ? ' (or a .zip for course materials)' : '') + '.', confirmButtonText: 'OK' }); return; }
     var viaS3 = sbReady() && !!placeOf(path);
     if (f.size > (viaS3 ? 4096 : maxMB()) * 1048576) { w.sw({ icon: 'warning', title: 'File too large (' + mb(f.size) + ' MB)', html: 'The upload limit is <b>' + (viaS3 ? 4096 : maxMB()) + ' MB<\/b>. Compress the video (for example HandBrake, 720p), or upload it to YouTube as <b>Unlisted<\/b> / to S3 and paste the link.', confirmButtonText: 'OK' }); return; }
     if (!staff()) { w.sw({ icon: 'info', title: 'Staff sign-in needed to upload', html: sbReady() ? 'You are using the local admin login. Log out and log in to Admin with your <b>staff email<\/b> to upload files.<br>You can paste a video link instead.' : 'Uploading needs the backend (live site) and a staff account. Paste a video or slides link instead.', confirmButtonText: 'OK' }); return; }
@@ -4365,6 +4396,7 @@ window.INDIA_PLACES={
     };
   }
   w.sbmResolve = resolveAll;
+  w.sbmSigned = signed; // a private file's short-lived link (e.g. a .zip course material to download)
 })(window);
 
 </script>
@@ -5332,7 +5364,7 @@ window.INDIA_PLACES={
         var P = 'mat.' + k;
         return '<div class="cxl"><div class="cxlr" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end"><div><label>Title *<\/label>' + inp(P + '.t', x.t, 'e.g. Lab manual') + '<\/div>' +
           '<div style="display:flex;gap:4px">' + btn('upmat', [k], '↑', 'Move up') + btn('dnmat', [k], '↓', 'Move down') + btn('delmat', [k], '✕', 'Remove material') + '<\/div><\/div>' +
-          '<label>File link or upload *<\/label><div class="cxrow">' + inp(P + '.url', x.url, 'https://… or upload') + up(P + '.url', DOCS, 'Upload') + '<\/div><\/div>';
+          '<label>File link or upload *<\/label><div class="cxrow">' + inp(P + '.url', x.url, 'https://… or upload') + up(P + '.url', DOCS + ',.zip', 'Upload') + '<\/div><\/div>';
       }).join('') + btn('addmat', [], '+ Add material', '');
   };
 
@@ -5582,6 +5614,14 @@ window.INDIA_PLACES={
     if (!el.open) return;
     var b = el.querySelector('.matb'); if (!b || b.getAttribute('data-on')) return; b.setAttribute('data-on', '1');
     var x = mats(w.cf(ci))[k]; if (!x) return;
+    // a .zip (lab files, code) cannot be shown in the page: the learner downloads it
+    if (/\.zip(\?|#|$)/i.test(x.url) || /\.zip$/i.test(String(x.t || ''))) {
+      var url = String(x.url).trim(), key = w.sbmKey && w.sbmKey(url);
+      var a = function (u) { b.innerHTML = '<p class="meta" style="margin:8px 0">ZIP file: download it and open it on your computer.<\/p><a class="btn" href="' + esc(u) + '" download target="_blank" rel="noopener">⬇ Download ' + esc(x.t || 'ZIP') + '<\/a>'; };
+      if (!key) return a(url);
+      b.innerHTML = '<p class="meta">⏳ Preparing the download…<\/p>';
+      return w.sbmSigned ? w.sbmSigned(key, function (u) { if (u) a(u); else b.innerHTML = '<p class="meta">🔒 This file opens only for enrolled learners. Please log in again.<\/p>'; }) : null;
+    }
     var v = /\.(mp4|m4v|webm|mov|ogg)(\?|#|$)/i.test(x.url) || /youtu|vimeo/i.test(x.url);
     b.innerHTML = w.cxPlayer({ id: 'mat_' + ci + '_' + k, t: x.t, cx: { ty: v ? 'video' : 'doc', url: String(x.url).trim() } });
   };
@@ -8304,7 +8344,7 @@ window.INDIA_PLACES={
     }
   }
   /* admin layout: a left menu (Learning tabs, then Career Hub) and the page on the right */
-  var LICO = { ov: 'chart', crs: 'book', ln: 'users', pay: 'card', qr: 'qr', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
+  var LICO = { ov: 'chart', crs: 'book', ln: 'users', sk: 'target', pay: 'card', qr: 'qr', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
   function layout(b) {
     if (b.querySelector(':scope > .adl')) return;
     var bar = b.querySelector(':scope > .xo'), row = b.querySelector(':scope > .hbrow'); if (!bar && !row) return;
@@ -8451,8 +8491,9 @@ window.INDIA_PLACES={
     };
     var sel = '<select id="rg_c" onchange="hubFee()">' + opts() + '<\/select>', first = pre;
     f.innerHTML = (msg || '') +
-      '<div class="rgpm" role="radiogroup" aria-label="How do you want to pay?"><label class="fxpick"><input type="radio" name="rg_m" value="rzp" checked onchange="hubPayMode()"><span>💳 <b>Pay online now<\/b><small>CCAvenue · UPI, cards, net banking' + (w.rzpTest && w.rzpTest() ? ' · test mode, no money is charged' : '') + '<\/small><\/span><\/label>' +
-      '<label class="fxpick"><input type="radio" name="rg_m" value="qr" onchange="hubPayMode()"><span>🔳 <b>I already paid<\/b><small>By the QR code or a bank transfer: upload the receipt<\/small><\/span><\/label><\/div>' +
+      // online payment (CCAvenue) off: only "I already paid" (QR / bank + receipt), so no choice is shown
+      (w.onlinePayOn && !w.onlinePayOn() ? '' : '<div class="rgpm" role="radiogroup" aria-label="How do you want to pay?"><label class="fxpick"><input type="radio" name="rg_m" value="rzp" checked onchange="hubPayMode()"><span>💳 <b>Pay online now<\/b><small>CCAvenue · UPI, cards, net banking' + (w.rzpTest && w.rzpTest() ? ' · test mode, no money is charged' : '') + '<\/small><\/span><\/label>' +
+      '<label class="fxpick"><input type="radio" name="rg_m" value="qr" onchange="hubPayMode()"><span>🔳 <b>I already paid<\/b><small>By the QR code or a bank transfer: upload the receipt<\/small><\/span><\/label><\/div>') +
       (w.qrPic && w.qrPic() ? '<div class="rgqr rgman"><img src="' + esc(w.qrPic()) + '" alt="UPI QR code to pay ingage EduTech" onerror="this.parentNode.style.display=\'none\'"><div><b>Scan &amp; pay<\/b><p class="meta" style="margin:6px 0 0">Scan this QR in GPay, PhonePe, Paytm, BHIM or any UPI app (or pay by RuPay, Visa or Mastercard) to INGAGE TECHNOLOGIES and pay the course fee. Then fill in the details below and upload the payment screenshot.<\/p><span class="rgamt" id="rg_qa"><\/span><\/div><\/div>' : '') +
       '<p class="fxreq"><i>*<\/i> marks a required question.<\/p>' +
       q('rg_n', 'Student Name', inp('rg_n', 'text', u.name, 'Full name', ' autocomplete="name"')) +
@@ -9519,6 +9560,7 @@ window.INDIA_PLACES={
     '.sppk .pk.rec{border-color:#0b3272;box-shadow:0 8px 26px rgba(11,50,114,.12)}.sppk .pk .sptag{position:absolute;top:-11px;left:16px;background:#0b3272;color:#fff;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px}' +
     '.sppk .pk .dot{width:34px;height:34px;border-radius:50%}.sppk .pk h3{margin:2px 0 0;font-size:19px}.sppk .pk .pr{font-size:26px;font-weight:800;color:#0f1f3d}.sppk .pk .pr small{font-size:13px;font-weight:500;color:#64748b}' +
     '.spcr{display:grid;gap:4px;padding:9px 11px;border-radius:12px;background:#f3f8ec;font-size:13px;color:#3f6d10}.spcr span{display:flex;justify-content:space-between;gap:8px}.spcr b{color:#0f1f3d}' +
+    '.sprc{margin:10px 0 0;padding:9px 11px;border-radius:12px;border:1px solid #dbe4f3;background:#f6f9ff;font-size:13px;color:#15428f}.sprc b{display:block;margin:0 0 4px;font-size:12px;letter-spacing:.02em}.pk .sprc{display:block!important;grid-template-columns:none!important}.pk .sprc ul{width:auto!important;margin:0!important;padding:0 0 0 16px!important;color:#0f1f3d;list-style:disc}.pk .sprc li{margin:2px 0!important;padding:0!important;overflow-wrap:anywhere}.pk .sprc li::before{content:none!important;display:none!important}.sprc small{display:block;margin-top:4px;color:#64748b}' +
     '.pk .pr s{margin-left:6px;font-size:.55em;font-weight:600;color:#94a3b8}.spcr .eff{margin-top:3px;padding-top:6px;border-top:1px dashed #c9dcae;font-weight:700}.spnote{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#f5f3ff;border:1px solid #e4defc;color:#334155;font-size:13.5px}' +
     '.sppickl{max-height:min(52vh,440px);overflow:auto;text-align:left;border:1px solid #e2e8f0;border-radius:14px;padding:4px 12px}.sppickl h4{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:#64748b}' +
     '.swal2-html-container .sppick,.sppick{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;margin:0;text-transform:none;letter-spacing:normal;font-weight:400;color:#0f1f3d;border-bottom:1px solid #eef2f7;cursor:pointer}.sppick:last-child{border:0}.sppick input{margin-top:4px;width:18px;height:18px;flex:none}' +
@@ -10054,6 +10096,14 @@ window.INDIA_PLACES={
     return '<div class="spcr"><span>Price <b>' + rs(p.price) + '<\/b><\/span>' + (p.skillCredit ? '<span>Skill credit <b>− ' + rs(p.skillCredit) + '<\/b><\/span>' : '') +
       '<span class="eff">Effective value <b>' + rs(effective(p)) + '<\/b><\/span><\/div>';
   }
+  // the learner's recommended courses (skill report) that this package covers
+  function recIn(p) {
+    var R = ((SP.report && SP.report.recommendedCourses) || []).filter(function (c) { return c && c.title; });
+    var k = p.courseLimit == null ? R.length : Math.min(R.length, p.courseLimit);
+    if (!k) return '';
+    return '<div class="sprc"><b>Recommended for you<\/b><ul>' + R.slice(0, k).map(function (c) { return '<li>' + esc(c.title) + '<\/li>'; }).join('') + '<\/ul>' +
+      (R.length > k ? '<small>+' + (R.length - k) + ' more in a bigger package<\/small>' : '') + '<\/div>';
+  }
   var CREDIT_NOTE = '<p class="spnote">Effective value = price − skill credit. The effective value is the final amount you pay.<\/p>';
   var nCourses = function (k) { return k == null ? 'all courses' : k + ' course' + (k == 1 ? '' : 's'); };
   function activeView(A) {
@@ -10078,7 +10128,7 @@ window.INDIA_PLACES={
       var isRec = p.packageCode == rec, n = p.courseLimit == null ? 'All courses (unlimited)' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's');
       return '<div class="pk' + (isRec ? ' rec' : '') + '">' + (isRec ? '<span class="sptag">Best for you<\/span>' : '') + '<span class="dot" style="background:' + esc(p.color || '#0b3272') + '"><\/span><h3>' + esc(p.name) + '<\/h3>' +
         '<div class="pr">' + rs(effective(p)) + (effective(p) < p.price ? ' <s>' + rs(p.price) + '<\/s>' : '') + '<\/div>' + priceBox(p) +
-        '<ul><li>' + n + '<\/li><li>Certificates &amp; projects<\/li><li>Internship &amp; placement support<\/li><\/ul>' +
+        recIn(p) + '<ul><li>' + n + '<\/li><li>Certificates &amp; projects<\/li><li>Internship &amp; placement support<\/li><\/ul>' +
         '<button type="button" class="btn' + (isRec ? '' : ' o') + '" onclick="spBuy(\'' + esc(p.packageCode) + '\')"' + (pend ? ' disabled' : '') + '>Choose ' + esc(p.name) + '<\/button><\/div>';
     }).join('');
     var hist = (M.subscriptions || []).map(function (s) {
@@ -10132,6 +10182,8 @@ window.INDIA_PLACES={
         if (err && err != 'cancelled') w.Swal.fire({ icon: 'error', title: /not available|could not start/.test(String(err)) ? 'Online payment unavailable' : 'Payment could not start', text: String(err), confirmButtonText: 'OK' });
       });
     };
+    var onlineOn = !w.onlinePayOn || w.onlinePayOn();
+    if (!useQr && !onlineOn) return w.Swal.fire({ icon: 'info', title: 'Payment by QR is not set up yet', html: 'Please WhatsApp <b>99416 56492<\/b> and we will help you buy the ' + esc(p.name) + ' package.' });
     if (!useQr) {
       return w.Swal.fire({ title: p.name + ' package', html: 'Pay <b>' + rs(effective(p)) + '<\/b> (' + nCourses(p.courseLimit) + ').' + list +
         '<div style="max-width:300px;margin:12px auto 0;text-align:left">' + priceBox(p) + '<\/div>' + CREDIT_NOTE, showCancelButton: true, confirmButtonText: 'Pay online →' }).then(function (r) {
@@ -10148,7 +10200,7 @@ window.INDIA_PLACES={
         '<label for="sputr" style="display:block;text-align:left;margin:14px 0 4px;font-weight:600">UPI transaction ID (UTR)<\/label><input id="sputr" class="swal2-input" style="margin:0;width:100%" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="12-digit UTR">' +
         list + '<p class="meta" style="font-size:12.5px;text-align:left;margin:8px 0 0">Your package and these courses start after our team confirms the payment.<\/p>',
       width: 'min(620px,96vw)', showCancelButton: true, confirmButtonText: 'Submit for verification', focusConfirm: false,
-      showDenyButton: true, denyButtonText: '💳 Pay online instead', denyButtonColor: '#0b3272', // UPI / card / net banking on CCAvenue
+      showDenyButton: onlineOn, denyButtonText: '💳 Pay online instead', denyButtonColor: '#0b3272', // UPI / card / net banking on CCAvenue
       didOpen: function () {
         if (pic || !link) return;
         var draw = function () { var b = $('spqrbox'); if (!b || !w.QRCode) return; b.innerHTML = ''; try { new w.QRCode(b, { text: link, width: 186, height: 186, correctLevel: w.QRCode.CorrectLevel.M }); } catch (e) { b.textContent = 'Pay to the UPI ID shown here.'; } };
@@ -10193,6 +10245,53 @@ window.INDIA_PLACES={
         }, function () { w.Swal.fire({ icon: 'error', title: 'No connection', text: 'Please try again.' }); });
       });
     });
+  };
+
+  /* ---------- Admin → Skill scores: every learner's skill assessment (GET /api/admin/skills-packages) ---------- */
+  var AS = { rows: null, subs: [], busy: false, err: '', q: '' };
+  function adSkillsLoad() {
+    if (AS.busy) return; AS.busy = true; AS.err = '';
+    client(function (c) {
+      if (!c.admin) { AS.busy = false; AS.err = 'The InGage server is not connected.'; return w.adRender && w.adRender(); }
+      c.admin('skills-packages', { limit: 500 }).then(function (r) {
+        AS.busy = false;
+        if (r.error) AS.err = r.status == 401 || r.status == 403 ? 'Only staff can see the skill scores. Please log in again as staff.' : (r.error.message || 'Could not load the skill scores (error ' + (r.status || '?') + ').');
+        else { AS.rows = (r.data && r.data.assessments) || []; AS.subs = (r.data && r.data.subscriptions) || []; }
+        if (location.hash == '#admin' && w.AT == 'sk' && w.adRender) w.adRender();
+      }, function () { AS.busy = false; AS.err = 'No connection to the InGage server.'; if (w.adRender) w.adRender(); });
+    });
+  }
+  var lvlColor = function (l) { return /advanced|expert/i.test(l) ? '#15803d' : /intermediate/i.test(l) ? '#b45309' : '#b91c1c'; };
+  w.adSkillsQ = function (v) { AS.q = v; var b = $('adskt'); if (b) b.innerHTML = adSkillsRows(); };
+  w.adSkillsReload = function () { AS.rows = null; adSkillsLoad(); if (w.adRender) w.adRender(); };
+  function adSkillsRows() {
+    var q = String(AS.q || '').trim().toLowerCase();
+    // only the newest assessment of each learner (the list comes newest first)
+    var seen = {}, list = (AS.rows || []).filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+    var pkg = {}; AS.subs.forEach(function (x) { var k = String(x.email || '').toLowerCase(); if (!pkg[k] && (x.status == 'active' || x.status == 'pending')) pkg[k] = x; });
+    list = list.filter(function (a) { var p = a.personal || {}; return !q || [p.fullName, a.email, p.institution, p.city].join(' ').toLowerCase().indexOf(q) > -1; });
+    if (!list.length) return '<tr><td colspan="7" class="meta" style="padding:14px 8px">' + (q ? 'No learner matches “' + esc(AS.q) + '”.' : 'No learner has taken the skill assessment yet.') + '<\/td><\/tr>';
+    return list.map(function (a) {
+      var p = a.personal || {}, k = String(a.email || '').toLowerCase(), sub = pkg[k];
+      var areas = (a.scores || []).map(function (x) { return '<div style="margin:0 0 3px">' + esc(x.title || x.area) + ': <b>' + (x.percent != null ? x.percent : '—') + '%<\/b> <span class="meta" style="font-size:12px">(' + (x.correct || 0) + '/' + (x.total || 0) + ' right' + (x.selfRating ? ', self ' + x.selfRating + '/5' : '') + ')<\/span><\/div>'; }).join('');
+      var recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
+      return '<tr><td><b>' + esc(p.fullName || '—') + '<\/b><div class="meta" style="font-size:12px">' + esc(a.email || '') + (p.phone ? '<br>' + esc(p.phone) : '') + '<\/div><\/td>' +
+        '<td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '<div class="meta" style="font-size:12px">' + esc([p.city, p.state].filter(Boolean).join(', ')) + '<\/div><\/td>' +
+        '<td><b style="font-size:18px">' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '<\/b><div style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '<\/div><\/td>' +
+        '<td style="font-size:13px">' + (areas || '—') + '<\/td>' +
+        '<td style="font-size:13px">' + (recs.length ? esc(recs.join(', ')) : '—') + '<\/td>' +
+        '<td>' + esc(pkName(a.recommendedPackage) || '—') + (sub ? '<div class="meta" style="font-size:12px">Bought: ' + esc(sub.packageName) + (sub.status == 'pending' ? ' (verifying)' : '') + '<\/div>' : '') + '<\/td>' +
+        '<td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '<\/td><\/tr>';
+    }).join('');
+  }
+  w.adSkills = function () {
+    if (AS.rows === null && !AS.err) adSkillsLoad();
+    var n = AS.rows ? Object.keys(AS.rows.reduce(function (m, a) { m[String(a.email || a.id).toLowerCase()] = 1; return m; }, {})).length : 0;
+    return '<div class="card"><div class="jb"><b>Skill assessment scores' + (AS.rows ? ' (' + n + ' learner' + (n == 1 ? '' : 's') + ')' : '') + '<\/b><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<input placeholder="Search name, email, college…" value="' + esc(AS.q) + '" oninput="adSkillsQ(this.value)" style="max-width:280px"><button class="btn o" type="button" onclick="adSkillsReload()">↻ Refresh<\/button><\/div><\/div>' +
+      '<p class="meta" style="margin:6px 0 10px">Each learner’s latest skill assessment: overall score and level, the score in every area they chose, the courses and package recommended to them.<\/p>' +
+      (AS.err ? '<p style="color:#b91c1c">' + esc(AS.err) + '<\/p>' : AS.rows === null ? '<p class="meta">Loading…<\/p>' :
+        '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner<\/th><th align="left">College / qualification<\/th><th align="left">Overall<\/th><th align="left">Score by area<\/th><th align="left">Recommended courses<\/th><th align="left">Package<\/th><th align="left">Taken on<\/th><\/tr><\/thead><tbody id="adskt">' + adSkillsRows() + '<\/tbody><\/table><\/div>') + '<\/div>';
   };
 })(window);
 
@@ -10669,10 +10768,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mxps9je6"></script>
-<script src="flow.js?v=mxps9je6"></script>
-<script src="course-cloud.js?v=mxps9je6"></script>
-<script src="site-live.js?v=mxps9je6"></script>
-<script src="course-page.js?v=mxps9je6"></script>
+<script src="embed.js?v=mxpz614u"></script>
+<script src="flow.js?v=mxpz614u"></script>
+<script src="course-cloud.js?v=mxpz614u"></script>
+<script src="site-live.js?v=mxpz614u"></script>
+<script src="course-page.js?v=mxpz614u"></script>
 </body>
 </html>

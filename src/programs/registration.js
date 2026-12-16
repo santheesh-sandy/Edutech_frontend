@@ -2,6 +2,10 @@
 // Each page sets <body data-program-name="…"> and marks its free-course options with data attributes.
 import { submitForm, isValidEmail, SUBMIT_ERROR_MESSAGE, USE_API } from "../utils/formSubmit";
 
+// Online payment (CCAvenue) is switched off: no payment link after registering; payment details follow by
+// WhatsApp/email. VITE_ONLINE_PAY=true turns it back on.
+const ONLINE_PAY = String(import.meta.env.VITE_ONLINE_PAY || "").trim() === "true";
+
 // Optional: an online payment page (e.g. a CCAvenue payment link) visitors go to after registering
 const PAYMENT_URL = (() => {
   const raw = (import.meta.env.VITE_PROGRAM_PAYMENT_URL || "").trim();
@@ -117,7 +121,7 @@ function field(name) {
 
 function showSuccess({ via, name, freeCourse, payUrl = "" }) {
   // the backend's CCAvenue link for this registration wins over a fixed payment page
-  const PAY = payUrl || PAYMENT_URL;
+  const PAY = ONLINE_PAY ? payUrl || PAYMENT_URL : "";
   const panel = document.createElement("div");
   panel.className = "reg-success-panel";
   panel.setAttribute("role", "status");
@@ -254,7 +258,7 @@ function init() {
   if (submitLabel) {
     // Without an online payment link the button only registers; payment details follow by WhatsApp/email
     // (with the backend, VITE_API_URL, the payment link comes back with the registration when CCAvenue is set up)
-    if (!PAYMENT_URL && !USE_API) submitLabel.textContent = "Submit Registration";
+    if (!ONLINE_PAY || (!PAYMENT_URL && !USE_API)) submitLabel.textContent = "Submit Registration";
     submitLabel.dataset.idleText = submitLabel.textContent;
   }
 

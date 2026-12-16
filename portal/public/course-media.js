@@ -16,7 +16,7 @@
   var MIME = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', ogg: 'video/ogg', ogv: 'video/ogg',
     pdf: 'application/pdf', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', zip: 'application/zip' };
   function maxMB() { return (w.CFG && +w.CFG.maxUploadMB) || 50; }
   function sbReady() { return !!(w.sbOn && w.sbOn() && w.sbGet); }
   function staff() { return sbReady() && !!(w.CLOUD && w.CLOUD.staff); }
@@ -136,9 +136,9 @@
   /* ---------- admin: upload a file for a lesson / module ---------- */
   w.cxUp = function (inp, path) {
     var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
-    var x = ext(f.name), video = /^video\//.test(f.type) || /^(mp4|m4v|webm|mov|ogg|ogv)$/.test(x), deck = /^(pptx?|pdf|docx?|xlsx?)$/.test(x);
+    var x = ext(f.name), video = /^video\//.test(f.type) || /^(mp4|m4v|webm|mov|ogg|ogv)$/.test(x), deck = /^(pptx?|pdf|docx?|xlsx?)$/.test(x) || (x == 'zip' && /^mat\./.test(path)); // a .zip only as a course material
     var wantV = /\.ev$|^mv\./.test(path) || (inp.accept || '').indexOf('video') > -1 && (inp.accept || '').indexOf('pdf') < 0;
-    if (wantV ? !video : !(video || deck)) { w.sw({ icon: 'warning', title: 'Choose a ' + (wantV ? 'video file' : 'video, slides or document file'), text: wantV ? 'Use .mp4 (best), .webm or .mov.' : 'Use .mp4 / .webm / .mov videos, or .pptx / .pdf / .docx / .xlsx files.', confirmButtonText: 'OK' }); return; }
+    if (wantV ? !video : !(video || deck)) { w.sw({ icon: 'warning', title: 'Choose a ' + (wantV ? 'video file' : 'video, slides or document file'), text: wantV ? 'Use .mp4 (best), .webm or .mov.' : 'Use .mp4 / .webm / .mov videos, or .pptx / .pdf / .docx / .xlsx files' + (/^mat\./.test(path) ? ' (or a .zip for course materials)' : '') + '.', confirmButtonText: 'OK' }); return; }
     var viaS3 = sbReady() && !!placeOf(path);
     if (f.size > (viaS3 ? 4096 : maxMB()) * 1048576) { w.sw({ icon: 'warning', title: 'File too large (' + mb(f.size) + ' MB)', html: 'The upload limit is <b>' + (viaS3 ? 4096 : maxMB()) + ' MB</b>. Compress the video (for example HandBrake, 720p), or upload it to YouTube as <b>Unlisted</b> / to S3 and paste the link.', confirmButtonText: 'OK' }); return; }
     if (!staff()) { w.sw({ icon: 'info', title: 'Staff sign-in needed to upload', html: sbReady() ? 'You are using the local admin login. Log out and log in to Admin with your <b>staff email</b> to upload files.<br>You can paste a video link instead.' : 'Uploading needs the backend (live site) and a staff account. Paste a video or slides link instead.', confirmButtonText: 'OK' }); return; }
@@ -199,4 +199,5 @@
     };
   }
   w.sbmResolve = resolveAll;
+  w.sbmSigned = signed; // a private file's short-lived link (e.g. a .zip course material to download)
 })(window);

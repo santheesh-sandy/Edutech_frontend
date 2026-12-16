@@ -22,6 +22,36 @@
   // the checkout inside this page (no backend): nothing is charged
   w.payTest = function () { return !api(); };
 
+  // Online payment (CCAvenue) is switched OFF: learners pay by Scan QR or "I already paid" (receipt).
+  // Every "Pay online" option (course checkout, Fee Payment, packages) asks this. CFG.onlinePay = true turns it back on.
+  w.onlinePayOn = function () { return !!(w.CFG && w.CFG.onlinePay === true); };
+
+  // The learner went to CCAvenue ("Opening CCAvenue…") and came back without finishing (browser Back, or the page
+  // was opened again): ask the server about that order and, unless it was paid, say "Payment failed".
+  var ORDER = 'sf_ccav_order';
+  function cameBack() {
+    var o = null;
+    try { o = JSON.parse(w.sessionStorage.getItem(ORDER) || 'null'); } catch (e) { /* storage blocked */ }
+    if (!o || !o.id || !api()) return;
+    if (Date.now() - (+o.at || 0) > 6 * 3600e3) { try { w.sessionStorage.removeItem(ORDER); } catch (e) {} return; }
+    w.fetch(base() + '/api/payments/ccavenue/status/' + encodeURIComponent(o.id), { cache: 'no-store', credentials: 'include' })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        var st = j && j.status;
+        try { w.sessionStorage.removeItem(ORDER); } catch (e) {}
+        if (st == 'paid') return;
+        Array.prototype.forEach.call(d.querySelectorAll('button'), function (b) { if (/Opening CCAvenue/.test(b.textContent)) { b.disabled = false; b.textContent = 'Try again'; } });
+        var show = function () {
+          w.Swal.fire({ icon: 'error', title: 'Payment failed', confirmButtonText: 'OK',
+            html: 'The payment was not completed, so nothing was confirmed.<br><span style="font-size:14px;color:#475569">If money was taken from your account, your bank returns it, or WhatsApp <b>99416 56492</b> with the details and we will help.</span>' });
+        };
+        if (w.Swal) show(); else w.alert('Payment failed. The payment was not completed.');
+        w.payErr('return', 'Came back from CCAvenue without paying (' + (st || 'unknown') + ')', { order: o.id, course: o.course });
+      }, function () { /* offline: ask again next time */ });
+  }
+  w.payCameBack = cameBack;
+  w.addEventListener('pageshow', function (e) { if (e.persisted) cameBack(); });   // Back button (page kept in memory)
+  setTimeout(cameBack, 1500);                                                      // the page opened again
+
   /* o: { amount (rupees, shown only), title, name, email, phone, method,
    *      course: <course id>, coupon  → a portal course (signed in); the server applies the same discount code
    *      registration: { name, email, phone, college, course } → the Registration & payment form

@@ -33,6 +33,7 @@ function useOrderStatus(reference) {
   useEffect(() => {
     if (!check) return undefined;
     let left = false;
+    try { sessionStorage.removeItem("sf_ccav_order"); } catch { /* storage blocked */ } // this page already tells the result
     fetch(`/api/payments/ccavenue/status/${encodeURIComponent(reference)}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => !left && setStatus(d && d.status ? d.status : null))
