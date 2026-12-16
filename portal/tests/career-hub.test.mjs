@@ -32,6 +32,18 @@ test('course categories group every department and filter the course list', asyn
   assert.deepEqual(s.errors, []);
 });
 
+test('ramkumar@myingage.com sees only learning: no GROW or CAREER sections, pages or career panel', async () => {
+  const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_enr: JSON.stringify({ 'ramkumar@myingage.com': enr(1) }) } });
+  const w = s.w; w.US = { email: 'ramkumar@myingage.com', name: 'Ramkumar', role: 's' }; w.upd();
+  w.location.hash = '#learn'; await sleep(80);
+  assert.deepEqual([...w.document.querySelectorAll('.sdt button')].map(text), ['Dashboard', 'My Courses (1)', 'Explore', 'Profile']);
+  assert.deepEqual([...w.document.querySelectorAll('.sdt .sdgh')].map(text), ['LEARNING', 'ACCOUNT']);
+  assert.equal(w.document.querySelector('.sdrd'), null, 'no career readiness panel');
+  for (const t of ['skills', 'plans', 'resume', 'jobs', 'prep', 'cert', 'alumni']) { w.sdTab(t); assert.ok(w.document.querySelector('.sdwel'), t + ' opens the dashboard'); }
+  assert.equal(w.msAction(1, 30), true, 'no career pop-up');
+  assert.deepEqual(s.errors, []);
+});
+
 test('student dashboard: learning, career tools and profile; a course opens its lessons', async () => {
   const s = await learner([1, 12]); const w = s.w;
   w.location.hash = '#learn'; await sleep(80);

@@ -505,6 +505,7 @@
   // milestone pop-ups (progress.js calls this instead of its small toast)
   w.msAction = function (ci, m) {
     var c = w.cf(ci); if (!c) return false;
+    if (w.sdLearningOnly && w.sdLearningOnly()) return true; // career sections hidden for this login: no career pop-ups
     function go(tab) { return function (r) { if (r && r.isConfirmed) { w.NT = tab; w.nav('next'); } }; }
     if (m == STAGE.resume) {
       var cv = myCv();
