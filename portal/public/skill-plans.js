@@ -47,7 +47,7 @@
     '.sppk .pk.rec{border-color:#0b3272;box-shadow:0 8px 26px rgba(11,50,114,.12)}.sppk .pk .sptag{position:absolute;top:-11px;left:16px;background:#0b3272;color:#fff;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px}' +
     '.sppk .pk .dot{width:34px;height:34px;border-radius:50%}.sppk .pk h3{margin:2px 0 0;font-size:19px}.sppk .pk .pr{font-size:26px;font-weight:800;color:#0f1f3d}.sppk .pk .pr small{font-size:13px;font-weight:500;color:#64748b}' +
     '.spcr{display:grid;gap:4px;padding:9px 11px;border-radius:12px;background:#f3f8ec;font-size:13px;color:#3f6d10}.spcr span{display:flex;justify-content:space-between;gap:8px}.spcr b{color:#0f1f3d}' +
-    '.spcr .eff{margin-top:3px;padding-top:6px;border-top:1px dashed #c9dcae;font-weight:700}.spnote{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#f5f3ff;border:1px solid #e4defc;color:#334155;font-size:13.5px}' +
+    '.pk .pr s{margin-left:6px;font-size:.55em;font-weight:600;color:#94a3b8}.spcr .eff{margin-top:3px;padding-top:6px;border-top:1px dashed #c9dcae;font-weight:700}.spnote{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#f5f3ff;border:1px solid #e4defc;color:#334155;font-size:13.5px}' +
     '.sppickl{max-height:min(52vh,440px);overflow:auto;text-align:left;border:1px solid #e2e8f0;border-radius:14px;padding:4px 12px}.sppickl h4{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:#64748b}' +
     '.swal2-html-container .sppick,.sppick{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;margin:0;text-transform:none;letter-spacing:normal;font-weight:400;color:#0f1f3d;border-bottom:1px solid #eef2f7;cursor:pointer}.sppick:last-child{border:0}.sppick input{margin-top:4px;width:18px;height:18px;flex:none}' +
     '.sppick .x{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:14.5px;text-transform:none}.sppick .x b{font-weight:650}.sppick .meta{font-size:12.5px;text-transform:none;letter-spacing:normal;font-weight:400}.sppick input:disabled+.x{opacity:.5}' +
@@ -579,10 +579,10 @@
   // price − skill credit = effective value, the same on the cards and when paying
   var effective = function (p) { return p.effectiveValue != null ? p.effectiveValue : p.price - (p.skillCredit || 0); };
   function priceBox(p) {
-    return '<div class="spcr"><span>Total price <b>' + rs(p.price) + '</b></span>' + (p.skillCredit ? '<span>Skill credit <b>− ' + rs(p.skillCredit) + '</b></span>' : '') +
+    return '<div class="spcr"><span>Price <b>' + rs(p.price) + '</b></span>' + (p.skillCredit ? '<span>Skill credit <b>− ' + rs(p.skillCredit) + '</b></span>' : '') +
       '<span class="eff">Effective value <b>' + rs(effective(p)) + '</b></span></div>';
   }
-  var CREDIT_NOTE = '<p class="spnote">Effective value = price paid − skill credit (credit redeemable toward the next stage upgrade).</p>';
+  var CREDIT_NOTE = '<p class="spnote">Effective value = price − skill credit. The effective value is the final amount you pay.</p>';
   var nCourses = function (k) { return k == null ? 'all courses' : k + ' course' + (k == 1 ? '' : 's'); };
   function activeView(A) {
     var used = (A.coursesUnlocked || []).length, all = A.courseLimit == null, left = all ? null : Math.max(0, A.courseLimit - used);
@@ -605,7 +605,7 @@
     var cards = M.packages.map(function (p) {
       var isRec = p.packageCode == rec, n = p.courseLimit == null ? 'All courses (unlimited)' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's');
       return '<div class="pk' + (isRec ? ' rec' : '') + '">' + (isRec ? '<span class="sptag">Best for you</span>' : '') + '<span class="dot" style="background:' + esc(p.color || '#0b3272') + '"></span><h3>' + esc(p.name) + '</h3>' +
-        '<div class="pr">' + rs(p.price) + '</div>' + priceBox(p) +
+        '<div class="pr">' + rs(effective(p)) + (effective(p) < p.price ? ' <s>' + rs(p.price) + '</s>' : '') + '</div>' + priceBox(p) +
         '<ul><li>' + n + '</li><li>Certificates &amp; projects</li><li>Internship &amp; placement support</li></ul>' +
         '<button type="button" class="btn' + (isRec ? '' : ' o') + '" onclick="spBuy(\'' + esc(p.packageCode) + '\')"' + (pend ? ' disabled' : '') + '>Choose ' + esc(p.name) + '</button></div>';
     }).join('');
@@ -656,22 +656,22 @@
     // online: CCAvenue (UPI, cards, net banking); when it cannot start, the learner is told why
     var online = function () {
       if (!w.payCheckout) return w.Swal.fire({ icon: 'error', title: 'Online payment unavailable', text: 'Online payment could not start. Why: the payment page did not load. Please refresh the page and try again.' });
-      w.payCheckout({ amount: p.price, title: p.name + ' package · 1 year', packageCode: p.packageCode, courses: courses, email: w.US && w.US.email }, function (err) {
+      w.payCheckout({ amount: effective(p), title: p.name + ' package', packageCode: p.packageCode, courses: courses, email: w.US && w.US.email }, function (err) {
         if (err && err != 'cancelled') w.Swal.fire({ icon: 'error', title: /not available|could not start/.test(String(err)) ? 'Online payment unavailable' : 'Payment could not start', text: String(err), confirmButtonText: 'OK' });
       });
     };
     if (!useQr) {
-      return w.Swal.fire({ title: p.name + ' package', html: 'Pay <b>' + rs(p.price) + '</b> (' + nCourses(p.courseLimit) + ').' + list +
+      return w.Swal.fire({ title: p.name + ' package', html: 'Pay <b>' + rs(effective(p)) + '</b> (' + nCourses(p.courseLimit) + ').' + list +
         '<div style="max-width:300px;margin:12px auto 0;text-align:left">' + priceBox(p) + '</div>' + CREDIT_NOTE, showCancelButton: true, confirmButtonText: 'Pay online →' }).then(function (r) {
         if (r.isConfirmed) online();
       });
     }
     var u = (w.CFG && w.CFG.upi) || {}, pic = w.qrPic ? w.qrPic() : '', id = String(u.id || '').trim();
-    var link = id ? 'upi://pay?pa=' + id + '&pn=' + encodeURIComponent(u.name || 'ingage EduTech') + '&am=' + Number(p.price).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(('ingage ' + p.name + ' package').slice(0, 50)) : '';
+    var link = id ? 'upi://pay?pa=' + id + '&pn=' + encodeURIComponent(u.name || 'ingage EduTech') + '&am=' + Number(effective(p)).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(('ingage ' + p.name + ' package').slice(0, 50)) : '';
     w.Swal.fire({
-      title: p.name + ' package · ' + rs(p.price),
+      title: p.name + ' package · ' + rs(effective(p)),
       html: '<div class="spqr"><div class="qrc" id="spqrbox">' + (pic ? '<img src="' + esc(pic) + '" alt="UPI QR code">' : 'Loading QR…') + '</div><div style="flex:1;min-width:200px;font-size:14px">' +
-        '<ol style="margin:0 0 10px;padding-left:18px;line-height:1.6"><li>Open GPay, PhonePe, Paytm or any UPI app.</li><li>Scan the QR' + (pic ? ' and enter <b>' + rs(p.price) + '</b>' : '') + '.</li><li>Copy the 12-digit UTR and paste it below.</li></ol>' +
+        '<ol style="margin:0 0 10px;padding-left:18px;line-height:1.6"><li>Open GPay, PhonePe, Paytm or any UPI app.</li><li>Scan the QR' + (pic ? ' and enter <b>' + rs(effective(p)) + '</b>' : '') + '.</li><li>Copy the 12-digit UTR and paste it below.</li></ol>' +
         (id ? '<div class="meta">UPI ID: <b>' + esc(id) + '</b></div>' : '') + '</div></div>' +
         '<label for="sputr" style="display:block;text-align:left;margin:14px 0 4px;font-weight:600">UPI transaction ID (UTR)</label><input id="sputr" class="swal2-input" style="margin:0;width:100%" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="12-digit UTR">' +
         list + '<p class="meta" style="font-size:12.5px;text-align:left;margin:8px 0 0">Your package and these courses start after our team confirms the payment.</p>',
