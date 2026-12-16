@@ -147,13 +147,18 @@ const asAdmin = async (w, tab) => { w.US = { email: 'admin@ingage.in', name: 'Ad
 const SBC = { url: 'https://api.test', key: 'pk_test' };
 const reply = (status, j) => ({ ok: status < 400, status, json: async () => j, text: async () => JSON.stringify(j) });
 
-test('college registration: the design (hero, 3 steps, 7 fields + terms) and every field checked before saving', async () => {
+test('college registration: the design (one card, no banner or step bar, 7 fields + terms) and every field checked before saving', async () => {
   const log = netLog();
   const s = await loadSite({ url: 'https://site.test/#college-registration', net: log.net }); const w = s.w, doc = w.document;
   assert.ok(w.$('college-registration').classList.contains('on'), 'the page opens');
-  assert.equal(text(doc.querySelector('.crx-hero h1')), 'College Registration');
-  assert.deepEqual([...doc.querySelectorAll('.crx-steps li')].map((l) => text(l.querySelector('b'))), ['College Registration', 'Fee Payment', 'Career Readiness']);
-  assert.ok(doc.querySelector('.crx-steps li').classList.contains('on'), 'step 1 is the current step');
+  assert.equal(doc.querySelector('.crx-hero, .crx-steps'), null, 'no page banner or step bar');
+  assert.equal(text(doc.querySelector('#crf .crx-main h2')), 'College Registration');
+  assert.match(text(doc.querySelector('#crf .crx-side')), /Let’s Get Started!/);
+  // the other two form pages use the same card
+  assert.match(text(doc.querySelector('#career-readiness .crx-card .crx-main h2')), /Career Readiness Challenge/);
+  assert.ok(doc.querySelector('#career-readiness .crx-side') && doc.querySelector('#career-readiness #crc'));
+  assert.match(text(doc.querySelector('#register .crx-card .crx-main h2')), /Fee Payment/);
+  assert.ok(doc.querySelector('#register .crx-side') && doc.querySelector('#register #rgf'), 'Fee Payment gets its panel too');
   assert.deepEqual([...doc.querySelectorAll('#crf .crx-f>label:not(.crx-chk)')].map((l) => text(l).replace(/\s*\*$/, '')),
     ['College Name', 'College Email', 'Contact Person Name', 'Mobile Number', 'Institution Type', 'Number of Students', 'Course / Training Interest']);
   assert.equal(doc.querySelectorAll('#cr_t option').length, 9); assert.equal(doc.querySelectorAll('#cr_n option').length, 6); assert.equal(doc.querySelectorAll('#cr_i option').length, 11);
@@ -175,7 +180,7 @@ test('college registration: the design (hero, 3 steps, 7 fields + terms) and eve
   w.crSubmit(w.$('crgo')); await sleep(30);
   // no server (demo): kept in this browser and listed in Admin
   assert.match(text(w.$('crf')), /Registration received.*PSG College of Technology is registered/);
-  assert.ok(doc.querySelector('.crx-steps li.done'), 'step 1 done, step 2 next');
+  assert.match(text(doc.querySelector('#crf')), /Registration received/);
   const r = hub(w); assert.equal(r.length, 1); assert.equal(r[0].kind, 'college');
   assert.deepEqual([r[0].data.college, r[0].data.rep, r[0].data.email, r[0].data.phone, r[0].data.institutionType, r[0].data.students, r[0].data.interest],
     ['PSG College of Technology', 'Dr. Meena', 'placement@psg.test', '98765 43210', 'Engineering College', '251 – 500', 'Internship Programme 2026–27']);

@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node server/dev-server.mjs",
     "dev": "node server/dev-server.mjs --mock",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test --test-concurrency=4 tests/*.test.mjs",
     "build": "node scripts/build.mjs",
     "places": "node scripts/india-places.mjs",
     "check-ai": "node scripts/check-ai.mjs",

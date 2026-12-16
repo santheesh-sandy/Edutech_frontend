@@ -2,7 +2,7 @@
  *   Skill Assessment  one question at a time: about you (3), skill areas (1–3), then for each area a self-rating and
  *                     four questions. The server scores it (the right answers never reach this page) and keeps it in
  *                     MongoDB (skillAssessments); the report shows here and on the dashboard home.
- *   Packages          Bronze … Diamond for one year (subscriptionPackages). Paid by Scan QR (Admin → QR payments
+ *   Packages          Bronze, Silver, Gold, Platinum for one year, each with a skill credit (subscriptionPackages). Paid by Scan QR (Admin → QR payments
  *                     approves it) or CCAvenue. With an active package the learner opens courses one by one, up to the
  *                     package's course count (learnerSubscriptions; each course becomes an enrolment).
  * Package dates (valid till, payments) and the report date are marked data-keep, so the website shows them.
@@ -46,6 +46,12 @@
     '.sppk .pk{position:relative;background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:8px}' +
     '.sppk .pk.rec{border-color:#0b3272;box-shadow:0 8px 26px rgba(11,50,114,.12)}.sppk .pk .sptag{position:absolute;top:-11px;left:16px;background:#0b3272;color:#fff;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px}' +
     '.sppk .pk .dot{width:34px;height:34px;border-radius:50%}.sppk .pk h3{margin:2px 0 0;font-size:19px}.sppk .pk .pr{font-size:26px;font-weight:800;color:#0f1f3d}.sppk .pk .pr small{font-size:13px;font-weight:500;color:#64748b}' +
+    '.spcr{display:grid;gap:4px;padding:9px 11px;border-radius:12px;background:#f3f8ec;font-size:13px;color:#3f6d10}.spcr span{display:flex;justify-content:space-between;gap:8px}.spcr b{color:#0f1f3d}' +
+    '.spcr .eff{margin-top:3px;padding-top:6px;border-top:1px dashed #c9dcae;font-weight:700}.spnote{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#f5f3ff;border:1px solid #e4defc;color:#334155;font-size:13.5px}' +
+    '.sppickl{max-height:min(52vh,440px);overflow:auto;text-align:left;border:1px solid #e2e8f0;border-radius:14px;padding:4px 12px}.sppickl h4{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:#64748b}' +
+    '.swal2-html-container .sppick,.sppick{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;margin:0;text-transform:none;letter-spacing:normal;font-weight:400;color:#0f1f3d;border-bottom:1px solid #eef2f7;cursor:pointer}.sppick:last-child{border:0}.sppick input{margin-top:4px;width:18px;height:18px;flex:none}' +
+    '.sppick .x{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:14.5px;text-transform:none}.sppick .x b{font-weight:650}.sppick .meta{font-size:12.5px;text-transform:none;letter-spacing:normal;font-weight:400}.sppick input:disabled+.x{opacity:.5}' +
+    '.sptag2{display:inline-block;width:auto;align-self:flex-start;text-transform:none;letter-spacing:normal;background:#e6f4d7;color:#3f6d10;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px}.sppickn{margin:0 0 8px;font-weight:700;font-size:13px;color:#0b3272;text-align:left}' +
     '.sppk .pk ul{margin:2px 0 8px;padding-left:18px;font-size:13.5px;line-height:1.6;color:#334155}.sppk .pk .btn{margin-top:auto;text-align:center}' +
     '.spact{background:linear-gradient(135deg,#0b3272,#1f5fbf);color:#fff;border-radius:18px;padding:22px;margin:0 0 18px}.spact h2{margin:0 0 4px;color:#fff!important}.spact .meta{color:#dbe6f7}' +
     '.spcl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eef2f7}.spcl:last-child{border:0}' +
@@ -539,7 +545,7 @@
       '<p class="meta" style="margin:12px 0 0;font-size:13.5px">' + (weak ? 'Focus first on <b>' + esc(weak.title) + '</b>.' : '') + (p.hours ? '<br>With ' + esc(p.hours) + ' a week, take one course at a time.' : '') + '</p></div>' +
       '<div class="card" style="margin:0"><h4 style="margin:0 0 4px">Skills by area</h4>' + areas + '</div></div>' +
       (courses ? '<h3 class="sds" style="margin-top:26px">Recommended courses for you</h3><div class="sprc">' + courses + '</div>' : '') +
-      '<div class="sphome" style="margin-top:22px"><span class="ic">📦</span><div class="x"><b>Suggested package: ' + esc(pkName(R.recommendedPackage)) + '</b><div class="meta">Covers the ' + (R.recommendedCourses || []).length + ' courses above for one year.</div></div>' +
+      '<div class="sphome" style="margin-top:22px"><span class="ic">📦</span><div class="x"><b>Suggested package: ' + esc(pkName(R.recommendedPackage)) + '</b><div class="meta">Covers the ' + (R.recommendedCourses || []).length + ' courses above.</div></div>' +
       '<button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →</button></div>';
   }
   w.spAssess = function () {
@@ -565,10 +571,22 @@
 
   /* ---------- Packages ---------- */
   function owned() { var e = w.myE ? w.myE() : {}; return Object.keys(e).map(Number); }
+  // courses a package can open that the learner does not have yet (the server checks the same)
+  function openable() {
+    var mine = owned();
+    return (w.cxVis ? w.cxVis() : w.C || []).filter(function (c) { return !c.hid && !c.soon && +c.f > 0 && mine.indexOf(+c.i) < 0; });
+  }
+  // price − skill credit = effective value, the same on the cards and when paying
+  var effective = function (p) { return p.effectiveValue != null ? p.effectiveValue : p.price - (p.skillCredit || 0); };
+  function priceBox(p) {
+    return '<div class="spcr"><span>Total price <b>' + rs(p.price) + '</b></span>' + (p.skillCredit ? '<span>Skill credit <b>− ' + rs(p.skillCredit) + '</b></span>' : '') +
+      '<span class="eff">Effective value <b>' + rs(effective(p)) + '</b></span></div>';
+  }
+  var CREDIT_NOTE = '<p class="spnote">Effective value = price paid − skill credit (credit redeemable toward the next stage upgrade).</p>';
+  var nCourses = function (k) { return k == null ? 'all courses' : k + ' course' + (k == 1 ? '' : 's'); };
   function activeView(A) {
-    var used = (A.coursesUnlocked || []).length, all = A.courseLimit == null, left = all ? null : Math.max(0, A.courseLimit - used), mine = owned();
-    var V = (w.cxVis ? w.cxVis() : w.C || []).filter(function (c) { return !c.hid && !c.soon && +c.f > 0; });
-    var list = V.filter(function (c) { return mine.indexOf(+c.i) < 0; }).map(function (c) {
+    var used = (A.coursesUnlocked || []).length, all = A.courseLimit == null, left = all ? null : Math.max(0, A.courseLimit - used);
+    var list = openable().map(function (c) {
       return '<div class="spcl"><div><b>' + esc(c.t) + '</b><div class="meta">' + esc(w.catOf ? w.catOf(c) : c.d) + ' · ' + rs(c.f) + ' alone</div></div>' +
         (all || left > 0 ? '<button type="button" class="btn hbsm" onclick="spUnlock(' + c.i + ')">Open course</button>' : '') + '</div>';
     }).join('');
@@ -587,7 +605,8 @@
     var cards = M.packages.map(function (p) {
       var isRec = p.packageCode == rec, n = p.courseLimit == null ? 'All courses (unlimited)' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's');
       return '<div class="pk' + (isRec ? ' rec' : '') + '">' + (isRec ? '<span class="sptag">Best for you</span>' : '') + '<span class="dot" style="background:' + esc(p.color || '#0b3272') + '"></span><h3>' + esc(p.name) + '</h3>' +
-        '<div class="pr">' + rs(p.price) + ' <small>/ year</small></div><ul><li>' + n + '</li><li>1 year access</li><li>Certificates &amp; projects</li><li>Internship &amp; placement support</li></ul>' +
+        '<div class="pr">' + rs(p.price) + '</div>' + priceBox(p) +
+        '<ul><li>' + n + '</li><li>Certificates &amp; projects</li><li>Internship &amp; placement support</li></ul>' +
         '<button type="button" class="btn' + (isRec ? '' : ' o') + '" onclick="spBuy(\'' + esc(p.packageCode) + '\')"' + (pend ? ' disabled' : '') + '>Choose ' + esc(p.name) + '</button></div>';
     }).join('');
     var hist = (M.subscriptions || []).map(function (s) {
@@ -597,24 +616,53 @@
     return (A ? activeView(A) : '<div class="sdsh"><div><h3 style="margin:0">Yearly packages</h3><p class="meta" style="margin:4px 0 0">One payment, many courses: open the courses you choose, any time during the year.</p></div>' +
         (SP.report || !SP.reportOk ? '' : '<button type="button" class="lk" onclick="spStart()">Not sure? Take the skill assessment →</button>') + '</div>') +
       (pend ? '<div class="card" style="margin:0 0 16px;border-color:#f3d48b;background:#fffaf0"><b>⏳ ' + esc(pend.packageName) + ' package: payment under verification</b><p class="meta" style="margin:6px 0 0">UTR ' + esc(pend.paymentReference || '') + '. Your package starts as soon as our team confirms the payment, usually within a few working hours.</p></div>' : '') +
-      (A ? '<h3 class="sds">Upgrade or renew</h3>' : '') + '<div class="sppk">' + cards + '</div>' +
+      (A ? '<h3 class="sds">Upgrade or renew</h3>' : '') + '<div class="sppk">' + cards + '</div>' + CREDIT_NOTE +
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments</h3><div class="card" style="margin:0" data-keep>' + hist + '</div>' : '');
   };
 
-  // pay for a package: Scan QR (when set up), otherwise CCAvenue
+  // step 1 after choosing a package: pick its courses (recommended ones first and ticked), then pay
   w.spBuy = function (code) {
     var P = (SP.mine && SP.mine.packages) || [], p = P.filter(function (x) { return x.packageCode == code; })[0];
     if (!p || !w.Swal) return;
+    var V = openable(), byN = {}, rec = ((SP.report && SP.report.recommendedCourses) || []).map(function (c) { return +c.courseNumber; });
+    V.forEach(function (c) { byN[+c.i] = c; });
+    var recV = rec.filter(function (n) { return byN[n]; }).map(function (n) { return byN[n]; });
+    var rest = V.filter(function (c) { return rec.indexOf(+c.i) < 0; });
+    if (!V.length) return w.Swal.fire({ icon: 'info', title: 'You already have every course', text: 'There is no course left to open with a package.' });
+    var max = p.courseLimit == null ? V.length : Math.min(p.courseLimit, V.length);
+    var row = function (c, on, tag) {
+      return '<label class="sppick"><input type="checkbox" value="' + (+c.i) + '"' + (on ? ' checked' : '') + '><span class="x"><b>' + esc(c.t) + '</b>' + (tag ? ' <span class="sptag2">Recommended</span>' : '') +
+        '<span class="meta">' + esc(w.catOf ? w.catOf(c) : c.d || '') + ' · ' + rs(c.f) + ' alone</span></span></label>';
+    };
+    var html = '<p class="meta" style="margin:0 0 10px">Your <b>' + esc(p.name) + '</b> package opens <b>' + nCourses(p.courseLimit) + '</b>. Choose ' + (p.courseLimit == null ? 'the courses you want' : 'up to ' + max) + '; they open as soon as your payment is confirmed.</p>' +
+      '<p class="sppickn" id="sppickn"></p><div class="sppickl">' +
+      (recV.length ? '<h4>Recommended for you</h4>' + recV.map(function (c, i) { return row(c, i < max, true); }).join('') : '') +
+      (rest.length ? '<h4>' + (recV.length ? 'Other courses' : 'Courses') + '</h4>' + rest.map(function (c) { return row(c, false, false); }).join('') : '') + '</div>';
+    var picked = function () { return [].map.call(d.querySelectorAll('.sppickl input:checked'), function (x) { return +x.value; }); };
+    var count = function () {
+      var k = picked().length, n = $('sppickn'); if (n) n.textContent = k + (p.courseLimit == null ? '' : ' of ' + max) + ' chosen';
+      [].forEach.call(d.querySelectorAll('.sppickl input'), function (x) { x.disabled = !x.checked && p.courseLimit != null && k >= max; });
+    };
+    w.Swal.fire({ title: 'Choose your courses', html: html, width: 'min(640px,96vw)', showCancelButton: true, confirmButtonText: 'Continue to payment →', focusConfirm: false,
+      didOpen: function () { count(); var l = d.querySelector('.sppickl'); if (l) l.addEventListener('change', count); },
+      preConfirm: function () { var k = picked(); if (!k.length) { w.Swal.showValidationMessage('Choose at least one course.'); return false; } return k; }
+    }).then(function (r) { if (r.isConfirmed) payFor(p, r.value); });
+  };
+  // step 2: pay for the package with the chosen courses: Scan QR (when set up), otherwise CCAvenue
+  function payFor(p, courses) {
+    var names = courses.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; });
+    var list = '<div style="text-align:left;font-size:13.5px;margin:10px 0 0"><b>Courses:</b> ' + names.map(esc).join(', ') + '</div>';
     var useQr = w.qrOn && w.qrOn();
     // online: CCAvenue (UPI, cards, net banking); when it cannot start, the learner is told why
     var online = function () {
       if (!w.payCheckout) return w.Swal.fire({ icon: 'error', title: 'Online payment unavailable', text: 'Online payment could not start. Why: the payment page did not load. Please refresh the page and try again.' });
-      w.payCheckout({ amount: p.price, title: p.name + ' package · 1 year', packageCode: p.packageCode, email: w.US && w.US.email }, function (err) {
+      w.payCheckout({ amount: p.price, title: p.name + ' package · 1 year', packageCode: p.packageCode, courses: courses, email: w.US && w.US.email }, function (err) {
         if (err && err != 'cancelled') w.Swal.fire({ icon: 'error', title: /not available|could not start/.test(String(err)) ? 'Online payment unavailable' : 'Payment could not start', text: String(err), confirmButtonText: 'OK' });
       });
     };
     if (!useQr) {
-      return w.Swal.fire({ title: p.name + ' package', html: 'Pay <b>' + rs(p.price) + '</b> for one year (' + (p.courseLimit == null ? 'all courses' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's')) + ').', showCancelButton: true, confirmButtonText: 'Pay online →' }).then(function (r) {
+      return w.Swal.fire({ title: p.name + ' package', html: 'Pay <b>' + rs(p.price) + '</b> (' + nCourses(p.courseLimit) + ').' + list +
+        '<div style="max-width:300px;margin:12px auto 0;text-align:left">' + priceBox(p) + '</div>' + CREDIT_NOTE, showCancelButton: true, confirmButtonText: 'Pay online →' }).then(function (r) {
         if (r.isConfirmed) online();
       });
     }
@@ -626,7 +674,7 @@
         '<ol style="margin:0 0 10px;padding-left:18px;line-height:1.6"><li>Open GPay, PhonePe, Paytm or any UPI app.</li><li>Scan the QR' + (pic ? ' and enter <b>' + rs(p.price) + '</b>' : '') + '.</li><li>Copy the 12-digit UTR and paste it below.</li></ol>' +
         (id ? '<div class="meta">UPI ID: <b>' + esc(id) + '</b></div>' : '') + '</div></div>' +
         '<label for="sputr" style="display:block;text-align:left;margin:14px 0 4px;font-weight:600">UPI transaction ID (UTR)</label><input id="sputr" class="swal2-input" style="margin:0;width:100%" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="12-digit UTR">' +
-        '<p class="meta" style="font-size:12.5px;text-align:left;margin:8px 0 0">Your package starts after our team confirms the payment.</p>',
+        list + '<p class="meta" style="font-size:12.5px;text-align:left;margin:8px 0 0">Your package and these courses start after our team confirms the payment.</p>',
       width: 'min(620px,96vw)', showCancelButton: true, confirmButtonText: 'Submit for verification', focusConfirm: false,
       showDenyButton: true, denyButtonText: '💳 Pay online instead', denyButtonColor: '#0b3272', // UPI / card / net banking on CCAvenue
       didOpen: function () {
@@ -639,7 +687,7 @@
         if (!/^\d{12}$/.test(utr)) { w.Swal.showValidationMessage('Enter the 12-digit UPI transaction ID (UTR) from your payment app.'); return false; }
         return new Promise(function (ok) {
           client(function (c) {
-            c.packages.qr({ packageCode: p.packageCode, upiReference: utr, billing: { name: (w.US && w.US.name) || '' } }).then(function (r) {
+            c.packages.qr({ packageCode: p.packageCode, courses: courses, upiReference: utr, billing: { name: (w.US && w.US.name) || '' } }).then(function (r) {
               if (r.error) { w.Swal.showValidationMessage(r.error.message || 'Could not submit. Please try again.'); return ok(false); }
               ok(r.data);
             }, function () { w.Swal.showValidationMessage('No connection. Please try again.'); ok(false); });
@@ -650,9 +698,9 @@
       if (r.isDenied) return online();
       if (!r.isConfirmed) return;
       loadMine(true);
-      w.Swal.fire({ icon: 'info', title: 'Payment under verification ⏳', html: 'We received your UTR for the <b>' + esc(p.name) + '</b> package.<br>It starts as soon as our team confirms the payment.' });
+      w.Swal.fire({ icon: 'info', title: 'Payment under verification ⏳', html: 'We received your UTR for the <b>' + esc(p.name) + '</b> package.<br>It starts, with your chosen courses, as soon as our team confirms the payment.' });
     });
-  };
+  }
 
   // open a course with the active package
   w.spUnlock = function (n) {

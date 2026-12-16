@@ -84,8 +84,8 @@ export default function PaymentStatus({ outcome = "success", onNavigate }) {
 
         {isSuccess && packageBought ? (
           <p className="page-status-text">
-            Thank you! Your yearly package is active. Log in to the learning portal with the same account and open
-            Dashboard → Packages to choose your courses.
+            Thank you! Your yearly package is active and the courses you chose are open. Log in to the learning portal
+            with the same account to start learning. Your invoice is in Dashboard → Packages.
           </p>
         ) : isSuccess && courseBought ? (
           <p className="page-status-text">
@@ -115,7 +115,7 @@ export default function PaymentStatus({ outcome = "success", onNavigate }) {
         <div className="page-status-actions">
           {isSuccess && (courseBought || packageBought) ? (
             <a href="/courses#learn" className="btn btn-primary">
-              {packageBought ? "Choose your courses" : "Start learning"}
+              Start learning
             </a>
           ) : isSuccess ? (
             <a href="/" className="btn btn-primary" onClick={(e) => go(e, "/")}>

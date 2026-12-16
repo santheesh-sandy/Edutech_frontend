@@ -58,7 +58,7 @@
     o = o || {};
     if (!(Math.round((+o.amount || 0) * 100) >= 100)) return cb('The amount must be at least ₹1.');
     if (!api()) return dummy(o, cb);
-    var body = o.registration ? { registration: o.registration } : o.packageCode ? { packageCode: o.packageCode, billing: w.API_NAMES.billing(o.billing || {}) } // a yearly package (skill-plans.js)
+    var body = o.registration ? { registration: o.registration } : o.packageCode ? { packageCode: o.packageCode, courses: o.courses || [], billing: w.API_NAMES.billing(o.billing || {}) } // a yearly package (skill-plans.js)
       : { courseNumber: o.course, couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) };
     if (o.method) body.paymentMethod = o.method;
     if (!o.registration && w.Swal) body.frame = true; // CCAvenue in a popup on this page // CCAvenue opens straight on UPI / card / net banking

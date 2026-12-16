@@ -714,7 +714,9 @@
     if ($('register')) return;
     var host = $('courses') && $('courses').parentNode; if (!host) return;
     var s = d.createElement('section'); s.className = 'v'; s.id = 'register';
-    s.innerHTML = '<div class="w fxw"><p class="fxo">Fee payment</p><h2>Course fee <em>payment details</em></h2><p class="sub">Paid the course fee? Fill in the payment details and upload the receipt. Our team verifies it and sends your login.</p><div class="card fxcard" id="rgf"></div></div>';
+    s.innerHTML = '<div class="crx"><div class="crx-w"><div class="crx-card">' +
+      (w.feeSide ? w.feeSide() : '') + // the panel; hub-forms.js adds it when it loads after this script
+      '<div class="crx-main"><h2>Fee Payment</h2><p class="crx-sub">Fill in the payment details and upload the receipt.</p><div class="crx-body" id="rgf"></div></div></div></div></div>';
     host.insertBefore(s, $('courses').nextSibling);
   }
   // every course a student can pay for: InGage + Google programs and InGage courses
