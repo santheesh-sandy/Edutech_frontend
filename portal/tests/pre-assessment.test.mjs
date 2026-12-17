@@ -193,6 +193,6 @@ test('the adaptive skill report: career role readiness, skill gaps with topics, 
   assert.match(w.document.body.textContent, /Cyber security analyst · 64% ready/, 'the home card shows the role readiness');
   w.sdTab('skills'); await sleep(50);
   const t = w.document.body.textContent;
-  for (const x of [/Role readiness/, /Your skill gaps/, /55 points to go/, /Cryptography/, /target 70% reached/, /Closes your Cyber security gap/, /Suggested package for you/, /Specialise & Get Employed/, /₹8,999/, /Complete it to earn ₹2,000 off your next package/, /Full Placement Preparation/, /Go straight to the labs/]) assert.match(t, x);
+  for (const x of [/Role readiness/, /Your skill gaps/, /55 points to go/, /Cryptography/, /target 70% reached/, /Closes your Cyber security gap/, /Suggested package for you/, /Specialise & Get Employed/, /₹8,999/, /Buy it: get ₹2,000 off your next package/, /Full Placement Preparation/, /Go straight to the labs/]) assert.match(t, x);
   assert.doesNotMatch(t, /Internship screeningNot included/, 'the suggestion lists only what is included');
 });

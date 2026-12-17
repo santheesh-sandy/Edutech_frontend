@@ -738,7 +738,7 @@
   // a yearly package chosen on the dashboard (Packages → Choose → courses): paid with this form instead of a course
   var PKG = null;
   w.hubPayPackage = function (p) {
-    PKG = p && p.code ? { code: p.code, name: p.name, amount: +p.amount || 0, price: +p.price || +p.amount || 0, credit: +p.credit || 0, courses: (p.courses || []).slice(), titles: (p.titles || []).slice() } : null;
+    PKG = p && p.code ? { code: p.code, name: p.name, amount: +p.amount || 0, price: +p.price || +p.amount || 0, credit: +p.credit || 0, creditFrom: p.creditFrom || '', courses: (p.courses || []).slice(), titles: (p.titles || []).slice() } : null;
     if (/^#register/.test(location.hash)) { regForm(); w.scrollTo(0, 0); } else w.nav('register');
   };
   w.hubPkgClear = function () { PKG = null; regForm(); };
@@ -802,9 +802,9 @@
   }
   w.hubFee = function () {
     var c = $('rg_c'), a = $('rg_a'), h = $('rg_ah'), qa = $('rg_qa'); if (!c || !a) return;
-    if (PKG) { // a package: its price less any credit of a completed package, worked out by the server
+    if (PKG) { // a package: its price less any credit of a package bought before, worked out by the server
       a.readOnly = true; a.value = PKG.amount; a.setAttribute('data-fee', String(PKG.amount));
-      if (h) h.innerHTML = (PKG.credit ? 'Package price ₹' + (PKG.price || 0).toLocaleString('en-IN') + ' − ₹' + PKG.credit.toLocaleString('en-IN') + ' completion credit = ₹' : 'Package price: ₹') + PKG.amount.toLocaleString('en-IN') + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.');
+      if (h) h.innerHTML = (PKG.credit ? 'Package price ₹' + (PKG.price || 0).toLocaleString('en-IN') + ' − ₹' + PKG.credit.toLocaleString('en-IN') + ' ' + (PKG.creditFrom ? PKG.creditFrom + ' ' : '') + 'credit = ₹' : 'Package price: ₹') + PKG.amount.toLocaleString('en-IN') + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.');
       if (qa) qa.textContent = 'Pay ₹' + PKG.amount.toLocaleString('en-IN');
       var pb = $('rg_b'); if (pb && !pb.disabled) pb.textContent = btnLabel();
       return;

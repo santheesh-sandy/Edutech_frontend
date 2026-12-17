@@ -11,7 +11,7 @@ const LEARN = { sf_sess: JSON.stringify({ email: EM, name: 'Asha R', role: 's' }
 const F = [['Courses', '1 Core'], ['Projects', '1 Mini'], ['Certification', 'Course certificate'], ['Mentor sessions', null], ['Internship', null]];
 const PKGS = [
   { packageCode: 'bronze', name: 'Bronze', price: 2499, skillCredit: 500, courseLimit: 1, color: '#cd7f32', stage: 'Learn', features: F },
-  // the server's price for this learner: a completed Bronze earned ₹500, taken off Gold
+  // the server's price for this learner: a Bronze bought before gives ₹500, taken off Gold
   { packageCode: 'gold', name: 'Gold', price: 6999, skillCredit: 1500, courseLimit: 5, color: '#d4af37', stage: 'Validate & Intern', note: 'Internship on merit.', features: F,
     pay: { amount: 6499, creditApplied: 500, creditFrom: 'Bronze' } },
 ];
@@ -39,9 +39,9 @@ test('package cards: short, no "Recommended for you" box; all features fold out;
   assert.doesNotMatch(text(box), /Recommended for you/);
   const gold = cards[1];
   assert.match(text(gold), /Best for you.*Gold.*Validate & Intern.*₹6,499.*₹6,999.*Bronze → Gold.*Credit applied − ₹500.*Opens 5 courses/);
-  assert.match(text(cards[0]), /Bronze.*₹2,499.*Complete it: earn ₹500 off your next package/, 'no credit upfront: it is earned by completing');
+  assert.match(text(cards[0]), /Bronze.*₹2,499.*Buy it: get ₹500 off your next package/, 'no credit on its own price: buying it gives credit for the next one');
   assert.doesNotMatch(text(cards[0]), /Credit applied/);
-  assert.match(text(box.querySelector('.spcred')), /₹500 credit for completing your Bronze package/);
+  assert.match(text(box.querySelector('.spcred')), /₹500 credit from your Bronze package/);
   // 3 highlights on the card, the rest (and the note) inside "See all features"
   assert.equal(gold.querySelectorAll(':scope > ul.spfeat li').length, 3);
   const more = gold.querySelector('details.pkmore');
@@ -61,7 +61,7 @@ test('Choose a package → its courses → the Fee Payment form, with the packag
   const f = w.$('rgf');
   assert.match(text(f), /Gold package · ₹6,499.*Courses: .*Pay for a course instead/);
   assert.equal(w.$('rg_a').value, '6499'); assert.ok(w.$('rg_a').readOnly);
-  assert.match(text(w.$('rg_ah')), /Package price ₹6,999 − ₹500 completion credit = ₹6,499/);
+  assert.match(text(w.$('rg_ah')), /Package price ₹6,999 − ₹500 Bronze credit = ₹6,499/);
   // fill "I already paid" and submit: the package payment goes to Admin → QR payments, then the registration is saved
   const set = (id, v) => { w.$(id).value = v; };
   set('rg_n', 'Asha R'); set('rg_p', '9876543210'); set('rg_co', 'Anna University'); set('rg_pn', 'Asha R'); set('rg_t', 'T123456'); set('rg_u', '123456789012'); set('rg_e', EM);
