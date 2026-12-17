@@ -203,7 +203,7 @@
     '.spfeat li small{color:#64748b;text-transform:uppercase;font-size:10.5px;letter-spacing:.03em;display:block}.spfeat li.no{opacity:.5}.spfeat li.no::before{content:"–";color:#94a3b8}' +
     '.sptips{margin-top:18px}.sptips li{margin:4px 0}' +
     '.sppk .pk{transition:transform .2s,box-shadow .2s,border-color .2s}.sppk .pk:hover,.sppk .pk:focus-within{transform:translateY(-4px);box-shadow:0 14px 34px rgba(15,31,61,.12);border-color:#8cc63f}' +
-    '.sppk .pk .pkh{display:flex;gap:10px;align-items:center}.sppk .pk .pkh h3{margin:0}.sppk .pk .pkcr{font-size:12.5px;color:#3f6d10;font-weight:650;cursor:help}.sppk .pk .pkn{font-size:13.5px;padding:8px 10px;border-radius:10px;background:#f2f6fd}' +
+    '.sppk .pk .pkh{display:flex;gap:10px;align-items:center}.sppk .pk .pkh h3{margin:0}.sppk .pk .pkcr{font-size:12.5px;color:#3f6d10;font-weight:650;cursor:help}.sppk .pk .pkcr.on{display:grid;gap:2px;padding:8px 10px;border-radius:10px;background:#eef8e4;border:1px solid #cfe6b5}.sppk .pk .pkcr small{font-size:11px;font-weight:700;letter-spacing:.02em;color:#5b7f2e}.spcred{display:flex;gap:10px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:#eef8e4;border:1px solid #cfe6b5;color:#2f5a0b}.sppk .pk .pkn{font-size:13.5px;padding:8px 10px;border-radius:10px;background:#f2f6fd}' +
     '.pkmore{font-size:12.5px;margin:0 0 10px}.pkmore summary{cursor:pointer;color:#0b3272;font-weight:700;padding:4px 0;list-style:none}.pkmore summary::-webkit-details-marker{display:none}.pkmore summary::after{content:" ▾"}.pkmore[open] summary::after{content:" ▴"}' +
     '.sppk .pk .stg{display:inline-block;align-self:flex-start;padding:2px 10px;border-radius:99px;background:#f1f5f9;font-size:11.5px;font-weight:700;color:#334155}.sppk .pk .spfeat{font-size:12.5px;margin:2px 0 8px}' +
     '@media(max-width:640px){.sptiles{grid-template-columns:1fr 1fr;gap:10px}.sptile{min-height:112px;font-size:13.5px}.sptile .e{font-size:32px}.spemo{gap:6px}.spemo .sp3d{padding:12px 2px;font-size:11px}.spemo .e{font-size:28px}' +
@@ -680,7 +680,7 @@
     if (P) {
       var feats = (P.features || []).filter(function (f) { return f[1]; }).map(function (f) { return '<li><span><small>' + esc(f[0]) + '</small>' + esc(f[1]) + '</span></li>'; }).join('');
       pkg = '<div class="sppkg"><div class="hd"><div><small class="meta">📦 Suggested package for you</small><h3>' + esc(P.name) + (P.stage ? ' · ' + esc(P.stage) : '') + '</h3></div>' +
-        '<div style="text-align:right"><b style="font-size:22px">' + rs(effective(P)) + '</b>' + (P.skillCredit ? '<div class="meta" style="font-size:12px">' + rs(P.price) + ' − ' + rs(P.skillCredit) + ' skill credit</div>' : '') + '</div></div>' +
+        '<div style="text-align:right"><b style="font-size:22px">' + rs(P.price) + '</b>' + (P.skillCredit ? '<div class="meta" style="font-size:12px">Complete it to earn ' + rs(P.skillCredit) + ' off your next package</div>' : '') + '</div></div>' +
         '<div class="bd"><div><b>Why this package</b><ul style="margin-top:6px">' + (R.packageReasons || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
         '<div><b>What it includes</b><ul class="spfeat" style="margin-top:6px">' + feats + '</ul></div></div>' +
         '<div style="padding:0 18px 16px;text-align:right"><button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →</button></div></div>';
@@ -721,13 +721,21 @@
     var mine = owned();
     return (w.cxVis ? w.cxVis() : w.C || []).filter(function (c) { return !c.hid && !c.soon && +c.f > 0 && mine.indexOf(+c.i) < 0; });
   }
-  // price − skill credit = effective value, the same on the cards and when paying
-  var effective = function (p) { return p.effectiveValue != null ? p.effectiveValue : p.price - (p.skillCredit || 0); };
+  // what THIS learner pays (worked out by the server): the price, less the credit of a package they completed
+  var effective = function (p) { return p.pay && p.pay.amount != null ? p.pay.amount : p.price; };
+  var creditOf = function (p) { return (p.pay && p.pay.creditApplied) || 0; };
   function priceBox(p) {
-    return '<div class="spcr"><span>Price <b>' + rs(p.price) + '</b></span>' + (p.skillCredit ? '<span>Skill credit <b>− ' + rs(p.skillCredit) + '</b></span>' : '') +
-      '<span class="eff">Effective value <b>' + rs(effective(p)) + '</b></span></div>';
+    var c = creditOf(p);
+    return '<div class="spcr"><span>Price <b>' + rs(p.price) + '</b></span>' + (c ? '<span>Credit applied (' + esc(p.pay.creditFrom || 'completed package') + ') <b>− ' + rs(c) + '</b></span>' : '') +
+      '<span class="eff">You pay <b>' + rs(effective(p)) + '</b></span></div>';
   }
-  var CREDIT_NOTE = '<p class="spnote">Effective value = price − skill credit. The effective value is the final amount you pay.</p>';
+  // "Bronze → Silver · Credit applied − ₹500", or what completing this package earns
+  function creditTag(p) {
+    var c = creditOf(p);
+    if (c) return '<div class="pkcr on" title="' + esc(p.pay.creditFrom || '') + ' completed: ' + rs(c) + ' off ' + esc(p.name) + '"><small>' + esc(p.pay.creditFrom || 'Completed') + ' → ' + esc(p.name) + '</small>🎁 Credit applied <b>− ' + rs(c) + '</b></div>';
+    return p.skillCredit ? '<div class="pkcr" title="Complete every course of this package to earn the credit">🏅 Complete it: earn ' + rs(p.skillCredit) + ' off your next package</div>' : '';
+  }
+  var CREDIT_NOTE = '<p class="spnote">Credit is earned by completing a package (every course it opens): Bronze ₹500, Silver ₹1,000, Gold ₹1,500, Platinum ₹2,000. It comes off the next other package you buy, once.</p>';
   var nCourses = function (k) { return k == null ? 'all courses' : k + ' course' + (k == 1 ? '' : 's'); };
   function activeView(A) {
     var used = (A.coursesUnlocked || []).length, all = A.courseLimit == null, left = all ? null : Math.max(0, A.courseLimit - used);
@@ -736,7 +744,8 @@
         (all || left > 0 ? '<button type="button" class="btn hbsm" onclick="spUnlock(' + c.i + ')">Open course</button>' : '') + '</div>';
     }).join('');
     return '<div class="spact"><small style="opacity:.85">Your package</small><h2>' + esc(A.packageName) + ' · ' + (all ? 'all courses' : A.courseLimit + ' course' + (A.courseLimit == 1 ? '' : 's')) + '</h2>' +
-      '<p class="meta" style="margin:0" data-keep>Valid till <b style="color:#fff">' + dt(A.endsOn) + '</b> · ' + (all ? used + ' opened' : used + ' of ' + A.courseLimit + ' opened · ' + left + ' left') + (A.invoiceNumber ? ' · Invoice ' + esc(A.invoiceNumber) : '') + '</p></div>' +
+      '<p class="meta" style="margin:0" data-keep>Valid till <b style="color:#fff">' + dt(A.endsOn) + '</b> · ' + (all ? used + ' opened' : used + ' of ' + A.courseLimit + ' opened · ' + left + ' left') + (A.invoiceNumber ? ' · Invoice ' + esc(A.invoiceNumber) : '') + '</p>' +
+      (A.skillCredit ? '<p class="meta" style="margin:6px 0 0" data-keep>' + (A.completedAt ? '✅ Completed: <b style="color:#fff">' + rs(A.skillCredit) + '</b> credit ' + (A.creditAvailable ? 'ready for your next package' : 'used') : '🏅 Complete every course of this package to earn <b style="color:#fff">' + rs(A.skillCredit) + '</b> off your next package') + '</p>' : '') + '</div>' +
       (all || left > 0 ? '<h3 class="sds">Choose a course to open</h3><div class="card" style="margin:0 0 18px">' + (list || '<p class="meta" style="margin:0">You already have every course. 🎉</p>') + '</div>'
         : '<div class="card" style="margin:0 0 18px"><b>All ' + A.courseLimit + ' courses of your package are open.</b><p class="meta" style="margin:6px 0 0">Choose a bigger package below to open more courses.</p></div>');
   }
@@ -754,8 +763,7 @@
       var key = F.filter(function (f) { return /^(Courses|Projects|Certification)$/.test(f[0]); }), more = F.filter(function (f) { return key.indexOf(f) < 0; });
       return '<div class="pk' + (isRec ? ' rec' : '') + '" tabindex="0">' + (isRec ? '<span class="sptag">⭐ Best for you</span>' : '') +
         '<div class="pkh"><span class="dot" style="background:' + esc(p.color || '#0b3272') + '"></span><div><h3>' + esc(p.name) + '</h3>' + (p.stage ? '<span class="stg">' + esc(p.stage) + '</span>' : '') + '</div></div>' +
-        '<div class="pr">' + rs(effective(p)) + (effective(p) < p.price ? ' <s>' + rs(p.price) + '</s>' : '') + '</div>' +
-        (p.skillCredit ? '<div class="pkcr" title="Price ' + rs(p.price) + ' − skill credit ' + rs(p.skillCredit) + ' = ' + rs(effective(p)) + '">🎁 ' + rs(p.skillCredit) + ' skill credit applied</div>' : '') +
+        '<div class="pr">' + rs(effective(p)) + (effective(p) < p.price ? ' <s>' + rs(p.price) + '</s>' : '') + '</div>' + creditTag(p) +
         '<div class="pkn">📚 Opens <b>' + n + '</b></div>' +
         (F.length ? '<ul class="spfeat">' + key.map(li).join('') + '</ul><details class="pkmore"><summary>See all features</summary><ul class="spfeat">' + more.map(li).join('') + '</ul>' +
           (p.note ? '<p class="spnote" style="margin:6px 0 0">' + esc(p.note) + '</p>' : '') + '</details>'
@@ -764,12 +772,12 @@
     }).join('');
     var hist = (M.subscriptions || []).map(function (s) {
       var st = { active: '<span class="qst ok">Active</span>', pending: '<span class="qst pend">Under verification</span>', rejected: '<span class="qst rej">Rejected</span>', expired: '<span class="qst">Expired</span>' }[s.status] || esc(s.status);
-      return '<div class="spcl"><div><b>' + esc(s.packageName) + '</b> · ' + rs(s.amountPaid || s.price) + '<div class="meta">' + dt(s.createdAt) + ' · ' + esc(s.paymentMethod || '') + (s.paymentReference ? ' · ' + esc(s.paymentReference) : '') + '</div></div>' + st + '</div>';
+      return '<div class="spcl"><div><b>' + esc(s.packageName) + '</b> · ' + rs(s.amountPaid || s.price) + (s.creditApplied ? ' <span class="meta">(' + rs(s.price) + ' − ' + rs(s.creditApplied) + ' credit)</span>' : '') + (s.creditAvailable ? ' <span class="qst ok">🎁 ' + rs(s.skillCredit) + ' credit earned</span>' : '') + '<div class="meta">' + dt(s.createdAt) + ' · ' + esc(s.paymentMethod || '') + (s.paymentReference ? ' · ' + esc(s.paymentReference) : '') + '</div></div>' + st + '</div>';
     }).join('');
     return (A ? activeView(A) : '<div class="sdsh"><div><h3 style="margin:0">Yearly packages</h3><p class="meta" style="margin:4px 0 0">One payment, many courses: open the courses you choose, any time during the year.</p></div>' +
         (SP.report || !SP.reportOk ? '' : '<button type="button" class="lk" onclick="spStart()">Not sure? Take the skill assessment →</button>') + '</div>') +
       (pend ? '<div class="card" style="margin:0 0 16px;border-color:#f3d48b;background:#fffaf0"><b>⏳ ' + esc(pend.packageName) + ' package: payment under verification</b><p class="meta" style="margin:6px 0 0">UTR ' + esc(pend.paymentReference || '') + '. Your package starts as soon as our team confirms the payment, usually within a few working hours.</p></div>' : '') +
-      (A ? '<h3 class="sds">Upgrade or renew</h3>' : '') + '<div class="sppk">' + cards + '</div>' + CREDIT_NOTE +
+      (A ? '<h3 class="sds">Upgrade or renew</h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁</span><div><b>' + rs(M.credit.amount) + ' credit</b> for completing your ' + esc(M.credit.fromPackage || '') + ' package. It comes off any other package you buy next (shown on each card).</div></div>' : '') + '<div class="sppk">' + cards + '</div>' + CREDIT_NOTE +
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments</h3><div class="card" style="margin:0" data-keep>' + hist + '</div>' : '');
   };
 
@@ -802,7 +810,7 @@
     }).then(function (r) {
       if (!r.isConfirmed) return;
       // payment goes through the Fee Payment form (CCAvenue online, or "I already paid" with the receipt)
-      if (w.hubPayPackage) return w.hubPayPackage({ code: p.packageCode, name: p.name, amount: effective(p), courses: r.value, titles: r.value.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; }) });
+      if (w.hubPayPackage) return w.hubPayPackage({ code: p.packageCode, name: p.name, amount: effective(p), price: p.price, credit: creditOf(p), courses: r.value, titles: r.value.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; }) });
       payFor(p, r.value);
     });
   };

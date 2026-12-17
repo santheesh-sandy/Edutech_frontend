@@ -187,12 +187,12 @@ test('the adaptive skill report: career role readiness, skill gaps with topics, 
     gaps: [gap], strengths: [ok], tips: ['Go straight to the labs.'], interests: [{ area: 'data', title: 'Data & analytics', icon: '📊' }],
     recommendedCourses: [{ courseNumber: 6, title: 'Cyber Security Essentials', area: 'cyber', fee: 4999, reason: 'Closes your Cyber security gap (20% of 75% needed)' }],
     recommendedPackage: 'platinum', packageReasons: ['Your goal is “Get my first job”: Platinum includes Full Placement Preparation.'],
-    suggestedPackage: { packageCode: 'platinum', name: 'Platinum', stage: 'Specialise & Get Employed', price: 8999, skillCredit: 2000, effectiveValue: 6999, features: [['Placement preparation', 'Full Placement Preparation'], ['Internship screening', null]] } };
+    suggestedPackage: { packageCode: 'platinum', name: 'Platinum', stage: 'Specialise & Get Employed', price: 8999, skillCredit: 2000, features: [['Placement preparation', 'Full Placement Preparation'], ['Internship screening', null]] } };
   const { w, gate } = await page({ latest: { report: R } });
   assert.equal(gate(), null);
   assert.match(w.document.body.textContent, /Cyber security analyst · 64% ready/, 'the home card shows the role readiness');
   w.sdTab('skills'); await sleep(50);
   const t = w.document.body.textContent;
-  for (const x of [/Role readiness/, /Your skill gaps/, /55 points to go/, /Cryptography/, /target 70% reached/, /Closes your Cyber security gap/, /Suggested package for you/, /Specialise & Get Employed/, /₹6,999/, /Full Placement Preparation/, /Go straight to the labs/]) assert.match(t, x);
+  for (const x of [/Role readiness/, /Your skill gaps/, /55 points to go/, /Cryptography/, /target 70% reached/, /Closes your Cyber security gap/, /Suggested package for you/, /Specialise & Get Employed/, /₹8,999/, /Complete it to earn ₹2,000 off your next package/, /Full Placement Preparation/, /Go straight to the labs/]) assert.match(t, x);
   assert.doesNotMatch(t, /Internship screeningNot included/, 'the suggestion lists only what is included');
 });

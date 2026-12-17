@@ -2,9 +2,9 @@
 // Each page sets <body data-program-name="…"> and marks its free-course options with data attributes.
 import { submitForm, isValidEmail, SUBMIT_ERROR_MESSAGE, USE_API } from "../utils/formSubmit";
 
-// Online payment (CCAvenue) is on: after registering, the visitor goes on to pay. VITE_ONLINE_PAY=false switches it
-// off (no payment link; payment details follow by WhatsApp/email).
-const ONLINE_PAY = String(import.meta.env.VITE_ONLINE_PAY || "").trim() !== "false";
+// Online payment (CCAvenue) is off: no payment link after registering; payment details follow by WhatsApp/email.
+// VITE_ONLINE_PAY=true switches it back on (the visitor then goes on to pay).
+const ONLINE_PAY = String(import.meta.env.VITE_ONLINE_PAY || "").trim() === "true";
 
 // Optional: an online payment page (e.g. a CCAvenue payment link) visitors go to after registering
 const PAYMENT_URL = (() => {

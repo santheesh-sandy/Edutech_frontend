@@ -2,6 +2,7 @@
 // Admin → Skill scores, and a .zip course material the learner downloads. No network: all stubs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { loadSite, sleep } from './helpers.mjs';
 
 const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
@@ -11,6 +12,8 @@ const LEARN = { sf_sess: JSON.stringify({ email: EM, name: 'R Learner', role: 's
 test('online payment off: checkout offers only Scan QR, the fee form only "I already paid"', async () => {
   const s = await loadSite({ storage: LEARN, onlinePay: false }); const w = s.w;
   assert.equal(w.onlinePayOn(), false);
+  delete w.CFG.onlinePay; assert.equal(w.onlinePayOn(), false, 'CCAvenue is hidden unless CFG.onlinePay = true');
+  assert.doesNotMatch(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /onlinePay\s*:\s*true/, 'the site does not switch it on');
   w.CFG.upi.id = 'ingage@axis';
   const c = w.cxVis().find((x) => !x.soon);
   w.sylContinue(c.i); await sleep(20);

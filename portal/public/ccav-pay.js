@@ -22,9 +22,10 @@
   // the checkout inside this page (no backend): nothing is charged
   w.payTest = function () { return !api(); };
 
-  // Online payment (CCAvenue: UPI, cards, net banking, wallets) is ON. Every "Pay online" option (course checkout, Fee
-  // Payment, packages) asks this. CFG.onlinePay = false switches it off (Scan QR or "I already paid" only).
-  w.onlinePayOn = function () { return !(w.CFG && w.CFG.onlinePay === false); };
+  // Online payment (CCAvenue: UPI, cards, net banking, wallets) is OFF: every "Pay online" option (course checkout, Fee
+  // Payment, packages) asks this and is hidden, so learners pay by Scan QR (or "I already paid"). CFG.onlinePay = true
+  // switches CCAvenue back on.
+  w.onlinePayOn = function () { return !!(w.CFG && w.CFG.onlinePay === true); };
 
   // The learner went to CCAvenue ("Opening CCAvenue…") and came back without finishing (browser Back, or the page
   // was opened again): ask the server about that order and, unless it was paid, say "Payment failed".
