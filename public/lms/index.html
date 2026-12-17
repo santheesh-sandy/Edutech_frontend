@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mxrlr4fv"></script>
+<script src="embed-early.js?v=mxrm4nq9"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Courses – InGage EduTech</title>
@@ -1530,7 +1530,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mxrlr4fv">
+<link rel="stylesheet" href="embed.css?v=mxrm4nq9">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1644,7 +1644,7 @@ body.ai-open .ai-fab:after{color:#fff}
 <script>/* course content comes from the InGage backend (course-sync.js) */
 window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,EV_IMG,DT_CUR,PCB_CUR,PCB_IMG,ROBOT_CUR,ROBOT_IMG,IOT_CUR,IOT_IMG,CABLING_CUR,CABLING_IMG,LANWAN_CUR,LANWAN_IMG,ADA_CUR,ADA_IMG,I40_CUR,I40_IMG,NE_CUR,NE_IMG,ISI_CUR,ISI_IMG,DM_CUR,DM_IMG,DW_CUR;
 </script>
-<script src="content.js?v=mxrlr4fv"></script>
+<script src="content.js?v=mxrm4nq9"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -10257,7 +10257,7 @@ window.INDIA_PLACES={
     if (P) {
       var feats = (P.features || []).filter(function (f) { return f[1]; }).map(function (f) { return '<li><span><small>' + esc(f[0]) + '<\/small>' + esc(f[1]) + '<\/span><\/li>'; }).join('');
       pkg = '<div class="sppkg"><div class="hd"><div><small class="meta">📦 Suggested package for you<\/small><h3>' + esc(P.name) + (P.stage ? ' · ' + esc(P.stage) : '') + '<\/h3><\/div>' +
-        '<div style="text-align:right"><b style="font-size:22px">' + rs(P.price) + '<\/b>' + (P.skillCredit ? '<div class="meta" style="font-size:12px">Buy it: get ' + rs(P.skillCredit) + ' off your next package<\/div>' : '') + '<\/div><\/div>' +
+        '<div style="text-align:right"><b style="font-size:22px">' + rs(P.price) + '<\/b>' + (P.skillCredit ? '<div class="meta" style="font-size:12px">Buy it: get ' + rs(P.skillCredit) + ' off your next upgrade<\/div>' : '') + '<\/div><\/div>' +
         '<div class="bd"><div><b>Why this package<\/b><ul style="margin-top:6px">' + (R.packageReasons || []).map(function (t) { return '<li>' + esc(t) + '<\/li>'; }).join('') + '<\/ul><\/div>' +
         '<div><b>What it includes<\/b><ul class="spfeat" style="margin-top:6px">' + feats + '<\/ul><\/div><\/div>' +
         '<div style="padding:0 18px 16px;text-align:right"><button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →<\/button><\/div><\/div>';
@@ -10310,9 +10310,9 @@ window.INDIA_PLACES={
   function creditTag(p) {
     var c = creditOf(p);
     if (c) return '<div class="pkcr on" title="' + esc(p.pay.creditFrom || '') + ' bought: ' + rs(c) + ' off ' + esc(p.name) + '"><small>' + esc(p.pay.creditFrom || 'Earlier package') + ' → ' + esc(p.name) + '<\/small>🎁 Credit applied <b>− ' + rs(c) + '<\/b><\/div>';
-    return p.skillCredit ? '<div class="pkcr" title="Once this package is paid, its credit comes off the next package you buy">🏅 Buy it: get ' + rs(p.skillCredit) + ' off your next package<\/div>' : '';
+    return p.skillCredit ? '<div class="pkcr" title="Once this package is paid, its credit comes off a higher package">🏅 Buy it: get ' + rs(p.skillCredit) + ' off your next upgrade<\/div>' : '';
   }
-  var CREDIT_NOTE = '<p class="spnote">Every package you buy gives you credit: Bronze ₹500, Silver ₹1,000, Gold ₹1,500, Platinum ₹2,000. It comes off the next other package you buy, once (when your payment is confirmed).<\/p>';
+  var CREDIT_NOTE = '<p class="spnote">Every package you buy gives you credit: Bronze ₹500, Silver ₹1,000, Gold ₹1,500, Platinum ₹2,000. It comes off the next higher package (Bronze → Silver → Gold → Platinum; Platinum again for Platinum), once, after your payment is confirmed.<\/p>';
   var nCourses = function (k) { return k == null ? 'all courses' : k + ' course' + (k == 1 ? '' : 's'); };
   function activeView(A) {
     var used = (A.coursesUnlocked || []).length, all = A.courseLimit == null, left = all ? null : Math.max(0, A.courseLimit - used);
@@ -10322,7 +10322,7 @@ window.INDIA_PLACES={
     }).join('');
     return '<div class="spact"><small style="opacity:.85">Your package<\/small><h2>' + esc(A.packageName) + ' · ' + (all ? 'all courses' : A.courseLimit + ' course' + (A.courseLimit == 1 ? '' : 's')) + '<\/h2>' +
       '<p class="meta" style="margin:0" data-keep>Valid till <b style="color:#fff">' + dt(A.endsOn) + '<\/b> · ' + (all ? used + ' opened' : used + ' of ' + A.courseLimit + ' opened · ' + left + ' left') + (A.invoiceNumber ? ' · Invoice ' + esc(A.invoiceNumber) : '') + '<\/p>' +
-      (A.skillCredit ? '<p class="meta" style="margin:6px 0 0" data-keep>' + (A.creditAvailable ? '🎁 <b style="color:#fff">' + rs(A.skillCredit) + '<\/b> credit ready for your next package' : '✅ Its ' + rs(A.skillCredit) + ' credit has been used') + '<\/p>' : '') + '<\/div>' +
+      (A.skillCredit ? '<p class="meta" style="margin:6px 0 0" data-keep>' + (A.creditAvailable ? '🎁 <b style="color:#fff">' + rs(A.skillCredit) + '<\/b> credit ready for your upgrade' : '✅ Its ' + rs(A.skillCredit) + ' credit has been used') + '<\/p>' : '') + '<\/div>' +
       (all || left > 0 ? '<h3 class="sds">Choose a course to open<\/h3><div class="card" style="margin:0 0 18px">' + (list || '<p class="meta" style="margin:0">You already have every course. 🎉<\/p>') + '<\/div>'
         : '<div class="card" style="margin:0 0 18px"><b>All ' + A.courseLimit + ' courses of your package are open.<\/b><p class="meta" style="margin:6px 0 0">Choose a bigger package below to open more courses.<\/p><\/div>');
   }
@@ -10354,7 +10354,7 @@ window.INDIA_PLACES={
     return (A ? activeView(A) : '<div class="sdsh"><div><h3 style="margin:0">Yearly packages<\/h3><p class="meta" style="margin:4px 0 0">One payment, many courses: open the courses you choose, any time during the year.<\/p><\/div>' +
         (SP.report || !SP.reportOk ? '' : '<button type="button" class="lk" onclick="spStart()">Not sure? Take the skill assessment →<\/button>') + '<\/div>') +
       (pend ? '<div class="card" style="margin:0 0 16px;border-color:#f3d48b;background:#fffaf0"><b>⏳ ' + esc(pend.packageName) + ' package: payment under verification<\/b><p class="meta" style="margin:6px 0 0">UTR ' + esc(pend.paymentReference || '') + '. Your package starts as soon as our team confirms the payment, usually within a few working hours.<\/p><\/div>' : '') +
-      (A ? '<h3 class="sds">Upgrade or renew<\/h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁<\/span><div><b>' + rs(M.credit.amount) + ' credit<\/b> from your ' + esc(M.credit.fromPackage || '') + ' package. It comes off any other package you buy next (shown on each card).<\/div><\/div>' : '') + '<div class="sppk">' + cards + '<\/div>' + CREDIT_NOTE +
+      (A ? '<h3 class="sds">Upgrade or renew<\/h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁<\/span><div><b>' + rs(M.credit.amount) + ' credit<\/b> from your ' + esc(M.credit.fromPackage || '') + ' package. It comes off a higher package (shown on its card).<\/div><\/div>' : '') + '<div class="sppk">' + cards + '<\/div>' + CREDIT_NOTE +
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments<\/h3><div class="card" style="margin:0" data-keep>' + hist + '<\/div>' : '');
   };
 
@@ -10992,10 +10992,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mxrlr4fv"></script>
-<script src="flow.js?v=mxrlr4fv"></script>
-<script src="course-cloud.js?v=mxrlr4fv"></script>
-<script src="site-live.js?v=mxrlr4fv"></script>
-<script src="course-page.js?v=mxrlr4fv"></script>
+<script src="embed.js?v=mxrm4nq9"></script>
+<script src="flow.js?v=mxrm4nq9"></script>
+<script src="course-cloud.js?v=mxrm4nq9"></script>
+<script src="site-live.js?v=mxrm4nq9"></script>
+<script src="course-page.js?v=mxrm4nq9"></script>
 </body>
 </html>

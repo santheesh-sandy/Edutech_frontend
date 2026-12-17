@@ -39,7 +39,7 @@ test('package cards: short, no "Recommended for you" box; all features fold out;
   assert.doesNotMatch(text(box), /Recommended for you/);
   const gold = cards[1];
   assert.match(text(gold), /Best for you.*Gold.*Validate & Intern.*₹6,499.*₹6,999.*Bronze → Gold.*Credit applied − ₹500.*Opens 5 courses/);
-  assert.match(text(cards[0]), /Bronze.*₹2,499.*Buy it: get ₹500 off your next package/, 'no credit on its own price: buying it gives credit for the next one');
+  assert.match(text(cards[0]), /Bronze.*₹2,499.*Buy it: get ₹500 off your next upgrade/, 'no credit on its own price: buying it gives credit for the next one');
   assert.doesNotMatch(text(cards[0]), /Credit applied/);
   assert.match(text(box.querySelector('.spcred')), /₹500 credit from your Bronze package/);
   // 3 highlights on the card, the rest (and the note) inside "See all features"
