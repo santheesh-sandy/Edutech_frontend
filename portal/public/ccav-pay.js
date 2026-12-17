@@ -22,9 +22,9 @@
   // the checkout inside this page (no backend): nothing is charged
   w.payTest = function () { return !api(); };
 
-  // Online payment (CCAvenue) is switched OFF: learners pay by Scan QR or "I already paid" (receipt).
-  // Every "Pay online" option (course checkout, Fee Payment, packages) asks this. CFG.onlinePay = true turns it back on.
-  w.onlinePayOn = function () { return !!(w.CFG && w.CFG.onlinePay === true); };
+  // Online payment (CCAvenue: UPI, cards, net banking, wallets) is ON. Every "Pay online" option (course checkout, Fee
+  // Payment, packages) asks this. CFG.onlinePay = false switches it off (Scan QR or "I already paid" only).
+  w.onlinePayOn = function () { return !(w.CFG && w.CFG.onlinePay === false); };
 
   // The learner went to CCAvenue ("Opening CCAvenue…") and came back without finishing (browser Back, or the page
   // was opened again): ask the server about that order and, unless it was paid, say "Payment failed".
@@ -83,6 +83,41 @@
     return 'Online payment could not start. Why: ' + (msg ? msg.replace(/\.?$/, '.') : 'CCAvenue did not accept the order (error ' + status + ').') + ' Please try again in a minute.' + OTHER;
   }
   w.payWhy = why;
+
+  /* Net banking: the banks CCAvenue can take a payment from right now, and the ones that are down
+   * (GET /api/payments/ccavenue/banks). payBanksInto(id) fills a box with a folding list; one request per page visit. */
+  var BANKS = null, banksWaiting = [];
+  w.payBanks = function (cb) {
+    if (BANKS) return cb(BANKS);
+    banksWaiting.push(cb); if (banksWaiting.length > 1) return;
+    var done = function (v) { BANKS = v; var l = banksWaiting; banksWaiting = []; l.forEach(function (f) { f(v); }); };
+    if (!api()) return done({ live: false, available: [], unavailable: [], error: 'Bank status is checked by the InGage server, which this page is not connected to.' });
+    w.fetch(base() + '/api/payments/ccavenue/banks', { credentials: 'include' }).then(function (r) { return r.json(); })
+      .then(function (j) { done(j && Array.isArray(j.available) ? j : { live: false, available: [], unavailable: [], error: 'The bank list could not load.' }); },
+        function () { BANKS = null; var l = banksWaiting; banksWaiting = []; l.forEach(function (f) { f({ live: false, available: [], unavailable: [], error: 'No connection: the bank list could not load.' }); }); });
+  };
+  w.payBanksHtml = function (b) {
+    var li = function (x, down) { return '<li' + (down ? ' class="down"' : '') + '>' + esc(x.name) + (down && x.message ? ' <small>' + esc(x.message) + '</small>' : '') + '</li>'; };
+    var when = b.checkedAt ? new Date(b.checkedAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
+    var sum = b.live ? '<b>' + b.available.length + '</b> available now' + (b.unavailable.length ? ' · <b class="bkdn">' + b.unavailable.length + '</b> not available' : '') : 'status unknown';
+    return '<details class="bkbox"><summary>🏦 Net banking: which banks work right now? <span class="meta">(' + sum + ')</span></summary>' +
+      (b.error ? '<p class="meta bkerr">' + esc(b.error) + ' You can still pay by UPI or card.</p>' : '') +
+      (b.live ? '<div class="bkcols"><div><h5>✅ Available now</h5><ul>' + (b.available.map(function (x) { return li(x, false); }).join('') || '<li class="meta">None reported</li>') + '</ul></div>' +
+        '<div><h5>⛔ Not available now</h5><ul>' + (b.unavailable.map(function (x) { return li(x, true); }).join('') || '<li class="meta">None: every bank is working</li>') + '</ul></div></div>' +
+        '<p class="meta" style="font-size:12px;margin:8px 0 0">From CCAvenue' + (when ? ', checked at ' + when : '') + (b.stale ? ' (could not refresh just now)' : '') + '. If your bank is not available, pay by UPI or card.</p>' : '') + '</details>';
+  };
+  w.payBanksInto = function (id) {
+    var el = d.getElementById(id); if (!el) return;
+    if (!d.getElementById('bkcss')) {
+      var st = d.createElement('style'); st.id = 'bkcss';
+      st.textContent = '.bkbox{margin:12px 0 0;border:1px solid #dbe4f3;border-radius:12px;background:#f8fbff;padding:10px 14px}.bkbox summary{cursor:pointer;font-weight:650;font-size:14px}.bkbox .bkdn{color:#b3261e}' +
+        '.bkcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}@media(max-width:600px){.bkcols{grid-template-columns:1fr}}.bkcols h5{margin:0 0 6px;font-size:13px}' +
+        '.bkcols ul{margin:0;padding:0;list-style:none;max-height:220px;overflow:auto;font-size:13px}.bkcols li{padding:4px 0;border-bottom:1px solid #eef2f7}.bkcols li.down{color:#b3261e}.bkcols li small{display:block;color:#64748b}.bkerr{margin:8px 0 0}';
+      d.head.appendChild(st);
+    }
+    el.innerHTML = '<p class="meta" style="font-size:13px;margin:10px 0 0">Checking which banks are available for net banking…</p>';
+    w.payBanks(function (b) { var e2 = d.getElementById(id); if (e2) e2.innerHTML = w.payBanksHtml(b); });
+  };
 
   w.payCheckout = function (o, cb) {
     o = o || {};

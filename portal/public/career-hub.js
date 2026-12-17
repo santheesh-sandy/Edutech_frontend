@@ -5,8 +5,9 @@
  *   is signed in; otherwise (demo / local admin login, or the table is not created yet) this browser's storage.
  * - Existing data: every list has "Import Excel / CSV" (use "Export to Excel" on the old portal) and "Export".
  * - Public registration form: #register (link it from the website, e.g. /courses#register). New entries arrive in the
- *   queue as Pending; "Verify payment" creates the student account (ING-000001 …) and a Users entry, and emails the
- *   student a link to create a password (student-invite.js). Lists show 20 rows a page with Previous / Next.
+ *   queue as Pending; "Verify payment" creates the student account (ING-000001 …) and a Users entry, saved in the
+ *   database; the student logs in with that email. Statuses: Pending, Verified, Rejected (the old "Invited" and
+ *   "Password created" become Verified when the list loads, and are saved so). Lists show 20 rows a page with Previous / Next.
  * - Learners see active programs under Explore in their dashboard (student-dash.js) via w.hubPrograms().
  */
 (function (w) {
@@ -27,7 +28,7 @@
   /* ---------- the lists ---------- */
   var K = {
     registration: { tab: 'hreg', label: 'Registrations', ico: 'file', title: 'Registration queue', sub: 'Intake from the registration form and the WordPress landing pages',
-      st: [['pending', 'Pending'], ['verified', 'Verified'], ['invited', 'Invited'], ['password', 'Password created'], ['rejected', 'Rejected']],
+      st: [['pending', 'Pending'], ['verified', 'Verified'], ['rejected', 'Rejected']],
       f: [['name', 'Full name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 1, 'tel'], ['course', 'Purchased course', 1, 'course'], ['comp', 'Complimentary course', 0, 'course'],
         ['package', 'Package'], ['amount', 'Amount paid (₹)', 0, 'number'], ['payee', 'Payee name (account holder)'], ['paid', 'Fee paid date', 0, 'date'], ['txn', 'Transaction ID'], ['utr', 'UTR No'], ['receipt', 'Receipt proof (link)'], ['college', 'College'], ['city', 'City'], ['note', 'Notes', 0, 'area']] },
     college: { tab: 'hcol', label: 'College registrations', ico: 'building', title: 'College Registrations', sub: 'InGage Career Launch Programme',
@@ -60,12 +61,20 @@
   function uid() { return (w.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function nowIso() { return new Date().toISOString(); }
 
+  // "Invited" / "Password created" (the old invite step) → Verified; returns the changed registrations to save
+  function oldStatus() {
+    var ch = [];
+    H.rows.forEach(function (r, i) {
+      if (r.kind == 'registration' && (r.status == 'invited' || r.status == 'password')) { H.rows[i] = Object.assign({}, r, { status: 'verified' }); ch.push(H.rows[i]); }
+    });
+    return ch;
+  }
   function load(cb) {
     H.busy = true;
     var fin = cb; cb = function () { clearTimeout(H.lt); if (fin) { var f = fin; fin = null; f(); } };
     // never stay on "Loading…": after 15 s show what this browser has
     clearTimeout(H.lt); H.lt = setTimeout(function () { if (H.busy) { H.err = 'The server did not answer in time'; H.rows = local(); H.cloud = false; H.loaded = true; H.busy = false; cb(); } }, 15000);
-    if (!staffCloud()) { H.rows = local(); H.acc = accLocal(); H.cloud = false; H.loaded = true; H.busy = false; cb && cb(); return; }
+    if (!staffCloud()) { H.rows = local(); H.acc = accLocal(); H.cloud = false; if (oldStatus().length) saveLocal(H.rows); H.loaded = true; H.busy = false; cb && cb(); return; }
     var bad = function (e) { H.err = (e && e.message) || String(e || 'error'); H.rows = local(); H.cloud = false; H.loaded = true; H.busy = false; cb && cb(); };
     w.sbGet(function (c) {
       var out = [], page = 0;
@@ -77,7 +86,9 @@
           if ((r.data || []).length == 1000 && page < 20) { page++; next(); return; }
           H.rows = out; H.cloud = true; H.err = '';
           H.acc = null;
+          var old = oldStatus();
           H.loaded = true; H.busy = false; cb();
+          if (old.length) put(old, function (e) { if (e && w.console) w.console.warn('Registration statuses not updated:', e); });
         }, bad);
         } catch (e) { bad(e); }
       })();
@@ -247,36 +258,8 @@
       var msg = rows.length + ' updated' + (made ? ' · ' + made + ' student account' + (made > 1 ? 's' : '') + ' created' : '') + (linked ? ' · course added to ' + linked + ' existing student' + (linked > 1 ? 's' : '') : '');
       w.adRender();
       var regs = st == 'verified' ? rows.filter(function (r) { return r.kind == 'registration'; }) : [];
-      if (regs.length) invite(regs, msg); else w.sw({ toast: true, position: 'top-end', icon: 'success', title: msg, timer: 2200, showConfirmButton: false });
+      w.sw({ toast: true, position: 'top-end', icon: 'success', title: msg + (regs.length ? ' · the student logs in with their email' : ''), timer: 2600, showConfirmButton: false });
     });
-  };
-  /* email each verified student a link to create a password (student-invite.js); on success the status becomes "Invited" */
-  function invite(regs, msg) {
-    var sent = [], bad = [];
-    (function next(i) {
-      if (i < regs.length) {
-        var r = regs[i];
-        if (!w.hubInvite) { bad.push([r, 'Email invites are not available on this page.']); return next(i + 1); }
-        return w.hubInvite(r.data, function (e) {
-          if (e) bad.push([r, e]); else sent.push(Object.assign({}, r, { status: 'invited', data: Object.assign({}, r.data, { invitedAt: nowIso() }) }));
-          next(i + 1);
-        });
-      }
-      var report = function (err) {
-        w.adRender();
-        var ok = sent.length ? '📧 Invite email sent to ' + (sent.length == 1 ? sent[0].data.email : sent.length + ' students') + '.' : '';
-        if (!bad.length && !err) return w.sw({ toast: true, position: 'top-end', icon: 'success', title: (msg ? msg + ' · ' : '') + ok.replace(/^📧 /, ''), timer: 2600, showConfirmButton: false });
-        w.sw({ icon: 'warning', title: msg ? 'Payment verified' : 'Invite not sent', confirmButtonText: 'OK',
-          html: (ok ? '<p>' + esc(ok) + '</p>' : '') + (err ? '<p>Status could not be saved: ' + esc(err) + '</p>' : '') +
-            (bad.length ? '<p>The invite email was not sent to:</p><ul style="text-align:left">' + bad.map(function (b) { return '<li><b>' + esc(b[0].data.email || b[0].data.name || '—') + '</b>: ' + esc(b[1]) + '</li>'; }).join('') + '</ul><p class="meta">Use “Send invite” on the registration to try again.</p>' : '') });
-      };
-      if (sent.length) put(sent, report); else report();
-    })(0);
-  }
-  w.hubSendInvite = function (id, b) {
-    var r = byIds([id])[0]; if (!r) return;
-    if (b) { b.disabled = true; b.textContent = 'Sending…'; }
-    invite([r], '');
   };
   w.hubDel = function (ids, hard) {
     ids = [].concat(ids); if (!ids.length) return;
@@ -446,13 +429,9 @@
   // a student's login: from the registration status, or a server account with that email
   function loginOf(em) {
     em = String(em || '').toLowerCase(); if (!em) return '—';
-    var reg = rowsOf('registration').filter(function (r) { return !r.deleted && String(r.data.email || '').toLowerCase() == em; })
-      .sort(function (a, b) { return ['password', 'invited', 'verified'].indexOf(a.status) - ['password', 'invited', 'verified'].indexOf(b.status); })[0];
-    var st = reg && reg.status;
-    if (st == 'password') return '<span class="hbp" style="background:#e8e3ff;color:#4b3aa3">Password created</span>';
-    if (st == 'invited') return '<span class="hbp" style="background:#e3efff;color:#1d4fa3">Invite sent</span>' + (reg.data.invitedAt ? '<div class="meta">' + fmtDate(reg.data.invitedAt) + '</div>' : '');
-    if (hasLogin(em)) return '<span class="hbp" style="background:#e7f6d6;color:#3d6b0e">Has login</span>';
-    if (st == 'verified') return '<span class="hbp" style="background:#fff4cc;color:#8a6200">Not invited</span>';
+    var reg = rowsOf('registration').filter(function (r) { return !r.deleted && r.status == 'verified' && String(r.data.email || '').toLowerCase() == em; })[0];
+    if (hasLogin(em) || (reg && reg.data.passwordAt)) return '<span class="hbp" style="background:#e7f6d6;color:#3d6b0e">Has login</span>';
+    if (reg) return '<span class="hbp" style="background:#fff4cc;color:#8a6200">Not logged in yet</span>';
     return '<span class="meta">—</span>';
   }
   var ed = function (k, r) { if (r.acc) return btn('Edit', "hubEdit('" + k + "','" + r.id + "')", 'o hbsm'); return btn('Edit', "hubEdit('" + k + "','" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "')", 'hbsm hbdel'); };
@@ -472,7 +451,6 @@
         var x = r.data, act;
         if (del) act = btn('Restore', "hubRestore('" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "',1)", 'hbsm hbdel');
         else act = (r.status == 'pending' || r.status == 'rejected' ? btn('Verify payment', "hubSet('" + r.id + "','verified')", 'hbsm') : '') +
-          (r.status == 'verified' ? btn('📧 Send invite', "hubSendInvite('" + r.id + "',this)", 'hbsm') : '') + (r.status == 'invited' ? btn('Resend invite', "hubSendInvite('" + r.id + "',this)", 'o hbsm') : '') +
           (r.status == 'pending' ? btn('Reject', "hubSet('" + r.id + "','rejected')", 'o hbsm') : '') + btn('Edit', "hubEdit('registration','" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "')", 'hbsm hbdel');
         var pay = [x.package, x.amount !== '' && x.amount != null ? '₹' + (+x.amount || x.amount).toLocaleString('en-IN') : '', x.payee ? 'Paid by ' + x.payee : '', x.paid ? 'on ' + x.paid : '', x.gateway ? 'Paid online: ' + x.gateway : '', x.txn ? (x.gateway ? 'Payment ID: ' : 'Txn: ') + x.txn : '', x.utr && !x.gateway ? 'UTR: ' + x.utr : ''].filter(Boolean).join(' · ');
         var rc = /^(https:|data:)/.test(String(x.receipt || '')) ? '<a class="lk" href="' + esc(x.receipt) + '" target="_blank" rel="noopener">🧾 Receipt</a>' : x.receiptPath ? '<a class="lk" href="#" onclick="hubReceipt(\'' + r.id + '\');return false">🧾 Receipt</a>' : x.receiptName ? '<span class="meta">🧾 ' + esc(x.receiptName) + '</span>' : '';
@@ -552,6 +530,7 @@
       '.ads .adsh,.ads .hbrow>b{display:block;font-size:11px;letter-spacing:.1em;color:#6b7686;margin:6px 8px 6px;font-weight:800}.ads .xo,.ads .hbrow{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;border:0;background:none;flex-wrap:nowrap}.ads .hbrow{margin-top:12px;padding-top:10px;border-top:1px solid var(--ln,#e3e8ef)}' +
       '.ads .chip{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:9px 12px;background:none;font-weight:600;color:#1f2d44;white-space:normal}.ads .chip:hover{background:#f1f6e8}.ads .chip.on{background:#e6f2d4;color:#3d6b0e}' +
       '.rgpm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}.rgpm .fxpick{margin:0;align-items:flex-start}.rgpm .fxpick span{line-height:1.35}.rgpm small{display:block;font-weight:500;color:#64748b;font-size:12.5px;margin-top:3px}@media(max-width:560px){.rgpm{grid-template-columns:1fr}}#rgf .rgman[hidden]{display:none!important}' +
+      '.rgpkg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid #0b3272;border-radius:14px;background:#f2f6fd}.rgpkg>div{flex:1;min-width:180px}.rgpkg .rgpk1{font-size:26px}' +
       '.rgqr{display:flex;gap:14px;align-items:center;margin:14px 0 4px;padding:12px;border:1px solid #e3e8ef;border-radius:14px;background:#fafcf6}.rgqr img{width:200px;height:auto;max-height:300px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid #e3e8ef;flex:none}.rgamt{display:inline-block;margin-top:8px;font:800 22px Inter,sans-serif;color:#0b3272}.rgah{margin:6px 0 0;font-size:13px}@media(max-width:520px){.rgqr{flex-direction:column;align-items:center;text-align:center}.rgqr img{width:min(260px,100%)}}' +
       '.adm{min-width:0}' +
       '.hbpg{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0}.hbpgb{display:flex;align-items:center;gap:10px}.hbpgn{font-weight:700;font-size:13.5px;color:#1f2d44}.hbpg .btn[disabled]{opacity:.45;cursor:default}' +
@@ -756,6 +735,13 @@
     return true;
   };
 
+  // a yearly package chosen on the dashboard (Packages → Choose → courses): paid with this form instead of a course
+  var PKG = null;
+  w.hubPayPackage = function (p) {
+    PKG = p && p.code ? { code: p.code, name: p.name, amount: +p.amount || 0, courses: (p.courses || []).slice(), titles: (p.titles || []).slice() } : null;
+    if (/^#register/.test(location.hash)) { regForm(); w.scrollTo(0, 0); } else w.nav('register');
+  };
+  w.hubPkgClear = function () { PKG = null; regForm(); };
   function regForm(msg) {
     css(); // the form styles (QR box) also outside Admin
     var f = $('rgf'); if (!f) return;
@@ -768,27 +754,32 @@
       var opt = function (t) { return '<option' + (t == pre ? ' selected' : '') + '>' + esc(t) + '</option>'; };
       return '<option value="">Select the course…</option>' + (P.g.length ? '<optgroup label="InGage + Google courses">' + P.g.map(opt).join('') + '</optgroup>' : '') + (P.c.length ? '<optgroup label="InGage courses">' + P.c.map(opt).join('') + '</optgroup>' : '');
     };
-    var sel = '<select id="rg_c" onchange="hubFee()">' + opts() + '</select>', first = pre;
+    var sel = PKG ? '<div class="rgpkg"><span class="rgpk1">📦</span><div><b>' + esc(PKG.name) + ' package</b> · ₹' + PKG.amount.toLocaleString('en-IN') +
+        (PKG.titles.length ? '<div class="meta">Courses: ' + PKG.titles.map(esc).join(', ') + '</div>' : '') + '</div><button type="button" class="btn o hbsm" onclick="hubPkgClear()">Pay for a course instead</button></div>' +
+        '<input type="hidden" id="rg_c" value="' + esc(PKG.name + ' package') + '">'
+      : '<select id="rg_c" onchange="hubFee()">' + opts() + '</select>', first = pre;
     f.innerHTML = (msg || '') +
       // online payment (CCAvenue) off: only "I already paid" (QR / bank + receipt), so no choice is shown
       (w.onlinePayOn && !w.onlinePayOn() ? '' : '<div class="rgpm" role="radiogroup" aria-label="How do you want to pay?"><label class="fxpick"><input type="radio" name="rg_m" value="rzp" checked onchange="hubPayMode()"><span>💳 <b>Pay online now</b><small>CCAvenue · UPI, cards, net banking' + (w.rzpTest && w.rzpTest() ? ' · test mode, no money is charged' : '') + '</small></span></label>' +
-      '<label class="fxpick"><input type="radio" name="rg_m" value="qr" onchange="hubPayMode()"><span>🔳 <b>I already paid</b><small>By the QR code or a bank transfer: upload the receipt</small></span></label></div>') +
+      '<label class="fxpick"><input type="radio" name="rg_m" value="qr" onchange="hubPayMode()"><span>🔳 <b>I already paid</b><small>By the QR code or a bank transfer: upload the receipt</small></span></label></div>' +
+        '<div id="rg_banks" class="rgonl"></div>') +
       (w.qrPic && w.qrPic() ? '<div class="rgqr rgman"><img src="' + esc(w.qrPic()) + '" alt="UPI QR code to pay ingage EduTech" onerror="this.parentNode.style.display=\'none\'"><div><b>Scan &amp; pay</b><p class="meta" style="margin:6px 0 0">Scan this QR in GPay, PhonePe, Paytm, BHIM or any UPI app (or pay by RuPay, Visa or Mastercard) to INGAGE TECHNOLOGIES and pay the course fee. Then fill in the details below and upload the payment screenshot.</p><span class="rgamt" id="rg_qa"></span></div></div>' : '') +
       '<p class="fxreq"><i>*</i> marks a required question.</p>' +
       q('rg_n', 'Student Name', inp('rg_n', 'text', u.name, 'Full name', ' autocomplete="name"')) +
       q('rg_p', 'Student Phone Number', inp('rg_p', 'tel', '', '+91 98765 43210', ' autocomplete="tel"')) +
       q('rg_co', 'College Name', inp('rg_co', 'text', '', 'Your college')) +
-      q('rg_c', 'Course Name', sel) +
+      q('rg_c', PKG ? 'Package' : 'Course Name', sel) +
       q('rg_a', 'Paid Amount (₹)', inp('rg_a', 'number', '', 'Select the course first', ' min="0" step="1" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"') + '<p class="meta rgah" id="rg_ah"></p>') +
       q('rg_pn', 'Payee Name (Paid Account Holder Name)', inp('rg_pn', 'text', '', 'Name on the bank / UPI account that paid'), '', 'rgman') +
       q('rg_d', 'Fee Paid Date', inp('rg_d', 'date', new Date().toISOString().slice(0, 10), '', ' max="' + new Date().toISOString().slice(0, 10) + '"'), '', 'rgman') +
       q('rg_t', 'Transaction ID', inp('rg_t', 'text', '', 'From your payment app or bank'), '', 'rgman') +
-      q('rg_u', 'UTR No', inp('rg_u', 'text', '', '12-digit UTR / UPI reference', ' inputmode="numeric" maxlength="22"'), '', 'rgman') +
+      q('rg_u', 'UTR No', inp('rg_u', 'text', '', '12-digit UTR / UPI reference', ' inputmode="numeric" maxlength="22"'), PKG ? 'The 12-digit UPI transaction ID: your package starts when our team confirms it.' : '', 'rgman') +
       q('rg_e', 'E-Mail ID', inp('rg_e', 'email', /@/.test(u.email || '') ? u.email : '', 'name@email.com', ' autocomplete="email"')) +
       q('rg_f', 'Receipt Proof (Screenshot)', '<label class="fxfile"><input id="rg_f" type="file" accept="image/*,application/pdf" onchange="hubFileName(this)"><span id="rg_fn">📎 Choose a screenshot or PDF (max 5 MB)</span></label>', 'Upload the payment screenshot showing the amount, date and UTR.', 'rgman') +
-      '<button class="btn fxsub" id="rg_b" type="button" onclick="hubRegister(this)">Submit payment details →</button><p class="meta" style="margin:10px 0 0">We use these details only to verify your payment and create your account.</p>';
+      '<button class="btn fxsub" id="rg_b" type="button" onclick="hubRegister(this)">Submit payment details →</button><p class="meta" style="margin:10px 0 0">We use these details only to verify your payment and open your course.</p>';
     w.hubFee();
     w.hubPayMode();
+    if (w.payBanksInto && $('rg_banks')) w.payBanksInto('rg_banks');
     // the Google programs come from the server: add them to the list when they arrive, keeping a course already picked
     if (sb() && !PROG) w.hubPrograms(function (l) { var c = $('rg_c'); if (!l.length || !c || !f.contains(c)) return; c.innerHTML = opts(c.value != first ? c.value : ''); w.hubFee(); });
   }
@@ -798,6 +789,7 @@
   w.hubPayMode = function () {
     var on = payMode() == 'rzp';
     Array.prototype.forEach.call(d.querySelectorAll('#rgf .rgman'), function (e) { e.hidden = on; });
+    Array.prototype.forEach.call(d.querySelectorAll('#rgf .rgonl'), function (e) { e.hidden = !on; });
     var b = $('rg_b'); if (b && !b.disabled) b.textContent = btnLabel();
   };
   /* the course fee: InGage + Google programs (Admin → Courses) and InGage courses */
@@ -810,6 +802,13 @@
   }
   w.hubFee = function () {
     var c = $('rg_c'), a = $('rg_a'), h = $('rg_ah'), qa = $('rg_qa'); if (!c || !a) return;
+    if (PKG) { // a package: its effective value (price − skill credit), fixed by the server
+      a.readOnly = true; a.value = PKG.amount; a.setAttribute('data-fee', String(PKG.amount));
+      if (h) h.innerHTML = 'Package price after skill credit: ₹' + PKG.amount.toLocaleString('en-IN') + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.');
+      if (qa) qa.textContent = 'Pay ₹' + PKG.amount.toLocaleString('en-IN');
+      var pb = $('rg_b'); if (pb && !pb.disabled) pb.textContent = btnLabel();
+      return;
+    }
     var t = c.value, set = function (p) {
       if ($('rg_c') !== c || c.value != t) return; // the form changed meanwhile
       // the amount is the course fee: never typed by the learner (and the fee, not this box, is what is saved)
@@ -849,6 +848,15 @@
     if (!w.payCheckout) return w.sw({ icon: 'error', title: 'Online payment is not available', text: 'Please refresh the page, or pay by the QR code and choose "I already paid".' });
     var reset = function () { b.disabled = false; b.textContent = btnLabel(); };
     b.disabled = true; b.textContent = 'Opening CCAvenue…';
+    if (PKG) return w.payCheckout({ amount: PKG.amount, title: PKG.name + ' package', packageCode: PKG.code, courses: PKG.courses, name: data.name, email: data.email, phone: data.phone,
+      billing: { name: data.name, email: data.email, phone: data.phone, college: data.college } }, function (e, r) {
+      if (r && r.redirect) return;
+      reset();
+      if (e) { if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again or pay by the QR code.', confirmButtonText: 'OK' }); return; }
+      var nm = PKG.name; PKG = null; if (w.spRefresh) w.spRefresh();
+      regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Payment received for the <b>' + esc(nm) + '</b> package. Your courses open as soon as the payment is confirmed.</div>');
+      w.scrollTo(0, 0);
+    });
     w.payCheckout({ amount: data.amount, title: data.course, name: data.name, email: data.email, phone: data.phone, registration: { name: data.name, email: data.email, phone: data.phone, college: data.college, course: data.course } }, function (e, r) {
       if (r && r.redirect) return; // on to CCAvenue's page: the backend saves the registration when the payment is made
       if (e) { reset(); if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again or pay by the QR code.', confirmButtonText: 'OK' }); return; }
@@ -859,9 +867,9 @@
         reset();
         // the payment went through even if saving failed: show the ID so the student can quote it
         if (er) return w.sw({ icon: 'warning', title: 'Paid, but not saved yet', html: 'Your payment ID is <b>' + esc(r.id) + '</b>. Please WhatsApp it with your name and course to 99416 56492. (' + esc(er) + ')', confirmButtonText: 'OK' });
-        regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Payment received, <b>' + esc(data.name) + '</b>! Payment ID <b>' + esc(r.id) + '</b> for <b>' + esc(data.course) + '</b>' + (r.test ? ' (test mode)' : '') + '. We will confirm it and email your login.</div>');
+        regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Payment received, <b>' + esc(data.name) + '</b>! Payment ID <b>' + esc(r.id) + '</b> for <b>' + esc(data.course) + '</b>' + (r.test ? ' (test mode)' : '') + '. We will confirm it; then log in with this email to start.</div>');
         w.scrollTo(0, 0);
-        w.sw({ icon: 'success', title: 'Payment successful 🎉', html: 'Thank you, <b>' + esc(data.name) + '</b>!<br>Payment ID: <b>' + esc(r.id) + '</b>' + (r.test ? '<br><small>Test mode: no money was charged.</small>' : '') + '<br>We will confirm it and email your login for <b>' + esc(data.course) + '</b>.', confirmButtonText: 'OK' });
+        w.sw({ icon: 'success', title: 'Payment successful 🎉', html: 'Thank you, <b>' + esc(data.name) + '</b>!<br>Payment ID: <b>' + esc(r.id) + '</b>' + (r.test ? '<br><small>Test mode: no money was charged.</small>' : '') + '<br>We will confirm it; then log in with this email to start for <b>' + esc(data.course) + '</b>.', confirmButtonText: 'OK' });
       });
     });
   }
@@ -873,20 +881,34 @@
     if (payMode() == 'rzp') return payOnline(b, v);
     var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: paidAmount(), payee: v('rg_pn'), paid: v('rg_d'), txn: v('rg_t'), utr: v('rg_u').replace(/\s/g, ''), email: v('rg_e'), source: 'Fee payment form' };
     var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
-      feeOf(data.course, PROG) === 0 ? 'a course that has a fee (this one is complimentary)' : !data.payee ? 'the payee name' : !data.paid ? 'the fee paid date' : !data.txn ? 'the transaction ID' : !/^[A-Za-z0-9]{6,22}$/.test(data.utr) ? 'a valid UTR number' :
+      (!PKG && feeOf(data.course, PROG) === 0) ? 'a course that has a fee (this one is complimentary)' : !data.payee ? 'the payee name' : !data.paid ? 'the fee paid date' : !data.txn ? 'the transaction ID' : !(PKG ? /^\d{12}$/ : /^[A-Za-z0-9]{6,22}$/).test(data.utr) ? (PKG ? 'the 12-digit UTR number' : 'a valid UTR number') :
       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : !file ? 'the receipt screenshot' : file.size > 5 * 1024 * 1024 ? 'a receipt of 5 MB or smaller' : '';
     if (bad) return w.sw({ icon: 'warning', title: 'Please enter ' + bad, confirmButtonText: 'OK' });
     data.receiptName = file.name;
     var reset = function () { b.disabled = false; b.textContent = btnLabel(); };
     var err = function (m) { reset(); w.sw({ icon: 'error', title: 'Could not submit', text: m + ' You can also WhatsApp the details to 99416 56492.' }); };
-    b.disabled = true; b.textContent = 'Uploading…';
+    var pk = PKG;
+    if (pk) { data.package = pk.name; data.packageCode = pk.code; data.courses = pk.titles.join(', '); }
+    b.disabled = true; b.textContent = pk ? 'Submitting…' : 'Uploading…';
+    // a package: first the payment for Admin → QR payments (it checks the UTR and starts the package when approved)
+    if (pk && pk.sent !== data.utr) {
+      if (!sb() || !(w.US && w.US.email)) { reset(); return w.sw({ icon: 'info', title: 'Please log in', text: 'Log in to your learner account to pay for a package.', confirmButtonText: 'OK' }); }
+      return w.sbGet(function (c) {
+        if (!c.packages) return err('Packages are not available right now.');
+        c.packages.qr({ packageCode: pk.code, courses: pk.courses, upiReference: data.utr, billing: { name: data.name, email: data.email, phone: data.phone, college: data.college, payee: data.payee } }).then(function (r) {
+          if (r.error) return err(r.error.message || 'The package payment could not be submitted.');
+          pk.sent = data.utr; w.hubRegister(b); // on to the receipt and the registration record
+        }, function () { err('No connection. Please try again.'); });
+      });
+    }
     var save = function () {
       b.textContent = 'Saving…';
       w.hubSave('registration', data, function (e) {
         if (e) return err(e);
-        regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Thank you, <b>' + esc(data.name) + '</b>! Your payment details for <b>' + esc(data.course) + '</b> are received. We will verify the payment and email your login.</div>');
+        if (pk) { PKG = null; if (w.spRefresh) w.spRefresh(); }
+        regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Thank you, <b>' + esc(data.name) + '</b>! Your payment details for <b>' + esc(data.course) + '</b> are received. We will verify the payment; then log in with this email to start.</div>');
         w.scrollTo(0, 0);
-        w.sw({ icon: 'success', title: 'Payment details submitted 🎉', html: 'Thank you, <b>' + esc(data.name) + '</b>! We will verify your payment for <b>' + esc(data.course) + '</b> and email your login.', confirmButtonText: 'OK' });
+        w.sw({ icon: 'success', title: 'Payment details submitted 🎉', html: 'Thank you, <b>' + esc(data.name) + '</b>! We will verify your payment for <b>' + esc(data.course) + '</b>; then log in with this email to start.', confirmButtonText: 'OK' });
       });
     };
     // with the Google Sheet set up (CFG.sheet.url), the receipt goes to Google Drive and a row to the sheet

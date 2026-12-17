@@ -33,7 +33,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * @param {object} [o.storage]   localStorage seed
  * @param {{url:string,key:string}} [o.api]  CFG.api for the page (default: off, so tests never reach the real project)
  * @param {(url:string,key:string,opts:object)=>object} [o.createClient]  a fake API client (replaces public/api-client.js)
- * @param {boolean} [o.onlinePay]  CFG.onlinePay: CCAvenue online payment shown (on here, so its own tests run; off on the live site)
+ * @param {boolean} [o.onlinePay]  CFG.onlinePay: CCAvenue online payment shown (on, as on the live site; false switches it off)
  */
 export async function loadSite({ chatApi = 'https://mock.test/chat', ai, net, url = 'https://site.test/#home', storage = {}, session = {}, teaserMs = 600000, api = { url: '', key: '' }, createClient, onlinePay = true } = {}) {
   // a fake API client: the real api-client.js is left out, so window.ingageApi stays the fake

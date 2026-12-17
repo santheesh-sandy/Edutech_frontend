@@ -1,7 +1,9 @@
 /* ingage EduTech – Skill assessment → skill report → yearly packages (student dashboard, signed-in learners).
- *   Skill Assessment  one question at a time: about you (3), skill areas (1–3), then for each area a self-rating and
- *                     four questions. The server scores it (the right answers never reach this page) and keeps it in
- *                     MongoDB (skillAssessments); the report shows here and on the dashboard home.
+ *   Skill Assessment  one question at a time: personal details, about you (3), career role, interests (1–3), work style
+ *                     (3), a self-rating for each skill area of the role, then an adaptive technical round: the server
+ *                     sends one question at a time, harder after a right answer and easier after a wrong one (the right
+ *                     answers never reach this page). It keeps everything in MongoDB (skillAssessments …); the skill-gap
+ *                     report, courses and suggested package show here and on the dashboard home.
  *   Packages          Bronze, Silver, Gold, Platinum for one year, each with a skill credit (subscriptionPackages). Paid by Scan QR (Admin → QR payments
  *                     approves it) or CCAvenue. With an active package the learner opens courses one by one, up to the
  *                     package's course count (learnerSubscriptions; each course becomes an enrolment).
@@ -14,7 +16,7 @@
   var esc = function (v) { return w.esc ? w.esc(v) : String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var rs = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); };
   var dt = function (v) { try { var x = new Date(v); return v && !isNaN(x) ? x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch (e) { return ''; } };
-  var SP = { q: null, step: 0, prof: {}, areas: [], rate: {}, ans: {}, report: undefined, mine: undefined, busy: false, err: '', taking: false };
+  var SP = { q: null, step: 0, prof: {}, role: '', interests: [], ws: {}, rate: {}, att: null, report: undefined, mine: undefined, busy: false, err: '', taking: false };
   var redraw = function () { collect(); if (SP.gate) paint(); else if (w.sdDraw) w.sdDraw(); };
   // another learner signed in on this page: start fresh
   function who() { var e = (w.US && w.US.email) || ''; if (SP.who !== e) { w.spReset(); SP.who = e; } }
@@ -47,7 +49,7 @@
     '.sppk .pk.rec{border-color:#0b3272;box-shadow:0 8px 26px rgba(11,50,114,.12)}.sppk .pk .sptag{position:absolute;top:-11px;left:16px;background:#0b3272;color:#fff;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px}' +
     '.sppk .pk .dot{width:34px;height:34px;border-radius:50%}.sppk .pk h3{margin:2px 0 0;font-size:19px}.sppk .pk .pr{font-size:26px;font-weight:800;color:#0f1f3d}.sppk .pk .pr small{font-size:13px;font-weight:500;color:#64748b}' +
     '.spcr{display:grid;gap:4px;padding:9px 11px;border-radius:12px;background:#f3f8ec;font-size:13px;color:#3f6d10}.spcr span{display:flex;justify-content:space-between;gap:8px}.spcr b{color:#0f1f3d}' +
-    '.sprc{margin:10px 0 0;padding:9px 11px;border-radius:12px;border:1px solid #dbe4f3;background:#f6f9ff;font-size:13px;color:#15428f}.sprc b{display:block;margin:0 0 4px;font-size:12px;letter-spacing:.02em}.pk .sprc{display:block!important;grid-template-columns:none!important}.pk .sprc ul{width:auto!important;margin:0!important;padding:0 0 0 16px!important;color:#0f1f3d;list-style:disc}.pk .sprc li{margin:2px 0!important;padding:0!important;overflow-wrap:anywhere}.pk .sprc li::before{content:none!important;display:none!important}.sprc small{display:block;margin-top:4px;color:#64748b}' +
+    '.pk .sprc{margin:10px 0 0;padding:9px 11px;border-radius:12px;border:1px solid #dbe4f3;background:#f6f9ff;font-size:13px;color:#15428f}.pk .sprc b{display:block;margin:0 0 4px;font-size:12px;letter-spacing:.02em}.pk .sprc{display:block!important;grid-template-columns:none!important}.pk .sprc ul{width:auto!important;margin:0!important;padding:0 0 0 16px!important;color:#0f1f3d;list-style:disc}.pk .sprc li{margin:2px 0!important;padding:0!important;overflow-wrap:anywhere}.pk .sprc li::before{content:none!important;display:none!important}.pk .sprc small{display:block;margin-top:4px;color:#64748b}' +
     '.pk .pr s{margin-left:6px;font-size:.55em;font-weight:600;color:#94a3b8}.spcr .eff{margin-top:3px;padding-top:6px;border-top:1px dashed #c9dcae;font-weight:700}.spnote{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#f5f3ff;border:1px solid #e4defc;color:#334155;font-size:13.5px}' +
     '.sppickl{max-height:min(52vh,440px);overflow:auto;text-align:left;border:1px solid #e2e8f0;border-radius:14px;padding:4px 12px}.sppickl h4{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:#64748b}' +
     '.swal2-html-container .sppick,.sppick{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;margin:0;text-transform:none;letter-spacing:normal;font-weight:400;color:#0f1f3d;border-bottom:1px solid #eef2f7;cursor:pointer}.sppick:last-child{border:0}.sppick input{margin-top:4px;width:18px;height:18px;flex:none}' +
@@ -182,6 +184,28 @@
     '.spconf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}' +
     '.spconf i{position:absolute;top:-40px;font-style:normal;animation:spfall 3.2s ease-in forwards}' +
     '@keyframes spfall{to{transform:translateY(112vh) rotate(560deg);opacity:0}}' +
+    /* adaptive technical round, skill-gap report and the suggested package */
+    '.spdiff{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;vertical-align:middle}' +
+    '.spdiff.easy{background:#e6f4d7;color:#3f6d10}.spdiff.medium{background:#e3eefc;color:#174f9c}.spdiff.hard{background:#fde8e8;color:#9b1c1c}' +
+    '.splocked{margin:16px 0 0;font-size:13px;color:#64748b;text-align:center}.spo .sp3d.wait{opacity:.55;pointer-events:none}' +
+    '.sptiles.roles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.sptiles.roles .sptile{min-height:118px;font-size:13.5px}' +
+    '.sparea .bar{position:relative;overflow:visible}.sparea .bar u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#f08c2e;border-radius:2px}' +
+    '.sprole{display:flex;gap:14px;align-items:center;margin:0 0 18px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#0b3272,#1f5fbf);color:#fff}' +
+    '.sprole .ic{font-size:34px}.sprole .x{flex:1;min-width:0}.sprole small{opacity:.85}.sprole b{display:block;font-size:17px}.sprole .rb{height:8px;border-radius:99px;background:rgba(255,255,255,.25);margin:8px 0 2px;overflow:hidden}.sprole .rb i{display:block;height:100%;background:#8cc63f;border-radius:99px}' +
+    '.sprole .pc{font-size:28px;font-weight:800;white-space:nowrap}' +
+    '.spgaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.spgap{background:#fff;border:1px solid #f3d6bf;border-left:5px solid #f08c2e;border-radius:14px;padding:14px 16px}' +
+    '.spgap.ok{border-color:#cfe6b5;border-left-color:#8cc63f}.spgap h4{margin:0 0 4px;font-size:15px}.spgap .meta{font-size:12.5px}' +
+    '.spchip{display:inline-block;margin:6px 6px 0 0;padding:3px 10px;border-radius:99px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:600}' +
+    '.sprc .why{margin-top:6px;font-size:12px;color:#3f6d10;font-weight:600}' +
+    '.sppkg{margin-top:22px;border:2px solid #0b3272;border-radius:20px;background:#fff;overflow:hidden}.sppkg .hd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 18px;background:#f2f6fd}' +
+    '.sppkg .hd h3{margin:0}.sppkg .bd{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 18px}@media(max-width:700px){.sppkg .bd{grid-template-columns:1fr}}' +
+    '.sppkg ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}.spfeat{list-style:none;padding:0!important}.spfeat li{display:flex;gap:6px}.spfeat li::before{content:"✓";color:#16a34a;font-weight:800}' +
+    '.spfeat li small{color:#64748b;text-transform:uppercase;font-size:10.5px;letter-spacing:.03em;display:block}.spfeat li.no{opacity:.5}.spfeat li.no::before{content:"–";color:#94a3b8}' +
+    '.sptips{margin-top:18px}.sptips li{margin:4px 0}' +
+    '.sppk .pk{transition:transform .2s,box-shadow .2s,border-color .2s}.sppk .pk:hover,.sppk .pk:focus-within{transform:translateY(-4px);box-shadow:0 14px 34px rgba(15,31,61,.12);border-color:#8cc63f}' +
+    '.sppk .pk .pkh{display:flex;gap:10px;align-items:center}.sppk .pk .pkh h3{margin:0}.sppk .pk .pkcr{font-size:12.5px;color:#3f6d10;font-weight:650;cursor:help}.sppk .pk .pkn{font-size:13.5px;padding:8px 10px;border-radius:10px;background:#f2f6fd}' +
+    '.pkmore{font-size:12.5px;margin:0 0 10px}.pkmore summary{cursor:pointer;color:#0b3272;font-weight:700;padding:4px 0;list-style:none}.pkmore summary::-webkit-details-marker{display:none}.pkmore summary::after{content:" ▾"}.pkmore[open] summary::after{content:" ▴"}' +
+    '.sppk .pk .stg{display:inline-block;align-self:flex-start;padding:2px 10px;border-radius:99px;background:#f1f5f9;font-size:11.5px;font-weight:700;color:#334155}.sppk .pk .spfeat{font-size:12.5px;margin:2px 0 8px}' +
     '@media(max-width:640px){.sptiles{grid-template-columns:1fr 1fr;gap:10px}.sptile{min-height:112px;font-size:13.5px}.sptile .e{font-size:32px}.spemo{gap:6px}.spemo .sp3d{padding:12px 2px;font-size:11px}.spemo .e{font-size:28px}' +
     '.spgrid{grid-template-columns:1fr}.spplace{grid-template-columns:1fr}.spbars{height:190px;gap:8px}.spbars .sp3d{font-size:12px}.sphead .spgl{display:none}.spcube,.spgbg .spring3{display:none}.spgc{border-radius:22px}.spnav .btn{padding:10px 16px}.spkey{display:none}}' +
     '@media(prefers-reduced-motion:reduce){#spgate *,#spgate *::before,#spgate *::after{animation:none!important;transition:none!important}}';
@@ -223,8 +247,10 @@
       }, function () { SP.loadingQ = false; SP.err = 'The questions could not load. Please try again.'; redraw(); });
     });
   }
+  // the answers of one run of the assessment
+  function freshRun() { SP.role = ''; SP.interests = []; SP.ws = {}; SP.rate = {}; SP.att = null; SP.tpick = null; SP.tbusy = false; SP.starting = false; }
   // a new sign-in starts fresh
-  w.spReset = function () { SP.report = undefined; SP.reportOk = false; SP.mine = undefined; SP.q = null; SP.taking = false; SP.step = 0; SP.prof = {}; SP.per = null; SP.areas = []; SP.rate = {}; SP.ans = {}; SP.gate = false; SP.gateSeen = false; SP.phase = ''; };
+  w.spReset = function () { SP.report = undefined; SP.reportOk = false; SP.mine = undefined; SP.q = null; SP.taking = false; SP.step = 0; SP.prof = {}; SP.per = null; freshRun(); SP.gate = false; SP.gateSeen = false; SP.phase = ''; };
 
   /* ---------- the pre-assessment: one friendly question per screen ----------
    * welcome → name → mobile → city → studies → college → batch year → gender → about you (3) → skills → for each skill
@@ -295,68 +321,101 @@
       '<div class="spans sptiles">' + tile(Q.genders, EMO.gender, p.gender, 'g') + '</div>';
   }
 
-  /* ---------- the steps ---------- */
+  /* ---------- the steps ----------
+   * details → about you → career role → interests → work style → a self-rating for each skill area of the role →
+   * the technical round: the server sends one question at a time, harder after a right answer, easier after a wrong one */
+  var WS_EMO = { learningStyle: ['🎬', '🛠️', '📖', '🧑‍🏫'], teamStyle: ['🧍', '👥', '🧭', '🔀'], motivation: ['🧩', '📱', '🎨', '🤝'] };
+  var WS_ASK = { learningStyle: '🧠 Learning style', teamStyle: '🤝 Work style', motivation: '🔥 What drives you' };
+  function roleObj() { return ((SP.q && SP.q.roles) || []).filter(function (r) { return r.role == SP.role; })[0] || null; }
+  function areaObj(code) { return SP.q.areas.filter(function (x) { return x.area == code; })[0]; }
+  // the areas tested: the career role's (most important first) or, when not sure yet, the learner's interests
+  function techAreas() { var r = roleObj(); return (r && r.areas.length ? r.areas : SP.interests).slice(0, SP.q.maxAreas); }
+  var perArea = function (n) { return n <= 1 ? 8 : n == 2 ? 6 : 5; };
   function steps() {
     var Q = SP.q, out = FIELDS.map(function (k) { return { t: 'f', k: k }; });
     Q.profile.forEach(function (p) { out.push({ t: 'profile', p: p }); });
-    out.push({ t: 'areas' });
-    SP.areas.forEach(function (code) {
-      var a = Q.areas.filter(function (x) { return x.area == code; })[0]; if (!a) return;
-      out.push({ t: 'rate', a: a });
-      a.questions.forEach(function (q, i) { out.push({ t: 'q', a: a, q: q, i: i }); });
-    });
+    out.push({ t: 'role' }); out.push({ t: 'interests' });
+    (Q.workStyle || []).forEach(function (p) { out.push({ t: 'ws', p: p }); });
+    techAreas().forEach(function (code) { var a = areaObj(code); if (a) out.push({ t: 'rate', a: a }); });
+    out.push({ t: 'tech' });
     return out;
   }
   function answered(s) {
     if (s.t == 'f') return !fieldErr(s.k);
     if (s.t == 'profile') return !!SP.prof[s.p.code];
-    if (s.t == 'areas') return SP.areas.length > 0;
+    if (s.t == 'role') return !!roleObj();
+    if (s.t == 'interests') return SP.interests.length > 0;
+    if (s.t == 'ws') return !!SP.ws[s.p.code];
     if (s.t == 'rate') return !!SP.rate[s.a.area];
-    return typeof SP.ans[s.q.code] == 'number';
+    return !!(SP.att && SP.att.done);
   }
-  function sectionOf(s) { return s.t == 'f' ? '👤 About you' : s.t == 'profile' ? '🧭 Your goals' : s.t == 'areas' ? '🚀 Your skills' : s.a.icon + ' ' + esc(s.a.title); }
+  function sectionOf(s) {
+    if (s.t == 'tech') { var q = SP.att && SP.att.question; return q ? q.areaIcon + ' ' + esc(q.areaTitle) : '🧪 Technical round'; }
+    return s.t == 'f' ? '👤 About you' : s.t == 'profile' ? '🧭 Your goals' : s.t == 'role' ? '🎯 Career goal' : s.t == 'interests' ? '💡 Interests' : s.t == 'ws' ? '🤝 Work style' : s.a.icon + ' ' + esc(s.a.title);
+  }
   var letter = function (i) { return String.fromCharCode(65 + i); };
+  var DIFF = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   function stepHtml(s) {
     if (s.t == 'f') return fieldHtml(s.k);
-    if (s.t == 'profile') {
-      var code = s.p.code, look = LOOK[code] || 'tiles', em = EMO[code] || [], cur = SP.prof[code], ask = ASK[code] || ['🧭 About you', esc(s.p.text)], n = s.p.options.length;
-      var pick = function (i) { return 'spPick(\'p\',' + i + ')'; }, body;
+    if (s.t == 'profile' || s.t == 'ws') {
+      var code = s.p.code, ws = s.t == 'ws', look = ws ? 'stack' : LOOK[code] || 'tiles', em = (ws ? WS_EMO : EMO)[code] || [], cur = (ws ? SP.ws : SP.prof)[code];
+      var ask = ws ? [WS_ASK[code] || '🤝 Work style', esc(s.p.text)] : ASK[code] || ['🧭 About you', esc(s.p.text)], n = s.p.options.length, kind = ws ? 'w' : 'p';
+      var pick = function (i) { return 'spPick(\'' + kind + '\',' + i + ')'; }, body;
       if (look == 'stack') body = '<div class="spans spstack">' + s.p.options.map(function (o, i) { return opt('sprow', cur == o, pick(i), '<span class="e">' + (em[i] || '⭐') + '</span><span class="x">' + esc(o) + '</span><span class="ar">→</span>', i); }).join('') + '</div>';
       else if (look == 'bars') body = '<div class="spans spbars">' + s.p.options.map(function (o, i) { return opt('', cur == o, pick(i), '<div class="col" style="height:' + Math.round(22 + ((i + 1) / n) * 56) + '%"><span>' + (em[i] || '⏳') + '</span></div>' + esc(o), i); }).join('') + '</div>';
       else body = '<div class="spans sptiles">' + s.p.options.map(function (o, i) { return opt('sptile', cur == o, pick(i), '<span class="ck">✓</span><span class="e">' + (em[i] || '⭐') + '</span>' + esc(o), i); }).join('') + '</div>';
-      return head(ask[0], ask[1], look == 'bars' ? 'Be realistic — we plan your courses around it.' : 'Tap one to continue.') + body;
+      return head(ask[0], ask[1], ws ? 'No right or wrong answer — it shapes your study plan.' : look == 'bars' ? 'Be realistic — we plan your courses around it.' : 'Tap one to continue.') + body;
     }
-    if (s.t == 'areas') {
-      return head('🚀 Level up', 'Which skills do you want to level up?', 'Pick up to ' + SP.q.maxAreas + ' · <b>' + SP.areas.length + ' / ' + SP.q.maxAreas + ' picked</b>') +
-        '<div class="spans sptiles">' + SP.q.areas.map(function (a, i) { return opt('sptile', SP.areas.indexOf(a.area) > -1, 'spPick(\'a\',' + i + ')', '<span class="ck">✓</span><span class="e">' + a.icon + '</span>' + esc(a.title), i); }).join('') + '</div>';
+    if (s.t == 'role') {
+      return head('🎯 Career goal', 'Which career role are you aiming for?', 'Your technical questions come from the skills this role needs.') +
+        '<div class="spans sptiles roles">' + SP.q.roles.map(function (r, i) { return opt('sptile', SP.role == r.role, 'spPick(\'role\',' + i + ')', '<span class="ck">✓</span><span class="e">' + r.icon + '</span>' + esc(r.title), i); }).join('') + '</div>';
+    }
+    if (s.t == 'interests') {
+      var r0 = roleObj(), hint = r0 && r0.areas.length ? 'Pick 1–' + SP.q.maxAreas + '. They add course ideas to your report.' : 'Pick 1–' + SP.q.maxAreas + '. Your technical questions come from these.';
+      return head('💡 Interests', 'Which topics excite you most?', hint + ' · <b>' + SP.interests.length + ' / ' + SP.q.maxAreas + ' picked</b>') +
+        '<div class="spans sptiles">' + SP.q.areas.map(function (a, i) { return opt('sptile', SP.interests.indexOf(a.area) > -1, 'spPick(\'a\',' + i + ')', '<span class="ck">✓</span><span class="e">' + a.icon + '</span>' + esc(a.title), i); }).join('') + '</div>';
     }
     if (s.t == 'rate') {
       var r = SP.rate[s.a.area] || 0;
-      return head(s.a.icon + ' ' + esc(s.a.title), 'Be honest 😄 How good are you at ' + esc(s.a.title) + ' right now?', 'No pressure — the next few questions show the real picture.') +
+      return head(s.a.icon + ' ' + esc(s.a.title), 'Be honest 😄 How good are you at ' + esc(s.a.title) + ' right now?', 'Your first question’s difficulty starts here; then it adapts to your answers.') +
         '<div class="spans"><div class="spemo">' + RATE.map(function (x, i) { return opt('', r == i + 1, 'spPick(\'r\',' + (i + 1) + ')', '<span class="e">' + x[0] + '</span>' + x[1], i); }).join('') + '</div>' +
         '<div class="spmeter"><i style="width:' + r * 20 + '%"></i></div></div>';
     }
-    // a knowledge question: list, colour tiles or floating bubbles, in turn
-    var cur2 = SP.ans[s.q.code], lastQ = s.i == s.a.questions.length - 1, look2 = ['list', 'grid', 'bubbles'][s.i % 3];
-    if (look2 == 'bubbles' && s.q.options.some(function (o) { return o.length > 48; })) look2 = 'list';
-    var cls = look2 == 'list' ? 'spo' : look2 == 'grid' ? 'spgrid' + (typeof cur2 == 'number' ? ' has' : '') : 'spbub';
-    return head(s.a.icon + ' ' + (lastQ ? KICK[3] : KICK[s.i % 3]) + ' · ' + (s.i + 1) + ' of ' + s.a.questions.length, esc(s.q.text), '') +
-      '<div class="spans ' + cls + '">' + s.q.options.map(function (o, i) { return opt('', cur2 === i, 'spPick(\'q\',' + i + ')', '<span class="k">' + letter(i) + '</span><span>' + esc(o) + '</span>', i); }).join('') + '</div>';
+    // the technical round: the question the server is waiting for (no right answer here)
+    var A = SP.att;
+    if (!A) {
+      if (SP.err) return '<div class="spana" role="alert"><span class="ic" style="font-size:44px">🧪</span><h2>The technical round could not start</h2><p class="meta">' + esc(SP.err) + '</p>' +
+        '<button type="button" class="btn" onclick="spRetryTech()">Try again</button></div>';
+      return '<div class="spana" role="status"><div class="spspin"></div><h2>Preparing your technical questions…</h2><p class="meta">' + esc(roleObj() ? roleObj().title : '') + '</p></div>';
+    }
+    var q = A.question; if (!q) return '<div class="spana" role="status"><div class="spspin"></div><h2>Building your skill report…</h2></div>';
+    var look2 = ['list', 'grid', 'bubbles'][(q.number - 1) % 3];
+    if (look2 == 'bubbles' && q.options.some(function (o) { return o.length > 48; })) look2 = 'list';
+    var cls = look2 == 'list' ? 'spo' : look2 == 'grid' ? 'spgrid' + (SP.tpick != null ? ' has' : '') : 'spbub';
+    var kick = q.areaIcon + ' ' + (q.number == A.total ? KICK[3] : KICK[(q.number - 1) % 3]) + ' · ' + q.number + ' of ' + A.total;
+    return '<span class="spkick">' + kick + '</span><span class="spdiff ' + esc(q.difficulty) + '">' + (DIFF[q.difficulty] || '') + '</span><h2>' + esc(q.text) + '</h2>' +
+      '<div class="spans ' + cls + '">' + q.options.map(function (o, i) { return opt(SP.tbusy && SP.tpick !== i ? 'wait' : '', SP.tpick === i, 'spPick(\'t\',' + i + ')', '<span class="k">' + letter(i) + '</span><span>' + esc(o) + '</span>', i); }).join('') + '</div>' +
+      '<p class="splocked">🔒 Your answer is locked in when you tap it — the next question adapts to you.</p>';
   }
   w.spPick = function (kind, v) {
     collect();
     var S = steps(), s = S[SP.step]; SP.err = ''; SP.errAt = '';
+    if (kind == 't') return answerTech(v);
+    // an option that is not on the screen (e.g. a key past the last one) changes nothing
+    var list = { g: SP.q.genders, ql: SP.q.qualifications, p: s.p && s.p.options, w: s.p && s.p.options, role: SP.q.roles, a: SP.q.areas }[kind];
+    if (list && !(v >= 0 && v < list.length)) return;
     if (kind == 'g') SP.per.gender = SP.q.genders[v];
     else if (kind == 'ql') SP.per.qualification = SP.q.qualifications[v];
     else if (kind == 'yr') { SP.per.passingYear = String(v); if ($('pa1_y')) $('pa1_y').value = v; }
     else if (kind == 'p') SP.prof[s.p.code] = s.p.options[v];
+    else if (kind == 'w') SP.ws[s.p.code] = s.p.options[v];
+    else if (kind == 'role') { var nr = SP.q.roles[v]; if (!nr) return; if (SP.role != nr.role) { SP.role = nr.role; SP.rate = {}; } }
     else if (kind == 'r') SP.rate[s.a.area] = v;
-    else if (kind == 'q') { if (!(v >= 0)) return; SP.ans[s.q.code] = v; }
     else if (kind == 'a') {
-      var code = SP.q.areas[v].area, at = SP.areas.indexOf(code);
-      if (at > -1) SP.areas.splice(at, 1);
-      else if (SP.areas.length >= SP.q.maxAreas) SP.err = 'You can choose up to ' + SP.q.maxAreas + ' skills. Tap one again to remove it.';
-      else SP.areas.push(code);
+      var code = SP.q.areas[v].area, at = SP.interests.indexOf(code);
+      if (at > -1) SP.interests.splice(at, 1);
+      else if (SP.interests.length >= SP.q.maxAreas) SP.err = 'You can choose up to ' + SP.q.maxAreas + ' topics. Tap one again to remove it.';
+      else SP.interests.push(code);
       return redraw();
     }
     // a single choice moves on by itself, after a moment to see it picked
@@ -366,15 +425,16 @@
   w.spGo = function (n) {
     collect();
     var S = steps(), s = S[SP.step]; SP.err = ''; SP.errAt = '';
+    if (s.t == 'tech') {
+      if (n < 0) { if (SP.att) return; SP.dir = -1; SP.step--; return redraw(); } // answers are locked once the round has started
+      if (!SP.att) return startTech();
+      if (SP.att.done) return submit();
+      SP.err = 'Choose an answer to continue.'; return redraw();
+    }
     if (n > 0 && !answered(s)) {
       if (s.t == 'f') { var e = fieldErr(s.k); SP.err = e[1]; SP.errAt = e[0]; }
-      else SP.err = s.t == 'areas' ? 'Choose at least one skill.' : 'Choose an answer to continue.';
+      else SP.err = s.t == 'interests' ? 'Choose at least one topic.' : s.t == 'role' ? 'Choose a career role.' : 'Choose an answer to continue.';
       return redraw();
-    }
-    if (n > 0 && SP.step == S.length - 1) {
-      // the details are checked again before saving (one may have been cleared after going back)
-      for (var i = 0; i < FIELDS.length; i++) { var fe = fieldErr(FIELDS[i]); if (fe) { SP.step = i; SP.dir = -1; SP.err = fe[1]; SP.errAt = fe[0]; return redraw(); } }
-      return submit();
     }
     SP.dir = n < 0 ? -1 : 1;
     SP.step = Math.max(0, Math.min(S.length - 1, SP.step + n));
@@ -383,16 +443,59 @@
   w.spStart = function () {
     if (SP.report || !SP.reportOk) { if (w.sdTab) w.sdTab('skills'); return; } // taken once (the report stays), or the server cannot run it (the tab says why)
     SP.gate = true; SP.gateSeen = true; SP.phase = 'welcome'; SP.step = 0; SP.dir = 1; SP.err = '';
-    SP.prof = {}; SP.areas = []; SP.rate = {}; SP.ans = {}; SP.per = null; prefill(); loadQuestions(); paint();
+    SP.prof = {}; freshRun(); SP.per = null; prefill(); loadQuestions(); paint();
   };
+  // a learner who already finished (in another tab): their report opens instead
+  function alreadyDone() { SP.report = undefined; SP.loadingR = false; w.spGateClose(); loadReport(); if (w.sdTab) w.sdTab('skills'); }
+  // the technical round starts: details, role, interests, work style and self-ratings go to the server, the first question comes back
+  function startTech() {
+    if (SP.starting || SP.att) return;
+    collect();
+    // the details are checked again before saving (one may have been cleared after going back)
+    for (var i = 0; i < FIELDS.length; i++) { var fe = fieldErr(FIELDS[i]); if (fe) { SP.step = i; SP.dir = -1; SP.err = fe[1]; SP.errAt = fe[0]; return redraw(); } }
+    SP.starting = true; SP.err = '';
+    var per = Object.assign({}, SP.per, { phone: digits(SP.per.phone) }), rates = {};
+    techAreas().forEach(function (a) { rates[a] = SP.rate[a] || 1; });
+    client(function (c) {
+      if (!c.skills || !c.skills.start) { SP.starting = false; SP.err = 'The skill assessment is not available right now.'; return redraw(); }
+      c.skills.start({ personal: per, profile: SP.prof, careerRole: SP.role, interests: SP.interests, workStyle: SP.ws, selfRatings: rates }).then(function (r) {
+        SP.starting = false;
+        if (r.status == 409) return alreadyDone();
+        if (r.error) { SP.err = r.error.message || 'The technical questions could not load. Please try again.'; return redraw(); }
+        SP.att = r.data; SP.tpick = null; SP.dir = 1; redraw();
+      }, function () { SP.starting = false; SP.err = 'No connection. Please try again.'; redraw(); });
+    });
+  }
+  w.spRetryTech = function () { SP.err = ''; SP.att = null; startTech(); };
+  // one answer: shown picked for a moment while the server records it and picks the next question
+  function answerTech(i) {
+    var A = SP.att, q = A && A.question;
+    if (!q || SP.tbusy || !(i >= 0) || i >= q.options.length) return;
+    SP.tbusy = true; SP.tpick = i; SP.flash = true; redraw();
+    var t0 = Date.now();
+    client(function (c) {
+      c.skills.answer({ attemptId: A.attemptId, questionCode: q.code, chosen: i }).then(function (r) {
+        setTimeout(function () {
+          SP.tbusy = false; SP.tpick = null;
+          if (!SP.gate) return;
+          if (r.status == 404) { SP.att = null; SP.err = (r.error && r.error.message) || 'Your session ended. Please start the technical questions again.'; return redraw(); }
+          if (r.error) { SP.err = r.error.message || 'Your answer could not be saved. Please try again.'; return redraw(); }
+          SP.att = r.data; SP.dir = 1;
+          if (SP.att.done) return submit();
+          redraw();
+        }, Math.max(0, 450 - (Date.now() - t0)));
+      }, function () { SP.tbusy = false; SP.tpick = null; SP.err = 'No connection. Please tap your answer again.'; redraw(); });
+    });
+  }
   function submit() {
-    if (SP.busy) return;
+    if (SP.busy || !SP.att) return;
     SP.busy = true; redraw();
     var per = Object.assign({}, SP.per, { phone: digits(SP.per.phone) });
     client(function (c) {
-      c.skills.submit({ personal: per, profile: SP.prof, areas: SP.areas, selfRatings: SP.rate, answers: SP.ans }).then(function (r) {
+      c.skills.submit({ attemptId: SP.att.attemptId }).then(function (r) {
         SP.busy = false;
-        if (r.status == 409) { SP.report = undefined; SP.loadingR = false; w.spGateClose(); loadReport(); if (w.sdTab) w.sdTab('skills'); return; }
+        if (r.status == 409) return alreadyDone();
+        if (r.status == 404) { SP.att = null; SP.err = (r.error && r.error.message) || 'Your session ended. Please start the technical questions again.'; return redraw(); }
         if (r.error) { SP.err = r.error.message || 'Your answers could not be saved. Please try again.'; return redraw(); }
         SP.report = r.data; SP.reportOk = true; SP.step = 0;
         // the profile page shows the same details (only fields still empty there)
@@ -401,6 +504,7 @@
           if (!u.ph) u.ph = per.phone; if (!u.org && per.institution) u.org = per.institution; if (!u.city || !u.state) { u.city = per.city; u.state = per.state || ''; }
           w.sv('sf_users', us);
         } catch (e) { /* profile copy is optional */ }
+        loadMine(true);
         if (SP.gate) {
           SP.phase = 'analyse'; paint();
           setTimeout(function () { if (SP.gate) { SP.phase = 'report'; paint(); } }, 2600);
@@ -415,7 +519,8 @@
   function cube(faces, cls) { return '<div class="' + cls + '">' + faces.map(function (f) { return '<b>' + f + '</b>'; }).join('') + '</div>'; }
   function tip(s) {
     if (s.t == 'f') return s.k == 'qual' || s.k == 'gender' ? 'Tip: press A–' + letter((s.k == 'qual' ? SP.q.qualifications : SP.q.genders).length - 1) + ' to pick' : 'Press Enter ↵ to continue';
-    if (s.t == 'q' || s.t == 'profile') return 'Tip: press A–' + letter((s.t == 'q' ? s.q : s.p).options.length - 1) + ' to answer';
+    if (s.t == 'profile' || s.t == 'ws') return 'Tip: press A–' + letter(s.p.options.length - 1) + ' to answer';
+    if (s.t == 'tech') return SP.att && SP.att.question ? 'Tip: press A–' + letter(SP.att.question.options.length - 1) + ' to answer' : '';
     return s.t == 'rate' ? 'Tip: press 1–5' : '';
   }
   function gateHtml() {
@@ -440,12 +545,16 @@
         : '<div class="spgc spana" role="status"><div class="spspin"></div><h2>Loading the questions…</h2></div>';
     } else {
       prefill();
-      var S = steps(), s = S[SP.step], last = SP.step == S.length - 1 && s.t != 'areas', pc = Math.round((SP.step / S.length) * 100);
-      prog = '<div class="spprog"><div class="t"><span>' + sectionOf(s) + '</span><span>' + (SP.step + 1) + ' / ' + S.length + '</span></div>' +
+      var S = steps(), s = S[SP.step], tech = s.t == 'tech', A = SP.att;
+      // the technical round counts as its questions (an estimate until the server says how many)
+      var nT = techAreas().length, all = S.length - 1 + (A ? A.total : nT ? nT * perArea(nT) : 15), at = SP.step + (tech && A ? A.answered : 0), pc = Math.round((at / all) * 100);
+      if (tech && !A && !SP.starting && !SP.err) setTimeout(startTech, 0);
+      prog = '<div class="spprog"><div class="t"><span>' + sectionOf(s) + '</span><span>' + Math.min(all, at + 1) + ' / ' + all + '</span></div>' +
         '<div class="tr"><i style="width:' + pc + '%"></i><em style="left:' + Math.max(2, pc) + '%">🚀</em></div></div>';
       body = '<div class="spgc">' + (SP.flash ? '<span class="splock">✓ Got it!</span>' : '') + (SP.err ? '<p class="sperr spetop" role="alert">⚠️ ' + esc(SP.err) + '</p>' : '') + stepHtml(s) +
+        (tech && (A || SP.starting) ? (SP.busy ? '<p class="splocked">Saving your answers…</p>' : '') :
         '<div class="spnav"><button type="button" class="btn o" onclick="spGo(-1)"' + (SP.step ? '' : ' disabled') + '>← Back</button><span class="r">' +
-        '<button type="button" class="btn" onclick="spGo(1)"' + (SP.busy ? ' disabled' : '') + '>' + (SP.busy ? 'Saving…' : last ? 'See my skill report ✨' : 'Next →') + '</button></span></div>' +
+        '<button type="button" class="btn" onclick="spGo(1)"' + (SP.busy ? ' disabled' : '') + '>' + (SP.busy ? 'Saving…' : S[SP.step + 1] && S[SP.step + 1].t == 'tech' ? 'Start the technical round 🧪' : 'Next →') + '</button></span></div>') +
         '<p class="spkey">' + tip(s) + '</p></div>';
     }
     return '<div class="spgbg" aria-hidden="true"><i class="o o1"></i><i class="o o2"></i>' + cube(['', '', '', '', '', ''], 'spcube c1') + cube(['', '', '', '', '', ''], 'spcube c2') + '<i class="spring3"></i></div>' +
@@ -474,7 +583,7 @@
       g = d.createElement('div'); g.id = 'spgate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'Skill assessment'); g.setAttribute('data-keep', '');
       d.body.appendChild(g); d.documentElement.classList.add('spnoscroll');
     }
-    var key = SP.phase + '|' + SP.step + '|' + !!SP.q, fresh = key !== SP.lastKey;
+    var key = SP.phase + '|' + SP.step + '|' + !!SP.q + '|' + (SP.att && SP.att.question ? SP.att.question.code : ''), fresh = key !== SP.lastKey;
     if (fresh) SP.flash = false;
     g.innerHTML = gateHtml();
     var card = g.querySelector('.spstage > .spgc');
@@ -492,7 +601,7 @@
     loadReport();
     if (SP.report !== null || !SP.reportOk) return; // still loading (it asks again), already done, or the server could not say
     SP.gate = true; SP.gateSeen = true; SP.phase = 'welcome'; SP.step = 0; SP.dir = 1; SP.err = '';
-    SP.prof = {}; SP.areas = []; SP.rate = {}; SP.ans = {}; SP.per = null; prefill(); loadQuestions(); paint();
+    SP.prof = {}; freshRun(); SP.per = null; prefill(); loadQuestions(); paint();
   };
   w.spGateClose = function () { if (!SP.gate) return; SP.gate = false; SP.phase = ''; SP.errAt = ''; paint(); };
   w.spBegin = function () { SP.phase = ''; SP.dir = 1; paint(); };
@@ -516,12 +625,14 @@
     if (SP.phase) return;
     if (e.key == 'Enter') { if (!(t && t.tagName == 'BUTTON')) { e.preventDefault(); w.spGo(1); } return; }
     if (typing) return;
-    var s = steps()[SP.step], k = String(e.key || '').toLowerCase(), i = 'abcdefgh'.indexOf(k);
+    var s = steps()[SP.step], k = String(e.key || '').toLowerCase(), i = 'abcdefghijk'.indexOf(k);
     if (s.t == 'rate' && /^[1-5]$/.test(k)) return w.spPick('r', +k);
     if (i < 0 || k.length != 1) return;
-    if (s.t == 'q' && i < s.q.options.length) w.spPick('q', i);
+    if (s.t == 'tech' && SP.att && SP.att.question && i < SP.att.question.options.length) w.spPick('t', i);
     else if (s.t == 'profile' && i < s.p.options.length) w.spPick('p', i);
-    else if (s.t == 'areas' && i < SP.q.areas.length) w.spPick('a', i);
+    else if (s.t == 'ws' && i < s.p.options.length) w.spPick('w', i);
+    else if (s.t == 'role' && i < SP.q.roles.length) w.spPick('role', i);
+    else if (s.t == 'interests' && i < SP.q.areas.length) w.spPick('a', i);
     else if (s.t == 'f' && s.k == 'qual' && i < SP.q.qualifications.length) w.spPick('ql', i);
     else if (s.t == 'f' && s.k == 'gender' && i < SP.q.genders.length) w.spPick('g', i);
   });
@@ -529,25 +640,56 @@
   /* ---------- the skill report ---------- */
   function pkName(code) { var P = (SP.mine && SP.mine.packages) || [], p = P.filter(function (x) { return x.packageCode == code; })[0]; return p ? p.name : String(code || '').replace(/^./, function (c) { return c.toUpperCase(); }); }
   function report(R) {
-    var ring = 'background:conic-gradient(#0b3272 ' + (R.overallPercent * 3.6) + 'deg,#e7edf5 0)';
+    var A = R.method == 'adaptive', ring = 'background:conic-gradient(#0b3272 ' + (R.overallPercent * 3.6) + 'deg,#e7edf5 0)';
     var areas = R.scores.map(function (s) {
+      var tgt = s.targetPercent != null;
       return '<div class="sparea"><span class="ic">' + (s.icon || '🎯') + '</span><div class="x"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(s.title) + '</b>' + badge(s.level) + '</div>' +
-        '<div class="bar"><i style="width:' + s.percent + '%"></i></div><span class="meta" style="font-size:12.5px">' + s.percent + '% · ' + s.correct + ' of ' + s.total + ' right · self-rating ' + s.selfRating + '/5</span></div></div>';
+        '<div class="bar"><i style="width:' + s.percent + '%"></i>' + (tgt ? '<u style="left:' + s.targetPercent + '%" title="Target ' + s.targetPercent + '%"></u>' : '') + '</div><span class="meta" style="font-size:12.5px">' + s.percent + '% · ' + s.correct + ' of ' + s.total + ' right · self-rating ' + s.selfRating + '/5' +
+        (s.difficultyReached ? ' · reached ' + esc(DIFF[s.difficultyReached] || s.difficultyReached) : '') + (tgt ? ' · target ' + s.targetPercent + '%' : '') + '</span></div></div>';
     }).join('');
     var weak = R.scores.slice().sort(function (a, b) { return a.percent - b.percent; })[0];
     var courses = (R.recommendedCourses || []).map(function (c) {
       var cc = w.cf ? w.cf(c.courseNumber) : null;
       return '<div class="card" role="button" tabindex="0" onclick="spGateClose();show(' + c.courseNumber + ')"><div style="font-size:26px">' + (cc && cc.e ? cc.e : '📘') + '</div><b>' + esc(c.title) + '</b>' +
-        (c.fee ? '<div class="meta" style="margin-top:4px">' + rs(c.fee) + ' alone</div>' : '') + '</div>';
+        (c.fee ? '<div class="meta" style="margin-top:4px">' + rs(c.fee) + ' alone</div>' : '') + (c.reason ? '<div class="why">' + esc(c.reason) + '</div>' : '') + '</div>';
     }).join('');
-    var p = R.profile || {};
-    return '<div class="sdsh"><div><h3 style="margin:0">Your skill report</h3><p class="meta" style="margin:4px 0 0" data-keep>Taken on ' + (dt(R.createdAt) || dt(Date.now())) + (p.goal ? ' · Goal: ' + esc(p.goal) : '') + '</p></div>' + '</div>' +
-      '<div class="sprep"><div class="card" style="text-align:center;margin:0"><div class="spring" style="' + ring + '"><div><b>' + R.overallPercent + '%</b><span class="meta" style="font-size:12px">overall</span></div></div>' + badge(R.overallLevel) +
-      '<p class="meta" style="margin:12px 0 0;font-size:13.5px">' + (weak ? 'Focus first on <b>' + esc(weak.title) + '</b>.' : '') + (p.hours ? '<br>With ' + esc(p.hours) + ' a week, take one course at a time.' : '') + '</p></div>' +
-      '<div class="card" style="margin:0"><h4 style="margin:0 0 4px">Skills by area</h4>' + areas + '</div></div>' +
-      (courses ? '<h3 class="sds" style="margin-top:26px">Recommended courses for you</h3><div class="sprc">' + courses + '</div>' : '') +
-      '<div class="sphome" style="margin-top:22px"><span class="ic">📦</span><div class="x"><b>Suggested package: ' + esc(pkName(R.recommendedPackage)) + '</b><div class="meta">Covers the ' + (R.recommendedCourses || []).length + ' courses above.</div></div>' +
-      '<button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →</button></div>';
+    var p = R.profile || {}, role = A && R.careerRole;
+    var head0 = '<div class="sdsh"><div><h3 style="margin:0">Your skill report</h3><p class="meta" style="margin:4px 0 0" data-keep>Taken on ' + (dt(R.createdAt) || dt(Date.now())) + (p.goal ? ' · Goal: ' + esc(p.goal) : '') + '</p></div>' + '</div>';
+    var roleBox = role ? '<div class="sprole"><span class="ic">' + esc(role.icon) + '</span><div class="x"><small>Career role</small><b>' + esc(role.title) + '</b>' +
+      (R.roleReadiness != null ? '<div class="rb"><i style="width:' + R.roleReadiness + '%"></i></div><small>Role readiness, from your scores against what the role needs</small>' : '') + '</div>' +
+      (R.roleReadiness != null ? '<span class="pc">' + R.roleReadiness + '%</span>' : '') + '</div>' : '';
+    var focus = A && weak ? (R.gaps && R.gaps.length ? 'Focus first on <b>' + esc(R.gaps[0].title) + '</b>.' : 'You meet the target in every area. 🎉') : weak ? 'Focus first on <b>' + esc(weak.title) + '</b>.' : '';
+    var main = '<div class="sprep"><div class="card" style="text-align:center;margin:0"><div class="spring" style="' + ring + '"><div><b>' + R.overallPercent + '%</b><span class="meta" style="font-size:12px">overall</span></div></div>' + badge(R.overallLevel) +
+      '<p class="meta" style="margin:12px 0 0;font-size:13.5px">' + focus + (p.hours ? '<br>With ' + esc(p.hours) + ' a week, take one course at a time.' : '') + '</p></div>' +
+      '<div class="card" style="margin:0"><h4 style="margin:0 0 4px">Skills by area' + (A ? ' <span class="meta" style="font-weight:400;font-size:12px">(orange mark = target for your role)</span>' : '') + '</h4>' + areas + '</div></div>';
+    // the skill gaps: how far each area is from the role's target, and the topics to learn next
+    var gaps = '';
+    if (A) {
+      var g = (R.gaps || []).map(function (x) {
+        return '<div class="spgap"><h4>' + (x.icon || '') + ' ' + esc(x.title) + '</h4><div class="meta">' + x.percent + '% now · ' + x.targetPercent + '% needed · <b>' + x.gapPercent + ' points to go</b></div>' +
+          ((x.missedTopics || []).length ? '<div>' + x.missedTopics.map(function (t) { return '<span class="spchip">' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+      }).join('') + (R.strengths || []).map(function (x) {
+        return '<div class="spgap ok"><h4>' + (x.icon || '') + ' ' + esc(x.title) + ' ✓</h4><div class="meta">' + x.percent + '% · target ' + x.targetPercent + '% reached</div>' +
+          ((x.missedTopics || []).length ? '<div>' + x.missedTopics.map(function (t) { return '<span class="spchip">' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+      }).join('');
+      if (g) gaps = '<h3 class="sds" style="margin-top:26px">Your skill gaps</h3><p class="meta" style="margin:-4px 0 12px">Topics to learn next are the ones you missed in the technical round.</p><div class="spgaps">' + g + '</div>';
+    }
+    var tips = A && (R.tips || []).length ? '<div class="card sptips"><h4 style="margin:0 0 6px">📚 How you learn best</h4><ul style="margin:0;padding-left:18px">' + R.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      ((R.interests || []).length ? '<div class="meta" style="margin-top:8px">Interests: ' + R.interests.map(function (x) { return esc(x.icon + ' ' + x.title); }).join(' · ') + '</div>' : '') + '</div>' : '';
+    var P = A && R.suggestedPackage, pkg;
+    if (P) {
+      var feats = (P.features || []).filter(function (f) { return f[1]; }).map(function (f) { return '<li><span><small>' + esc(f[0]) + '</small>' + esc(f[1]) + '</span></li>'; }).join('');
+      pkg = '<div class="sppkg"><div class="hd"><div><small class="meta">📦 Suggested package for you</small><h3>' + esc(P.name) + (P.stage ? ' · ' + esc(P.stage) : '') + '</h3></div>' +
+        '<div style="text-align:right"><b style="font-size:22px">' + rs(effective(P)) + '</b>' + (P.skillCredit ? '<div class="meta" style="font-size:12px">' + rs(P.price) + ' − ' + rs(P.skillCredit) + ' skill credit</div>' : '') + '</div></div>' +
+        '<div class="bd"><div><b>Why this package</b><ul style="margin-top:6px">' + (R.packageReasons || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+        '<div><b>What it includes</b><ul class="spfeat" style="margin-top:6px">' + feats + '</ul></div></div>' +
+        '<div style="padding:0 18px 16px;text-align:right"><button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →</button></div></div>';
+    } else {
+      pkg = '<div class="sphome" style="margin-top:22px"><span class="ic">📦</span><div class="x"><b>Suggested package: ' + esc(pkName(R.recommendedPackage)) + '</b><div class="meta">Covers the ' + (R.recommendedCourses || []).length + ' courses above.</div></div>' +
+        '<button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →</button></div>';
+    }
+    return head0 + roleBox + main + gaps +
+      (courses ? '<h3 class="sds" style="margin-top:26px">Recommended courses for you</h3><div class="sprc">' + courses + '</div>' : '') + pkg + tips;
   }
   w.spAssess = function () {
     who();
@@ -556,7 +698,7 @@
     if (!SP.report && !SP.reportOk) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️</span><h2>Skill assessment unavailable</h2><p class="meta">' + esc(offWhy(SP.offStatus)) + '</p></div></div>';
     if (SP.report) return report(SP.report);
     return '<div class="spw"><div class="spq" style="text-align:center"><div style="font-size:48px">🎯</div><h2 style="margin:8px 0">Find your skill level in 5 minutes</h2>' +
-      '<p class="meta" style="max-width:520px;margin:0 auto 18px">Answer a few questions about you and the skills you want. You get a skill report with your level in each area, the InGage courses that fit you, and the package that suits you best.</p>' +
+      '<p class="meta" style="max-width:520px;margin:0 auto 18px">Tell us your career goal, interests and how you like to work, then answer technical questions that adapt to you. You get a skill-gap report for your role, the InGage courses that close the gaps, and the package that suits you best.</p>' +
             '<button type="button" class="btn" onclick="spStart()">Start the assessment →</button><p class="meta" style="margin:12px 0 0">You can take it once, so take your time.</p></div></div>';
   };
   // the card on the dashboard home
@@ -566,7 +708,9 @@
     var R = SP.report;
     if (R === undefined || (!R && !SP.reportOk)) return ''; // the server cannot say (e.g. not updated yet): no start card
     if (!R) return '<div class="sphome"><span class="ic">🎯</span><div class="x"><b>Take your free skill assessment</b><div class="meta">5 minutes · get your skill report and the courses that fit you.</div></div><button type="button" class="btn" onclick="spStart()">Start →</button></div>';
-    return '<div class="sphome"><span class="ic">📊</span><div class="x"><b>Your skill level: ' + R.overallPercent + '%</b> ' + badge(R.overallLevel) + '<div class="meta">' + R.scores.map(function (s) { return esc(s.title) + ' ' + s.percent + '%'; }).join(' · ') + '</div></div>' +
+    return '<div class="sphome"><span class="ic">📊</span><div class="x"><b>Your skill level: ' + R.overallPercent + '%</b> ' + badge(R.overallLevel) +
+      (R.careerRole && R.roleReadiness != null ? '<div class="meta"><b>' + esc(R.careerRole.title) + '</b> · ' + R.roleReadiness + '% ready</div>' : '') +
+      '<div class="meta">' + R.scores.map(function (s) { return esc(s.title) + ' ' + s.percent + '%'; }).join(' · ') + '</div></div>' +
       '<button type="button" class="btn o" onclick="sdTab(\'skills\')">View report</button></div>';
   };
 
@@ -582,14 +726,6 @@
   function priceBox(p) {
     return '<div class="spcr"><span>Price <b>' + rs(p.price) + '</b></span>' + (p.skillCredit ? '<span>Skill credit <b>− ' + rs(p.skillCredit) + '</b></span>' : '') +
       '<span class="eff">Effective value <b>' + rs(effective(p)) + '</b></span></div>';
-  }
-  // the learner's recommended courses (skill report) that this package covers
-  function recIn(p) {
-    var R = ((SP.report && SP.report.recommendedCourses) || []).filter(function (c) { return c && c.title; });
-    var k = p.courseLimit == null ? R.length : Math.min(R.length, p.courseLimit);
-    if (!k) return '';
-    return '<div class="sprc"><b>Recommended for you</b><ul>' + R.slice(0, k).map(function (c) { return '<li>' + esc(c.title) + '</li>'; }).join('') + '</ul>' +
-      (R.length > k ? '<small>+' + (R.length - k) + ' more in a bigger package</small>' : '') + '</div>';
   }
   var CREDIT_NOTE = '<p class="spnote">Effective value = price − skill credit. The effective value is the final amount you pay.</p>';
   var nCourses = function (k) { return k == null ? 'all courses' : k + ' course' + (k == 1 ? '' : 's'); };
@@ -613,10 +749,18 @@
     var rec = SP.report && SP.report.recommendedPackage, A = M.active, pend = (M.subscriptions || []).filter(function (s) { return s.status == 'pending'; })[0];
     var cards = M.packages.map(function (p) {
       var isRec = p.packageCode == rec, n = p.courseLimit == null ? 'All courses (unlimited)' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's');
-      return '<div class="pk' + (isRec ? ' rec' : '') + '">' + (isRec ? '<span class="sptag">Best for you</span>' : '') + '<span class="dot" style="background:' + esc(p.color || '#0b3272') + '"></span><h3>' + esc(p.name) + '</h3>' +
-        '<div class="pr">' + rs(effective(p)) + (effective(p) < p.price ? ' <s>' + rs(p.price) + '</s>' : '') + '</div>' + priceBox(p) +
-        recIn(p) + '<ul><li>' + n + '</li><li>Certificates &amp; projects</li><li>Internship &amp; placement support</li></ul>' +
-        '<button type="button" class="btn' + (isRec ? '' : ' o') + '" onclick="spBuy(\'' + esc(p.packageCode) + '\')"' + (pend ? ' disabled' : '') + '>Choose ' + esc(p.name) + '</button></div>';
+      // a short card: price, what it opens and 3 highlights; everything else folds out (See all features)
+      var F = p.features || [], li = function (f) { return '<li' + (f[1] ? '' : ' class="no"') + '><span><small>' + esc(f[0]) + '</small>' + esc(f[1] || 'Not included') + '</span></li>'; };
+      var key = F.filter(function (f) { return /^(Courses|Projects|Certification)$/.test(f[0]); }), more = F.filter(function (f) { return key.indexOf(f) < 0; });
+      return '<div class="pk' + (isRec ? ' rec' : '') + '" tabindex="0">' + (isRec ? '<span class="sptag">⭐ Best for you</span>' : '') +
+        '<div class="pkh"><span class="dot" style="background:' + esc(p.color || '#0b3272') + '"></span><div><h3>' + esc(p.name) + '</h3>' + (p.stage ? '<span class="stg">' + esc(p.stage) + '</span>' : '') + '</div></div>' +
+        '<div class="pr">' + rs(effective(p)) + (effective(p) < p.price ? ' <s>' + rs(p.price) + '</s>' : '') + '</div>' +
+        (p.skillCredit ? '<div class="pkcr" title="Price ' + rs(p.price) + ' − skill credit ' + rs(p.skillCredit) + ' = ' + rs(effective(p)) + '">🎁 ' + rs(p.skillCredit) + ' skill credit applied</div>' : '') +
+        '<div class="pkn">📚 Opens <b>' + n + '</b></div>' +
+        (F.length ? '<ul class="spfeat">' + key.map(li).join('') + '</ul><details class="pkmore"><summary>See all features</summary><ul class="spfeat">' + more.map(li).join('') + '</ul>' +
+          (p.note ? '<p class="spnote" style="margin:6px 0 0">' + esc(p.note) + '</p>' : '') + '</details>'
+          : '<ul><li>Certificates &amp; projects</li></ul>') +
+        '<button type="button" class="btn' + (isRec ? '' : ' o') + '" onclick="spBuy(\'' + esc(p.packageCode) + '\')"' + (pend ? ' disabled' : '') + '>Choose ' + esc(p.name) + ' →</button></div>';
     }).join('');
     var hist = (M.subscriptions || []).map(function (s) {
       var st = { active: '<span class="qst ok">Active</span>', pending: '<span class="qst pend">Under verification</span>', rejected: '<span class="qst rej">Rejected</span>', expired: '<span class="qst">Expired</span>' }[s.status] || esc(s.status);
@@ -655,9 +799,16 @@
     w.Swal.fire({ title: 'Choose your courses', html: html, width: 'min(640px,96vw)', showCancelButton: true, confirmButtonText: 'Continue to payment →', focusConfirm: false,
       didOpen: function () { count(); var l = d.querySelector('.sppickl'); if (l) l.addEventListener('change', count); },
       preConfirm: function () { var k = picked(); if (!k.length) { w.Swal.showValidationMessage('Choose at least one course.'); return false; } return k; }
-    }).then(function (r) { if (r.isConfirmed) payFor(p, r.value); });
+    }).then(function (r) {
+      if (!r.isConfirmed) return;
+      // payment goes through the Fee Payment form (CCAvenue online, or "I already paid" with the receipt)
+      if (w.hubPayPackage) return w.hubPayPackage({ code: p.packageCode, name: p.name, amount: effective(p), courses: r.value, titles: r.value.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; }) });
+      payFor(p, r.value);
+    });
   };
-  // step 2: pay for the package with the chosen courses: Scan QR (when set up), otherwise CCAvenue
+  // after a package payment on the Fee Payment form: the dashboard shows it as under verification
+  w.spRefresh = function () { loadMine(true); };
+  // step 2 (only when the Fee Payment form is not on the page): pay for the package here, by Scan QR or CCAvenue
   function payFor(p, courses) {
     var names = courses.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; });
     var list = '<div style="text-align:left;font-size:13.5px;margin:10px 0 0"><b>Courses:</b> ' + names.map(esc).join(', ') + '</div>';
@@ -764,7 +915,8 @@
       var recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
       return '<tr><td><b>' + esc(p.fullName || '—') + '</b><div class="meta" style="font-size:12px">' + esc(a.email || '') + (p.phone ? '<br>' + esc(p.phone) : '') + '</div></td>' +
         '<td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '<div class="meta" style="font-size:12px">' + esc([p.city, p.state].filter(Boolean).join(', ')) + '</div></td>' +
-        '<td><b style="font-size:18px">' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '</b><div style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '</div></td>' +
+        '<td><b style="font-size:18px">' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '</b><div style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '</div>' +
+        (a.careerRole ? '<div class="meta" style="font-size:12px">' + esc(a.careerRole.title) + (a.roleReadiness != null ? ' · ' + a.roleReadiness + '% ready' : '') + '</div>' : '') + '</td>' +
         '<td style="font-size:13px">' + (areas || '—') + '</td>' +
         '<td style="font-size:13px">' + (recs.length ? esc(recs.join(', ')) : '—') + '</td>' +
         '<td>' + esc(pkName(a.recommendedPackage) || '—') + (sub ? '<div class="meta" style="font-size:12px">Bought: ' + esc(sub.packageName) + (sub.status == 'pending' ? ' (verifying)' : '') + '</div>' : '') + '</td>' +
@@ -776,7 +928,7 @@
     var n = AS.rows ? Object.keys(AS.rows.reduce(function (m, a) { m[String(a.email || a.id).toLowerCase()] = 1; return m; }, {})).length : 0;
     return '<div class="card"><div class="jb"><b>Skill assessment scores' + (AS.rows ? ' (' + n + ' learner' + (n == 1 ? '' : 's') + ')' : '') + '</b><div style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<input placeholder="Search name, email, college…" value="' + esc(AS.q) + '" oninput="adSkillsQ(this.value)" style="max-width:280px"><button class="btn o" type="button" onclick="adSkillsReload()">↻ Refresh</button></div></div>' +
-      '<p class="meta" style="margin:6px 0 10px">Each learner’s latest skill assessment: overall score and level, the score in every area they chose, the courses and package recommended to them.</p>' +
+      '<p class="meta" style="margin:6px 0 10px">Each learner’s latest skill assessment: overall score and level, career role and readiness, the score in every area assessed, the courses and package recommended to them.</p>' +
       (AS.err ? '<p style="color:#b91c1c">' + esc(AS.err) + '</p>' : AS.rows === null ? '<p class="meta">Loading…</p>' :
         '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner</th><th align="left">College / qualification</th><th align="left">Overall</th><th align="left">Score by area</th><th align="left">Recommended courses</th><th align="left">Package</th><th align="left">Taken on</th></tr></thead><tbody id="adskt">' + adSkillsRows() + '</tbody></table></div>') + '</div>';
   };

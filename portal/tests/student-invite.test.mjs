@@ -1,5 +1,5 @@
-// Student invites (student-invite.js + career-hub.js): Verify payment → invite email → the student's own
-// "Create your password" page → dashboard. Admin lists show 20 rows a page with Previous / Next.
+// Registrations (career-hub.js): Verify payment saves the student + user accounts (no invite step), and the
+// "Create your password" page (student-invite.js, also for password links) → dashboard. Admin lists show 20 rows a page with Previous / Next.
 // the backend is a fake in this file: nothing reaches the real project.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,47 +69,39 @@ async function admin(db, tab, url = 'https://site.test/#home') {
   return Object.assign(s, { fires });
 }
 
-test('Verify payment: student + user accounts are made and the invite email goes out; the status becomes Invited', async () => {
+test('Verify payment: student + user accounts are saved in the database, no invite email; status Verified', async () => {
   const db = fakeApi({ hub: [reg(1, { name: 'Asha R', email: 'Asha@Test.in', phone: '9000000001' })] });
   const s = await admin(db, 'hreg'); const w = s.w;
   assert.match(text(w.document.querySelector('.hbtbl tbody')), /Asha R.*Pending/);
   w.hubSet('r1', 'verified'); await sleep(80);
-  // the email: a separate client (links work on the student's own device; the admin stays signed in)
-  assert.equal(db.otp.length, 1);
-  assert.deepEqual(plain(db.otp[0]), { email: 'asha@test.in', options: { shouldCreateUser: true, emailRedirectTo: 'https://site.test/', data: { full_name: 'Asha R', phone: '9000000001' } } });
-  const mo = db.opts.find((o) => o.auth && o.auth.flowType == 'implicit');
-  assert.ok(mo && mo.auth.persistSession === false && mo.auth.detectSessionInUrl === false, 'the email client keeps no session');
+  assert.equal(db.otp.length, 0, 'no invite email');
   const r = db.hub.find((x) => x.id == 'r1');
-  assert.equal(r.status, 'invited'); assert.ok(r.data.invitedAt && r.data.verifiedAt);
+  assert.equal(r.status, 'verified'); assert.ok(r.data.verifiedAt); assert.equal(r.data.invitedAt, undefined);
   const st = db.hub.filter((x) => x.kind == 'student'), us = db.hub.filter((x) => x.kind == 'user');
   assert.equal(st.length, 1); assert.equal(st[0].data.code, 'ING-000001');
+  assert.deepEqual(plain([st[0].data.email, st[0].data.course, st[0].data.courses]), ['Asha@Test.in', 'Google Generative AI Program', ['Google Generative AI Program']]);
   assert.equal(us.length, 1); assert.deepEqual([us[0].data.role, us[0].data.origin, us[0].data.email], ['student', 'Registration', 'Asha@Test.in']);
-  assert.match(String(s.fires.at(-1).title), /1 updated · 1 student account created · Invite email sent to Asha@Test.in/);
-  // Registrations: Resend invite on Invited rows; the manual "Mark invited" / "Password created" buttons are gone
-  w.hubV('st', 'invited'); await sleep(10);
+  assert.match(String(s.fires.at(-1).title), /1 updated · 1 student account created · the student logs in with their email/);
+  // Registrations: only Pending / Verified / Rejected; no invite or password buttons
+  assert.deepEqual([...w.document.querySelectorAll('.hbf')].map(text).find((t) => /^STATUS/.test(t)).match(/[A-Z][a-z]+(?= \()/g), ['Pending', 'Verified', 'Rejected']);
+  w.hubV('st', 'verified'); await sleep(10);
   const acts = text(w.document.querySelector('.hbtbl tbody'));
-  assert.match(acts, /Invited.*Resend invite/); assert.doesNotMatch(acts, /Mark invited|Password created/);
-  // Students: the Login column tells the admin where the student is
+  assert.match(acts, /Asha R.*Verified/); assert.doesNotMatch(acts, /invite|Invited|Password created/i);
+  // Students: the Login column says the student has not logged in yet
   w.AT = 'hstu'; w.hubResetView(); w.adRender(); await sleep(10);
   assert.match(text(w.document.querySelector('.hbtbl thead')), /Login/);
-  assert.match(text(w.document.querySelector('.hbtbl tbody')), /ING-000001.*Asha R.*Invite sent/);
+  assert.match(text(w.document.querySelector('.hbtbl tbody')), /ING-000001.*Asha R.*Not logged in yet/);
   assert.deepEqual(s.errors, []);
 });
 
-test('an invite that cannot be sent keeps the row Verified, says why, and Send invite tries again', async () => {
-  const db = fakeApi({ hub: [reg(2, { status: 'pending' })] });
-  db.otpError = 'Email rate limit exceeded';
-  const s = await admin(db, 'hreg'); const w = s.w;
-  w.hubSet('r2', 'verified'); await sleep(80);
-  assert.equal(db.hub.find((x) => x.id == 'r2').status, 'verified');
-  const f = s.fires.at(-1);
-  assert.equal(f.icon, 'warning'); assert.match(f.html, /s2@test\.in.*Too many emails were sent just now/);
-  w.hubV('st', 'verified'); await sleep(10);
-  const b = [...w.document.querySelectorAll('.hbtbl tbody button')].find((x) => /Send invite/.test(x.textContent));
-  assert.ok(b, 'Send invite button on Verified rows');
-  db.otpError = ''; b.click(); await sleep(80);
-  assert.equal(db.hub.find((x) => x.id == 'r2').status, 'invited');
-  assert.equal(db.otp.length, 2);
+test('old "Invited" / "Password created" registrations show as Verified and are saved so', async () => {
+  const db = fakeApi({ hub: [reg(2, { passwordAt: iso(9) }), reg(3), reg(4)] });
+  db.hub[0].status = 'password'; db.hub[1].status = 'invited';
+  const s = await admin(db, 'hreg'); const w = s.w; await sleep(40);
+  assert.deepEqual(db.hub.map((x) => x.status), ['verified', 'verified', 'pending'], 'saved back to the database');
+  const body = text(w.document.querySelector('.hbtbl tbody'));
+  assert.doesNotMatch(body + [...w.document.querySelectorAll('.hbf')].map(text).join(' '), /Invited|Password created/);
+  assert.match([...w.document.querySelectorAll('.hbf')].map(text).join(' '), /Verified \(2\)/);
   assert.deepEqual(s.errors, []);
 });
 

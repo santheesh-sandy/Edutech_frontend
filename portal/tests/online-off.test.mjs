@@ -1,4 +1,4 @@
-// Online payment (CCAvenue) switched off (the live default), "Payment failed" after coming back from CCAvenue,
+// Online payment (CCAvenue) switched off (CFG.onlinePay = false), "Payment failed" after coming back from CCAvenue,
 // Admin → Skill scores, and a .zip course material the learner downloads. No network: all stubs.
 import test from 'node:test';
 import assert from 'node:assert/strict';

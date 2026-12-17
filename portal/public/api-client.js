@@ -331,6 +331,9 @@
       skills: {
         questions: function () { return api('GET', '/api/skills/questions'); },
         submit: function (body) { return api('POST', '/api/skills', body); },
+        // adaptive technical round: start → { attemptId, question, total, answered, done }; answer → the next question
+        start: function (body) { return api('POST', '/api/skills/start', body); },
+        answer: function (body) { return api('POST', '/api/skills/answer', body); },
         latest: function () { return api('GET', '/api/skills/latest'); }
       },
       // yearly packages: the list, mine (active / pending / past), pay by Scan QR (UTR), open a course with the package

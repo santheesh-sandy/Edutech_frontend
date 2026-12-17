@@ -138,7 +138,7 @@
   }
   w.crxSide = crxSide; w.crxPage = crxPage;
   // Fee Payment (#register) is made by career-hub.js, which loads first: give it the same panel
-  w.feeSide = function () { return crxSide('receipt', 'Pay Your Course Fee', 'Paid the course fee? Send the payment details and receipt. Our team verifies it and sends your login.', [['shield', 'Secure payment'], ['clock', 'Quick verification'], ['mail', 'Login sent by email']]); };
+  w.feeSide = function () { return crxSide('receipt', 'Pay Your Course Fee', 'Paid the course fee? Send the payment details and receipt. Our team verifies it, then you log in with the same email.', [['shield', 'Secure payment'], ['clock', 'Quick verification'], ['mail', 'Log in with your email']]); };
   (function () { var c = d.querySelector('#register .crx-card'); if (c && !c.querySelector('.crx-side')) c.insertAdjacentHTML('afterbegin', w.feeSide()); })();
   var COLLEGE_SIDE = function () { return crxSide('bank', 'Let’s Get Started!', 'Register your college and explore the best learning opportunities with InGage EduTech.', [['rocket', 'Skill Development'], ['case', 'Career Support'], ['hands', 'Industry Partnerships']]); };
   function collegePage() {
