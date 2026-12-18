@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mxrm4nq9"></script>
+<script src="embed-early.js?v=mxszqvur"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Courses – InGage EduTech</title>
@@ -62,11 +62,11 @@
   /* ---------- courses ---------- */
   var QUESTION = map('q:question o:options a:correctOption locked:isLocked');
   var LESSON = map('u:lessonCode ty:type t:title du:duration url:fileUrl tx:text alt:alternateUrl');
-  var MODULE = map('u:moduleCode t:title ls:lessons qs:quiz ex:exercise', { ls: each(LESSON), qs: each(QUESTION) });
+  var MODULE = map('u:moduleCode t:title ls:lessons qs:quiz ex:exercise pr:isPractical', { ls: each(LESSON), qs: each(QUESTION) });
   var CAPSTONE = map('id:capstoneCode e:icon t:title mods:moduleNumbers out:outcomes');
   var COURSE = map('t:title d:category e:icon img:coverImage s:summary h:durationHours f:fee mode:deliveryMode soon:comingSoon hid:isHidden ' +
     'k:skills l:learningOutcomes o:projectOutcomes jr:jobRoles ind:industries pre:prerequisites sal:salaryRanges jobs:jobIndexes ' +
-    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin',
+    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin pk:packageCodes nocap:noCapstones',
     { cur: each(MODULE), caps: each(CAPSTONE), sal: each(tuple(['jobRole', 'minLakhs', 'maxLakhs'])) });
   // two rows of the course list are not courses: the job listings and the hackathons
   var JOBS = map('kind:listType jobs:jobs jr:jobIndexesByCourse', { jobs: each(tuple(['title', 'jobType', 'description'])) });
@@ -478,7 +478,8 @@
       },
       from: function (t) { return new Query(t); },
       // a discount code of Admin's coupon list: { data: { couponCode, discountAmount, message } } or an error
-      coupon: function (code) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code)); },
+      // course: the course it is typed for (a code limited to other courses is refused)
+      coupon: function (code, course, forPackage) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code) + (course ? '?course=' + encodeURIComponent(course) : forPackage ? '?for=package' : '')); },
       // College Registration form (hub-forms.js): its choices, and one registration → { registrationNumber, … }
       colleges: {
         options: function () { return api('GET', '/api/college-registrations/options'); },
@@ -1530,7 +1531,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mxrm4nq9">
+<link rel="stylesheet" href="embed.css?v=mxszqvur">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1642,9 +1643,105 @@ body.ai-open .ai-fab:after{color:#fff}
 
 <div class="ov" id="ck"><div class="md" style="max-width:1000px"><button class="x" onclick="cl_()">×</button><div id="ckb"></div></div></div>
 <script>/* course content comes from the InGage backend (course-sync.js) */
-window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,EV_IMG,DT_CUR,PCB_CUR,PCB_IMG,ROBOT_CUR,ROBOT_IMG,IOT_CUR,IOT_IMG,CABLING_CUR,CABLING_IMG,LANWAN_CUR,LANWAN_IMG,ADA_CUR,ADA_IMG,I40_CUR,I40_IMG,NE_CUR,NE_IMG,ISI_CUR,ISI_IMG,DM_CUR,DM_IMG,DW_CUR;
+window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,EV_IMG,DT_CUR,PCB_CUR,PCB_IMG,ROBOT_CUR,ROBOT_IMG,IOT_CUR,IOT_IMG,CABLING_CUR,CABLING_IMG,LANWAN_CUR,LANWAN_IMG,ADA_CUR,ADA_IMG,I40_CUR,I40_IMG,NE_CUR,NE_IMG,ISI_CUR,ISI_IMG,DM_CUR,DM_IMG,DW_CUR,MIRP_CUR;
 </script>
-<script src="content.js?v=mxrm4nq9"></script>
+<script>
+/* ingage EduTech – Manufacturing Industry Readiness Program, MIRP (course 27): the program itself
+ * (the skill scorecard and Admin → MIRP).
+ * Its lessons and tests are in mirp-course.js, which a backend build leaves out (course content then comes from MongoDB);
+ * this file is always in the page. Loaded before mirp-course.js and the main script.
+ */
+(function (w) {
+  'use strict';
+  var ID = 27;
+  // assessment framework: [key, area, weightage %]
+  var AREAS = [
+    ['maths', 'Applied Mathematics', 15], ['physics', 'Applied Physics', 12], ['chem', 'Applied Chemistry', 8],
+    ['logic', 'Logical and Analytical Thinking', 10], ['english', 'English and Workplace Communication', 10],
+    ['mfg', 'Manufacturing Practical Skills', 25], ['quality', 'Quality and Safety', 10], ['work', 'Workplace and Interview Readiness', 10]];
+  // the 10 days: [title, hours, mode, assessment area] (sessions and tests: mirp-course.js / Admin → Courses)
+  var DAYS = [
+    ['Applied Mathematics for the shop floor', 8, 'Live online / classroom', 'maths'],
+    ['Applied Physics for machines and processes', 8, 'Live online / classroom', 'physics'],
+    ['Applied Chemistry: materials, lubricants and cleanliness', 8, 'Live online / classroom', 'chem'],
+    ['Logical and analytical thinking for problem-solving', 8, 'Live online / classroom', 'logic'],
+    ['English and workplace communication', 8, 'Live online / classroom', 'english'],
+    ['Quality, safety and shop-floor practices', 8, 'Live online / classroom', 'quality'],
+    ['Workplace and interview readiness', 8, 'Live online / classroom', 'work'],
+    ['Measurement, inspection and engineering drawings', 8, 'On-site practical', 'mfg'],
+    ['Manufacturing processes, assembly and torque discipline', 8, 'On-site practical', 'mfg'],
+    ['Fuel injection system orientation, quality control and evaluation', 8, 'On-site practical', 'mfg']];
+  /* ---------- MIRP skill scorecard ----------
+   * area % = average of the MCQ test scores of the days in that area (best score kept by the portal);
+   * readiness = Σ area % × weightage. Areas with no test taken yet count as 0 and are shown as "not assessed". */
+  var bandOf = function (p) { return p >= 75 ? 'Ready for placement' : p >= 60 ? 'Nearly ready' : p >= 40 ? 'Developing' : 'Getting started'; };
+  w.MIRP = {
+    id: ID, areas: AREAS, hours: 80, // Days 1–7: Module 1–7; Days 8–10 (on the shop floor): Practical 1–3
+    days: DAYS.map(function (d, i) { var pr = /On-site/.test(d[2]); return { day: i + 1, title: d[0], hours: d[1], mode: d[2], area: d[3], practical: pr, label: pr ? 'Practical ' + (i - 6) : 'Module ' + (i + 1) }; }),
+    // questions in each day's test (the course content may change it; 5 by default)
+    perTest: 5,
+    // the scorecard from a learner's test results ({ quizId: { s: score } }, as in lmsData.lq)
+    score: function (lq) {
+      lq = lq || {};
+      var by = {};
+      DAYS.forEach(function (d, i) {
+        var id = 'c' + ID + '_m' + (i + 1) + 'q', r = lq[id], n = (w.QSET && w.QSET[id] && w.QSET[id].length) || w.MIRP.perTest;
+        (by[d[3]] = by[d[3]] || []).push(r && r.s != null ? Math.max(0, Math.min(100, Math.round(+r.s / n * 100))) : null);
+      });
+      var total = 0, done = 0;
+      var rows = AREAS.map(function (a) {
+        var got = (by[a[0]] || []).filter(function (x) { return x != null; }), pct = got.length ? Math.round(got.reduce(function (s, x) { return s + x; }, 0) / got.length) : null;
+        if (pct != null) { total += pct * a[2] / 100; done++; }
+        return { key: a[0], area: a[1], weight: a[2], percent: pct };
+      });
+      total = Math.round(total);
+      return { areas: rows, readiness: total, assessed: done, band: bandOf(total), ready: done == AREAS.length && total >= 75 };
+    },
+    // program details shared by the dashboard page and the Admin report
+    benefits: ['80 hours in 10 days: 56 hours of engineering and workplace foundation, 24 hours of practical exposure',
+      'Hybrid: live online or classroom sessions, then hands-on days on a manufacturing shop floor',
+      'A skill scorecard across 8 competency areas, shared with hiring partners',
+      'Internship and job opportunities in manufacturing, with assured placement support'],
+    placement: ['Every candidate gets a readiness record: eligibility and academic details, test results, practical evaluation and interview readiness.',
+      'Candidates who finish all 10 days and reach a readiness score of 75% or more are put forward to our manufacturing hiring partners for interviews.',
+      'Candidates below 75% get a re-assessment after guided practice on their weak areas.',
+      'Placement support continues until the candidate is placed: interview scheduling, feedback and preparation for the next interview.'],
+    roles: ['Production Trainee', 'Quality Inspector (Trainee)', 'Assembly Technician', 'Machine Operator (CNC trainee)', 'Maintenance Technician (Trainee)'],
+  };
+
+  /* ---------- Admin → Learning → MIRP: every enrolled learner with progress and the skill scorecard ----------
+   * (the program's days, sessions and tests are edited in Admin → Courses, course 27) */
+  function rows(D) {
+    var M = w.MIRP;
+    return Object.keys(D.en || {}).filter(function (e) { return D.en[e] && D.en[e][ID]; }).map(function (e) {
+      var u = (D.us || {})[e] || {}, S = M.score(((D.lm || {})[e] || {}).lq), en = D.en[e][ID], tot = w.nTot ? w.nTot(ID) : 0;
+      var p = tot && w.dnCnt ? Math.min(100, Math.round(w.dnCnt(en, ID) / tot * 100)) : 0;
+      return { n: u.n || e.split('@')[0], e: e, p: p, S: S, date: en.date || '' };
+    }).sort(function (a, b) { return b.S.readiness - a.S.readiness || b.p - a.p; });
+  }
+  w.adMirp = function (D) {
+    var M = w.MIRP, esc = w.esc, R = rows(D), ready = R.filter(function (r) { return r.S.ready; }).length;
+    var th = M.areas.map(function (a) { return '<th title="' + esc(a[1]) + '">' + esc(a[1].split(' ')[a[1].indexOf('Applied') == 0 ? 1 : 0]) + ' <small>' + a[2] + '%<\/small><\/th>'; }).join('');
+    var body = R.map(function (r) {
+      return '<tr><td><b>' + esc(r.n) + '<\/b><div class="meta">' + esc(r.e) + '<\/div><\/td><td>' + r.p + '%<\/td>' + r.S.areas.map(function (a) { return '<td>' + (a.percent == null ? '—' : a.percent + '%') + '<\/td>'; }).join('') +
+        '<td><b>' + r.S.readiness + '%<\/b><div class="meta">' + esc(r.S.band) + '<\/div><\/td><\/tr>';
+    }).join('');
+    return '<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3 style="margin:0">🏭 Manufacturing Industry Readiness Program<\/h3>' +
+      '<p class="meta" style="margin:4px 0 0">' + R.length + ' enrolled · ' + ready + ' placement-ready (all 8 areas assessed, 75% or more) · days, sessions and tests are edited in Courses → course ' + ID + '.<\/p><\/div>' +
+      '<button class="btn o" type="button" onclick="adMirpCsv()">⬇ Download CSV<\/button><\/div>' +
+      (R.length ? '<div style="overflow:auto;margin-top:14px"><table class="mrpadm" style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr><th align="left">Learner<\/th><th>Progress<\/th>' + th + '<th>Readiness<\/th><\/tr><\/thead><tbody>' + body + '<\/tbody><\/table><\/div>'
+        : '<p class="meta" style="margin:14px 0 0">No learner is enrolled in MIRP yet.<\/p>') + '<\/div>' + (w.adMirpLeads ? w.adMirpLeads() : '');
+  };
+  w.adMirpCsv = function () {
+    var M = w.MIRP, R = rows(w.adData());
+    w.csvDl('mirp-scorecards.csv', [['Learner', 'Email', 'Progress %'].concat(M.areas.map(function (a) { return a[1] + ' (' + a[2] + '%)'; }), ['Readiness %', 'Band'])].concat(R.map(function (r) {
+      return [r.n, r.e, r.p].concat(r.S.areas.map(function (a) { return a.percent == null ? '' : a.percent; }), [r.S.readiness, r.S.band]);
+    })));
+  };
+})(window);
+
+</script>
+<script src="content.js?v=mxszqvur"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -1679,7 +1776,8 @@ var C=[
 {i:22,cur:DW_CUR,d:"Data Science",e:"🗄️",img:UPC_IMG[22],t:"Data Warehousing",h:40,f:4999,s:"Design and build data warehouses: SQL, OLAP, star and snowflake schemas, ETL/ELT, Snowflake and Power BI dashboards.",l:["Understand data warehouses, data lakes, data marts and DBMS.","Know DW components, architecture, OLTP versus OLAP and OLAP types.","Write SQL: commands, constraints, aggregates and joins.","Design star and snowflake schemas and views.","Build ETL / ELT loads in the Snowflake cloud warehouse.","Connect Power BI to Snowflake and build dashboards.","Manage warehouse users and roles."],o:["Design a dimensional model for a business.","Build an ETL pipeline that loads a warehouse.","Write SQL reports and aggregations.","Create a BI dashboard on top of the warehouse.","Be ready for junior data engineer and BI developer roles."],k:["SQL","ETL","BI"]},
 {i:23,soon:1,d:"Electronics",e:"🎛️",img:UPC_IMG[23],t:"Embedded System Design, C & Micro Controller Programming",h:40,f:4999,s:"Design embedded systems and program microcontrollers in C: digital I/O, timers, interrupts, ADC, serial communication, sensors, displays and real projects.",l:["Learn embedded system basics: microcontrollers, memory and peripherals.","Program in C for embedded devices: data types, pointers, bit operations.","Control GPIO, LEDs, switches, keypads and LCD displays.","Use timers, interrupts and PWM.","Read sensors with the ADC and talk to devices over UART, I2C and SPI.","Debug, simulate and test firmware on real boards."],o:["Write embedded C programs for a microcontroller board.","Interface sensors, keypads and displays.","Build a complete embedded project from circuit to firmware.","Debug hardware and firmware problems step by step.","Be ready for embedded software trainee and firmware roles."],k:["Embedded C","Microcontrollers","Firmware"]},
 {i:24,soon:1,d:"Software",e:"🧪",img:UPC_IMG[24],t:"Software Testing & Automation",h:40,f:4999,s:"Test software like a professional: manual testing, test cases, bug reporting, Selenium automation, API testing and CI pipelines.",l:["Understand the software testing life cycle and testing types.","Write test plans, test cases and bug reports.","Do functional, regression and exploratory testing by hand.","Automate web tests with Selenium.","Test APIs with Postman.","Run automated tests in a CI pipeline."],o:["Write a full test plan and test cases for a web app.","Report bugs clearly in a bug tracker.","Build a Selenium automation suite.","Test a REST API end to end.","Be ready for QA tester and automation test engineer roles."],k:["Manual testing","Selenium","API testing"]},
-{i:25,soon:1,d:"Design",e:"🖌️",img:UPC_IMG[25],t:"UI/UX Design",h:40,f:4999,s:"Design apps and websites people enjoy using: user research, wireframes, Figma, prototypes, usability testing and a portfolio.",l:["Learn UX principles and the design thinking process.","Research users and create personas and journey maps.","Sketch wireframes and plan information architecture.","Design interfaces in Figma with grids, colour and typography.","Build interactive prototypes and design systems.","Run usability tests and improve the design."],o:["Design a mobile app from research to high-fidelity screens.","Build a clickable Figma prototype.","Create a small design system of components.","Run and report a usability test.","Be ready for junior UI and UX designer roles."],k:["Figma","Wireframing","Prototyping"]}];
+{i:25,soon:1,d:"Design",e:"🖌️",img:UPC_IMG[25],t:"UI/UX Design",h:40,f:4999,s:"Design apps and websites people enjoy using: user research, wireframes, Figma, prototypes, usability testing and a portfolio.",l:["Learn UX principles and the design thinking process.","Research users and create personas and journey maps.","Sketch wireframes and plan information architecture.","Design interfaces in Figma with grids, colour and typography.","Build interactive prototypes and design systems.","Run usability tests and improve the design."],o:["Design a mobile app from research to high-fidelity screens.","Build a clickable Figma prototype.","Create a small design system of components.","Run and report a usability test.","Be ready for junior UI and UX designer roles."],k:["Figma","Wireframing","Prototyping"]},
+{i:27,cur:MIRP_CUR,pk:["silver","gold","platinum"],nocap:1,d:"Manufacturing",e:"🏭",t:"Manufacturing Industry Readiness Program (MIRP)",h:80,f:4999,mode:"Hybrid · 10 days",s:"Get job-ready for manufacturing in 10 days: applied maths, physics and chemistry, shop-floor communication, quality and safety, then hands-on measurement, assembly and inspection, with a skill scorecard and placement support.",l:["Apply maths to tolerances, conversions and production rates.","Use physics and chemistry ideas behind machines, materials and lubricants.","Solve shop-floor problems with fishbone and 5 Why.","Read SOPs, report defects and hand over a shift clearly.","Work safely with PPE, 5S, inspection and traceability.","Measure with vernier calipers and micrometers and read drawings."],o:["Measure and inspect parts against drawing tolerances.","Follow assembly procedures and torque discipline.","Identify defects and contain suspect parts.","Earn a MIRP skill scorecard across 8 competency areas.","Prepare a readiness profile and resume for manufacturing roles.","Be ready for production, quality and assembly trainee roles."],k:["Manufacturing","Quality","Measurement"],tech:["Vernier calipers","Micrometers","Engineering drawings","Torque wrench","5S","Fishbone and 5 Why","SOPs","PPE"],why:"Manufacturing plants need entry-level people who can measure, follow SOPs, spot defects and work safely from day one. MIRP builds exactly those skills in 10 days and proves them with a weighted skill scorecard that employers can read.",apps:["Measuring and inspecting machined parts against drawings","Assembling components with the right tools, fasteners and torque","Finding defects and containing suspect parts","Keeping the shop floor safe and organised with PPE and 5S","Reporting problems and handing over a shift clearly"],biz:"Automotive, auto-component and precision-engineering plants lose time and money when new joiners need months of training. A MIRP candidate already knows tolerances, measurement, assembly discipline, quality checks and safety, so the plant gets a productive trainee faster and with fewer defects."}];
 var AIDEF={1:{jr:['Network Support Engineer','Junior Network Administrator','NOC Engineer (L1)','System Administrator (L1)','IT Help Desk Engineer'],ind:['IT services & managed service providers','Telecom & internet providers','Banking & financial services IT','Data centres & cloud providers','Government & PSU IT'],pre:['Basic computer skills','No prior networking experience needed']},
 2:{jr:['PCB Design Engineer (Trainee)','Electronics Test Technician','Hardware Design Intern','Embedded Hardware Technician'],ind:['Electronics manufacturing (EMS)','Consumer electronics','Automotive & EV electronics','IoT device makers','Defence & aerospace electronics'],pre:['Basic computer skills','Basic physics or electronics is helpful']},
 3:{jr:['GIS Analyst','Terrain Modeling Specialist','Remote Sensing Analyst','Survey Technician'],ind:['Urban planning','Agriculture','Forestry & environment','Disaster management','Mining'],pre:['Basic computer skills','Familiarity with maps is helpful']},
@@ -1704,14 +1802,15 @@ var AIDEF={1:{jr:['Network Support Engineer','Junior Network Administrator','NOC
 22:{jr:['Junior Data Engineer','ETL Developer','BI Developer','SQL Developer'],ind:['IT services & analytics firms','Banking & insurance','Retail & e-commerce','Healthcare','Telecom'],pre:['Basic computer skills','Basic Excel; no coding needed']},
 23:{jr:['Embedded Software Trainee','Firmware Engineer','Embedded Test Engineer','IoT Device Developer'],ind:['Automotive electronics','Consumer electronics','Industrial automation','Medical devices','Semiconductor and IoT companies'],pre:['Basic electronics or programming helps','ECE, EEE, EIE or CSE background suits best']},
 24:{jr:['QA Tester','Automation Test Engineer','QA Analyst','API Test Engineer'],ind:['IT services','Product and SaaS companies','Banking and fintech','E-commerce','Healthcare IT'],pre:['Basic computer skills','No coding needed to start; basic programming helps for automation']},
-25:{jr:['Junior UI Designer','UX Designer','Product Designer','UI Developer (with HTML/CSS)'],ind:['Product and SaaS companies','Design and digital agencies','E-commerce','Fintech and banking apps','Startups'],pre:['Basic computer skills','No prior design experience needed']}};
+25:{jr:['Junior UI Designer','UX Designer','Product Designer','UI Developer (with HTML/CSS)'],ind:['Product and SaaS companies','Design and digital agencies','E-commerce','Fintech and banking apps','Startups'],pre:['Basic computer skills','No prior design experience needed']},
+27:{jr:['Production Trainee','Quality Inspector (Trainee)','Assembly Technician','Machine Operator (CNC trainee)','Maintenance Technician (Trainee)'],ind:['Automotive & auto components','Fuel injection & engine systems','Precision engineering','Electrical & electronics manufacturing','Heavy engineering'],pre:['ITI, diploma or engineering (any branch)','No prior industry experience needed']}};
 C.forEach(function(c){var d=AIDEF[c.i];if(d){c.jr=c.jr||d.jr;c.ind=c.ind||d.ind;c.pre=c.pre||d.pre}});
 if(window.lmsContent)window.lmsContent(C);
 (function(){try{var x=JSON.parse(localStorage.getItem('sf_cx')||'null');if(!x||!x.list)return;x.list.forEach(function(o){var c=C.filter(function(y){return y.i==o.i})[0];if(c)Object.assign(c,o);else if(o.t)C.push(o)})}catch(e){}})();
 var D=["All"].concat(C.filter(function(c){return !c.hid}).map(function(c){return c.d}).filter(function(v,i,a){return a.indexOf(v)==i})),dep="All",$=function(i){return document.getElementById(i)};
 function fee(n){return "₹"+(+n||0).toLocaleString("en-IN")}
 var LXI={clk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><\/svg>',lap:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/><\/svg>',awd:'<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/><\/svg>',cap:'<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><\/svg>',brf:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/><\/svg>',usr:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.7 4.5 4.5"/><\/svg>',lay:'<svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5M2 17.5l10 5 10-5"/><\/svg>',rkt:'<svg viewBox="0 0 24 24"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3c1-4 4.5-8 12-9-1 7.5-5 11-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/><\/svg>',chk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" class="f"/><path d="m7.5 12.5 3 3 6-6.5" class="w"/><\/svg>',trd:'<svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/><\/svg>',bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" class="y"/><\/svg>'};
-function card(c){var cst=cardSt(c),I=LXI;return '<div class="card cc lxc" onclick="show('+c.i+')"><div class="top lxm">'+(c.img?'<img src="'+c.img+'" alt="'+c.t+'" loading="lazy">':'<span class="lxe">'+c.e+'<\/span>')+(c.soon?'<span class="lxb soon">Coming soon<\/span>':+c.h>=60?'<span class="lxb">'+I.trd+' High demand<\/span>':'')+'<\/div><div class="ctag lxt"><span class="pill">'+c.d+'<\/span>'+cst.b+'<span class="lxlv">'+I.cap+' Beginner Friendly<\/span><\/div><h3 title="'+String(c.t).replace(/"/g,'&quot;')+'">'+c.t+'<\/h3><p class="lxs">'+c.s+'<\/p><div class="lxf"><span>'+I.clk+'<b>'+c.h+' Hours<\/b><\/span><span>'+I.lap+'<b>Hands-on Labs<\/b><\/span><span>'+I.awd+'<b>Certificate<\/b><\/span><\/div><div class="lxg"><span>'+I.brf+'<b>Assured Internship<\/b><\/span><span>'+I.usr+'<b>Placement Assistance<\/b><\/span><span>'+I.lay+'<b>Capstone Project<\/b><\/span><span>'+I.rkt+'<b>Job-Ready Skills<\/b><\/span><\/div><div class="lxp"><span class="cfee"><b>'+fee(c.f)+'<\/b> <span>incl. GST<\/span><\/span><ul><li>'+I.chk+'Industry-demand skills<\/li><li>'+I.chk+'Industry-oriented use cases<\/li><li>'+I.chk+'Employable from day 1<\/li><\/ul><\/div><div class="price'+(cst.k?' '+cst.k:'')+'">'+cst.a+'<\/div><\/div>'}
+function card(c){var cst=cardSt(c),I=LXI;return '<div class="card cc lxc" onclick="show('+c.i+')"><div class="top lxm">'+(c.img?'<img src="'+c.img+'" alt="'+c.t+'" loading="lazy">':'<span class="lxe">'+c.e+'<\/span>')+(c.soon?'<span class="lxb soon">Coming soon<\/span>':+c.h>=60?'<span class="lxb">'+I.trd+' High demand<\/span>':'')+'<\/div><div class="ctag lxt"><span class="pill">'+c.d+'<\/span>'+cst.b+'<span class="lxlv">'+I.cap+' Beginner Friendly<\/span><\/div><h3 title="'+String(c.t).replace(/"/g,'&quot;')+'">'+c.t+'<\/h3><p class="lxs">'+c.s+'<\/p><div class="lxf"><span>'+I.clk+'<b>'+c.h+' Hours<\/b><\/span><span>'+I.lap+'<b>Hands-on Labs<\/b><\/span><span>'+I.awd+'<b>Certificate<\/b><\/span><\/div><div class="lxg"><span>'+I.brf+'<b>Assured Internship<\/b><\/span><span>'+I.usr+'<b>Placement Assistance<\/b><\/span>'+(c.nocap?'<span>'+I.lay+'<b>Practical Training<\/b><\/span>':'<span>'+I.lay+'<b>Capstone Project<\/b><\/span>')+'<span>'+I.rkt+'<b>Job-Ready Skills<\/b><\/span><\/div><div class="lxp"><span class="cfee"><b>'+fee(c.f)+'<\/b> <span>incl. GST<\/span><\/span><ul><li>'+I.chk+'Industry-demand skills<\/li><li>'+I.chk+'Industry-oriented use cases<\/li><li>'+I.chk+'Employable from day 1<\/li><\/ul><\/div><div class="price'+(cst.k?' '+cst.k:'')+'">'+cst.a+'<\/div><\/div>'}
 /* course list order for a signed-in learner: Completed, In progress (Continue learning), Enrolled, other open courses, Coming soon */
 function cardRank(c){return {'st-dn':0,'st-ip':1,'st-en':2,'':3,'st-soon':4}[cardSt(c).k]}
 /* status shown on every course card: the badge sits next to the department pill and the action at the bottom, in the same place on every card */
@@ -1812,7 +1911,7 @@ function ci(id,ph,ex){return '<input id="'+id+'" placeholder="'+ph+'" value="'+c
 function cc(id,fl){CKF[id]=fl}
 function applyCp(){var k=$('cpn').value.trim().toUpperCase();if(!k)return;if(COUPONS[k]){CP=COUPONS[k];CPA=0;CPC=k;ckView();return}
 /* not a % code: Admin's coupon list (₹ off), any capitals */
-sbGet(function(c){if(!c||!c.coupon){ckErr('Invalid coupon code.');return}c.coupon(k).then(function(r){var d=r&&r.data&&r.data.data;if(r.error||!d||!(+d.discountAmount>0)){ckErr(r.status==429?'Too many tries. Please wait a few minutes.':'Invalid coupon code.');return}CP=0;CPA=Math.round(+d.discountAmount);CPC=String(d.couponCode||k).toUpperCase();ckView()})})}
+sbGet(function(c){if(!c||!c.coupon){ckErr('Invalid coupon code.');return}c.coupon(k,CK).then(function(r){var d=r&&r.data&&r.data.data;if(r.error||!d||!(+d.discountAmount>0)){ckErr(r.status==429?'Too many tries. Please wait a few minutes.':r.status==400?'This coupon code is not valid for this course.':'Invalid coupon code.');return}CP=0;CPA=Math.round(+d.discountAmount);CPC=String(d.couponCode||k).toUpperCase();ckView()})})}
 function pay(){var q=function(k){return (CKF[k]||'').trim()},p0;
 if(!q('rf')||!q('rl')){ckErr('Please enter your first and last name.');return}
 if(!/^[6-9]\d{9}$/.test(q('rp'))){ckErr('Enter a valid 10-digit mobile number.');return}
@@ -2074,7 +2173,7 @@ function adData(){var us=ld('sf_users',{}),en=enr(),lm=ld('sf_lms',{}),tot=adTot
  Object.keys(lm).forEach(function(e){var u=lm[e],nm=(us[e]&&us[e].n)||e;if(u.task)D.ts.push([e,nm,u.task]);(u.doubts||[]).forEach(function(d,i){D.ds.push([e,nm,d,i])});(u.apps||[]).forEach(function(j){D.apps.push({e:e,n:nm,j:j,st:(u.appSt||{})[j]||'Applied'})})});
  D.openD=D.ds.filter(function(x){return !x[2].a}).length;D.openT=D.ts.filter(function(x){return x[2].st!='Reviewed'}).length;D.newA=D.apps.filter(function(x){return x.st=='Applied'}).length;return D}
 function adRender(){var D=adData(),h='';
- var T=[['ov','📊 Overview'],['crs','📚 Courses'],['ln','👩‍🎓 Learners'],['sk','📈 Skill scores'],['pay','💳 Payments'],['qr','🔳 QR payments'+(window.qrPendN&&qrPendN()?' ('+qrPendN()+')':'')],['dbt','💬 Doubts'+(D.openD?' ('+D.openD+')':'')],['task','🧪 Practical tasks'+(D.openT?' ('+D.openT+')':'')],['jobs','💼 Jobs & internships'],['apps','📨 Applications'+(D.newA?' ('+D.newA+')':'')],['hack','🏆 Hackathons'],['cert','🎓 Certificates'],['mcq','📝 MCQ results'],['perr','⚠️ Payment errors']];
+ var T=[['ov','📊 Overview'],['crs','📚 Courses'],['ln','👩‍🎓 Learners'],['sk','📈 Skill scores'],['mirp','🏭 MIRP'],['pay','💳 Payments'],['qr','🔳 QR payments'+(window.qrPendN&&qrPendN()?' ('+qrPendN()+')':'')],['dbt','💬 Doubts'+(D.openD?' ('+D.openD+')':'')],['task','🧪 Practical tasks'+(D.openT?' ('+D.openT+')':'')],['jobs','💼 Jobs & internships'],['apps','📨 Applications'+(D.newA?' ('+D.newA+')':'')],['hack','🏆 Hackathons'],['cert','🎓 Certificates'],['mcq','📝 MCQ results'],['perr','⚠️ Payment errors']];
  h+='<div class="xo" style="margin:6px 0 20px;display:flex;flex-wrap:wrap;gap:8px">'+T.map(function(x){return '<span style="flex:0 0 auto" class="chip'+(AT==x[0]?' on':'')+'" onclick="AT=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div>';
  var st=function(n,l,t){return '<div class="card"'+(t?' style="cursor:pointer" onclick="AT=\''+t+'\';adRender()"':'')+'><div class="stat">'+n+'<\/div>'+l+'<\/div>'};
  var tbl=function(hd,rows,empty){return '<div class="tw"><table style="width:100%"><thead><tr>'+hd.map(function(x){return '<th align="left">'+x+'<\/th>'}).join('')+'<\/tr><\/thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+hd.length+'" class="meta">'+empty+'<\/td><\/tr>')+'<\/tbody><\/table><\/div>'};
@@ -2084,7 +2183,7 @@ function adRender(){var D=adData(),h='';
  else if(AT=='ln'){h+='<div class="card"><div class="jb"><b>Learners<\/b><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="adq" placeholder="Search name, email, organisation…" value="'+esc(AQ)+'" oninput="adSearch(this.value)" style="max-width:280px"><button class="btn o" onclick="adExport(\'l\')">⬇ Export CSV<\/button><\/div><\/div><div class="tw"><table style="width:100%"><thead><tr><th align="left">Name<\/th><th align="left">Email<\/th><th align="left">Organisation<\/th><th align="left">Signed in with<\/th><th align="left">Status<\/th><th align="left">Progress<\/th><th align="left">MCQ scores<\/th><th><\/th><\/tr><\/thead><tbody id="adlt">'+adLearners()+'<\/tbody><\/table><\/div><\/div>'}
  else if(AT=='pay'){h+='<div class="card"><div class="jb"><b>Payments &amp; invoices<\/b><button class="btn o" onclick="adExport(\'p\')">⬇ Export CSV<\/button><\/div>'+tbl(['Invoice','Learner','Company / GSTIN','Mode','Amount','Date',''],D.pays.map(function(p){var b=p.x.bill||{};return '<tr><td>'+esc(p.x.inv||'—')+'<\/td><td>'+esc(p.n)+'<div class="meta" style="font-size:12px">'+esc(p.e)+'<br>📚 '+esc(cf(p.ci).t)+'<\/div><\/td><td>'+(b.co?esc(b.co)+'<div class="meta" style="font-size:12px">'+esc(b.gstin||'')+'<\/div>':'—')+'<\/td><td>'+esc(p.x.pm||'—')+'<\/td><td>'+fee(p.x.amt)+'<\/td><td>'+esc(p.x.date)+'<\/td><td><button class="btn o" onclick="rcpt(\''+esc(p.e)+'\','+p.ci+')">Invoice<\/button><\/td><\/tr>'}),'No payments yet.')+'<\/div>'}
  else if(AT=='perr'){h+=window.adPerr?adPerr():''}
- else if(AT=='sk'){h+=window.adSkills?adSkills():''}
+ else if(AT=='sk'){h+=window.adSkills?adSkills():''}else if(AT=='mirp'){h+=window.adMirp?adMirp(D):''}
  else if(AT=='qr'){h+=window.qrAdmin?qrAdmin():''}else if(AT=='dbt'){var ds=D.ds.filter(function(x){return ADF=='all'||(ADF=='open'?!x[2].a:!!x[2].a)});
   h+='<div class="card"><div class="jb"><b>Student doubts<\/b><div class="xo">'+[['open','Open ('+D.openD+')'],['ans','Answered ('+(D.ds.length-D.openD)+')'],['all','All ('+D.ds.length+')']].map(function(x){return '<span class="chip'+(ADF==x[0]?' on':'')+'" onclick="ADF=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div><\/div><p class="meta" style="margin-top:6px">Doubts come from the chat assistant and the LMS. Learners see your reply under <b>My doubts<\/b> in the chat.<\/p>'+
   (ds.length?ds.map(function(x){var d=x[2],k=x[0]+'_'+x[3];return '<div style="padding:12px 0;border-bottom:1px solid var(--ln)"><b>'+esc(x[1])+'<\/b> <span class="meta">· '+esc(x[0])+' · '+esc(d.d||'')+'<\/span><div style="margin:4px 0">❓ '+esc(d.q)+'<\/div>'+(d.a&&ADE!=k?'<div class="ok" style="display:block">💬 '+esc(d.a)+' <a class="lk" style="font-size:13px;margin-left:8px" onclick="ADE=\''+esc(k)+'\';adRender()">Edit<\/a><\/div>':'<div style="display:flex;gap:8px;margin-top:8px"><input id="adr_'+esc(k)+'" placeholder="Type reply…" value="'+esc(d.a||'')+'"><button class="btn" onclick="adReply(\''+esc(x[0])+'\','+x[3]+',\''+esc(k)+'\')">'+(d.a?'Save':'Reply')+'<\/button><\/div>')+'<\/div>'}).join(''):'<p class="meta">Nothing here.<\/p>')+'<\/div>'}
@@ -2395,7 +2494,7 @@ function cxSaveObj(o){var x=cxStore(),k=x.list.findIndex(function(y){return y.i=
 function cxUid(){return Math.random().toString(36).slice(2,8)}
 function cxVis(){return C.filter(function(c){return !c.hid}).map(function(c,k){return [c,k]}).sort(function(a,b){return ((a[0].soon?1:0)-(b[0].soon?1:0))||(a[1]-b[1])}).map(function(x){return x[0]})} /* open courses first, coming soon last */
 /* course categories: departments are grouped into a few clear categories for the filter chips (the card keeps its department) */
-var CATS=[['Networking & Security',['Networking','Security','Cyber Security']],['Electronics & EV',['Electronics','EV','Embedded']],['IoT, Robotics & Industry 4.0',['IoT','Robotics','Industry 4.0','Digital Twin']],['Data & AI',['Data Science','AI','Data']],['Software & Apps',['Mobile','Software']],['XR, 3D & Gaming',['XR','3D Modelling','Architecture','Metaverse','Gaming']],['Design & Marketing',['Design','Marketing']]];
+var CATS=[['Networking & Security',['Networking','Security','Cyber Security']],['Electronics & EV',['Electronics','EV','Embedded']],['IoT, Robotics & Industry 4.0',['IoT','Robotics','Industry 4.0','Digital Twin','Manufacturing']],['Data & AI',['Data Science','AI','Data']],['Software & Apps',['Mobile','Software']],['XR, 3D & Gaming',['XR','3D Modelling','Architecture','Metaverse','Gaming']],['Design & Marketing',['Design','Marketing']]];
 function catOf(c){var d=String(c&&c.d||'');for(var k=0;k<CATS.length;k++)if(CATS[k][1].indexOf(d)>-1)return CATS[k][0];return d||'Other'}
 function rebuildD(){D=["All"].concat(CATS.map(function(x){return x[0]}).filter(function(n){return cxVis().some(function(c){return catOf(c)==n})})).concat(cxVis().map(catOf).filter(function(v){return !CATS.some(function(x){return x[0]==v})}).filter(function(v,i,a){return a.indexOf(v)==i}));if(D.indexOf(dep)<0)dep='All';document.querySelectorAll('.ncrs').forEach(function(b){b.textContent=cxVis().length});var hs=cxVis().map(function(c){return +c.h}).filter(function(x){return x>0}),lo=Math.min.apply(null,hs),hi=Math.max.apply(null,hs);if(hs.length)document.querySelectorAll('.nhrs').forEach(function(b){b.textContent=lo==hi?String(lo):lo+'–'+hi})}
 /* ---- per-course progress and certificate helpers ---- */
@@ -2414,7 +2513,7 @@ function cxMods(c){function L(id,t,m,p){return{id:id,t:t,m:m,p:p}}var r=[],one=c
   if(md.qs&&md.qs.length){var qid=md.qid||'c'+c.i+'_'+md.u+'q';QOPT[qid]={pm:+md.pmk||60,shq:md.shq?1:0,sho:md.sho?1:0};var pm=qzPass(qid,md.qs.length);QSET[qid]=md.qs.map(function(q){return [q.q,q.o.slice(),q.a]});if(md.qs.some(function(q){return q&&q.locked}))QSET[qid].locked=1;var q=L(qid,'MCQ test: '+md.t,'MCQ · '+md.qs.length+' questions',['Answer all '+md.qs.length+' questions','Score '+pm+' or more to unlock the next module']);q.qz=1;q.cmi=n;ls.push(q)}
   if(md.ex&&String(md.ex).trim()&&ls[0]&&ls[0].cx)ls[0].ex=String(md.ex).trim();
   if(one)ls.forEach(function(l){l.mi=n});
-  if(ls.length){var mo={t:'Module '+(n+1)+': '+md.t,ls:ls,cmi:n,ex:md.ex||''};if(one){mo.k=1;mo.mi=n}r.push(mo)}});return r}
+  if(ls.length){var mo={t:(md.pr?'Practical ':(c.unit||'Module')+' ')+c.cur.slice(0,n+1).filter(function(x){return !x.pr==!md.pr}).length+': '+md.t,ls:ls,cmi:n,ex:md.ex||''};if(md.pr)mo.pr=1;if(one){mo.k=1;mo.mi=n}r.push(mo)}});return r}
 /* slide version: change DECK_V after re-uploading decks to S3 so the slide viewer and browsers load the new files, not a cached copy */
 
 /* view-only slide viewer: scripts run (slides, paging, full screen) but no new windows, no downloads */
@@ -2804,7 +2903,7 @@ var _aiPre2=aiPre;aiPre=function(q){var s=q.toLowerCase().trim();
 var _hRoute2=hRoute;hRoute=function(q){if(CBMODE!='doubt'){var s=q.toLowerCase();if(GLS.some(function(g){return g[0].test(s)})&&kStrong(q,'gl'))return kAnswer(q)}return _hRoute2(q)};
 
 /* ---- salary answers (typical fresher pay in India, editable per course in Admin → Courses) ---- */
-var AISAL={1:[['Network Support Engineer',2.5,5],['Junior Network Administrator',2.5,5],['NOC Engineer (L1)',2,4.5],['System Administrator (L1)',2,5],['IT Help Desk Engineer',2,4],['Network Engineer (3–5 yrs experience)',5,10]],2:[['PCB Design Engineer (Trainee)',2.5,5],['Electronics Test Technician',2,4],['Hardware Design Intern',1.5,3],['Embedded Hardware Technician',2.5,5]],3:[['GIS Analyst',2,5.5],['LiDAR / Survey Technician',1.5,4]],4:[['AR/VR Developer',2.5,5],['Unity Developer',3,6]],5:[['IoT Solutions Engineer',3,7.5],['Digital Twin Engineer',7.5,10.5]],6:[['SOC Analyst (L1)',3,5.5],['Security Analyst',4,7],['Vulnerability Assessment Analyst',3.5,7],['SOC Analyst L2 (3+ yrs experience)',8,12]],7:[['Flutter Developer',3,6],['Mobile App Developer',3,6],['Junior Android Developer',2.5,5],['Mobile UI Developer',2.5,5]],8:[['EV Service Technician',2,4],['BMS Technician',2.5,5],['EV Charging Station Technician',2,4],['Junior EV Powertrain Engineer',3,6]],9:[['Robot Programmer (Trainee)',2.5,5],['Robotics Technician',2,4.5],['Automation Technician',2.5,5],['Robot Maintenance Technician',2,4.5]],10:[['IoT Developer (Trainee)',2.5,5],['Embedded IoT Technician',2,4.5],['IoT Solutions Engineer (Junior)',3,6],['Smart Home / Automation Installer',1.8,3.5]],11:[['Network Cabling Technician',1.8,3.5],['Structured Cabling Installer',1.8,3.5],['Fibre Optic Technician',2,4],['Network Support Technician (L1)',2,4]],12:[['Network Engineer (Trainee)',2.5,5],['NOC Engineer (L1)',2,4.5],['Network Support Engineer',2.5,5],['Junior Network Security Engineer',3,6]],13:[['Data Analyst',3,6],['Junior Data Scientist',4,8],['Business Intelligence Analyst',3.5,6.5],['Machine Learning Engineer (Junior)',4,8]],14:[['IIoT Engineer (Junior)',3,6],['Industry 4.0 Automation Engineer (Trainee)',2.5,5],['Smart Manufacturing Analyst',3,6],['Industrial Data Engineer (Junior)',3.5,7]],15:[['Network Support Engineer (L1)',2.5,4.5],['IT Support Technician',2,3.5],['Junior Network Technician',2,4],['IT Help Desk Engineer',2,4]],16:[['Junior Embedded IoT Engineer',3,6],['IoT Hardware Technician',2,4],['Sensor Integration Engineer (Trainee)',2.5,5],['Electronics Prototyping Engineer',2.5,5]],17:[['Digital Marketing Executive',2,4.5],['SEO Analyst',2.5,5],['Social Media Executive',2,4],['Performance Marketing Executive (Google Ads)',2.5,5.5]],18:[['3D Architectural Visualizer',2.5,5],['Rendering Artist',2,4.5],['Interior Visualization Artist',2,4.5]],19:[['Industrial XR Developer',3.5,7],['Digital Twin Developer',4,8],['Simulation Engineer',3.5,7]],20:[['Junior Game Developer',3,6],['Unity Developer',3,6.5],['Game Designer (Junior)',2.5,5]],21:[['Junior Graphic Designer',2,4],['Social Media Designer',2,4],['Visual Designer',2.5,5]],22:[['Junior Data Engineer',4,8],['ETL Developer',3.5,7],['BI Developer',3.5,7],['SQL Developer',3,6]],23:[['Embedded Software Trainee',3,6],['Firmware Engineer',3.5,7],['Embedded Test Engineer',3,5.5]],24:[['QA Tester (manual)',2.5,4.5],['Automation Test Engineer',3.5,7],['QA Analyst',3,5.5]],25:[['Junior UI Designer',3,6],['UX Designer',3.5,7],['Product Designer',4,8]]};
+var AISAL={1:[['Network Support Engineer',2.5,5],['Junior Network Administrator',2.5,5],['NOC Engineer (L1)',2,4.5],['System Administrator (L1)',2,5],['IT Help Desk Engineer',2,4],['Network Engineer (3–5 yrs experience)',5,10]],2:[['PCB Design Engineer (Trainee)',2.5,5],['Electronics Test Technician',2,4],['Hardware Design Intern',1.5,3],['Embedded Hardware Technician',2.5,5]],3:[['GIS Analyst',2,5.5],['LiDAR / Survey Technician',1.5,4]],4:[['AR/VR Developer',2.5,5],['Unity Developer',3,6]],5:[['IoT Solutions Engineer',3,7.5],['Digital Twin Engineer',7.5,10.5]],6:[['SOC Analyst (L1)',3,5.5],['Security Analyst',4,7],['Vulnerability Assessment Analyst',3.5,7],['SOC Analyst L2 (3+ yrs experience)',8,12]],7:[['Flutter Developer',3,6],['Mobile App Developer',3,6],['Junior Android Developer',2.5,5],['Mobile UI Developer',2.5,5]],8:[['EV Service Technician',2,4],['BMS Technician',2.5,5],['EV Charging Station Technician',2,4],['Junior EV Powertrain Engineer',3,6]],9:[['Robot Programmer (Trainee)',2.5,5],['Robotics Technician',2,4.5],['Automation Technician',2.5,5],['Robot Maintenance Technician',2,4.5]],10:[['IoT Developer (Trainee)',2.5,5],['Embedded IoT Technician',2,4.5],['IoT Solutions Engineer (Junior)',3,6],['Smart Home / Automation Installer',1.8,3.5]],11:[['Network Cabling Technician',1.8,3.5],['Structured Cabling Installer',1.8,3.5],['Fibre Optic Technician',2,4],['Network Support Technician (L1)',2,4]],12:[['Network Engineer (Trainee)',2.5,5],['NOC Engineer (L1)',2,4.5],['Network Support Engineer',2.5,5],['Junior Network Security Engineer',3,6]],13:[['Data Analyst',3,6],['Junior Data Scientist',4,8],['Business Intelligence Analyst',3.5,6.5],['Machine Learning Engineer (Junior)',4,8]],14:[['IIoT Engineer (Junior)',3,6],['Industry 4.0 Automation Engineer (Trainee)',2.5,5],['Smart Manufacturing Analyst',3,6],['Industrial Data Engineer (Junior)',3.5,7]],15:[['Network Support Engineer (L1)',2.5,4.5],['IT Support Technician',2,3.5],['Junior Network Technician',2,4],['IT Help Desk Engineer',2,4]],16:[['Junior Embedded IoT Engineer',3,6],['IoT Hardware Technician',2,4],['Sensor Integration Engineer (Trainee)',2.5,5],['Electronics Prototyping Engineer',2.5,5]],17:[['Digital Marketing Executive',2,4.5],['SEO Analyst',2.5,5],['Social Media Executive',2,4],['Performance Marketing Executive (Google Ads)',2.5,5.5]],18:[['3D Architectural Visualizer',2.5,5],['Rendering Artist',2,4.5],['Interior Visualization Artist',2,4.5]],19:[['Industrial XR Developer',3.5,7],['Digital Twin Developer',4,8],['Simulation Engineer',3.5,7]],20:[['Junior Game Developer',3,6],['Unity Developer',3,6.5],['Game Designer (Junior)',2.5,5]],21:[['Junior Graphic Designer',2,4],['Social Media Designer',2,4],['Visual Designer',2.5,5]],22:[['Junior Data Engineer',4,8],['ETL Developer',3.5,7],['BI Developer',3.5,7],['SQL Developer',3,6]],23:[['Embedded Software Trainee',3,6],['Firmware Engineer',3.5,7],['Embedded Test Engineer',3,5.5]],24:[['QA Tester (manual)',2.5,4.5],['Automation Test Engineer',3.5,7],['QA Analyst',3,5.5]],25:[['Junior UI Designer',3,6],['UX Designer',3.5,7],['Product Designer',4,8]],27:[['Production Trainee',1.8,3],['Quality Inspector (Trainee)',2,3.5],['Assembly Technician',1.8,3.2],['Machine Operator (CNC trainee)',2,3.6],['Maintenance Technician (Trainee)',2.2,4]]};
 C.forEach(function(c){if(!c.sal&&AISAL[c.i])c.sal=AISAL[c.i]});
 function cxSal(v){return String(v||'').split('\n').map(function(l){var p=l.split('|').map(function(x){return x.trim()});return p.length>=3&&p[0]&&+p[1]>0&&+p[2]>=+p[1]?[p[0],+p[1],+p[2]]:null}).filter(Boolean)}
 var AISX={en:{t:'Typical starting salary in India after <b>{t}<\/b>:',cols:['Role','Per month','Per year'],note:'Approximate fresher ranges (CTC) from public salary data for 2025–26. Actual pay depends on the company, city, your skills and interview performance; in-hand pay is lower after PF and tax. ingage does not guarantee a salary.',chip:'Salary range',open:'Openings on our job board:',none:'Salary data for this course is not added yet. Please ask our team on 📞 +91 99416 56492.'},
@@ -3104,6 +3203,7 @@ window.INDIA_PLACES={
     23: [['Embedded Systems Intern','Internship · 3 months · Stipend','Write and test embedded C code for microcontroller boards.'],['Embedded Software Trainee','Full-time · Chennai / Bengaluru','Develop and debug firmware for electronic products.']],
     24: [['QA Testing Intern','Internship · 3 months · Stipend','Write test cases and report bugs on web and mobile apps.'],['Automation Test Engineer','Full-time · Chennai / Hybrid','Build and run Selenium and API test suites.']],
     25: [['UI/UX Design Intern','Internship · 3 months · Stipend','Create wireframes and Figma screens for client apps.'],['Junior UI Designer','Full-time · Chennai / Hybrid','Design app and website screens and prototypes in Figma.']],
+    27: [['Manufacturing Trainee (Internship)','Internship · 3 months · Stipend','Work on the shop floor with a production team: measurement, assembly and inspection.'],['Production Trainee','Full-time · Chennai / Hosur','Run production steps by the SOP and meet quality and output targets.'],['Quality Inspector (Trainee)','Full-time · Chennai / Hosur','Measure and inspect parts, record results and separate defects.'],['Assembly Technician','Full-time · Chennai / Sriperumbudur','Assemble components with the right tools, fasteners and torque.']],
   };
 
   var CPATH = {
@@ -3132,6 +3232,7 @@ window.INDIA_PLACES={
     23: [['Intern','Embedded Software Trainee','Embedded / Firmware Engineer','Senior Embedded Engineer','Embedded Architect'],'RTOS, embedded Linux, ARM Cortex-M and automotive standards (AUTOSAR, MISRA C).'],
     24: [['Intern','QA Tester','Automation Test Engineer','Senior SDET','QA Lead / Test Manager'],'Java or Python for automation, performance testing (JMeter), mobile testing (Appium) and ISTQB certification.'],
     25: [['Intern','Junior UI Designer','UI/UX Designer','Senior Product Designer','Design Lead'],'Interaction design, front-end basics (HTML/CSS), accessibility and a strong case-study portfolio.'],
+    27: [['Trainee','Production / Quality Trainee','Technician / Inspector','Senior Technician / Line Leader','Supervisor / Quality Engineer'],'Lean manufacturing, SPC, CNC operation, Six Sigma Yellow Belt and a diploma or degree upgrade.'],
   };
 
   var RSD = {
@@ -3175,6 +3276,7 @@ window.INDIA_PLACES={
     23: ['Embedded engineer trained in embedded C, microcontroller programming, GPIO, timers, interrupts, ADC and serial protocols, with hands-on hardware projects.','Embedded C, Microcontrollers, GPIO, Timers and interrupts, PWM, ADC, UART / I2C / SPI, Debugging, Datasheet reading'],
     24: ['Software tester trained in manual and automated testing: test cases, bug reporting, Selenium, API testing with Postman and CI.','Manual testing, Test cases, Bug reporting, Selenium WebDriver, API testing, Postman, Regression testing, JIRA, CI'],
     25: ['UI/UX designer trained in user research, wireframing, Figma, prototyping, design systems and usability testing.','Figma, User research, Personas, Wireframing, Prototyping, Design systems, Usability testing, Typography, Colour'],
+    27: ['Manufacturing trainee trained through the 10-day MIRP: applied maths, physics and chemistry, measurement and inspection, assembly and torque discipline, quality, 5S and shop-floor safety.','Vernier calipers, Micrometers, Engineering drawings, Tolerances, Assembly and torque, 5S, PPE, Inspection, Defect reporting, Root-cause analysis (5 Why, fishbone)'],
   };
 
   var CAP_Q = ['Walk us through your capstone project.', 'Problem → design → what you built → how you tested it → what you would improve.'];
@@ -3304,6 +3406,16 @@ window.INDIA_PLACES={
       ['How do you measure a social media campaign?', 'Reach, engagement rate, clicks, leads and sales against the goal; use UTM links and Analytics.'],
       ['What is a good email open rate and how do you improve it?', 'Varies by industry (often 20-30%); improve with clean lists, segmentation, clear subject lines and good timing.'],
       ['A client’s website traffic suddenly dropped. What do you check?', 'Search Console (indexing, penalties), Analytics tracking, site changes, algorithm updates, server errors.'],
+      CAP_Q],
+    27: [
+      ['How do you read a vernier caliper?', 'Main-scale reading up to the vernier zero, plus the matching vernier line × the least count (usually 0.02 mm). Check zero first.'],
+      ['What does 25.00 ± 0.05 mm mean?', 'Any size from 24.95 to 25.05 mm is acceptable; the tolerance band is 0.10 mm.'],
+      ['What is 5S?', 'Sort, Set in order, Shine, Standardise, Sustain: a clean, organised and safe workplace.'],
+      ['What do you do with a suspect part?', 'Mark it, separate it from good parts and inform the supervisor; never mix it back.'],
+      ['Why does torque matter on a bolted joint?', 'Too little and the joint loosens; too much and the thread or part breaks. Use a calibrated torque wrench in the right sequence.'],
+      ['What is traceability?', 'Linking a part to its batch, machine, operator, date and inspection records so problems can be traced and contained.'],
+      ['How do you find the root cause of a defect?', 'Collect facts, sort causes with a fishbone diagram, then ask why until the root cause is found, and fix that.'],
+      ['What PPE do you wear on the shop floor?', 'Safety shoes, safety glasses, ear protection where needed, the right uniform and gloves only where the SOP allows.'],
       CAP_Q],
     22: [
       ['What is the difference between a data warehouse, a data lake and a data mart?', 'Warehouse: cleaned, integrated data for reporting; lake: raw data of any format; mart: a subject- or department-sized warehouse.'],
@@ -4131,7 +4243,7 @@ window.INDIA_PLACES={
     o = o || {};
     if (!(Math.round((+o.amount || 0) * 100) >= 100)) return cb('The amount must be at least ₹1.');
     if (!api()) return dummy(o, cb);
-    var body = o.registration ? { registration: o.registration } : o.packageCode ? { packageCode: o.packageCode, courses: o.courses || [], billing: w.API_NAMES.billing(o.billing || {}) } // a yearly package (skill-plans.js)
+    var body = o.registration ? { registration: o.registration } : o.packageCode ? { packageCode: o.packageCode, courses: o.courses || [], couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) } // a yearly package (skill-plans.js)
       : { courseNumber: o.course, couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) };
     if (o.method) body.paymentMethod = o.method;
     if (!o.registration && w.Swal) body.frame = true; // CCAvenue in a popup on this page // CCAvenue opens straight on UPI / card / net banking
@@ -5151,6 +5263,9 @@ window.INDIA_PLACES={
   }
   function refresh() {
     try { if (w.rebuildD) w.rebuildD(); if (w.render) w.render(); if (w.track) w.track(0); } catch (e) {}
+    // an open course page drawn before the server's copy arrived (outline only, made-up capstones) shows the real content now;
+    // only the page body is drawn again, so the learner stays where they were
+    try { var cv = w.document.getElementById('cv'); if (location.hash == '#course' && cv && w.cvHtml && w.CVI) { var y = w.scrollY; cv.innerHTML = w.cvHtml(w.CVI); w.scrollTo(0, y); } } catch (e) {}
     // a learner in the middle of a test keeps their ticked answers: the page updates on their next step instead
     try { if (location.hash == '#learn' && w.renderLearn && w.US && !w.document.querySelector('#lw input[type=radio]:checked')) w.renderLearn(); } catch (e) {}
   }
@@ -6084,29 +6199,29 @@ window.INDIA_PLACES={
     var ms = (w.modsAll || w.mods)(c).filter(function (m) { return !/^start here/i.test(m.t); }); // the full course, not one capstone's path
     return ms.map(function (m) {
       return {
-        t: m.t.replace(/^Module \d+:\s*/, ''),
-        cap: !!m.gen,
+        t: m.t.replace(/^(Module|Day|Practical) \d+:\s*/, ''),
+        cap: !!m.gen, pr: !!m.pr,
         items: (m.ls || []).map(function (l) { return { t: l.t, m: l.m || '' }; }),
       };
     });
   }
   function sylStats(c, D) {
-    var mods = D.filter(function (m) { return !m.cap; }), lessons = D.reduce(function (n, m) { return n + m.items.length; }, 0);
-    return { mods: mods.length, lessons: lessons, cap: D.some(function (m) { return m.cap; }) || c.i == 1 };
+    var mods = D.filter(function (m) { return !m.cap && !m.pr; }), lessons = D.reduce(function (n, m) { return n + m.items.length; }, 0);
+    return { mods: mods.length, pr: D.filter(function (m) { return m.pr; }).length, lessons: lessons, cap: !c.nocap && (D.some(function (m) { return m.cap; }) || c.i == 1) };
   }
   function sylModsHtml(c, D, openFirst) {
-    var n = 0;
+    var n = 0, p = 0;
     return '<div class="syl-mods">' + D.map(function (m, k) {
-      var label = m.cap ? '★' : ++n;
+      var label = m.cap ? '★' : m.pr ? 'P' + (++p) : ++n;
       return '<details class="syl-m"' + (openFirst && k == 0 ? ' open' : '') + ' data-i="' + c.i + '"><summary><span class="n">' + label + '<\/span><span class="t">' +
-        (m.cap ? '' : 'Module ' + n + ': ') + esc(m.t) + '<\/span><span class="c">' + m.items.length + ' lessons<\/span><\/summary><ol>' +
+        (m.cap ? '' : m.pr ? 'Practical ' + p + ': ' : 'Module ' + n + ': ') + esc(m.t) + '<\/span><span class="c">' + m.items.length + ' lessons<\/span><\/summary><ol>' +
         m.items.map(function (x) { return '<li>' + esc(x.t) + (x.m ? '<small>' + esc(x.m) + '<\/small>' : '') + '<\/li>'; }).join('') +
         '<\/ol><\/details>';
     }).join('') + '<\/div>';
   }
   function sylSummary(c, D) {
     var s = sylStats(c, D);
-    return '<div class="syl-sum"><span>📚 ' + s.mods + ' modules<\/span><span>🧩 ' + s.lessons + ' lessons<\/span><span>⏱ ' + c.h + ' hours<\/span>' +
+    return '<div class="syl-sum"><span>📚 ' + s.mods + ' modules<\/span>' + (s.pr ? '<span>🔧 ' + s.pr + ' practical' + (s.pr == 1 ? '' : 's') + '<\/span>' : '') + '<span>🧩 ' + s.lessons + ' lessons<\/span><span>⏱ ' + c.h + ' hours<\/span>' +
       '<span>📝 MCQ test per module<\/span>' + (s.cap ? '<span>🛠️ Capstone project<\/span>' : '') + '<span>🎓 Certificate<\/span><\/div>' +
       ((c.pre || []).length ? '<p class="syl-req"><b>Before you start:<\/b> ' + c.pre.map(esc).join(' · ') + '<\/p>' : '') +
       '';
@@ -6299,7 +6414,7 @@ window.INDIA_PLACES={
       h = h.replace(/<div class="stat"([^>]*)>Enroll now<\/div><div class="meta">Admissions open · /, '<div class="stat"$1>✅ You’re enrolled<\/div><div class="meta">' )
         .replace(/<div style="margin-top:10px;padding:14px;border:1px solid var\(--ln2\)[^]*?<\/div><\/div><p class="meta"[^>]*>1 Sign in[^<]*<\/p>/, '');
     }
-    var link = '<div class="syl-link" onclick="sylGo()">📄 Review the syllabus · ' + s.mods + ' modules, ' + s.lessons + ' lessons<\/div>';
+    var link = '<div class="syl-link" onclick="sylGo()">📄 Review the syllabus · ' + s.mods + ' modules, ' + (s.pr ? s.pr + ' practical' + (s.pr == 1 ? '' : 's') + ', ' : '') + s.lessons + ' lessons<\/div>';
     if (c.soon && !enrolled(i)) h = h.replace('<label>Get notified<\/label>', function (x) { return link + x; });
     else h = h.replace(/(<button class="btn pb"[^>]*onclick="enroll\()/, function (x) { return (w.progCard ? w.progCard(i) : '') + link + x; });
     var ip = '<div class="card ip-card"><b>🚀 Internship & placement<\/b><p class="meta" style="margin:6px 0 8px"><b>100% placement assistance<\/b>. Reach 50% course progress to unlock internships' +
@@ -7232,7 +7347,7 @@ window.INDIA_PLACES={
    *  1. CAPSTONES
    * ===================================================================== */
   function capList(i) {
-    var c = w.cf(i); if (!c) return [];
+    var c = w.cf(i); if (!c || c.nocap) return []; // a course without capstone projects (MIRP: practical days instead)
     var own = (c.caps && c.caps.length ? c.caps : CAPS[i]);
     return own && own.length ? own : capAuto(c);
   }
@@ -8212,7 +8327,7 @@ window.INDIA_PLACES={
         if (del) act = btn('Restore', "hubRestore('" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "',1)", 'hbsm hbdel');
         else act = (r.status == 'pending' || r.status == 'rejected' ? btn('Verify payment', "hubSet('" + r.id + "','verified')", 'hbsm') : '') +
           (r.status == 'pending' ? btn('Reject', "hubSet('" + r.id + "','rejected')", 'o hbsm') : '') + btn('Edit', "hubEdit('registration','" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "')", 'hbsm hbdel');
-        var pay = [x.package, x.amount !== '' && x.amount != null ? '₹' + (+x.amount || x.amount).toLocaleString('en-IN') : '', x.payee ? 'Paid by ' + x.payee : '', x.paid ? 'on ' + x.paid : '', x.gateway ? 'Paid online: ' + x.gateway : '', x.txn ? (x.gateway ? 'Payment ID: ' : 'Txn: ') + x.txn : '', x.utr && !x.gateway ? 'UTR: ' + x.utr : ''].filter(Boolean).join(' · ');
+        var pay = [x.package, x.amount !== '' && x.amount != null ? '₹' + (+x.amount || x.amount).toLocaleString('en-IN') : '', x.coupon ? 'Coupon ' + x.coupon + (+x.discount > 0 ? ' (−₹' + (+x.discount).toLocaleString('en-IN') + ')' : '') : '', x.payee ? 'Paid by ' + x.payee : '', x.paid ? 'on ' + x.paid : '', x.gateway ? 'Paid online: ' + x.gateway : '', x.txn ? (x.gateway ? 'Payment ID: ' : 'Txn: ') + x.txn : '', x.utr && !x.gateway ? 'UTR: ' + x.utr : ''].filter(Boolean).join(' · ');
         var rc = /^(https:|data:)/.test(String(x.receipt || '')) ? '<a class="lk" href="' + esc(x.receipt) + '" target="_blank" rel="noopener">🧾 Receipt<\/a>' : x.receiptPath ? '<a class="lk" href="#" onclick="hubReceipt(\'' + r.id + '\');return false">🧾 Receipt<\/a>' : x.receiptName ? '<span class="meta">🧾 ' + esc(x.receiptName) + '<\/span>' : '';
         return '<tr><td><input type="checkbox" aria-label="Select"' + (V.sel[r.id] ? ' checked' : '') + ' onchange="hubSel(\'' + r.id + '\',this.checked)"><\/td><td><b>' + esc(x.name || '—') + '<\/b><div class="meta">' + esc(x.email || '') + '<\/div><div class="meta">' + esc(x.phone || '') + '<\/div><\/td><td>' + esc(x.course || '—') + '<\/td><td>' + esc(x.comp || '—') + '<\/td><td>' + fmtDate(r.created_at) + '<\/td><td>' + pill(k, r.status) + '<\/td><td><div class="hbact">' + act + '<\/div>' + (pay || rc ? '<div class="meta" style="margin-top:6px;text-align:right">' + esc(pay) + (rc ? ' ' + rc : '') + '<\/div>' : '') + '<\/td><\/tr>';
       }), del ? 'Nothing deleted.' : 'No registrations here yet. New ones from the registration form appear as Pending.') + pager(rs.length);
@@ -8290,7 +8405,7 @@ window.INDIA_PLACES={
       '.ads .adsh,.ads .hbrow>b{display:block;font-size:11px;letter-spacing:.1em;color:#6b7686;margin:6px 8px 6px;font-weight:800}.ads .xo,.ads .hbrow{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;border:0;background:none;flex-wrap:nowrap}.ads .hbrow{margin-top:12px;padding-top:10px;border-top:1px solid var(--ln,#e3e8ef)}' +
       '.ads .chip{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:9px 12px;background:none;font-weight:600;color:#1f2d44;white-space:normal}.ads .chip:hover{background:#f1f6e8}.ads .chip.on{background:#e6f2d4;color:#3d6b0e}' +
       '.rgpm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}.rgpm .fxpick{margin:0;align-items:flex-start}.rgpm .fxpick span{line-height:1.35}.rgpm small{display:block;font-weight:500;color:#64748b;font-size:12.5px;margin-top:3px}@media(max-width:560px){.rgpm{grid-template-columns:1fr}}#rgf .rgman[hidden]{display:none!important}' +
-      '.rgpkg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid #0b3272;border-radius:14px;background:#f2f6fd}.rgpkg>div{flex:1;min-width:180px}.rgpkg .rgpk1{font-size:26px}' +
+      '.rgcp .rgcpr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rgcp .rgcpr input{flex:1 1 200px;text-transform:uppercase;letter-spacing:.04em}.rgcp .rgcpr .btn{padding:10px 18px}.rgcpm{margin:8px 0 0;font-size:13.5px;min-height:0}.rgcpm:empty{display:none}.rgcpm.cpok{color:#2e7d32;font-weight:600}.rgcpm.cpbad{color:#b3261e}.rgcp .lk{border:0;background:none;padding:0 4px;font-size:13px;color:#b3261e;cursor:pointer;text-decoration:underline}.rgpkg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid #0b3272;border-radius:14px;background:#f2f6fd}.rgpkg>div{flex:1;min-width:180px}.rgpkg .rgpk1{font-size:26px}' +
       '.rgqr{display:flex;gap:14px;align-items:center;margin:14px 0 4px;padding:12px;border:1px solid #e3e8ef;border-radius:14px;background:#fafcf6}.rgqr img{width:200px;height:auto;max-height:300px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid #e3e8ef;flex:none}.rgamt{display:inline-block;margin-top:8px;font:800 22px Inter,sans-serif;color:#0b3272}.rgah{margin:6px 0 0;font-size:13px}@media(max-width:520px){.rgqr{flex-direction:column;align-items:center;text-align:center}.rgqr img{width:min(260px,100%)}}' +
       '.adm{min-width:0}' +
       '.hbpg{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0}.hbpgb{display:flex;align-items:center;gap:10px}.hbpgn{font-weight:700;font-size:13.5px;color:#1f2d44}.hbpg .btn[disabled]{opacity:.45;cursor:default}' +
@@ -8362,7 +8477,7 @@ window.INDIA_PLACES={
     }
   }
   /* admin layout: a left menu (Learning tabs, then Career Hub) and the page on the right */
-  var LICO = { ov: 'chart', crs: 'book', ln: 'users', sk: 'target', pay: 'card', qr: 'qr', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
+  var LICO = { ov: 'chart', crs: 'book', ln: 'users', sk: 'target', mirp: 'brief', pay: 'card', qr: 'qr', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
   function layout(b) {
     if (b.querySelector(':scope > .adl')) return;
     var bar = b.querySelector(':scope > .xo'), row = b.querySelector(':scope > .hbrow'); if (!bar && !row) return;
@@ -8497,11 +8612,14 @@ window.INDIA_PLACES={
 
   // a yearly package chosen on the dashboard (Packages → Choose → courses): paid with this form instead of a course
   var PKG = null;
+  // a coupon typed on the form: { code, pct | amt, min, for } (checked by the server; every payment applies it again there)
+  var CPN = null;
   w.hubPayPackage = function (p) {
+    CPN = null;
     PKG = p && p.code ? { code: p.code, name: p.name, amount: +p.amount || 0, price: +p.price || +p.amount || 0, credit: +p.credit || 0, creditFrom: p.creditFrom || '', courses: (p.courses || []).slice(), titles: (p.titles || []).slice() } : null;
     if (/^#register/.test(location.hash)) { regForm(); w.scrollTo(0, 0); } else w.nav('register');
   };
-  w.hubPkgClear = function () { PKG = null; regForm(); };
+  w.hubPkgClear = function () { PKG = null; CPN = null; regForm(); };
   function regForm(msg) {
     css(); // the form styles (QR box) also outside Admin
     var f = $('rgf'); if (!f) return;
@@ -8529,6 +8647,9 @@ window.INDIA_PLACES={
       q('rg_p', 'Student Phone Number', inp('rg_p', 'tel', '', '+91 98765 43210', ' autocomplete="tel"')) +
       q('rg_co', 'College Name', inp('rg_co', 'text', '', 'Your college')) +
       q('rg_c', PKG ? 'Package' : 'Course Name', sel) +
+      '<div class="fxq rgcp"><label for="rg_cp">Coupon code <small>(optional)<\/small><\/label><p class="fxh">Have a discount code? Apply it before you pay.<\/p>' +
+        '<div class="rgcpr"><input id="rg_cp" type="text" maxlength="40" autocomplete="off" placeholder="Enter coupon code" value="' + esc(CPN ? CPN.code : '') + '" onkeydown="if(event.key==\'Enter\'){event.preventDefault();hubCoupon()}">' +
+        '<button type="button" class="btn o hbsm" id="rg_cpb" onclick="hubCoupon()">Apply<\/button>' + (CPN ? '<button type="button" class="lk" onclick="hubCouponX()">Remove<\/button>' : '') + '<\/div><p class="rgcpm" id="rg_cpm" role="status"><\/p><\/div>' +
       q('rg_a', 'Paid Amount (₹)', inp('rg_a', 'number', '', 'Select the course first', ' min="0" step="1" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"') + '<p class="meta rgah" id="rg_ah"><\/p>') +
       q('rg_pn', 'Payee Name (Paid Account Holder Name)', inp('rg_pn', 'text', '', 'Name on the bank / UPI account that paid'), '', 'rgman') +
       q('rg_d', 'Fee Paid Date', inp('rg_d', 'date', new Date().toISOString().slice(0, 10), '', ' max="' + new Date().toISOString().slice(0, 10) + '"'), '', 'rgman') +
@@ -8562,24 +8683,58 @@ window.INDIA_PLACES={
   }
   w.hubFee = function () {
     var c = $('rg_c'), a = $('rg_a'), h = $('rg_ah'), qa = $('rg_qa'); if (!c || !a) return;
-    if (PKG) { // a package: its price less any credit of a package bought before, worked out by the server
-      a.readOnly = true; a.value = PKG.amount; a.setAttribute('data-fee', String(PKG.amount));
-      if (h) h.innerHTML = (PKG.credit ? 'Package price ₹' + (PKG.price || 0).toLocaleString('en-IN') + ' − ₹' + PKG.credit.toLocaleString('en-IN') + ' ' + (PKG.creditFrom ? PKG.creditFrom + ' ' : '') + 'credit = ₹' : 'Package price: ₹') + PKG.amount.toLocaleString('en-IN') + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.');
-      if (qa) qa.textContent = 'Pay ₹' + PKG.amount.toLocaleString('en-IN');
+    if (PKG) { // a package: its price less any credit of a package bought before, worked out by the server; then the coupon
+      var pp = cpPay(PKG.amount, PKG.code);
+      a.readOnly = true; a.value = pp; a.setAttribute('data-fee', String(pp));
+      if (h) h.innerHTML = (PKG.credit ? 'Package price ₹' + (PKG.price || 0).toLocaleString('en-IN') + ' − ₹' + PKG.credit.toLocaleString('en-IN') + ' ' + (PKG.creditFrom ? PKG.creditFrom + ' ' : '') + 'credit = ₹' : 'Package price: ₹') + PKG.amount.toLocaleString('en-IN') + cpLine(PKG.amount, pp) + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.');
+      if (qa) qa.textContent = 'Pay ₹' + pp.toLocaleString('en-IN');
       var pb = $('rg_b'); if (pb && !pb.disabled) pb.textContent = btnLabel();
       return;
     }
-    var t = c.value, set = function (p) {
+    var t = c.value, set = function (p0) {
       if ($('rg_c') !== c || c.value != t) return; // the form changed meanwhile
+      var p = p0 > 0 ? cpPay(p0, t) : p0;
       // the amount is the course fee: never typed by the learner (and the fee, not this box, is what is saved)
       a.readOnly = true; a.value = p > 0 ? p : ''; a.setAttribute('data-fee', p > 0 ? String(p) : '');
       a.placeholder = !t ? 'Select the course first' : p === 0 ? '—' : 'Confirmed by our team';
-      if (h) h.innerHTML = !t ? '' : p > 0 ? 'Course fee for <b>' + esc(t) + '<\/b>: ₹' + p.toLocaleString('en-IN') + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.') : p === 0 ? '<b>' + esc(t) + '<\/b> is complimentary: no payment is needed. WhatsApp 99416 56492 to enrol.' : 'The fee for this course is confirmed by our team when they check your receipt. WhatsApp 99416 56492 if you are not sure how much to pay.';
+      if (h) h.innerHTML = !t ? '' : p > 0 ? 'Course fee for <b>' + esc(t) + '<\/b>: ₹' + p0.toLocaleString('en-IN') + cpLine(p0, p) + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.') : p === 0 ? '<b>' + esc(t) + '<\/b> is complimentary: no payment is needed. WhatsApp 99416 56492 to enrol.' : 'The fee for this course is confirmed by our team when they check your receipt. WhatsApp 99416 56492 if you are not sure how much to pay.';
       if (qa) qa.textContent = p > 0 ? 'Pay ₹' + p.toLocaleString('en-IN') : '';
       var rb = $('rg_b'); if (rb && !rb.disabled) rb.textContent = btnLabel();
     };
     set(feeOf(t));
     if (t && w.hubPrograms) w.hubPrograms(function (list) { set(feeOf(t, list)); });
+  };
+  // the amount after the coupon (the server works it out the same way): a % code or ₹ off, never below the minimum fee
+  function cpPay(list, forWhat) {
+    if (!CPN) return list;
+    if (CPN.for != forWhat) { CPN = null; cpMsg('The coupon was removed: apply it again for this choice.', 1); return list; }
+    var less = CPN.pct ? Math.floor(list * (100 - CPN.pct) / 100) : list - CPN.amt;
+    return Math.max(Math.min(CPN.min || 1, list), less);
+  }
+  function cpLine(list, pay) { return CPN && pay < list ? ' − ₹' + (list - pay).toLocaleString('en-IN') + ' coupon <b>' + esc(CPN.code) + '<\/b> = <b>₹' + pay.toLocaleString('en-IN') + '<\/b>' : ''; }
+  function cpMsg(t, bad) { var m = $('rg_cpm'); if (m) { m.textContent = t || ''; m.className = 'rgcpm' + (bad ? ' cpbad' : t ? ' cpok' : ''); } }
+  function cpCourse(t) { var c = (w.cxVis ? w.cxVis() : []).filter(function (x) { return String(x.t) == t; })[0]; return c ? c.i : null; }
+  w.hubCouponX = function () { CPN = null; var i = $('rg_cp'); if (i) i.value = ''; w.hubFee(); cpMsg(''); regKeep(); };
+  // keep what the learner typed when the form is drawn again for the Remove button
+  function regKeep() { var b = $('rg_cpb'); if (b && b.nextElementSibling && !CPN) b.nextElementSibling.remove(); if (b && CPN && !b.nextElementSibling) b.insertAdjacentHTML('afterend', '<button type="button" class="lk" onclick="hubCouponX()">Remove<\/button>'); }
+  w.hubCoupon = function () {
+    var i = $('rg_cp'), b = $('rg_cpb'), k = String((i || {}).value || '').trim().toUpperCase(), c = $('rg_c');
+    if (!k) { CPN = null; w.hubFee(); regKeep(); return cpMsg('Enter a coupon code.', 1); }
+    var forWhat = PKG ? PKG.code : c && c.value;
+    if (!forWhat) return cpMsg('Select the course first.', 1);
+    if (!sb()) return cpMsg('Coupons are checked by the InGage server. Please try again later.', 1);
+    if (b) { b.disabled = true; b.textContent = 'Checking…'; }
+    var done = function (ok, t) { if (b) { b.disabled = false; b.textContent = 'Apply'; } if (!ok) { CPN = null; w.hubFee(); } regKeep(); cpMsg(t, !ok); };
+    w.sbGet(function (cl) {
+      if (!cl || !cl.coupon) return done(false, 'Coupons are not available right now.');
+      cl.coupon(k, PKG ? null : cpCourse(forWhat), !!PKG).then(function (r) {
+        var x = r && r.data && r.data.data;
+        if (r.error || !x || !(+x.percentOff > 0 || +x.discountAmount > 0)) return done(false, r && r.status == 429 ? 'Too many tries. Please wait a few minutes.' : r && r.status == 400 ? (PKG ? 'This coupon code is not valid for packages.' : 'This coupon code is not valid for this course.') : 'Invalid coupon code.');
+        CPN = { code: String(x.couponCode || k).toUpperCase(), pct: +x.percentOff || 0, amt: Math.round(+x.discountAmount || 0), min: +x.minFee || 1, for: forWhat };
+        w.hubFee();
+        done(true, '✓ ' + (x.message || ('Coupon ' + CPN.code + ' applied: ' + (CPN.pct ? CPN.pct + '% off' : '₹' + CPN.amt.toLocaleString('en-IN') + ' off'))) + '. You pay ₹' + (+paidAmount() || 0).toLocaleString('en-IN') + '.');
+      }, function () { done(false, 'No connection. Please try again.'); });
+    });
   };
   w.hubFileName = function (el) { var f = el.files && el.files[0], s = $('rg_fn'); if (s) s.textContent = f ? '📎 ' + f.name + ' · ' + Math.max(1, Math.round(f.size / 1024)) + ' KB' : '📎 Choose a screenshot or PDF (max 5 MB)'; };
   // save one form answer as a Career Hub record (the backend, or this browser without it)
@@ -8602,13 +8757,14 @@ window.INDIA_PLACES={
   // payment; in demo mode (test checkout) it is saved here with the payment ID. Admin verifies it either way.
   function payOnline(b, v) {
     var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: paidAmount(), email: v('rg_e'), source: 'Fee payment form' };
+    if (CPN) { data.coupon = CPN.code; data.discount = (PKG ? PKG.amount : feeOf(data.course, PROG) || 0) - data.amount; }
     var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
       !(data.amount > 0) ? 'the amount to pay' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : '';
     if (bad) return w.sw({ icon: 'warning', title: 'Please enter ' + bad, confirmButtonText: 'OK' });
     if (!w.payCheckout) return w.sw({ icon: 'error', title: 'Online payment is not available', text: 'Please refresh the page, or pay by the QR code and choose "I already paid".' });
     var reset = function () { b.disabled = false; b.textContent = btnLabel(); };
     b.disabled = true; b.textContent = 'Opening CCAvenue…';
-    if (PKG) return w.payCheckout({ amount: PKG.amount, title: PKG.name + ' package', packageCode: PKG.code, courses: PKG.courses, name: data.name, email: data.email, phone: data.phone,
+    if (PKG) return w.payCheckout({ amount: data.amount, coupon: data.coupon, title: PKG.name + ' package', packageCode: PKG.code, courses: PKG.courses, name: data.name, email: data.email, phone: data.phone,
       billing: { name: data.name, email: data.email, phone: data.phone, college: data.college } }, function (e, r) {
       if (r && r.redirect) return;
       reset();
@@ -8617,7 +8773,7 @@ window.INDIA_PLACES={
       regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Payment received for the <b>' + esc(nm) + '<\/b> package. Your courses open as soon as the payment is confirmed.<\/div>');
       w.scrollTo(0, 0);
     });
-    w.payCheckout({ amount: data.amount, title: data.course, name: data.name, email: data.email, phone: data.phone, registration: { name: data.name, email: data.email, phone: data.phone, college: data.college, course: data.course } }, function (e, r) {
+    w.payCheckout({ amount: data.amount, title: data.course, name: data.name, email: data.email, phone: data.phone, registration: { name: data.name, email: data.email, phone: data.phone, college: data.college, course: data.course, coupon: data.coupon } }, function (e, r) {
       if (r && r.redirect) return; // on to CCAvenue's page: the backend saves the registration when the payment is made
       if (e) { reset(); if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again or pay by the QR code.', confirmButtonText: 'OK' }); return; }
       data.payee = data.name; data.paid = new Date().toISOString().slice(0, 10); data.txn = r.id; data.utr = String(r.id).replace(/^pay_/, '');
@@ -8640,6 +8796,8 @@ window.INDIA_PLACES={
     var fe = $('rg_f'), file = fe && fe.files && fe.files[0];
     if (payMode() == 'rzp') return payOnline(b, v);
     var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: paidAmount(), payee: v('rg_pn'), paid: v('rg_d'), txn: v('rg_t'), utr: v('rg_u').replace(/\s/g, ''), email: v('rg_e'), source: 'Fee payment form' };
+    // a coupon: the code, the price before it and the discount, for our team to check with the payment
+    if (CPN) { data.coupon = CPN.code; data.listAmount = PKG ? PKG.amount : feeOf(data.course, PROG); data.discount = (+data.listAmount || 0) - (+data.amount || 0); }
     var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
       (!PKG && feeOf(data.course, PROG) === 0) ? 'a course that has a fee (this one is complimentary)' : !data.payee ? 'the payee name' : !data.paid ? 'the fee paid date' : !data.txn ? 'the transaction ID' : !(PKG ? /^\d{12}$/ : /^[A-Za-z0-9]{6,22}$/).test(data.utr) ? (PKG ? 'the 12-digit UTR number' : 'a valid UTR number') :
       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : !file ? 'the receipt screenshot' : file.size > 5 * 1024 * 1024 ? 'a receipt of 5 MB or smaller' : '';
@@ -8655,7 +8813,7 @@ window.INDIA_PLACES={
       if (!sb() || !(w.US && w.US.email)) { reset(); return w.sw({ icon: 'info', title: 'Please log in', text: 'Log in to your learner account to pay for a package.', confirmButtonText: 'OK' }); }
       return w.sbGet(function (c) {
         if (!c.packages) return err('Packages are not available right now.');
-        c.packages.qr({ packageCode: pk.code, courses: pk.courses, upiReference: data.utr, billing: { name: data.name, email: data.email, phone: data.phone, college: data.college, payee: data.payee } }).then(function (r) {
+        c.packages.qr({ packageCode: pk.code, courses: pk.courses, couponCode: data.coupon || undefined, upiReference: data.utr, billing: { name: data.name, email: data.email, phone: data.phone, college: data.college, payee: data.payee } }).then(function (r) {
           if (r.error) return err(r.error.message || 'The package payment could not be submitted.');
           pk.sent = data.utr; w.hubRegister(b); // on to the receipt and the registration record
         }, function () { err('No connection. Please try again.'); });
@@ -9555,7 +9713,7 @@ window.INDIA_PLACES={
     ['career-readiness', 'register', 'set-password'].forEach(function (id) { // College Registration shows the website header
       var s = $(id); if (!s || s.querySelector(':scope>.fxbrand')) return;
       var b = d.createElement('div'); b.className = 'fxbrand';
-      b.innerHTML = '<a class="fxlogo" href="/" target="_top" aria-label="ingage EduTech home"><b>ingage<\/b><span>EduTech<\/span><\/a><a class="fxhome" href="/" target="_top">← Back to website<\/a>';
+      b.innerHTML = '<a class="fxlogo" href="/" target="_top" aria-label="ingage EduTech home"><b>ingage<\/b><span>EduTech<\/span><\/a>';
       s.insertBefore(b, s.firstChild);
     });
   }
@@ -9632,6 +9790,16 @@ window.INDIA_PLACES={
     '.swal2-html-container .sppick,.sppick{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;margin:0;text-transform:none;letter-spacing:normal;font-weight:400;color:#0f1f3d;border-bottom:1px solid #eef2f7;cursor:pointer}.sppick:last-child{border:0}.sppick input{margin-top:4px;width:18px;height:18px;flex:none}' +
     '.sppick .x{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:14.5px;text-transform:none}.sppick .x b{font-weight:650}.sppick .meta{font-size:12.5px;text-transform:none;letter-spacing:normal;font-weight:400}.sppick input:disabled+.x{opacity:.5}' +
     '.sptag2{display:inline-block;width:auto;align-self:flex-start;text-transform:none;letter-spacing:normal;background:#e6f4d7;color:#3f6d10;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px}.sppickn{margin:0 0 8px;font-weight:700;font-size:13px;color:#0b3272;text-align:left}' +
+    '.sppgg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}.sppgl{max-height:none;background:#fff}.sppgs{position:sticky;top:90px;margin:0}.sppe{color:#b42318;font-size:13px;margin:0 0 8px;min-height:0}.sppe:empty{display:none}@media(max-width:860px){.sppgg{grid-template-columns:1fr}.sppgs{position:static}}' +
+    '.sppbarw{position:sticky;top:64px;z-index:2;background:#f4f7fc;padding:0 0 10px}.spptop{display:flex;align-items:center;gap:12px;margin:0 0 10px}.spptop .sppickn{margin:0;white-space:nowrap}.sppprog{flex:1;height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}.sppprog i{display:block;height:100%;background:linear-gradient(90deg,#8cc63f,#2e7d32);border-radius:99px;transition:width .25s}' +
+    '.sppfil{display:flex;gap:8px;flex-wrap:wrap}.sppfil input,.sppfil select{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px;background:#fff}.sppfil select{flex:0 1 240px}' +
+    '.sppgl{border:0;padding:0;background:transparent}.sppsec{margin:0 0 14px}.sppsec h4{margin:6px 0 8px}.sppsec h4 small{font-weight:500;text-transform:none;letter-spacing:normal;color:#94a3b8;margin-left:4px}.sppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}' +
+    '.sppgrid .sppick{position:relative;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;padding:12px 36px 12px 12px;margin:0;transition:border-color .15s,box-shadow .15s}.sppgrid .sppick:last-child{border:1.5px solid #e2e8f0}.sppgrid .sppick:hover{border-color:#94a3b8;box-shadow:0 2px 8px rgba(15,31,61,.06)}' +
+    '.sppgrid .sppick.rec{border-left:4px solid #8cc63f}.sppgrid .sppick.on{border-color:#0b3272;background:#f1f6ff;box-shadow:0 0 0 1px #0b3272 inset}.sppgrid .sppick input{position:absolute;opacity:0;pointer-events:none}.sppgrid .sppick input:focus-visible~.sppok{outline:2px solid #0b3272;outline-offset:2px}' +
+    '.sppok{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;border:1.5px solid #cbd5e1;display:grid;place-items:center;font-size:12px;font-weight:800;color:transparent;background:#fff}.sppick.on .sppok{background:#0b3272;border-color:#0b3272;color:#fff}.sppickl.full .sppick:not(.on){opacity:.72}.sppickl.full .sppick:not(.on):hover{opacity:1}' +
+    '.spph{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:#64748b}.sppsel{margin:0 0 6px;padding:0;list-style:none;counter-reset:pp}.sppsel li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef2f7;font-size:13.5px;counter-increment:pp}.sppsel li:before{content:counter(pp);flex:none;width:20px;height:20px;border-radius:50%;background:#e6f4d7;color:#3f6d10;font-size:11px;font-weight:800;display:grid;place-items:center}.sppsel li span{flex:1;min-width:0}' +
+    '.sppx{flex:none;border:0;background:#f1f5f9;color:#475569;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}.sppx:hover{background:#fee2e2;color:#b42318}.sppleft,.sppempty{font-size:12.5px;margin:4px 0 8px}.sppnone{text-align:center;padding:20px}@media(max-width:860px){.sppbarw{top:56px}}' +
+    '.spmirp{display:block;font-size:14px;font-weight:500;color:#475569;margin-top:8px;line-height:1.45}.admi{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px}.admi.y{background:#e6f4d7;color:#3f6d10}.admi.n{background:#f1f5f9;color:#64748b}' +
     '.sppk .pk ul{margin:2px 0 8px;padding-left:18px;font-size:13.5px;line-height:1.6;color:#334155}.sppk .pk .btn{margin-top:auto;text-align:center}' +
     '.spact{background:linear-gradient(135deg,#0b3272,#1f5fbf);color:#fff;border-radius:18px;padding:22px;margin:0 0 18px}.spact h2{margin:0 0 4px;color:#fff!important}.spact .meta{color:#dbe6f7}' +
     '.spcl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eef2f7}.spcl:last-child{border:0}' +
@@ -9834,9 +10002,10 @@ window.INDIA_PLACES={
    * a self-rating and four questions (three different looks) → "building your report" → the animated report → dashboard */
   var THIS_YEAR = new Date().getFullYear();
   var FIELDS = ['name', 'phone', 'place', 'qual', 'org', 'year', 'gender'];
-  var EMO = { qual: ['📘', '🔧', '🎓', '🏅', '🔬'], gender: ['👩', '👨', '🌈', '🤐'], stage: ['🎒', '🏫', '🎓', '💼', '🔄'], goal: ['💼', '🧑‍💻', '📈', '🏅', '🚀'], hours: ['🌱', '🌿', '🌳', '🔥'] };
-  var LOOK = { stage: 'tiles', goal: 'stack', hours: 'bars' };
-  var ASK = { stage: ['🧭 About you', 'Which one sounds most like you right now?'], goal: ['🎯 Your goal', 'What’s the big thing you want from InGage?'], hours: ['⏳ Your time', 'How much time can you give each week?'] };
+  var EMO = { mirpInterest: ['👍', '🙅'], qual: ['📘', '🔧', '🎓', '🏅', '🔬'], gender: ['👩', '👨', '🌈', '🤐'], stage: ['🎒', '🏫', '🎓', '💼', '🔄'], goal: ['💼', '🧑‍💻', '📈', '🏅', '🚀'], hours: ['🌱', '🌿', '🌳', '🔥'] };
+  var LOOK = { stage: 'tiles', goal: 'stack', hours: 'bars', mirpInterest: 'tiles' };
+  var ASK = { stage: ['🧭 About you', 'Which one sounds most like you right now?'], goal: ['🎯 Your goal', 'What’s the big thing you want from InGage?'], hours: ['⏳ Your time', 'How much time can you give each week?'],
+    mirpInterest: ['🏭 MIRP', 'Are you interested in doing the Manufacturing Industry Readiness Program (MIRP)?<small class="spmirp">10 days · 7 modules + 3 practical days at a partner manufacturing facility · placement support with hiring partners<\/small>'] };
   var RATE = [['🌱', 'New to it'], ['🙂', 'Know the basics'], ['😊', 'Some practice'], ['😎', 'Confident'], ['🚀', 'Expert']];
   var KICK = ['⚡ Quick one', '🧩 Brain teaser', '🏁 Think fast', '💪 Last one'];
   function first() { return String((SP.per && SP.per.fullName) || (w.US && w.US.name) || '').trim().split(' ')[0]; }
@@ -10018,12 +10187,12 @@ window.INDIA_PLACES={
     redraw();
   };
   w.spStart = function () {
-    if (SP.report || !SP.reportOk) { if (w.sdTab) w.sdTab('skills'); return; } // taken once (the report stays), or the server cannot run it (the tab says why)
+    if (SP.report || !SP.reportOk) { if (w.sdTab) w.sdTab(SP.report ? 'score' : 'skills'); return; } // taken once (the report stays), or the server cannot run it (the tab says why)
     SP.gate = true; SP.gateSeen = true; SP.phase = 'welcome'; SP.step = 0; SP.dir = 1; SP.err = '';
     SP.prof = {}; freshRun(); SP.per = null; prefill(); loadQuestions(); paint();
   };
   // a learner who already finished (in another tab): their report opens instead
-  function alreadyDone() { SP.report = undefined; SP.loadingR = false; w.spGateClose(); loadReport(); if (w.sdTab) w.sdTab('skills'); }
+  function alreadyDone() { SP.report = undefined; SP.loadingR = false; w.spGateClose(); loadReport(); if (w.sdTab) w.sdTab('score'); }
   // the technical round starts: details, role, interests, work style and self-ratings go to the server, the first question comes back
   function startTech() {
     if (SP.starting || SP.att) return;
@@ -10268,15 +10437,26 @@ window.INDIA_PLACES={
     return head0 + roleBox + main + gaps +
       (courses ? '<h3 class="sds" style="margin-top:26px">Recommended courses for you<\/h3><div class="sprc">' + courses + '<\/div>' : '') + pkg + tips;
   }
-  w.spAssess = function () {
+  w.spAssess = function (score) {
     who();
-    loadReport(); loadMine();
+    loadReport(); if (score) loadMine(); // the full report suggests a package (priced for this learner)
     if (SP.report === undefined) return '<p class="meta">Loading your skill report…<\/p>';
     if (!SP.report && !SP.reportOk) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️<\/span><h2>Skill assessment unavailable<\/h2><p class="meta">' + esc(offWhy(SP.offStatus)) + '<\/p><\/div><\/div>';
-    if (SP.report) return report(SP.report);
+    if (SP.report && score) return report(SP.report);
+    if (SP.report) return '<div class="spw"><div class="spq" style="text-align:center"><div style="font-size:48px">✅<\/div><h2 style="margin:8px 0">Skill assessment completed<\/h2>' +
+      '<p class="meta" style="max-width:520px;margin:0 auto 18px">Your skill level is <b>' + SP.report.overallPercent + '%<\/b>. The assessment is taken once; your full report, recommended courses and package are on Assessment Score.<\/p>' +
+      '<button type="button" class="btn" onclick="sdTab(\'score\')">View my assessment score →<\/button><\/div><\/div>';
     return '<div class="spw"><div class="spq" style="text-align:center"><div style="font-size:48px">🎯<\/div><h2 style="margin:8px 0">Find your skill level in 5 minutes<\/h2>' +
       '<p class="meta" style="max-width:520px;margin:0 auto 18px">Tell us your career goal, interests and how you like to work, then answer technical questions that adapt to you. You get a skill-gap report for your role, the InGage courses that close the gaps, and the package that suits you best.<\/p>' +
             '<button type="button" class="btn" onclick="spStart()">Start the assessment →<\/button><p class="meta" style="margin:12px 0 0">You can take it once, so take your time.<\/p><\/div><\/div>';
+  };
+  // where the learner is: 0 new (no skill report), 1 assessment completed, 2 paid. null while the report is still loading.
+  // When the server cannot say (not updated / offline) the menu is not locked: stage 1.
+  w.spStage = function (paid) {
+    who(); loadReport(); // packages are not fetched for the menu: an active package has opened its courses (enrolments)
+    if (paid || (SP.mine && (SP.mine.active || (SP.mine.subscriptions || []).some(function (x) { return x.status == 'active' || x.status == 'expired'; })))) return 2;
+    if (SP.report === undefined) return null;
+    return SP.report || !SP.reportOk ? 1 : 0;
   };
   // the card on the dashboard home
   w.spHomeCard = function () {
@@ -10288,15 +10468,16 @@ window.INDIA_PLACES={
     return '<div class="sphome"><span class="ic">📊<\/span><div class="x"><b>Your skill level: ' + R.overallPercent + '%<\/b> ' + badge(R.overallLevel) +
       (R.careerRole && R.roleReadiness != null ? '<div class="meta"><b>' + esc(R.careerRole.title) + '<\/b> · ' + R.roleReadiness + '% ready<\/div>' : '') +
       '<div class="meta">' + R.scores.map(function (s) { return esc(s.title) + ' ' + s.percent + '%'; }).join(' · ') + '<\/div><\/div>' +
-      '<button type="button" class="btn o" onclick="sdTab(\'skills\')">View report<\/button><\/div>';
+      '<button type="button" class="btn o" onclick="sdTab(\'score\')">View report<\/button><\/div>';
   };
 
   /* ---------- Packages ---------- */
   function owned() { var e = w.myE ? w.myE() : {}; return Object.keys(e).map(Number); }
   // courses a package can open that the learner does not have yet (the server checks the same)
-  function openable() {
+  // code: a package; a course limited to some packages (pk, e.g. MIRP: Silver, Gold, Platinum) is left out of the others
+  function openable(code) {
     var mine = owned();
-    return (w.cxVis ? w.cxVis() : w.C || []).filter(function (c) { return !c.hid && !c.soon && +c.f > 0 && mine.indexOf(+c.i) < 0; });
+    return (w.cxVis ? w.cxVis() : w.C || []).filter(function (c) { return !c.hid && !c.soon && +c.f > 0 && mine.indexOf(+c.i) < 0 && (!code || !c.pk || !c.pk.length || c.pk.indexOf(code) > -1); });
   }
   // what THIS learner pays (worked out by the server): the price, less the credit of a package they bought before
   var effective = function (p) { return p.pay && p.pay.amount != null ? p.pay.amount : p.price; };
@@ -10332,6 +10513,7 @@ window.INDIA_PLACES={
     var M = SP.mine;
     if (M === undefined) return '<p class="meta">Loading packages…<\/p>';
     if (!M || !M.packages) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️<\/span><h2>Packages unavailable<\/h2><p class="meta">' + esc(SP.mineStatus == 404 ? 'Packages are not available yet. Why: the InGage server has not been updated with them. Please try again later.' : offWhy(SP.mineStatus).replace('The skill assessment', 'Packages').replace('could not open', 'could not load')) + '<\/p><\/div><\/div>';
+    if (SP.pick && pkOf(SP.pick.code)) return pickPage(pkOf(SP.pick.code));
     var rec = SP.report && SP.report.recommendedPackage, A = M.active, pend = (M.subscriptions || []).filter(function (s) { return s.status == 'pending'; })[0];
     var cards = M.packages.map(function (p) {
       var isRec = p.packageCode == rec, n = p.courseLimit == null ? 'All courses (unlimited)' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's');
@@ -10358,39 +10540,95 @@ window.INDIA_PLACES={
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments<\/h3><div class="card" style="margin:0" data-keep>' + hist + '<\/div>' : '');
   };
 
-  // step 1 after choosing a package: pick its courses (recommended ones first and ticked), then pay
-  w.spBuy = function (code) {
-    var P = (SP.mine && SP.mine.packages) || [], p = P.filter(function (x) { return x.packageCode == code; })[0];
-    if (!p || !w.Swal) return;
-    var V = openable(), byN = {}, rec = ((SP.report && SP.report.recommendedCourses) || []).map(function (c) { return +c.courseNumber; });
+  // step 1 after choosing a package: pick its courses on the Packages page itself (recommended ones first and ticked), then pay
+  function pickData(p) {
+    var V = openable(p.packageCode), byN = {}, rec = ((SP.report && SP.report.recommendedCourses) || []).map(function (c) { return +c.courseNumber; });
     V.forEach(function (c) { byN[+c.i] = c; });
     var recV = rec.filter(function (n) { return byN[n]; }).map(function (n) { return byN[n]; });
-    var rest = V.filter(function (c) { return rec.indexOf(+c.i) < 0; });
-    if (!V.length) return w.Swal.fire({ icon: 'info', title: 'You already have every course', text: 'There is no course left to open with a package.' });
-    var max = p.courseLimit == null ? V.length : Math.min(p.courseLimit, V.length);
-    var row = function (c, on, tag) {
-      return '<label class="sppick"><input type="checkbox" value="' + (+c.i) + '"' + (on ? ' checked' : '') + '><span class="x"><b>' + esc(c.t) + '<\/b>' + (tag ? ' <span class="sptag2">Recommended<\/span>' : '') +
-        '<span class="meta">' + esc(w.catOf ? w.catOf(c) : c.d || '') + ' · ' + rs(c.f) + ' alone<\/span><\/span><\/label>';
-    };
-    var html = '<p class="meta" style="margin:0 0 10px">Your <b>' + esc(p.name) + '<\/b> package opens <b>' + nCourses(p.courseLimit) + '<\/b>. Choose ' + (p.courseLimit == null ? 'the courses you want' : 'up to ' + max) + '; they open as soon as your payment is confirmed.<\/p>' +
-      '<p class="sppickn" id="sppickn"><\/p><div class="sppickl">' +
-      (recV.length ? '<h4>Recommended for you<\/h4>' + recV.map(function (c, i) { return row(c, i < max, true); }).join('') : '') +
-      (rest.length ? '<h4>' + (recV.length ? 'Other courses' : 'Courses') + '<\/h4>' + rest.map(function (c) { return row(c, false, false); }).join('') : '') + '<\/div>';
-    var picked = function () { return [].map.call(d.querySelectorAll('.sppickl input:checked'), function (x) { return +x.value; }); };
-    var count = function () {
-      var k = picked().length, n = $('sppickn'); if (n) n.textContent = k + (p.courseLimit == null ? '' : ' of ' + max) + ' chosen';
-      [].forEach.call(d.querySelectorAll('.sppickl input'), function (x) { x.disabled = !x.checked && p.courseLimit != null && k >= max; });
-    };
-    w.Swal.fire({ title: 'Choose your courses', html: html, width: 'min(640px,96vw)', showCancelButton: true, confirmButtonText: 'Continue to payment →', focusConfirm: false,
-      didOpen: function () { count(); var l = d.querySelector('.sppickl'); if (l) l.addEventListener('change', count); },
-      preConfirm: function () { var k = picked(); if (!k.length) { w.Swal.showValidationMessage('Choose at least one course.'); return false; } return k; }
-    }).then(function (r) {
-      if (!r.isConfirmed) return;
-      // payment goes through the Fee Payment form (CCAvenue online, or "I already paid" with the receipt)
-      if (w.hubPayPackage) return w.hubPayPackage({ code: p.packageCode, name: p.name, amount: effective(p), price: p.price, credit: creditOf(p), creditFrom: p.pay && p.pay.creditFrom, courses: r.value, titles: r.value.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; }) });
-      payFor(p, r.value);
-    });
+    return { V: V, recV: recV, rest: V.filter(function (c) { return rec.indexOf(+c.i) < 0; }), max: p.courseLimit == null ? V.length : Math.min(p.courseLimit, V.length) };
+  }
+  var pkOf = function (code) { return ((SP.mine && SP.mine.packages) || []).filter(function (x) { return x.packageCode == code; })[0]; };
+  w.spBuy = function (code) {
+    var p = pkOf(code); if (!p) return;
+    var D = pickData(p);
+    if (!D.V.length) return w.Swal && w.Swal.fire({ icon: 'info', title: 'You already have every course', text: 'There is no course left to open with a package.' });
+    SP.pick = { code: p.packageCode, sel: D.recV.slice(0, D.max).map(function (c) { return +c.i; }), err: '' };
+    redraw(); w.scrollTo(0, 0);
   };
+  w.spPickX = function () { SP.pick = null; redraw(); w.scrollTo(0, 0); };
+  // tick / untick: only the counter, the limit and the button change (no repaint, the list keeps its scroll)
+  w.spPickT = function (n, on) {
+    var P = SP.pick, p = P && pkOf(P.code); if (!p) return;
+    var max = pickData(p).max, i = P.sel.indexOf(+n);
+    P.err = '';
+    if (on && i < 0) { if (p.courseLimit == null || P.sel.length < max) P.sel.push(+n); else P.err = 'You have chosen ' + max + ' of ' + max + '. Remove one to choose another.'; }
+    if (!on && i > -1) P.sel.splice(i, 1);
+    pickSync(p, max);
+  };
+  var pickTitle = function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; };
+  // the chosen courses in the side panel, each with × to remove it
+  function pickChosen(p, max) {
+    var P = SP.pick, k = P.sel.length;
+    return P.sel.length ? '<ol class="sppsel">' + P.sel.map(function (n) { return '<li><span>' + esc(pickTitle(n)) + '<\/span><button type="button" class="sppx" aria-label="Remove ' + esc(pickTitle(n)) + '" onclick="spPickT(' + (+n) + ',false)">×<\/button><\/li>'; }).join('') + '<\/ol>' +
+      (p.courseLimit != null && k < max ? '<p class="meta sppleft">' + (max - k) + ' more to choose<\/p>' : '')
+      : '<p class="meta sppempty">No course chosen yet. Tick the courses you want on the left.<\/p>';
+  }
+  function pickSync(p, max) {
+    var P = SP.pick, k = P.sel.length, n = $('sppickn'), go = $('sppickgo'), e = $('sppicke'), ch = $('sppch'), bar = $('sppbar');
+    if (n) n.textContent = k + (p.courseLimit == null ? '' : ' of ' + max) + ' chosen';
+    if (bar) bar.style.width = (p.courseLimit == null ? (k ? 100 : 0) : Math.round(100 * k / Math.max(1, max))) + '%';
+    if (go) go.disabled = !k;
+    if (e) e.textContent = P.err || '';
+    if (ch) ch.innerHTML = pickChosen(p, max);
+    var full = p.courseLimit != null && k >= max;
+    [].forEach.call(d.querySelectorAll('.sppickl input'), function (x) { x.checked = P.sel.indexOf(+x.value) > -1; x.disabled = false; x.closest('.sppick').classList.toggle('on', x.checked); });
+    var l = d.querySelector('.sppickl'); if (l) l.classList.toggle('full', full);
+  }
+  // search and category: only hides rows (what is chosen stays chosen)
+  w.spPickF = function () {
+    var q = String(($('sppq') || {}).value || '').trim().toLowerCase(), cat = String(($('sppcat') || {}).value || ''), any = 0;
+    [].forEach.call(d.querySelectorAll('.sppsec'), function (sec) {
+      var n = 0;
+      [].forEach.call(sec.querySelectorAll('.sppick'), function (r) { var ok = (!q || r.getAttribute('data-q').indexOf(q) > -1) && (!cat || r.getAttribute('data-cat') == cat); r.hidden = !ok; if (ok) n++; });
+      sec.hidden = !n; any += n;
+    });
+    var none = $('sppnone'); if (none) none.hidden = !!any;
+  };
+  w.spPickGo = function () {
+    var P = SP.pick, p = P && pkOf(P.code); if (!p) return;
+    if (!P.sel.length) { P.err = 'Choose at least one course.'; return pickSync(p, pickData(p).max); }
+    var courses = P.sel.slice(); SP.pick = null; redraw();
+    // payment goes through the Fee Payment form ("I already paid" with the receipt, or online when it is on)
+    if (w.hubPayPackage) return w.hubPayPackage({ code: p.packageCode, name: p.name, amount: effective(p), price: p.price, credit: creditOf(p), creditFrom: p.pay && p.pay.creditFrom, courses: courses, titles: courses.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; }) });
+    payFor(p, courses);
+  };
+  function pickPage(p) {
+    var P = SP.pick, D = pickData(p), max = D.max, k = P.sel.length, full = p.courseLimit != null && k >= max;
+    var catOf = function (c) { return String(w.catOf ? w.catOf(c) : c.d || ''); };
+    var row = function (c, rec) {
+      var on = P.sel.indexOf(+c.i) > -1, cat = catOf(c);
+      return '<label class="sppick' + (on ? ' on' : '') + (rec ? ' rec' : '') + '" data-cat="' + esc(cat) + '" data-q="' + esc((c.t + ' ' + cat).toLowerCase()) + '"><input type="checkbox" value="' + (+c.i) + '"' + (on ? ' checked' : '') + ' onchange="spPickT(' + (+c.i) + ',this.checked)">' +
+        '<span class="x"><b>' + esc(c.t) + '<\/b><span class="meta">' + esc(cat) + (+c.h > 0 ? ' · ' + (+c.h) + ' hours' : '') + ' · ' + rs(c.f) + ' alone<\/span><\/span><span class="sppok" aria-hidden="true">✓<\/span><\/label>';
+    };
+    var cats = []; D.V.forEach(function (c) { var t = catOf(c); if (t && cats.indexOf(t) < 0) cats.push(t); }); cats.sort();
+    var sec = function (title, sub, list, rec) { return list.length ? '<div class="sppsec"><h4>' + title + (sub ? ' <small>' + sub + '<\/small>' : '') + '<\/h4><div class="sppgrid">' + list.map(function (c) { return row(c, rec); }).join('') + '<\/div><\/div>' : ''; };
+    return '<div class="sppg"><button type="button" class="lk sdback" onclick="spPickX()">← All packages<\/button>' +
+      '<h2 style="margin:0 0 4px">Choose your courses<\/h2><p class="meta" style="margin:0 0 16px">Your <b>' + esc(p.name) + '<\/b> package opens <b>' + nCourses(p.courseLimit) + '<\/b>. Choose ' + (p.courseLimit == null ? 'the courses you want' : 'up to ' + max) + '; they open as soon as your payment is confirmed.<\/p>' +
+      '<div class="sppgg"><div>' +
+      '<div class="sppbarw"><div class="spptop"><p class="sppickn" id="sppickn">' + k + (p.courseLimit == null ? '' : ' of ' + max) + ' chosen<\/p><div class="sppprog"><i id="sppbar" style="width:' + (p.courseLimit == null ? (k ? 100 : 0) : Math.round(100 * k / Math.max(1, max))) + '%"><\/i><\/div><\/div>' +
+      '<div class="sppfil"><input type="search" id="sppq" placeholder="🔍 Search courses" aria-label="Search courses" oninput="spPickF()">' +
+      (cats.length > 1 ? '<select id="sppcat" aria-label="Category" onchange="spPickF()"><option value="">All categories<\/option>' + cats.map(function (t) { return '<option>' + esc(t) + '<\/option>'; }).join('') + '<\/select>' : '') + '<\/div><\/div>' +
+      '<div class="sppickl sppgl' + (full ? ' full' : '') + '">' +
+      sec(D.recV.length ? '⭐ Recommended for you' : '', D.recV.length ? 'from your skill assessment' : '', D.recV, true) +
+      sec(D.recV.length ? 'Other courses' : 'Courses', '', D.rest, false) +
+      '<p class="meta sppnone" id="sppnone" hidden>No course matches your search.<\/p><\/div><\/div>' +
+      '<aside class="card sppgs"><div class="pkh"><span class="dot" style="background:' + esc(p.color || '#0b3272') + '"><\/span><div><h3 style="margin:0">' + esc(p.name) + '<\/h3>' + (p.stage ? '<span class="stg">' + esc(p.stage) + '<\/span>' : '') + '<\/div><\/div>' +
+      priceBox(p) + '<p class="meta" style="margin:10px 0 6px">📚 Opens ' + nCourses(p.courseLimit) + ' · valid for a year<\/p>' +
+      '<h4 class="spph">Your courses<\/h4><div id="sppch">' + pickChosen(p, max) + '<\/div>' +
+      '<p class="sppe" id="sppicke" role="alert">' + esc(P.err || '') + '<\/p>' +
+      '<button type="button" class="btn" id="sppickgo" style="width:100%"' + (k ? '' : ' disabled') + ' onclick="spPickGo()">Continue to payment →<\/button>' +
+      '<button type="button" class="btn o" style="width:100%;margin-top:8px" onclick="spPickX()">Cancel<\/button><\/aside><\/div><\/div>';
+  }
   // after a package payment on the Fee Payment form: the dashboard shows it as under verification
   w.spRefresh = function () { loadMine(true); };
   // step 2 (only when the Fee Payment form is not on the page): pay for the package here, by Scan QR or CCAvenue
@@ -10480,8 +10718,8 @@ window.INDIA_PLACES={
         AS.busy = false;
         if (r.error) AS.err = r.status == 401 || r.status == 403 ? 'Only staff can see the skill scores. Please log in again as staff.' : (r.error.message || 'Could not load the skill scores (error ' + (r.status || '?') + ').');
         else { AS.rows = (r.data && r.data.assessments) || []; AS.subs = (r.data && r.data.subscriptions) || []; }
-        if (location.hash == '#admin' && w.AT == 'sk' && w.adRender) w.adRender();
-      }, function () { AS.busy = false; AS.err = 'No connection to the InGage server.'; if (w.adRender) w.adRender(); });
+        try { if (w.location.hash == '#admin' && (w.AT == 'sk' || w.AT == 'mirp') && w.adRender) w.adRender(); } catch (e) { /* the page has closed */ }
+      }, function () { AS.busy = false; AS.err = 'No connection to the InGage server.'; try { if (w.adRender) w.adRender(); } catch (e) { /* the page has closed */ } });
     });
   }
   var lvlColor = function (l) { return /advanced|expert/i.test(l) ? '#15803d' : /intermediate/i.test(l) ? '#b45309' : '#b91c1c'; };
@@ -10495,10 +10733,10 @@ window.INDIA_PLACES={
     list = list.filter(function (a) { var p = a.personal || {}; return !q || [p.fullName, a.email, p.institution, p.city].join(' ').toLowerCase().indexOf(q) > -1; });
     if (!list.length) return '<tr><td colspan="7" class="meta" style="padding:14px 8px">' + (q ? 'No learner matches “' + esc(AS.q) + '”.' : 'No learner has taken the skill assessment yet.') + '<\/td><\/tr>';
     return list.map(function (a) {
-      var p = a.personal || {}, k = String(a.email || '').toLowerCase(), sub = pkg[k];
+      var p = a.personal || {}, k = String(a.email || '').toLowerCase(), sub = pkg[k], mi = (a.profile || {}).mirpInterest;
       var areas = (a.scores || []).map(function (x) { return '<div style="margin:0 0 3px">' + esc(x.title || x.area) + ': <b>' + (x.percent != null ? x.percent : '—') + '%<\/b> <span class="meta" style="font-size:12px">(' + (x.correct || 0) + '/' + (x.total || 0) + ' right' + (x.selfRating ? ', self ' + x.selfRating + '/5' : '') + ')<\/span><\/div>'; }).join('');
       var recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
-      return '<tr><td><b>' + esc(p.fullName || '—') + '<\/b><div class="meta" style="font-size:12px">' + esc(a.email || '') + (p.phone ? '<br>' + esc(p.phone) : '') + '<\/div><\/td>' +
+      return '<tr><td><b>' + esc(p.fullName || '—') + '<\/b><div class="meta" style="font-size:12px">' + esc(a.email || '') + (p.phone ? '<br>' + esc(p.phone) : '') + '<\/div>' + (mi ? '<span class="admi ' + (mi == 'Interested' ? 'y' : 'n') + '">🏭 MIRP: ' + esc(mi) + '<\/span>' : '') + '<\/td>' +
         '<td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '<div class="meta" style="font-size:12px">' + esc([p.city, p.state].filter(Boolean).join(', ')) + '<\/div><\/td>' +
         '<td><b style="font-size:18px">' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '<\/b><div style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '<\/div>' +
         (a.careerRole ? '<div class="meta" style="font-size:12px">' + esc(a.careerRole.title) + (a.roleReadiness != null ? ' · ' + a.roleReadiness + '% ready' : '') + '<\/div>' : '') + '<\/td>' +
@@ -10508,6 +10746,27 @@ window.INDIA_PLACES={
         '<td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '<\/td><\/tr>';
     }).join('');
   }
+  // Admin → MIRP: the learners who said in the skill assessment they are interested (the newest assessment of each)
+  w.adMirpLeads = function () {
+    // the answers are on the InGage server (no server: this browser has no skill assessments)
+    if (!(w.sbOn && w.sbOn())) return '<div class="card" style="margin-top:14px"><b>Interested in MIRP<\/b><p class="meta">The skill assessment answers come from the InGage server.<\/p><\/div>';
+    if (AS.rows === null && !AS.err) adSkillsLoad();
+    if (AS.err) return '<div class="card" style="margin-top:14px"><b>Interested in MIRP<\/b><p class="meta" style="color:#b91c1c">' + esc(AS.err) + '<\/p><\/div>';
+    if (AS.rows === null) return '<div class="card" style="margin-top:14px"><b>Interested in MIRP<\/b><p class="meta">Loading…<\/p><\/div>';
+    var seen = {}, all = AS.rows.filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+    var yes = all.filter(function (a) { return (a.profile || {}).mirpInterest == 'Interested'; }), no = all.filter(function (a) { return (a.profile || {}).mirpInterest == 'Not interested'; }).length;
+    return '<div class="card" style="margin-top:14px"><div class="jb"><b>Interested in MIRP (skill assessment) · ' + yes.length + '<\/b><button class="btn o" type="button" onclick="adMirpLeadsCsv()">⬇ Download CSV<\/button><\/div>' +
+      '<p class="meta" style="margin:6px 0 10px">' + yes.length + ' interested · ' + no + ' not interested · ' + (all.length - yes.length - no) + ' not asked (assessment taken before the question was added).<\/p>' +
+      (yes.length ? '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner<\/th><th align="left">Phone<\/th><th align="left">College / qualification<\/th><th align="left">City<\/th><th align="left">Overall<\/th><th align="left">Taken on<\/th><\/tr><\/thead><tbody>' +
+        yes.map(function (a) { var p = a.personal || {}; return '<tr><td><b>' + esc(p.fullName || '—') + '<\/b><div class="meta" style="font-size:12px">' + esc(a.email || '') + '<\/div><\/td><td>' + esc(p.phone || '—') + '<\/td><td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '<\/td><td>' + esc([p.city, p.state].filter(Boolean).join(', ') || '—') + '<\/td><td>' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '<\/td><td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '<\/td><\/tr>'; }).join('') +
+        '<\/tbody><\/table><\/div>' : '<p class="meta">No learner has said they are interested yet.<\/p>') + '<\/div>';
+  };
+  w.adMirpLeadsCsv = function () {
+    var seen = {}, all = (AS.rows || []).filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+    w.csvDl('mirp-interested.csv', [['Name', 'Email', 'Phone', 'College', 'Qualification', 'City', 'State', 'MIRP interest', 'Overall %', 'Taken on']].concat(all.filter(function (a) { return (a.profile || {}).mirpInterest; }).map(function (a) {
+      var p = a.personal || {}; return [p.fullName || '', a.email || '', p.phone || '', p.institution || '', p.qualification || '', p.city || '', p.state || '', a.profile.mirpInterest, a.overallPercent != null ? a.overallPercent : '', dt(a.createdAt)];
+    })));
+  };
   w.adSkills = function () {
     if (AS.rows === null && !AS.err) adSkillsLoad();
     var n = AS.rows ? Object.keys(AS.rows.reduce(function (m, a) { m[String(a.email || a.id).toLowerCase()] = 1; return m; }, {})).length : 0;
@@ -10575,19 +10834,62 @@ window.INDIA_PLACES={
   /* Logins that see only their learning: no GROW (Skill Assessment, Packages) or CAREER (Resume Builder … Alumni)
    * sections, no skill assessment page or card, no career readiness panel. CFG.learningOnly can add more emails. */
   var LEARNING_ONLY = ['ramkumar@myingage.com'];
-  var GROW_CAREER = ['GROW', 'CAREER', 'skills', 'plans', 'resume', 'jobs', 'prep', 'cert', 'alumni'];
+  var GROW_CAREER = ['GROW', 'CAREER', 'skills', 'score', 'plans', 'resume', 'jobs', 'prep', 'cert', 'alumni'];
   function learningOnly() {
     var em = String((w.US && w.US.email) || '').trim().toLowerCase(), extra = (w.CFG && w.CFG.learningOnly) || [];
     return !!em && LEARNING_ONLY.concat(extra).some(function (x) { return String(x).trim().toLowerCase() == em; });
   }
   w.sdLearningOnly = learningOnly;
+  /* The menu grows with the learner: new → Skill Assessment + Profile; assessment completed → + Dashboard, Assessment Score, Packages;
+   * paid → + My Courses, Explore and the career steps, each opening at its course progress (30% resume … 100% certificate, alumni). */
+  var MIN_STAGE = { home: 1, score: 1, plans: 1, mine: 2, mirp: 2, explore: 2, view: 2, prog: 2, resume: 2, jobs: 2, prep: 2, cert: 2, alumni: 2 };
+  function stage() {
+    if (!student() || learningOnly()) return 2;
+    var s = w.spStage ? w.spStage(enrolled().length > 0 || !!(SD.stu && gPrograms(SD.stu).length)) : 2; // paid: a course, or an InGage + Google program on the student record
+    return s == null ? SD.stage : (SD.stage = s); // null: the skill report is still loading
+  }
+  var allowed = function (t, st) { return (MIN_STAGE[t] || 0) <= st; };
+  w.sdAllowed = function (t) { var s = stage(); return s == null || allowed(t, s); };
   function bar() {
-    var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book'], ['explore', 'Explore', 'compass'], ['GROW'], ['skills', 'Skill Assessment', 'chart'], ['plans', 'Packages', 'card'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['profile', 'Profile', 'user']];
+    var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book']].concat(mirpOn() ? [['mirp', 'MIRP Program', 'target']] : [], [['explore', 'Explore Courses', 'compass'], ['GROW'], ['skills', 'Skill Assessment', 'chart'], ['score', 'Assessment Score', 'target'], ['plans', 'Packages', 'card'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['profile', 'Profile', 'user']]);
     if (learningOnly()) T = T.filter(function (t) { return GROW_CAREER.indexOf(t[0]) < 0; });
+    var st = stage(); if (st == null) st = 0; T = T.filter(function (t) { return t.length == 1 || allowed(t[0], st); });
+    T = T.filter(function (t, i) { return t.length > 1 || (T[i + 1] && T[i + 1].length > 1); }); // no heading over an empty group
+    // a career step below its milestone shows the % it opens at
+    var P = n ? pct(w.ccId()) : 0, lockAt = function (k) { var x = w.stageNeed && /^(resume|jobs|prep|cert|alumni)$/.test(k) ? w.stageNeed(k) : 0; return x && P < x ? '<span class="sdlk" title="Opens at ' + x + '% course progress">🔒 ' + x + '%<\/span>' : ''; };
     var ic = function (k) { return w.dashIco ? w.dashIco(k) : ''; };
     var nm = String((w.US && w.US.name) || '').split(' ')[0] || 'there';
     return '<div class="sdh"><div><h2 style="margin:0">Hi, ' + esc(nm) + ' 👋<\/h2><p class="meta" style="margin:4px 0 0">Your student dashboard<\/p><\/div><\/div>' +
-      '<div class="sdt" role="tablist">' + T.map(function (t) { if (t.length == 1) return '<span class="sdgh" role="presentation">' + t[0] + '<\/span>'; var on = (SD.tab == 'view' || SD.tab == 'prog' ? 'explore' : SD.tab) == t[0]; return '<button type="button" role="tab" aria-selected="' + on + '" class="' + (on ? 'on' : '') + '" onclick="sdTab(\'' + t[0] + '\')">' + ic(t[2]) + '<span>' + t[1] + '<\/span><\/button>'; }).join('') + '<\/div>';
+      '<div class="sdt" role="tablist">' + T.map(function (t) { if (t.length == 1) return '<span class="sdgh" role="presentation">' + t[0] + '<\/span>'; var on = (SD.tab == 'view' || SD.tab == 'prog' ? 'explore' : SD.tab) == t[0]; return '<button type="button" role="tab" aria-selected="' + on + '" class="' + (on ? 'on' : '') + '" onclick="sdTab(\'' + t[0] + '\')">' + ic(t[2]) + '<span>' + t[1] + '<\/span>' + lockAt(t[0]) + '<\/button>'; }).join('') + '<\/div>';
+  }
+
+  /* ---------- MIRP (Manufacturing Industry Readiness Program, course 27 – mirp-course.js) ----------
+   * the dedicated learning page: the 10-day plan with each day's progress, the skill scorecard, internships and placement */
+  function mirpOn() { var M = w.MIRP; return !!(M && w.cf(M.id) && enrolled().indexOf(String(M.id)) > -1); }
+  w.sdMirpOn = mirpOn;
+  function mirp() {
+    var M = w.MIRP; if (!mirpOn()) { SD.tab = 'home'; return home(); }
+    var c = w.cf(M.id), e = w.myE()[M.id] || {}, done = e.done || [], lq = (w.lmsG && w.lmsG().lq) || {}, S = M.score(lq), P = pct(M.id), ms = [];
+    try { ms = w.mods(c); } catch (x) { /* no lessons */ }
+    var next = -1;
+    var days = M.days.map(function (d, i) {
+      var ls = (ms[i] && ms[i].ls) || [], n = ls.filter(function (l) { return done.indexOf(l.id) > -1; }).length, all = ls.length && n >= ls.length;
+      var q = lq['c' + M.id + '_m' + (i + 1) + 'q'], qs = q && q.s != null ? q.s + '/' + ((ms[i] && ms[i].qs && ms[i].qs.length) || 5) : '';
+      if (!all && next < 0) next = i;
+      return '<tr class="' + (all ? 'ok' : i == next ? 'nx' : '') + '"><td><b>' + esc(d.label) + '<\/b><div class="meta">Day ' + d.day + '<\/div><\/td><td>' + esc(d.title) + '<div class="meta">' + esc(d.mode) + ' · ' + d.hours + ' hours<\/div><\/td>' +
+        '<td>' + (all ? '✅ Done' : n ? n + ' of ' + ls.length + ' sessions' : i == next ? '▶ Up next' : '—') + (qs ? '<div class="meta">Test ' + qs + '<\/div>' : '') + '<\/td><\/tr>';
+    }).join('');
+    var bar = function (p) { return '<div class="sdpr"><div class="sdbar"><i style="width:' + (p || 0) + '%"><\/i><\/div><b>' + (p == null ? '—' : p + '%') + '<\/b><\/div>'; };
+    var areas = S.areas.map(function (a) { return '<div class="mrpa"><div><b>' + esc(a.area) + '<\/b><span class="meta">Weightage ' + a.weight + '%<\/span><\/div>' + (a.percent == null ? '<span class="meta">Not assessed yet<\/span>' : bar(a.percent)) + '<\/div>'; }).join('');
+    return '<div class="sdi"><h3>🏭 Manufacturing Industry Readiness Program<\/h3><p class="meta">10 days · 80 hours · hybrid: 7 foundation days (live online / classroom), then 3 hands-on days on the shop floor.<\/p><\/div>' +
+      '<div class="mrph card"><div><small>Your progress<\/small><h2>' + P + '% complete<\/h2>' + bar(P) + '<p class="meta" style="margin:8px 0 0">' + (next < 0 ? 'All 10 days done. 🎉' : 'Next: <b>' + esc(M.days[next].label) + ' · ' + esc(M.days[next].title) + '<\/b>') + '<\/p><\/div>' +
+      '<div class="mrps"><small>Readiness score<\/small><b>' + S.readiness + '%<\/b><span>' + esc(S.band) + '<\/span><span class="meta">' + S.assessed + ' of ' + S.areas.length + ' areas assessed<\/span><\/div>' +
+      '<button type="button" class="sdbtn" onclick="sdOpen(' + M.id + ')">' + (P >= 100 ? 'Review the program' : P > 0 ? 'Continue learning' : 'Start Module 1') + '<\/button><\/div>' +
+      '<h3 class="sds" style="margin-top:22px">Program plan · 7 modules + 3 practicals (10 days)<\/h3><div class="card" style="padding:0;overflow:auto"><table class="mrpt"><thead><tr><th>Part<\/th><th>Focus<\/th><th>Status<\/th><\/tr><\/thead><tbody>' + days + '<\/tbody><\/table><\/div>' +
+      '<h3 class="sds" style="margin-top:22px">Skill scorecard<\/h3><div class="card"><p class="meta" style="margin:0 0 10px">Each area comes from your daily MCQ tests. The readiness score weighs the areas as in the MIRP assessment framework; 75% or more makes you placement-ready.<\/p>' + areas + '<\/div>' +
+      '<div class="grid g2" style="margin-top:22px"><div class="card"><h3 style="margin-top:0">💼 Internships &amp; roles<\/h3><ul class="ck">' + M.roles.map(function (r) { return '<li>' + esc(r) + '<\/li>'; }).join('') + '<\/ul>' +
+      '<button type="button" class="btn o" onclick="sdTab(\'jobs\')">See internships &amp; jobs →<\/button><\/div>' +
+      '<div class="card"><h3 style="margin-top:0">🤝 Assured placement<\/h3><ul class="ck">' + M.placement.map(function (r) { return '<li>' + esc(r) + '<\/li>'; }).join('') + '<\/ul><\/div><\/div>';
   }
 
   /* ---------- Dashboard (home): welcome, the course to continue, numbers, my courses, career readiness ---------- */
@@ -10860,6 +11162,7 @@ window.INDIA_PLACES={
   function draw0() {
     var lw = $('lw'); if (!lw || !w.US) return;
     if (learningOnly() && GROW_CAREER.indexOf(SD.tab) > -1) SD.tab = 'home'; // a hidden section (old link or refresh) opens the dashboard
+    var st = stage(); if (st != null && !allowed(SD.tab, st)) { SD.tab = allowed('home', st) ? 'home' : 'skills'; SD.play = false; } // a menu not open yet at this stage
     if (w.dashSync) w.dashSync();
     if (SD.tab == 'mine' && SD.play && enrolled().length) {
       orig();
@@ -10871,7 +11174,7 @@ window.INDIA_PLACES={
       return;
     }
     if (w.vpStopAll) w.vpStopAll();
-    lw.innerHTML = '<div class="sdl">' + side() + '<div class="sdm"><div class="sdpanel">' + ({ home: home, mine: mine, explore: explore, view: view, prog: prog, resume: resume, jobs: jobs, prep: prep, cert: cert, alumni: alumni, profile: profile, skills: function () { return w.spAssess ? w.spAssess() : ''; }, plans: function () { return w.spPlans ? w.spPlans() : ''; } }[SD.tab] || mine)() + '<\/div><\/div><\/div>';
+    lw.innerHTML = '<div class="sdl">' + side() + '<div class="sdm"><div class="sdpanel">' + ({ home: home, mine: mine, explore: explore, view: view, prog: prog, resume: resume, jobs: jobs, prep: prep, cert: cert, alumni: alumni, profile: profile, mirp: mirp, skills: function () { return w.spAssess ? w.spAssess() : ''; }, score: function () { return w.spAssess ? w.spAssess(true) : ''; }, plans: function () { return w.spPlans ? w.spPlans() : ''; } }[SD.tab] || mine)() + '<\/div><\/div><\/div>';
     if (SD.tab == 'explore' || (SD.tab == 'cert' && !SD.cert)) programs();
     loadStudent();
   }
@@ -10908,7 +11211,7 @@ window.INDIA_PLACES={
       '.sdp img{width:100%;border-radius:12px;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:10px}.sdpa{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sdtile h3{margin:8px 0 6px}' +
       '.sdav{width:54px;height:54px;border-radius:50%;background:#eaf0fa;color:#0b3272;display:grid;place-items:center;font-weight:800;font-size:20px}.sdenr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln,#eef1f5)}' +
       '.sdl{display:grid;grid-template-columns:240px minmax(0,1fr);gap:26px;align-items:start}.sda{position:sticky;top:84px;background:#fff;border:1px solid var(--ln,#e3e8ef);border-radius:16px;padding:16px 12px}.sda .sdh{flex-direction:column;align-items:flex-start;padding:0 6px 12px;border-bottom:1px solid var(--ln,#eef1f5)}.sda .sdh h2{font-size:19px}' +
-      '.sda .sdt{flex-direction:column;flex-wrap:nowrap;border:0;margin:10px 0 0;gap:2px}.sda .sdt button{text-align:left;border:0;border-left:3px solid transparent;border-radius:10px;margin:0;padding:11px 12px}.sda .sdt button:hover{background:#f4f6f9}.sda .sdt button.on{background:#f1f6e8;border-left-color:var(--br,#7fae2e)}.sdm{min-width:0}' +
+      '.sda .sdt{flex-direction:column;flex-wrap:nowrap;border:0;margin:10px 0 0;gap:2px}.sda .sdt button{text-align:left;border:0;border-left:3px solid transparent;border-radius:10px;margin:0;padding:11px 12px}.sda .sdt button:hover{background:#f4f6f9}.sda .sdt button.on{background:#f1f6e8;border-left-color:var(--br,#7fae2e)}.sdt button{display:flex;align-items:center;gap:8px}.mrph{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center}.mrph small,.mrps small{color:#64748b;font-weight:700;text-transform:uppercase;font-size:12px}.mrph h2{margin:2px 0 6px}.mrps{display:flex;flex-direction:column;align-items:center;padding:10px 18px;border-radius:14px;background:#f1f6e8}.mrps b{font-size:30px;color:#3d6b0e}.mrpt{width:100%;border-collapse:collapse}.mrpt th,.mrpt td{text-align:left;padding:10px 14px;border-bottom:1px solid #eef2f7;vertical-align:top}.mrpt tr.ok td:first-child{color:#3d6b0e}.mrpt tr.nx{background:#fffaf0}.mrpa{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #eef2f7}.mrpa:last-child{border:0}.mrpa b{display:block}@media(max-width:720px){.mrph{grid-template-columns:1fr}.mrpa{grid-template-columns:1fr}}.sdlk{margin-left:auto;font-size:11px;font-weight:700;color:#8a6d1a;background:#fff6de;border-radius:99px;padding:1px 7px;white-space:nowrap}.sdm{min-width:0}' +
       '@media(max-width:900px){.sdl{grid-template-columns:1fr;gap:14px}.sda{position:static}.sda .sdt{flex-direction:row;flex-wrap:wrap}.sda .sdh{border:0;padding-bottom:0}}' +
       '.sdfor{margin:-6px 0 16px;font-size:14px;color:#55606e}.sdlock{border-color:#e3e8ef}.sdi{margin:0 0 18px}.sdi h3{margin:0 0 4px;font-size:22px}.sdi .meta{margin:0}.sdban{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:16px 20px;border-radius:16px;background:#0f2340;color:#fff}.sdban b{display:block;margin-bottom:2px}.sdban .meta{color:#c9d5e5}.sdpp{padding:22px}.sdpph{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}.sdpph span{font-weight:700;color:#3d6b0e}.sdck{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}.sdck li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e3e8ef;border-radius:12px}.sdck li.on{background:#f3f9ea;border-color:#cfe5b0}.sdck label{display:flex;gap:12px;align-items:flex-start;margin:0;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400;flex:1}.sdck input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#5f8f1a}.sdck b{display:block;color:#0f1f3d}.sdck small{display:block;color:#6b7686;font-size:13px;margin-top:2px}.sdck li.on b{text-decoration:line-through;text-decoration-color:#7fae2e}.sdq{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;color:#1f2d44}.sdcr{display:flex;align-items:center;gap:16px;margin:0 0 12px;padding:16px 18px}.sdcr.ok{border-color:#cfe5b0;background:#fbfdf7}.sdcri{font-size:28px;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#f1f3f6;flex:none}.sdcr.ok .sdcri{background:#e7f6d6}.sdcrb{flex:1;min-width:0}.sdcrb b{display:block}@media(max-width:640px){.sdcr{flex-wrap:wrap}.sdcrb{flex:1 1 180px}.sdck li{flex-wrap:wrap}}.sdpro{align-items:start}.hbsm{padding:6px 10px!important;font-size:13px!important}@media(max-width:640px){.sdt button{padding:10px 10px;font-size:14px}}';
     s.textContent += '.sdwel small{display:block;font:500 15px Inter,sans-serif;color:#5b6779}.sdwel h1{font:700 32px/1.2 Inter,sans-serif;letter-spacing:-.02em;color:#0f1f3d;margin:6px 0 22px}.sdhome{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}.sdhome.solo{grid-template-columns:minmax(0,1fr)}.sdhm{min-width:0}.sdhero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px;align-items:center;padding:32px 34px;border-radius:24px;background:linear-gradient(135deg,#e4ecf9 0%,#f4f7fd 58%,#eef6e1 100%);border:1px solid #d9e3f3;overflow:hidden;min-height:260px}.sdhero h2{font:700 30px/1.2 Inter,sans-serif!important;letter-spacing:-.02em;color:#0f1f3d;margin:0 0 14px}.sdnext{font-size:16px;color:#2a3548;margin:0 0 20px}.sdnext b{font-weight:500}.sdpr{display:flex;align-items:center;gap:14px;margin:0 0 22px}.sdpr .sdbar{flex:1;max-width:400px}.sdpr b{font-weight:600!important;color:#0f1f3d;font-size:15px;min-width:40px}.sdbar{height:10px;border-radius:99px;background:#e1e8f2;overflow:hidden}.sdbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7fae2e,#8cc63f)}.sdbtn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:12px;background:#0b3272;color:#fff;font:600 15.5px Inter,sans-serif;padding:13px 24px;cursor:pointer;box-shadow:0 8px 18px rgba(21,66,143,.22);transition:background .2s,transform .2s,box-shadow .2s}.sdbtn:hover{background:#0b3272;transform:translateY(-1px);box-shadow:0 12px 24px rgba(21,66,143,.28)}.sdbtn .dic{width:18px;height:18px}.sdbtn .dic path{fill:none}.sdhimg{justify-self:end;width:100%;max-width:330px;aspect-ratio:4/3;border-radius:20px;overflow:hidden;box-shadow:0 22px 44px rgba(15,31,61,.18);transform:rotate(-2deg);background:#fff}.sdhimg img{width:100%;height:100%;object-fit:cover;display:block}.sdhe{display:grid;place-items:center;font-size:86px;background:#fff}.sdkpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0 30px}.sdk{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#fff;border:1px solid #e3e8ef;border-radius:18px;box-shadow:0 1px 2px rgba(15,31,61,.04)}.sdk i{width:48px;height:48px;flex:none;border-radius:16px;background:#eaf0fa;color:#0b3272;display:grid;place-items:center}.sdk i .dic{width:26px;height:26px}.sdk b{display:block;font:700 30px/1 Inter,sans-serif!important;color:#0f1f3d;margin-bottom:6px}.sdk span{display:block;font-size:14px;line-height:1.3;color:#5b6779}.sdsh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px}.sdsh h3{font:700 24px Inter,sans-serif!important;letter-spacing:-.01em;margin:0;color:#0f1f3d}.sdsh .lk{background:none;border:0;cursor:pointer;font:600 14px Inter,sans-serif;color:#0b3272}.sdmc{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}.sdci{display:flex;gap:18px;align-items:center;padding:16px;background:#fff;border:1px solid #e3e8ef;border-radius:18px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}.sdci:hover{border-color:#c6d4ec;box-shadow:0 10px 24px rgba(15,31,61,.07);transform:translateY(-2px)}.sdci .im{width:128px;height:100px;flex:none;border-radius:14px;overflow:hidden;background:#eaf0fa;display:grid;place-items:center;font-size:38px}.sdci .im img{width:100%;height:100%;object-fit:cover}.sdcx{min-width:0;flex:1}.sdci h4{font:600 17px/1.3 Inter,sans-serif;color:#0f1f3d;margin:0 0 12px}.sdci .sdpr{margin:0 0 10px}.sdci .sdbar{height:8px}.sdci .lnk{display:inline-flex;align-items:center;gap:4px;color:#0b3272;font:600 14.5px Inter,sans-serif}.sdci .lnk .dic{width:16px;height:16px}.sdrd{position:sticky;top:96px;background:#fff;border:1px solid #e3e8ef;border-radius:22px;padding:26px 24px 12px;box-shadow:0 1px 2px rgba(15,31,61,.04)}.sdrd h3{font:700 24px Inter,sans-serif!important;letter-spacing:-.01em;margin:0 0 10px;color:#0f1f3d}.sdart{display:block;width:100%;max-width:240px;margin:6px auto 12px}.sdrd p{color:#3c4860;font-size:15.5px;line-height:1.55;margin:0 0 18px}.sdrd .sdbtn{width:100%;justify-content:center;margin-bottom:16px}.sdcrl{display:flex;align-items:center;gap:12px;width:100%;padding:15px 4px;background:none;border:0;border-top:1px solid #e9eef5;color:#1f2a40;font:500 15px Inter,sans-serif;text-align:left;cursor:pointer}.sdcrl:hover{color:#0b3272}.sdcrl span{flex:1}.sdcrl .dic{color:#4b5870}.sdcrl:hover .dic{color:#0b3272}.sdcrl .dic:last-child{width:16px;height:16px}.sdq{margin:-4px 0 14px}.sdq .lk{background:none;border:0;cursor:pointer;font:600 13px Inter,sans-serif;color:#0b3272;padding:0}.sdmh{align-items:flex-end}.sdmh .lk{white-space:nowrap}.sdmh .meta{margin:4px 0 0}.sdmine{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}.sdcm{display:flex;flex-direction:column;background:#fff;border:1px solid #e3e8ef;border-radius:18px;overflow:hidden;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}.sdcm:hover{border-color:#c6d4ec;box-shadow:0 12px 28px rgba(15,31,61,.08);transform:translateY(-2px)}.sdcm .im{position:relative;height:190px;flex:none;overflow:hidden;background:linear-gradient(135deg,#eaf0fa,#f2f8e8);display:grid;place-items:center;color:#0b3272}.sdcm .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.sdcm .im .em{font-size:46px}.sdcm .im .dic{width:46px;height:46px}.sdst{position:absolute;top:12px;left:12px;padding:5px 11px;border-radius:99px;font:600 12px Inter,sans-serif;background:#fff;color:#0b3272;box-shadow:0 2px 8px rgba(15,31,61,.12)}.sdst.ip{color:#9a5b00}.sdst.dn{color:#3d6b0e}.sdcb{display:flex;flex-direction:column;flex:1;padding:16px 18px 18px}.sdcb small{font:600 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#7fae2e}.sdcb h4{font:600 17px/1.35 Inter,sans-serif;color:#0f1f3d;margin:6px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:46px}.sdnl{font-size:14px;color:#5b6779;margin:0 0 14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}.sdgpc .sdcf{margin-top:auto;padding-top:12px;border-top:1px solid #eef2f7}.sdnl b{font-weight:500;color:#2a3548}.sdcb .sdpr{margin:auto 0 12px}.sdcb .sdbar{height:8px}.sdcf{display:flex;align-items:center;justify-content:space-between;gap:10px}.sdcf .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.sdcf .sdbs{flex:none}.sdbs{padding:9px 16px;font-size:14px;box-shadow:none}.sdgpc{cursor:default}.sdgpc .im{background:linear-gradient(135deg,#0b3272,#0b3272);color:#fff}@media(max-width:1250px){.sdhome{grid-template-columns:1fr}.sdrd{position:static}}@media(max-width:720px){.sdhero{grid-template-columns:1fr;padding:24px}.sdhimg{display:none}.sdkpi{grid-template-columns:1fr}.sdwel h1{font-size:26px}.sdmc{grid-template-columns:1fr}.sdci .im{width:96px;height:80px}}';
@@ -10992,10 +11295,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mxrm4nq9"></script>
-<script src="flow.js?v=mxrm4nq9"></script>
-<script src="course-cloud.js?v=mxrm4nq9"></script>
-<script src="site-live.js?v=mxrm4nq9"></script>
-<script src="course-page.js?v=mxrm4nq9"></script>
+<script src="embed.js?v=mxszqvur"></script>
+<script src="flow.js?v=mxszqvur"></script>
+<script src="course-cloud.js?v=mxszqvur"></script>
+<script src="site-live.js?v=mxszqvur"></script>
+<script src="course-page.js?v=mxszqvur"></script>
 </body>
 </html>

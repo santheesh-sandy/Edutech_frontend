@@ -419,7 +419,7 @@
     ['career-readiness', 'register', 'set-password'].forEach(function (id) { // College Registration shows the website header
       var s = $(id); if (!s || s.querySelector(':scope>.fxbrand')) return;
       var b = d.createElement('div'); b.className = 'fxbrand';
-      b.innerHTML = '<a class="fxlogo" href="/" target="_top" aria-label="ingage EduTech home"><b>ingage</b><span>EduTech</span></a><a class="fxhome" href="/" target="_top">← Back to website</a>';
+      b.innerHTML = '<a class="fxlogo" href="/" target="_top" aria-label="ingage EduTech home"><b>ingage</b><span>EduTech</span></a>';
       s.insertBefore(b, s.firstChild);
     });
   }

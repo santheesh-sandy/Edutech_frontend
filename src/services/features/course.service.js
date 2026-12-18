@@ -31,5 +31,5 @@ export const courseService = {
   // Its Google list is getCourses("google"), the same answer the Google pages use.
   getPortalMenu: () => share("portalMenu", loadPortalMenu, KEEP_MS),
   // backend: collection coupons
-  checkCoupon: (code) => get(API.coupon(code)),
+  checkCoupon: (code, course) => get(API.coupon(code, course)),
 };

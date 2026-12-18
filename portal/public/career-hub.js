@@ -452,7 +452,7 @@
         if (del) act = btn('Restore', "hubRestore('" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "',1)", 'hbsm hbdel');
         else act = (r.status == 'pending' || r.status == 'rejected' ? btn('Verify payment', "hubSet('" + r.id + "','verified')", 'hbsm') : '') +
           (r.status == 'pending' ? btn('Reject', "hubSet('" + r.id + "','rejected')", 'o hbsm') : '') + btn('Edit', "hubEdit('registration','" + r.id + "')", 'o hbsm') + btn('Delete', "hubDel('" + r.id + "')", 'hbsm hbdel');
-        var pay = [x.package, x.amount !== '' && x.amount != null ? '₹' + (+x.amount || x.amount).toLocaleString('en-IN') : '', x.payee ? 'Paid by ' + x.payee : '', x.paid ? 'on ' + x.paid : '', x.gateway ? 'Paid online: ' + x.gateway : '', x.txn ? (x.gateway ? 'Payment ID: ' : 'Txn: ') + x.txn : '', x.utr && !x.gateway ? 'UTR: ' + x.utr : ''].filter(Boolean).join(' · ');
+        var pay = [x.package, x.amount !== '' && x.amount != null ? '₹' + (+x.amount || x.amount).toLocaleString('en-IN') : '', x.coupon ? 'Coupon ' + x.coupon + (+x.discount > 0 ? ' (−₹' + (+x.discount).toLocaleString('en-IN') + ')' : '') : '', x.payee ? 'Paid by ' + x.payee : '', x.paid ? 'on ' + x.paid : '', x.gateway ? 'Paid online: ' + x.gateway : '', x.txn ? (x.gateway ? 'Payment ID: ' : 'Txn: ') + x.txn : '', x.utr && !x.gateway ? 'UTR: ' + x.utr : ''].filter(Boolean).join(' · ');
         var rc = /^(https:|data:)/.test(String(x.receipt || '')) ? '<a class="lk" href="' + esc(x.receipt) + '" target="_blank" rel="noopener">🧾 Receipt</a>' : x.receiptPath ? '<a class="lk" href="#" onclick="hubReceipt(\'' + r.id + '\');return false">🧾 Receipt</a>' : x.receiptName ? '<span class="meta">🧾 ' + esc(x.receiptName) + '</span>' : '';
         return '<tr><td><input type="checkbox" aria-label="Select"' + (V.sel[r.id] ? ' checked' : '') + ' onchange="hubSel(\'' + r.id + '\',this.checked)"></td><td><b>' + esc(x.name || '—') + '</b><div class="meta">' + esc(x.email || '') + '</div><div class="meta">' + esc(x.phone || '') + '</div></td><td>' + esc(x.course || '—') + '</td><td>' + esc(x.comp || '—') + '</td><td>' + fmtDate(r.created_at) + '</td><td>' + pill(k, r.status) + '</td><td><div class="hbact">' + act + '</div>' + (pay || rc ? '<div class="meta" style="margin-top:6px;text-align:right">' + esc(pay) + (rc ? ' ' + rc : '') + '</div>' : '') + '</td></tr>';
       }), del ? 'Nothing deleted.' : 'No registrations here yet. New ones from the registration form appear as Pending.') + pager(rs.length);
@@ -530,7 +530,7 @@
       '.ads .adsh,.ads .hbrow>b{display:block;font-size:11px;letter-spacing:.1em;color:#6b7686;margin:6px 8px 6px;font-weight:800}.ads .xo,.ads .hbrow{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;border:0;background:none;flex-wrap:nowrap}.ads .hbrow{margin-top:12px;padding-top:10px;border-top:1px solid var(--ln,#e3e8ef)}' +
       '.ads .chip{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:9px 12px;background:none;font-weight:600;color:#1f2d44;white-space:normal}.ads .chip:hover{background:#f1f6e8}.ads .chip.on{background:#e6f2d4;color:#3d6b0e}' +
       '.rgpm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}.rgpm .fxpick{margin:0;align-items:flex-start}.rgpm .fxpick span{line-height:1.35}.rgpm small{display:block;font-weight:500;color:#64748b;font-size:12.5px;margin-top:3px}@media(max-width:560px){.rgpm{grid-template-columns:1fr}}#rgf .rgman[hidden]{display:none!important}' +
-      '.rgpkg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid #0b3272;border-radius:14px;background:#f2f6fd}.rgpkg>div{flex:1;min-width:180px}.rgpkg .rgpk1{font-size:26px}' +
+      '.rgcp .rgcpr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rgcp .rgcpr input{flex:1 1 200px;text-transform:uppercase;letter-spacing:.04em}.rgcp .rgcpr .btn{padding:10px 18px}.rgcpm{margin:8px 0 0;font-size:13.5px;min-height:0}.rgcpm:empty{display:none}.rgcpm.cpok{color:#2e7d32;font-weight:600}.rgcpm.cpbad{color:#b3261e}.rgcp .lk{border:0;background:none;padding:0 4px;font-size:13px;color:#b3261e;cursor:pointer;text-decoration:underline}.rgpkg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid #0b3272;border-radius:14px;background:#f2f6fd}.rgpkg>div{flex:1;min-width:180px}.rgpkg .rgpk1{font-size:26px}' +
       '.rgqr{display:flex;gap:14px;align-items:center;margin:14px 0 4px;padding:12px;border:1px solid #e3e8ef;border-radius:14px;background:#fafcf6}.rgqr img{width:200px;height:auto;max-height:300px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid #e3e8ef;flex:none}.rgamt{display:inline-block;margin-top:8px;font:800 22px Inter,sans-serif;color:#0b3272}.rgah{margin:6px 0 0;font-size:13px}@media(max-width:520px){.rgqr{flex-direction:column;align-items:center;text-align:center}.rgqr img{width:min(260px,100%)}}' +
       '.adm{min-width:0}' +
       '.hbpg{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0}.hbpgb{display:flex;align-items:center;gap:10px}.hbpgn{font-weight:700;font-size:13.5px;color:#1f2d44}.hbpg .btn[disabled]{opacity:.45;cursor:default}' +
@@ -602,7 +602,7 @@
     }
   }
   /* admin layout: a left menu (Learning tabs, then Career Hub) and the page on the right */
-  var LICO = { ov: 'chart', crs: 'book', ln: 'users', sk: 'target', pay: 'card', qr: 'qr', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
+  var LICO = { ov: 'chart', crs: 'book', ln: 'users', sk: 'target', mirp: 'brief', pay: 'card', qr: 'qr', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
   function layout(b) {
     if (b.querySelector(':scope > .adl')) return;
     var bar = b.querySelector(':scope > .xo'), row = b.querySelector(':scope > .hbrow'); if (!bar && !row) return;
@@ -737,11 +737,14 @@
 
   // a yearly package chosen on the dashboard (Packages → Choose → courses): paid with this form instead of a course
   var PKG = null;
+  // a coupon typed on the form: { code, pct | amt, min, for } (checked by the server; every payment applies it again there)
+  var CPN = null;
   w.hubPayPackage = function (p) {
+    CPN = null;
     PKG = p && p.code ? { code: p.code, name: p.name, amount: +p.amount || 0, price: +p.price || +p.amount || 0, credit: +p.credit || 0, creditFrom: p.creditFrom || '', courses: (p.courses || []).slice(), titles: (p.titles || []).slice() } : null;
     if (/^#register/.test(location.hash)) { regForm(); w.scrollTo(0, 0); } else w.nav('register');
   };
-  w.hubPkgClear = function () { PKG = null; regForm(); };
+  w.hubPkgClear = function () { PKG = null; CPN = null; regForm(); };
   function regForm(msg) {
     css(); // the form styles (QR box) also outside Admin
     var f = $('rgf'); if (!f) return;
@@ -769,6 +772,9 @@
       q('rg_p', 'Student Phone Number', inp('rg_p', 'tel', '', '+91 98765 43210', ' autocomplete="tel"')) +
       q('rg_co', 'College Name', inp('rg_co', 'text', '', 'Your college')) +
       q('rg_c', PKG ? 'Package' : 'Course Name', sel) +
+      '<div class="fxq rgcp"><label for="rg_cp">Coupon code <small>(optional)</small></label><p class="fxh">Have a discount code? Apply it before you pay.</p>' +
+        '<div class="rgcpr"><input id="rg_cp" type="text" maxlength="40" autocomplete="off" placeholder="Enter coupon code" value="' + esc(CPN ? CPN.code : '') + '" onkeydown="if(event.key==\'Enter\'){event.preventDefault();hubCoupon()}">' +
+        '<button type="button" class="btn o hbsm" id="rg_cpb" onclick="hubCoupon()">Apply</button>' + (CPN ? '<button type="button" class="lk" onclick="hubCouponX()">Remove</button>' : '') + '</div><p class="rgcpm" id="rg_cpm" role="status"></p></div>' +
       q('rg_a', 'Paid Amount (₹)', inp('rg_a', 'number', '', 'Select the course first', ' min="0" step="1" inputmode="numeric" readonly aria-readonly="true" tabindex="-1"') + '<p class="meta rgah" id="rg_ah"></p>') +
       q('rg_pn', 'Payee Name (Paid Account Holder Name)', inp('rg_pn', 'text', '', 'Name on the bank / UPI account that paid'), '', 'rgman') +
       q('rg_d', 'Fee Paid Date', inp('rg_d', 'date', new Date().toISOString().slice(0, 10), '', ' max="' + new Date().toISOString().slice(0, 10) + '"'), '', 'rgman') +
@@ -802,24 +808,58 @@
   }
   w.hubFee = function () {
     var c = $('rg_c'), a = $('rg_a'), h = $('rg_ah'), qa = $('rg_qa'); if (!c || !a) return;
-    if (PKG) { // a package: its price less any credit of a package bought before, worked out by the server
-      a.readOnly = true; a.value = PKG.amount; a.setAttribute('data-fee', String(PKG.amount));
-      if (h) h.innerHTML = (PKG.credit ? 'Package price ₹' + (PKG.price || 0).toLocaleString('en-IN') + ' − ₹' + PKG.credit.toLocaleString('en-IN') + ' ' + (PKG.creditFrom ? PKG.creditFrom + ' ' : '') + 'credit = ₹' : 'Package price: ₹') + PKG.amount.toLocaleString('en-IN') + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.');
-      if (qa) qa.textContent = 'Pay ₹' + PKG.amount.toLocaleString('en-IN');
+    if (PKG) { // a package: its price less any credit of a package bought before, worked out by the server; then the coupon
+      var pp = cpPay(PKG.amount, PKG.code);
+      a.readOnly = true; a.value = pp; a.setAttribute('data-fee', String(pp));
+      if (h) h.innerHTML = (PKG.credit ? 'Package price ₹' + (PKG.price || 0).toLocaleString('en-IN') + ' − ₹' + PKG.credit.toLocaleString('en-IN') + ' ' + (PKG.creditFrom ? PKG.creditFrom + ' ' : '') + 'credit = ₹' : 'Package price: ₹') + PKG.amount.toLocaleString('en-IN') + cpLine(PKG.amount, pp) + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.');
+      if (qa) qa.textContent = 'Pay ₹' + pp.toLocaleString('en-IN');
       var pb = $('rg_b'); if (pb && !pb.disabled) pb.textContent = btnLabel();
       return;
     }
-    var t = c.value, set = function (p) {
+    var t = c.value, set = function (p0) {
       if ($('rg_c') !== c || c.value != t) return; // the form changed meanwhile
+      var p = p0 > 0 ? cpPay(p0, t) : p0;
       // the amount is the course fee: never typed by the learner (and the fee, not this box, is what is saved)
       a.readOnly = true; a.value = p > 0 ? p : ''; a.setAttribute('data-fee', p > 0 ? String(p) : '');
       a.placeholder = !t ? 'Select the course first' : p === 0 ? '—' : 'Confirmed by our team';
-      if (h) h.innerHTML = !t ? '' : p > 0 ? 'Course fee for <b>' + esc(t) + '</b>: ₹' + p.toLocaleString('en-IN') + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.') : p === 0 ? '<b>' + esc(t) + '</b> is complimentary: no payment is needed. WhatsApp 99416 56492 to enrol.' : 'The fee for this course is confirmed by our team when they check your receipt. WhatsApp 99416 56492 if you are not sure how much to pay.';
+      if (h) h.innerHTML = !t ? '' : p > 0 ? 'Course fee for <b>' + esc(t) + '</b>: ₹' + p0.toLocaleString('en-IN') + cpLine(p0, p) + '. ' + (payMode() == 'rzp' ? 'You pay this amount in the CCAvenue window.' : 'Pay this amount using the QR above.') : p === 0 ? '<b>' + esc(t) + '</b> is complimentary: no payment is needed. WhatsApp 99416 56492 to enrol.' : 'The fee for this course is confirmed by our team when they check your receipt. WhatsApp 99416 56492 if you are not sure how much to pay.';
       if (qa) qa.textContent = p > 0 ? 'Pay ₹' + p.toLocaleString('en-IN') : '';
       var rb = $('rg_b'); if (rb && !rb.disabled) rb.textContent = btnLabel();
     };
     set(feeOf(t));
     if (t && w.hubPrograms) w.hubPrograms(function (list) { set(feeOf(t, list)); });
+  };
+  // the amount after the coupon (the server works it out the same way): a % code or ₹ off, never below the minimum fee
+  function cpPay(list, forWhat) {
+    if (!CPN) return list;
+    if (CPN.for != forWhat) { CPN = null; cpMsg('The coupon was removed: apply it again for this choice.', 1); return list; }
+    var less = CPN.pct ? Math.floor(list * (100 - CPN.pct) / 100) : list - CPN.amt;
+    return Math.max(Math.min(CPN.min || 1, list), less);
+  }
+  function cpLine(list, pay) { return CPN && pay < list ? ' − ₹' + (list - pay).toLocaleString('en-IN') + ' coupon <b>' + esc(CPN.code) + '</b> = <b>₹' + pay.toLocaleString('en-IN') + '</b>' : ''; }
+  function cpMsg(t, bad) { var m = $('rg_cpm'); if (m) { m.textContent = t || ''; m.className = 'rgcpm' + (bad ? ' cpbad' : t ? ' cpok' : ''); } }
+  function cpCourse(t) { var c = (w.cxVis ? w.cxVis() : []).filter(function (x) { return String(x.t) == t; })[0]; return c ? c.i : null; }
+  w.hubCouponX = function () { CPN = null; var i = $('rg_cp'); if (i) i.value = ''; w.hubFee(); cpMsg(''); regKeep(); };
+  // keep what the learner typed when the form is drawn again for the Remove button
+  function regKeep() { var b = $('rg_cpb'); if (b && b.nextElementSibling && !CPN) b.nextElementSibling.remove(); if (b && CPN && !b.nextElementSibling) b.insertAdjacentHTML('afterend', '<button type="button" class="lk" onclick="hubCouponX()">Remove</button>'); }
+  w.hubCoupon = function () {
+    var i = $('rg_cp'), b = $('rg_cpb'), k = String((i || {}).value || '').trim().toUpperCase(), c = $('rg_c');
+    if (!k) { CPN = null; w.hubFee(); regKeep(); return cpMsg('Enter a coupon code.', 1); }
+    var forWhat = PKG ? PKG.code : c && c.value;
+    if (!forWhat) return cpMsg('Select the course first.', 1);
+    if (!sb()) return cpMsg('Coupons are checked by the InGage server. Please try again later.', 1);
+    if (b) { b.disabled = true; b.textContent = 'Checking…'; }
+    var done = function (ok, t) { if (b) { b.disabled = false; b.textContent = 'Apply'; } if (!ok) { CPN = null; w.hubFee(); } regKeep(); cpMsg(t, !ok); };
+    w.sbGet(function (cl) {
+      if (!cl || !cl.coupon) return done(false, 'Coupons are not available right now.');
+      cl.coupon(k, PKG ? null : cpCourse(forWhat), !!PKG).then(function (r) {
+        var x = r && r.data && r.data.data;
+        if (r.error || !x || !(+x.percentOff > 0 || +x.discountAmount > 0)) return done(false, r && r.status == 429 ? 'Too many tries. Please wait a few minutes.' : r && r.status == 400 ? (PKG ? 'This coupon code is not valid for packages.' : 'This coupon code is not valid for this course.') : 'Invalid coupon code.');
+        CPN = { code: String(x.couponCode || k).toUpperCase(), pct: +x.percentOff || 0, amt: Math.round(+x.discountAmount || 0), min: +x.minFee || 1, for: forWhat };
+        w.hubFee();
+        done(true, '✓ ' + (x.message || ('Coupon ' + CPN.code + ' applied: ' + (CPN.pct ? CPN.pct + '% off' : '₹' + CPN.amt.toLocaleString('en-IN') + ' off'))) + '. You pay ₹' + (+paidAmount() || 0).toLocaleString('en-IN') + '.');
+      }, function () { done(false, 'No connection. Please try again.'); });
+    });
   };
   w.hubFileName = function (el) { var f = el.files && el.files[0], s = $('rg_fn'); if (s) s.textContent = f ? '📎 ' + f.name + ' · ' + Math.max(1, Math.round(f.size / 1024)) + ' KB' : '📎 Choose a screenshot or PDF (max 5 MB)'; };
   // save one form answer as a Career Hub record (the backend, or this browser without it)
@@ -842,13 +882,14 @@
   // payment; in demo mode (test checkout) it is saved here with the payment ID. Admin verifies it either way.
   function payOnline(b, v) {
     var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: paidAmount(), email: v('rg_e'), source: 'Fee payment form' };
+    if (CPN) { data.coupon = CPN.code; data.discount = (PKG ? PKG.amount : feeOf(data.course, PROG) || 0) - data.amount; }
     var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
       !(data.amount > 0) ? 'the amount to pay' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : '';
     if (bad) return w.sw({ icon: 'warning', title: 'Please enter ' + bad, confirmButtonText: 'OK' });
     if (!w.payCheckout) return w.sw({ icon: 'error', title: 'Online payment is not available', text: 'Please refresh the page, or pay by the QR code and choose "I already paid".' });
     var reset = function () { b.disabled = false; b.textContent = btnLabel(); };
     b.disabled = true; b.textContent = 'Opening CCAvenue…';
-    if (PKG) return w.payCheckout({ amount: PKG.amount, title: PKG.name + ' package', packageCode: PKG.code, courses: PKG.courses, name: data.name, email: data.email, phone: data.phone,
+    if (PKG) return w.payCheckout({ amount: data.amount, coupon: data.coupon, title: PKG.name + ' package', packageCode: PKG.code, courses: PKG.courses, name: data.name, email: data.email, phone: data.phone,
       billing: { name: data.name, email: data.email, phone: data.phone, college: data.college } }, function (e, r) {
       if (r && r.redirect) return;
       reset();
@@ -857,7 +898,7 @@
       regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Payment received for the <b>' + esc(nm) + '</b> package. Your courses open as soon as the payment is confirmed.</div>');
       w.scrollTo(0, 0);
     });
-    w.payCheckout({ amount: data.amount, title: data.course, name: data.name, email: data.email, phone: data.phone, registration: { name: data.name, email: data.email, phone: data.phone, college: data.college, course: data.course } }, function (e, r) {
+    w.payCheckout({ amount: data.amount, title: data.course, name: data.name, email: data.email, phone: data.phone, registration: { name: data.name, email: data.email, phone: data.phone, college: data.college, course: data.course, coupon: data.coupon } }, function (e, r) {
       if (r && r.redirect) return; // on to CCAvenue's page: the backend saves the registration when the payment is made
       if (e) { reset(); if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again or pay by the QR code.', confirmButtonText: 'OK' }); return; }
       data.payee = data.name; data.paid = new Date().toISOString().slice(0, 10); data.txn = r.id; data.utr = String(r.id).replace(/^pay_/, '');
@@ -880,6 +921,8 @@
     var fe = $('rg_f'), file = fe && fe.files && fe.files[0];
     if (payMode() == 'rzp') return payOnline(b, v);
     var data = { name: v('rg_n'), phone: v('rg_p'), college: v('rg_co'), course: v('rg_c'), amount: paidAmount(), payee: v('rg_pn'), paid: v('rg_d'), txn: v('rg_t'), utr: v('rg_u').replace(/\s/g, ''), email: v('rg_e'), source: 'Fee payment form' };
+    // a coupon: the code, the price before it and the discount, for our team to check with the payment
+    if (CPN) { data.coupon = CPN.code; data.listAmount = PKG ? PKG.amount : feeOf(data.course, PROG); data.discount = (+data.listAmount || 0) - (+data.amount || 0); }
     var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
       (!PKG && feeOf(data.course, PROG) === 0) ? 'a course that has a fee (this one is complimentary)' : !data.payee ? 'the payee name' : !data.paid ? 'the fee paid date' : !data.txn ? 'the transaction ID' : !(PKG ? /^\d{12}$/ : /^[A-Za-z0-9]{6,22}$/).test(data.utr) ? (PKG ? 'the 12-digit UTR number' : 'a valid UTR number') :
       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : !file ? 'the receipt screenshot' : file.size > 5 * 1024 * 1024 ? 'a receipt of 5 MB or smaller' : '';
@@ -895,7 +938,7 @@
       if (!sb() || !(w.US && w.US.email)) { reset(); return w.sw({ icon: 'info', title: 'Please log in', text: 'Log in to your learner account to pay for a package.', confirmButtonText: 'OK' }); }
       return w.sbGet(function (c) {
         if (!c.packages) return err('Packages are not available right now.');
-        c.packages.qr({ packageCode: pk.code, courses: pk.courses, upiReference: data.utr, billing: { name: data.name, email: data.email, phone: data.phone, college: data.college, payee: data.payee } }).then(function (r) {
+        c.packages.qr({ packageCode: pk.code, courses: pk.courses, couponCode: data.coupon || undefined, upiReference: data.utr, billing: { name: data.name, email: data.email, phone: data.phone, college: data.college, payee: data.payee } }).then(function (r) {
           if (r.error) return err(r.error.message || 'The package payment could not be submitted.');
           pk.sent = data.utr; w.hubRegister(b); // on to the receipt and the registration record
         }, function () { err('No connection. Please try again.'); });

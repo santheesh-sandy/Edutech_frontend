@@ -62,7 +62,7 @@
    *  1. CAPSTONES
    * ===================================================================== */
   function capList(i) {
-    var c = w.cf(i); if (!c) return [];
+    var c = w.cf(i); if (!c || c.nocap) return []; // a course without capstone projects (MIRP: practical days instead)
     var own = (c.caps && c.caps.length ? c.caps : CAPS[i]);
     return own && own.length ? own : capAuto(c);
   }

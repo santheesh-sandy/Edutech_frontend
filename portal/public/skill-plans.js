@@ -55,6 +55,16 @@
     '.swal2-html-container .sppick,.sppick{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;margin:0;text-transform:none;letter-spacing:normal;font-weight:400;color:#0f1f3d;border-bottom:1px solid #eef2f7;cursor:pointer}.sppick:last-child{border:0}.sppick input{margin-top:4px;width:18px;height:18px;flex:none}' +
     '.sppick .x{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:14.5px;text-transform:none}.sppick .x b{font-weight:650}.sppick .meta{font-size:12.5px;text-transform:none;letter-spacing:normal;font-weight:400}.sppick input:disabled+.x{opacity:.5}' +
     '.sptag2{display:inline-block;width:auto;align-self:flex-start;text-transform:none;letter-spacing:normal;background:#e6f4d7;color:#3f6d10;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px}.sppickn{margin:0 0 8px;font-weight:700;font-size:13px;color:#0b3272;text-align:left}' +
+    '.sppgg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}.sppgl{max-height:none;background:#fff}.sppgs{position:sticky;top:90px;margin:0}.sppe{color:#b42318;font-size:13px;margin:0 0 8px;min-height:0}.sppe:empty{display:none}@media(max-width:860px){.sppgg{grid-template-columns:1fr}.sppgs{position:static}}' +
+    '.sppbarw{position:sticky;top:64px;z-index:2;background:#f4f7fc;padding:0 0 10px}.spptop{display:flex;align-items:center;gap:12px;margin:0 0 10px}.spptop .sppickn{margin:0;white-space:nowrap}.sppprog{flex:1;height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}.sppprog i{display:block;height:100%;background:linear-gradient(90deg,#8cc63f,#2e7d32);border-radius:99px;transition:width .25s}' +
+    '.sppfil{display:flex;gap:8px;flex-wrap:wrap}.sppfil input,.sppfil select{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px;background:#fff}.sppfil select{flex:0 1 240px}' +
+    '.sppgl{border:0;padding:0;background:transparent}.sppsec{margin:0 0 14px}.sppsec h4{margin:6px 0 8px}.sppsec h4 small{font-weight:500;text-transform:none;letter-spacing:normal;color:#94a3b8;margin-left:4px}.sppgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}' +
+    '.sppgrid .sppick{position:relative;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;padding:12px 36px 12px 12px;margin:0;transition:border-color .15s,box-shadow .15s}.sppgrid .sppick:last-child{border:1.5px solid #e2e8f0}.sppgrid .sppick:hover{border-color:#94a3b8;box-shadow:0 2px 8px rgba(15,31,61,.06)}' +
+    '.sppgrid .sppick.rec{border-left:4px solid #8cc63f}.sppgrid .sppick.on{border-color:#0b3272;background:#f1f6ff;box-shadow:0 0 0 1px #0b3272 inset}.sppgrid .sppick input{position:absolute;opacity:0;pointer-events:none}.sppgrid .sppick input:focus-visible~.sppok{outline:2px solid #0b3272;outline-offset:2px}' +
+    '.sppok{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;border:1.5px solid #cbd5e1;display:grid;place-items:center;font-size:12px;font-weight:800;color:transparent;background:#fff}.sppick.on .sppok{background:#0b3272;border-color:#0b3272;color:#fff}.sppickl.full .sppick:not(.on){opacity:.72}.sppickl.full .sppick:not(.on):hover{opacity:1}' +
+    '.spph{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:#64748b}.sppsel{margin:0 0 6px;padding:0;list-style:none;counter-reset:pp}.sppsel li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef2f7;font-size:13.5px;counter-increment:pp}.sppsel li:before{content:counter(pp);flex:none;width:20px;height:20px;border-radius:50%;background:#e6f4d7;color:#3f6d10;font-size:11px;font-weight:800;display:grid;place-items:center}.sppsel li span{flex:1;min-width:0}' +
+    '.sppx{flex:none;border:0;background:#f1f5f9;color:#475569;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}.sppx:hover{background:#fee2e2;color:#b42318}.sppleft,.sppempty{font-size:12.5px;margin:4px 0 8px}.sppnone{text-align:center;padding:20px}@media(max-width:860px){.sppbarw{top:56px}}' +
+    '.spmirp{display:block;font-size:14px;font-weight:500;color:#475569;margin-top:8px;line-height:1.45}.admi{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px}.admi.y{background:#e6f4d7;color:#3f6d10}.admi.n{background:#f1f5f9;color:#64748b}' +
     '.sppk .pk ul{margin:2px 0 8px;padding-left:18px;font-size:13.5px;line-height:1.6;color:#334155}.sppk .pk .btn{margin-top:auto;text-align:center}' +
     '.spact{background:linear-gradient(135deg,#0b3272,#1f5fbf);color:#fff;border-radius:18px;padding:22px;margin:0 0 18px}.spact h2{margin:0 0 4px;color:#fff!important}.spact .meta{color:#dbe6f7}' +
     '.spcl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eef2f7}.spcl:last-child{border:0}' +
@@ -257,9 +267,10 @@
    * a self-rating and four questions (three different looks) → "building your report" → the animated report → dashboard */
   var THIS_YEAR = new Date().getFullYear();
   var FIELDS = ['name', 'phone', 'place', 'qual', 'org', 'year', 'gender'];
-  var EMO = { qual: ['📘', '🔧', '🎓', '🏅', '🔬'], gender: ['👩', '👨', '🌈', '🤐'], stage: ['🎒', '🏫', '🎓', '💼', '🔄'], goal: ['💼', '🧑‍💻', '📈', '🏅', '🚀'], hours: ['🌱', '🌿', '🌳', '🔥'] };
-  var LOOK = { stage: 'tiles', goal: 'stack', hours: 'bars' };
-  var ASK = { stage: ['🧭 About you', 'Which one sounds most like you right now?'], goal: ['🎯 Your goal', 'What’s the big thing you want from InGage?'], hours: ['⏳ Your time', 'How much time can you give each week?'] };
+  var EMO = { mirpInterest: ['👍', '🙅'], qual: ['📘', '🔧', '🎓', '🏅', '🔬'], gender: ['👩', '👨', '🌈', '🤐'], stage: ['🎒', '🏫', '🎓', '💼', '🔄'], goal: ['💼', '🧑‍💻', '📈', '🏅', '🚀'], hours: ['🌱', '🌿', '🌳', '🔥'] };
+  var LOOK = { stage: 'tiles', goal: 'stack', hours: 'bars', mirpInterest: 'tiles' };
+  var ASK = { stage: ['🧭 About you', 'Which one sounds most like you right now?'], goal: ['🎯 Your goal', 'What’s the big thing you want from InGage?'], hours: ['⏳ Your time', 'How much time can you give each week?'],
+    mirpInterest: ['🏭 MIRP', 'Are you interested in doing the Manufacturing Industry Readiness Program (MIRP)?<small class="spmirp">10 days · 7 modules + 3 practical days at a partner manufacturing facility · placement support with hiring partners</small>'] };
   var RATE = [['🌱', 'New to it'], ['🙂', 'Know the basics'], ['😊', 'Some practice'], ['😎', 'Confident'], ['🚀', 'Expert']];
   var KICK = ['⚡ Quick one', '🧩 Brain teaser', '🏁 Think fast', '💪 Last one'];
   function first() { return String((SP.per && SP.per.fullName) || (w.US && w.US.name) || '').trim().split(' ')[0]; }
@@ -441,12 +452,12 @@
     redraw();
   };
   w.spStart = function () {
-    if (SP.report || !SP.reportOk) { if (w.sdTab) w.sdTab('skills'); return; } // taken once (the report stays), or the server cannot run it (the tab says why)
+    if (SP.report || !SP.reportOk) { if (w.sdTab) w.sdTab(SP.report ? 'score' : 'skills'); return; } // taken once (the report stays), or the server cannot run it (the tab says why)
     SP.gate = true; SP.gateSeen = true; SP.phase = 'welcome'; SP.step = 0; SP.dir = 1; SP.err = '';
     SP.prof = {}; freshRun(); SP.per = null; prefill(); loadQuestions(); paint();
   };
   // a learner who already finished (in another tab): their report opens instead
-  function alreadyDone() { SP.report = undefined; SP.loadingR = false; w.spGateClose(); loadReport(); if (w.sdTab) w.sdTab('skills'); }
+  function alreadyDone() { SP.report = undefined; SP.loadingR = false; w.spGateClose(); loadReport(); if (w.sdTab) w.sdTab('score'); }
   // the technical round starts: details, role, interests, work style and self-ratings go to the server, the first question comes back
   function startTech() {
     if (SP.starting || SP.att) return;
@@ -691,15 +702,26 @@
     return head0 + roleBox + main + gaps +
       (courses ? '<h3 class="sds" style="margin-top:26px">Recommended courses for you</h3><div class="sprc">' + courses + '</div>' : '') + pkg + tips;
   }
-  w.spAssess = function () {
+  w.spAssess = function (score) {
     who();
-    loadReport(); loadMine();
+    loadReport(); if (score) loadMine(); // the full report suggests a package (priced for this learner)
     if (SP.report === undefined) return '<p class="meta">Loading your skill report…</p>';
     if (!SP.report && !SP.reportOk) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️</span><h2>Skill assessment unavailable</h2><p class="meta">' + esc(offWhy(SP.offStatus)) + '</p></div></div>';
-    if (SP.report) return report(SP.report);
+    if (SP.report && score) return report(SP.report);
+    if (SP.report) return '<div class="spw"><div class="spq" style="text-align:center"><div style="font-size:48px">✅</div><h2 style="margin:8px 0">Skill assessment completed</h2>' +
+      '<p class="meta" style="max-width:520px;margin:0 auto 18px">Your skill level is <b>' + SP.report.overallPercent + '%</b>. The assessment is taken once; your full report, recommended courses and package are on Assessment Score.</p>' +
+      '<button type="button" class="btn" onclick="sdTab(\'score\')">View my assessment score →</button></div></div>';
     return '<div class="spw"><div class="spq" style="text-align:center"><div style="font-size:48px">🎯</div><h2 style="margin:8px 0">Find your skill level in 5 minutes</h2>' +
       '<p class="meta" style="max-width:520px;margin:0 auto 18px">Tell us your career goal, interests and how you like to work, then answer technical questions that adapt to you. You get a skill-gap report for your role, the InGage courses that close the gaps, and the package that suits you best.</p>' +
             '<button type="button" class="btn" onclick="spStart()">Start the assessment →</button><p class="meta" style="margin:12px 0 0">You can take it once, so take your time.</p></div></div>';
+  };
+  // where the learner is: 0 new (no skill report), 1 assessment completed, 2 paid. null while the report is still loading.
+  // When the server cannot say (not updated / offline) the menu is not locked: stage 1.
+  w.spStage = function (paid) {
+    who(); loadReport(); // packages are not fetched for the menu: an active package has opened its courses (enrolments)
+    if (paid || (SP.mine && (SP.mine.active || (SP.mine.subscriptions || []).some(function (x) { return x.status == 'active' || x.status == 'expired'; })))) return 2;
+    if (SP.report === undefined) return null;
+    return SP.report || !SP.reportOk ? 1 : 0;
   };
   // the card on the dashboard home
   w.spHomeCard = function () {
@@ -711,15 +733,16 @@
     return '<div class="sphome"><span class="ic">📊</span><div class="x"><b>Your skill level: ' + R.overallPercent + '%</b> ' + badge(R.overallLevel) +
       (R.careerRole && R.roleReadiness != null ? '<div class="meta"><b>' + esc(R.careerRole.title) + '</b> · ' + R.roleReadiness + '% ready</div>' : '') +
       '<div class="meta">' + R.scores.map(function (s) { return esc(s.title) + ' ' + s.percent + '%'; }).join(' · ') + '</div></div>' +
-      '<button type="button" class="btn o" onclick="sdTab(\'skills\')">View report</button></div>';
+      '<button type="button" class="btn o" onclick="sdTab(\'score\')">View report</button></div>';
   };
 
   /* ---------- Packages ---------- */
   function owned() { var e = w.myE ? w.myE() : {}; return Object.keys(e).map(Number); }
   // courses a package can open that the learner does not have yet (the server checks the same)
-  function openable() {
+  // code: a package; a course limited to some packages (pk, e.g. MIRP: Silver, Gold, Platinum) is left out of the others
+  function openable(code) {
     var mine = owned();
-    return (w.cxVis ? w.cxVis() : w.C || []).filter(function (c) { return !c.hid && !c.soon && +c.f > 0 && mine.indexOf(+c.i) < 0; });
+    return (w.cxVis ? w.cxVis() : w.C || []).filter(function (c) { return !c.hid && !c.soon && +c.f > 0 && mine.indexOf(+c.i) < 0 && (!code || !c.pk || !c.pk.length || c.pk.indexOf(code) > -1); });
   }
   // what THIS learner pays (worked out by the server): the price, less the credit of a package they bought before
   var effective = function (p) { return p.pay && p.pay.amount != null ? p.pay.amount : p.price; };
@@ -755,6 +778,7 @@
     var M = SP.mine;
     if (M === undefined) return '<p class="meta">Loading packages…</p>';
     if (!M || !M.packages) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️</span><h2>Packages unavailable</h2><p class="meta">' + esc(SP.mineStatus == 404 ? 'Packages are not available yet. Why: the InGage server has not been updated with them. Please try again later.' : offWhy(SP.mineStatus).replace('The skill assessment', 'Packages').replace('could not open', 'could not load')) + '</p></div></div>';
+    if (SP.pick && pkOf(SP.pick.code)) return pickPage(pkOf(SP.pick.code));
     var rec = SP.report && SP.report.recommendedPackage, A = M.active, pend = (M.subscriptions || []).filter(function (s) { return s.status == 'pending'; })[0];
     var cards = M.packages.map(function (p) {
       var isRec = p.packageCode == rec, n = p.courseLimit == null ? 'All courses (unlimited)' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's');
@@ -781,39 +805,95 @@
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments</h3><div class="card" style="margin:0" data-keep>' + hist + '</div>' : '');
   };
 
-  // step 1 after choosing a package: pick its courses (recommended ones first and ticked), then pay
-  w.spBuy = function (code) {
-    var P = (SP.mine && SP.mine.packages) || [], p = P.filter(function (x) { return x.packageCode == code; })[0];
-    if (!p || !w.Swal) return;
-    var V = openable(), byN = {}, rec = ((SP.report && SP.report.recommendedCourses) || []).map(function (c) { return +c.courseNumber; });
+  // step 1 after choosing a package: pick its courses on the Packages page itself (recommended ones first and ticked), then pay
+  function pickData(p) {
+    var V = openable(p.packageCode), byN = {}, rec = ((SP.report && SP.report.recommendedCourses) || []).map(function (c) { return +c.courseNumber; });
     V.forEach(function (c) { byN[+c.i] = c; });
     var recV = rec.filter(function (n) { return byN[n]; }).map(function (n) { return byN[n]; });
-    var rest = V.filter(function (c) { return rec.indexOf(+c.i) < 0; });
-    if (!V.length) return w.Swal.fire({ icon: 'info', title: 'You already have every course', text: 'There is no course left to open with a package.' });
-    var max = p.courseLimit == null ? V.length : Math.min(p.courseLimit, V.length);
-    var row = function (c, on, tag) {
-      return '<label class="sppick"><input type="checkbox" value="' + (+c.i) + '"' + (on ? ' checked' : '') + '><span class="x"><b>' + esc(c.t) + '</b>' + (tag ? ' <span class="sptag2">Recommended</span>' : '') +
-        '<span class="meta">' + esc(w.catOf ? w.catOf(c) : c.d || '') + ' · ' + rs(c.f) + ' alone</span></span></label>';
-    };
-    var html = '<p class="meta" style="margin:0 0 10px">Your <b>' + esc(p.name) + '</b> package opens <b>' + nCourses(p.courseLimit) + '</b>. Choose ' + (p.courseLimit == null ? 'the courses you want' : 'up to ' + max) + '; they open as soon as your payment is confirmed.</p>' +
-      '<p class="sppickn" id="sppickn"></p><div class="sppickl">' +
-      (recV.length ? '<h4>Recommended for you</h4>' + recV.map(function (c, i) { return row(c, i < max, true); }).join('') : '') +
-      (rest.length ? '<h4>' + (recV.length ? 'Other courses' : 'Courses') + '</h4>' + rest.map(function (c) { return row(c, false, false); }).join('') : '') + '</div>';
-    var picked = function () { return [].map.call(d.querySelectorAll('.sppickl input:checked'), function (x) { return +x.value; }); };
-    var count = function () {
-      var k = picked().length, n = $('sppickn'); if (n) n.textContent = k + (p.courseLimit == null ? '' : ' of ' + max) + ' chosen';
-      [].forEach.call(d.querySelectorAll('.sppickl input'), function (x) { x.disabled = !x.checked && p.courseLimit != null && k >= max; });
-    };
-    w.Swal.fire({ title: 'Choose your courses', html: html, width: 'min(640px,96vw)', showCancelButton: true, confirmButtonText: 'Continue to payment →', focusConfirm: false,
-      didOpen: function () { count(); var l = d.querySelector('.sppickl'); if (l) l.addEventListener('change', count); },
-      preConfirm: function () { var k = picked(); if (!k.length) { w.Swal.showValidationMessage('Choose at least one course.'); return false; } return k; }
-    }).then(function (r) {
-      if (!r.isConfirmed) return;
-      // payment goes through the Fee Payment form (CCAvenue online, or "I already paid" with the receipt)
-      if (w.hubPayPackage) return w.hubPayPackage({ code: p.packageCode, name: p.name, amount: effective(p), price: p.price, credit: creditOf(p), creditFrom: p.pay && p.pay.creditFrom, courses: r.value, titles: r.value.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; }) });
-      payFor(p, r.value);
-    });
+    return { V: V, recV: recV, rest: V.filter(function (c) { return rec.indexOf(+c.i) < 0; }), max: p.courseLimit == null ? V.length : Math.min(p.courseLimit, V.length) };
+  }
+  var pkOf = function (code) { return ((SP.mine && SP.mine.packages) || []).filter(function (x) { return x.packageCode == code; })[0]; };
+  w.spBuy = function (code) {
+    var p = pkOf(code); if (!p) return;
+    var D = pickData(p);
+    if (!D.V.length) return w.Swal && w.Swal.fire({ icon: 'info', title: 'You already have every course', text: 'There is no course left to open with a package.' });
+    SP.pick = { code: p.packageCode, sel: D.recV.slice(0, D.max).map(function (c) { return +c.i; }), err: '' };
+    redraw(); w.scrollTo(0, 0);
   };
+  w.spPickX = function () { SP.pick = null; redraw(); w.scrollTo(0, 0); };
+  // tick / untick: only the counter, the limit and the button change (no repaint, the list keeps its scroll)
+  w.spPickT = function (n, on) {
+    var P = SP.pick, p = P && pkOf(P.code); if (!p) return;
+    var max = pickData(p).max, i = P.sel.indexOf(+n);
+    P.err = '';
+    if (on && i < 0) { if (p.courseLimit == null || P.sel.length < max) P.sel.push(+n); else P.err = 'You have chosen ' + max + ' of ' + max + '. Remove one to choose another.'; }
+    if (!on && i > -1) P.sel.splice(i, 1);
+    pickSync(p, max);
+  };
+  var pickTitle = function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; };
+  // the chosen courses in the side panel, each with × to remove it
+  function pickChosen(p, max) {
+    var P = SP.pick, k = P.sel.length;
+    return P.sel.length ? '<ol class="sppsel">' + P.sel.map(function (n) { return '<li><span>' + esc(pickTitle(n)) + '</span><button type="button" class="sppx" aria-label="Remove ' + esc(pickTitle(n)) + '" onclick="spPickT(' + (+n) + ',false)">×</button></li>'; }).join('') + '</ol>' +
+      (p.courseLimit != null && k < max ? '<p class="meta sppleft">' + (max - k) + ' more to choose</p>' : '')
+      : '<p class="meta sppempty">No course chosen yet. Tick the courses you want on the left.</p>';
+  }
+  function pickSync(p, max) {
+    var P = SP.pick, k = P.sel.length, n = $('sppickn'), go = $('sppickgo'), e = $('sppicke'), ch = $('sppch'), bar = $('sppbar');
+    if (n) n.textContent = k + (p.courseLimit == null ? '' : ' of ' + max) + ' chosen';
+    if (bar) bar.style.width = (p.courseLimit == null ? (k ? 100 : 0) : Math.round(100 * k / Math.max(1, max))) + '%';
+    if (go) go.disabled = !k;
+    if (e) e.textContent = P.err || '';
+    if (ch) ch.innerHTML = pickChosen(p, max);
+    var full = p.courseLimit != null && k >= max;
+    [].forEach.call(d.querySelectorAll('.sppickl input'), function (x) { x.checked = P.sel.indexOf(+x.value) > -1; x.disabled = false; x.closest('.sppick').classList.toggle('on', x.checked); });
+    var l = d.querySelector('.sppickl'); if (l) l.classList.toggle('full', full);
+  }
+  // search and category: only hides rows (what is chosen stays chosen)
+  w.spPickF = function () {
+    var q = String(($('sppq') || {}).value || '').trim().toLowerCase(), cat = String(($('sppcat') || {}).value || ''), any = 0;
+    [].forEach.call(d.querySelectorAll('.sppsec'), function (sec) {
+      var n = 0;
+      [].forEach.call(sec.querySelectorAll('.sppick'), function (r) { var ok = (!q || r.getAttribute('data-q').indexOf(q) > -1) && (!cat || r.getAttribute('data-cat') == cat); r.hidden = !ok; if (ok) n++; });
+      sec.hidden = !n; any += n;
+    });
+    var none = $('sppnone'); if (none) none.hidden = !!any;
+  };
+  w.spPickGo = function () {
+    var P = SP.pick, p = P && pkOf(P.code); if (!p) return;
+    if (!P.sel.length) { P.err = 'Choose at least one course.'; return pickSync(p, pickData(p).max); }
+    var courses = P.sel.slice(); SP.pick = null; redraw();
+    // payment goes through the Fee Payment form ("I already paid" with the receipt, or online when it is on)
+    if (w.hubPayPackage) return w.hubPayPackage({ code: p.packageCode, name: p.name, amount: effective(p), price: p.price, credit: creditOf(p), creditFrom: p.pay && p.pay.creditFrom, courses: courses, titles: courses.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; }) });
+    payFor(p, courses);
+  };
+  function pickPage(p) {
+    var P = SP.pick, D = pickData(p), max = D.max, k = P.sel.length, full = p.courseLimit != null && k >= max;
+    var catOf = function (c) { return String(w.catOf ? w.catOf(c) : c.d || ''); };
+    var row = function (c, rec) {
+      var on = P.sel.indexOf(+c.i) > -1, cat = catOf(c);
+      return '<label class="sppick' + (on ? ' on' : '') + (rec ? ' rec' : '') + '" data-cat="' + esc(cat) + '" data-q="' + esc((c.t + ' ' + cat).toLowerCase()) + '"><input type="checkbox" value="' + (+c.i) + '"' + (on ? ' checked' : '') + ' onchange="spPickT(' + (+c.i) + ',this.checked)">' +
+        '<span class="x"><b>' + esc(c.t) + '</b><span class="meta">' + esc(cat) + (+c.h > 0 ? ' · ' + (+c.h) + ' hours' : '') + ' · ' + rs(c.f) + ' alone</span></span><span class="sppok" aria-hidden="true">✓</span></label>';
+    };
+    var cats = []; D.V.forEach(function (c) { var t = catOf(c); if (t && cats.indexOf(t) < 0) cats.push(t); }); cats.sort();
+    var sec = function (title, sub, list, rec) { return list.length ? '<div class="sppsec"><h4>' + title + (sub ? ' <small>' + sub + '</small>' : '') + '</h4><div class="sppgrid">' + list.map(function (c) { return row(c, rec); }).join('') + '</div></div>' : ''; };
+    return '<div class="sppg"><button type="button" class="lk sdback" onclick="spPickX()">← All packages</button>' +
+      '<h2 style="margin:0 0 4px">Choose your courses</h2><p class="meta" style="margin:0 0 16px">Your <b>' + esc(p.name) + '</b> package opens <b>' + nCourses(p.courseLimit) + '</b>. Choose ' + (p.courseLimit == null ? 'the courses you want' : 'up to ' + max) + '; they open as soon as your payment is confirmed.</p>' +
+      '<div class="sppgg"><div>' +
+      '<div class="sppbarw"><div class="spptop"><p class="sppickn" id="sppickn">' + k + (p.courseLimit == null ? '' : ' of ' + max) + ' chosen</p><div class="sppprog"><i id="sppbar" style="width:' + (p.courseLimit == null ? (k ? 100 : 0) : Math.round(100 * k / Math.max(1, max))) + '%"></i></div></div>' +
+      '<div class="sppfil"><input type="search" id="sppq" placeholder="🔍 Search courses" aria-label="Search courses" oninput="spPickF()">' +
+      (cats.length > 1 ? '<select id="sppcat" aria-label="Category" onchange="spPickF()"><option value="">All categories</option>' + cats.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select>' : '') + '</div></div>' +
+      '<div class="sppickl sppgl' + (full ? ' full' : '') + '">' +
+      sec(D.recV.length ? '⭐ Recommended for you' : '', D.recV.length ? 'from your skill assessment' : '', D.recV, true) +
+      sec(D.recV.length ? 'Other courses' : 'Courses', '', D.rest, false) +
+      '<p class="meta sppnone" id="sppnone" hidden>No course matches your search.</p></div></div>' +
+      '<aside class="card sppgs"><div class="pkh"><span class="dot" style="background:' + esc(p.color || '#0b3272') + '"></span><div><h3 style="margin:0">' + esc(p.name) + '</h3>' + (p.stage ? '<span class="stg">' + esc(p.stage) + '</span>' : '') + '</div></div>' +
+      priceBox(p) + '<p class="meta" style="margin:10px 0 6px">📚 Opens ' + nCourses(p.courseLimit) + ' · valid for a year</p>' +
+      '<h4 class="spph">Your courses</h4><div id="sppch">' + pickChosen(p, max) + '</div>' +
+      '<p class="sppe" id="sppicke" role="alert">' + esc(P.err || '') + '</p>' +
+      '<button type="button" class="btn" id="sppickgo" style="width:100%"' + (k ? '' : ' disabled') + ' onclick="spPickGo()">Continue to payment →</button>' +
+      '<button type="button" class="btn o" style="width:100%;margin-top:8px" onclick="spPickX()">Cancel</button></aside></div></div>';
+  }
   // after a package payment on the Fee Payment form: the dashboard shows it as under verification
   w.spRefresh = function () { loadMine(true); };
   // step 2 (only when the Fee Payment form is not on the page): pay for the package here, by Scan QR or CCAvenue
@@ -903,8 +983,8 @@
         AS.busy = false;
         if (r.error) AS.err = r.status == 401 || r.status == 403 ? 'Only staff can see the skill scores. Please log in again as staff.' : (r.error.message || 'Could not load the skill scores (error ' + (r.status || '?') + ').');
         else { AS.rows = (r.data && r.data.assessments) || []; AS.subs = (r.data && r.data.subscriptions) || []; }
-        if (location.hash == '#admin' && w.AT == 'sk' && w.adRender) w.adRender();
-      }, function () { AS.busy = false; AS.err = 'No connection to the InGage server.'; if (w.adRender) w.adRender(); });
+        try { if (w.location.hash == '#admin' && (w.AT == 'sk' || w.AT == 'mirp') && w.adRender) w.adRender(); } catch (e) { /* the page has closed */ }
+      }, function () { AS.busy = false; AS.err = 'No connection to the InGage server.'; try { if (w.adRender) w.adRender(); } catch (e) { /* the page has closed */ } });
     });
   }
   var lvlColor = function (l) { return /advanced|expert/i.test(l) ? '#15803d' : /intermediate/i.test(l) ? '#b45309' : '#b91c1c'; };
@@ -918,10 +998,10 @@
     list = list.filter(function (a) { var p = a.personal || {}; return !q || [p.fullName, a.email, p.institution, p.city].join(' ').toLowerCase().indexOf(q) > -1; });
     if (!list.length) return '<tr><td colspan="7" class="meta" style="padding:14px 8px">' + (q ? 'No learner matches “' + esc(AS.q) + '”.' : 'No learner has taken the skill assessment yet.') + '</td></tr>';
     return list.map(function (a) {
-      var p = a.personal || {}, k = String(a.email || '').toLowerCase(), sub = pkg[k];
+      var p = a.personal || {}, k = String(a.email || '').toLowerCase(), sub = pkg[k], mi = (a.profile || {}).mirpInterest;
       var areas = (a.scores || []).map(function (x) { return '<div style="margin:0 0 3px">' + esc(x.title || x.area) + ': <b>' + (x.percent != null ? x.percent : '—') + '%</b> <span class="meta" style="font-size:12px">(' + (x.correct || 0) + '/' + (x.total || 0) + ' right' + (x.selfRating ? ', self ' + x.selfRating + '/5' : '') + ')</span></div>'; }).join('');
       var recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
-      return '<tr><td><b>' + esc(p.fullName || '—') + '</b><div class="meta" style="font-size:12px">' + esc(a.email || '') + (p.phone ? '<br>' + esc(p.phone) : '') + '</div></td>' +
+      return '<tr><td><b>' + esc(p.fullName || '—') + '</b><div class="meta" style="font-size:12px">' + esc(a.email || '') + (p.phone ? '<br>' + esc(p.phone) : '') + '</div>' + (mi ? '<span class="admi ' + (mi == 'Interested' ? 'y' : 'n') + '">🏭 MIRP: ' + esc(mi) + '</span>' : '') + '</td>' +
         '<td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '<div class="meta" style="font-size:12px">' + esc([p.city, p.state].filter(Boolean).join(', ')) + '</div></td>' +
         '<td><b style="font-size:18px">' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '</b><div style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '</div>' +
         (a.careerRole ? '<div class="meta" style="font-size:12px">' + esc(a.careerRole.title) + (a.roleReadiness != null ? ' · ' + a.roleReadiness + '% ready' : '') + '</div>' : '') + '</td>' +
@@ -931,6 +1011,27 @@
         '<td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '</td></tr>';
     }).join('');
   }
+  // Admin → MIRP: the learners who said in the skill assessment they are interested (the newest assessment of each)
+  w.adMirpLeads = function () {
+    // the answers are on the InGage server (no server: this browser has no skill assessments)
+    if (!(w.sbOn && w.sbOn())) return '<div class="card" style="margin-top:14px"><b>Interested in MIRP</b><p class="meta">The skill assessment answers come from the InGage server.</p></div>';
+    if (AS.rows === null && !AS.err) adSkillsLoad();
+    if (AS.err) return '<div class="card" style="margin-top:14px"><b>Interested in MIRP</b><p class="meta" style="color:#b91c1c">' + esc(AS.err) + '</p></div>';
+    if (AS.rows === null) return '<div class="card" style="margin-top:14px"><b>Interested in MIRP</b><p class="meta">Loading…</p></div>';
+    var seen = {}, all = AS.rows.filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+    var yes = all.filter(function (a) { return (a.profile || {}).mirpInterest == 'Interested'; }), no = all.filter(function (a) { return (a.profile || {}).mirpInterest == 'Not interested'; }).length;
+    return '<div class="card" style="margin-top:14px"><div class="jb"><b>Interested in MIRP (skill assessment) · ' + yes.length + '</b><button class="btn o" type="button" onclick="adMirpLeadsCsv()">⬇ Download CSV</button></div>' +
+      '<p class="meta" style="margin:6px 0 10px">' + yes.length + ' interested · ' + no + ' not interested · ' + (all.length - yes.length - no) + ' not asked (assessment taken before the question was added).</p>' +
+      (yes.length ? '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner</th><th align="left">Phone</th><th align="left">College / qualification</th><th align="left">City</th><th align="left">Overall</th><th align="left">Taken on</th></tr></thead><tbody>' +
+        yes.map(function (a) { var p = a.personal || {}; return '<tr><td><b>' + esc(p.fullName || '—') + '</b><div class="meta" style="font-size:12px">' + esc(a.email || '') + '</div></td><td>' + esc(p.phone || '—') + '</td><td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '</td><td>' + esc([p.city, p.state].filter(Boolean).join(', ') || '—') + '</td><td>' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '</td><td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' : '<p class="meta">No learner has said they are interested yet.</p>') + '</div>';
+  };
+  w.adMirpLeadsCsv = function () {
+    var seen = {}, all = (AS.rows || []).filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+    w.csvDl('mirp-interested.csv', [['Name', 'Email', 'Phone', 'College', 'Qualification', 'City', 'State', 'MIRP interest', 'Overall %', 'Taken on']].concat(all.filter(function (a) { return (a.profile || {}).mirpInterest; }).map(function (a) {
+      var p = a.personal || {}; return [p.fullName || '', a.email || '', p.phone || '', p.institution || '', p.qualification || '', p.city || '', p.state || '', a.profile.mirpInterest, a.overallPercent != null ? a.overallPercent : '', dt(a.createdAt)];
+    })));
+  };
   w.adSkills = function () {
     if (AS.rows === null && !AS.err) adSkillsLoad();
     var n = AS.rows ? Object.keys(AS.rows.reduce(function (m, a) { m[String(a.email || a.id).toLowerCase()] = 1; return m; }, {})).length : 0;

@@ -18,13 +18,18 @@ const PKGS = [
 
 async function site(o = {}) {
   const s = await loadSite({ storage: LEARN, api: { url: 'https://api.test', key: 'k' }, ...o }); const w = s.w;
-  const db = { qr: [], hub: [], up: [] };
+  const db = { qr: [], hub: [], up: [], cp: [] };
   const fires = []; w.Swal.fire = (x) => { fires.push(x); return Promise.resolve(x.preConfirm && !x.didOpen ? { isConfirmed: true, value: x.preConfirm() } : {}); };
   w.sbOn = () => true; w.US = { email: EM, name: 'Asha R', role: 's' }; // signed in to the server
   w.sbGet = (cb) => cb({
     skills: { latest: () => Promise.resolve({ data: { report: { recommendedPackage: 'gold', recommendedCourses: [] } } }) },
     packages: { mine: () => Promise.resolve({ data: { packages: PKGS, credit: { amount: 500, fromPackage: 'Bronze' }, subscriptions: [], active: null } }), qr: (b) => { db.qr.push(b); return Promise.resolve({ data: { ok: true } }); } },
     from: () => ({ insert: (b) => { db.hub.push(b); return Promise.resolve({ error: null }); } }),
+    admin: (name) => Promise.resolve(name == 'skills-packages' ? { data: { subscriptions: [], assessments: o.assessments || [] } } : { data: {} }),
+    // the coupon check (GET /api/website/coupons/:code): PKG300 ₹300 off, INGAGE10 10% off, ONLY27 only for course 27
+    coupon: (k, course, forPackage) => { db.cp.push([k, course, !!forPackage]); const ok = (d) => Promise.resolve({ status: 200, data: { data: d } });
+      return k == 'PKG300' ? ok({ couponCode: 'PKG300', discountAmount: 300, minFee: 499 }) : k == 'INGAGE10' ? ok({ couponCode: 'INGAGE10', percentOff: 10, minFee: 499 })
+        : k == 'ONLY27' && course != 27 ? Promise.resolve({ status: 400, error: { message: 'no' } }) : Promise.resolve({ status: 404, error: { message: 'no' } }); },
     storage: { from: () => ({ upload: (p) => { db.up.push(p); return Promise.resolve({ data: { path: p }, error: null }); } }) },
   });
   return Object.assign(s, { db, fires });
@@ -54,9 +59,19 @@ test('Choose a package → its courses → the Fee Payment form, with the packag
   const s = await site({ onlinePay: false }); const w = s.w;
   w.spPlans(); await sleep(30);
   const c = w.cxVis().filter((x) => !x.soon && +x.f > 0)[0];
-  // the course picker: tick one course, then "Continue to payment"
-  const sw0 = w.Swal.fire; w.Swal.fire = (x) => { if (x.didOpen) { const h = w.document.createElement('div'); h.innerHTML = x.html; w.document.body.appendChild(h); x.didOpen(); [...h.querySelectorAll('.sppickl input')].forEach((i) => { i.checked = +i.value == +c.i; }); const v = x.preConfirm(); h.remove(); return Promise.resolve({ isConfirmed: true, value: v }); } return sw0(x); };
-  w.spBuy('gold'); await sleep(80);
+  // the course picker is a page in Packages (no pop-up): tick one course, then "Continue to payment"
+  const fires = s.fires.length;
+  w.spBuy('gold'); await sleep(30);
+  assert.equal(s.fires.length, fires, 'no pop-up');
+  const box = w.document.createElement('div'); box.innerHTML = w.spPlans(); w.document.body.appendChild(box);
+  assert.match(text(box), /← All packages.*Choose your courses.*Gold.*package opens.*chosen.*Gold.*You pay ₹6,499.*Continue to payment.*Cancel/);
+  const ids = [...box.querySelectorAll('.sppickl input')].map((i) => +i.value); box.remove();
+  ids.forEach((n) => w.spPickT(n, false));
+  w.spPickGo(); await sleep(10);
+  assert.notEqual(w.location.hash, '#register', 'no course chosen: it stays on the page');
+  assert.match(w.spPlans(), /Choose your courses/);
+  w.spPickT(+c.i, true);
+  w.spPickGo(); await sleep(80);
   assert.equal(w.location.hash, '#register');
   const f = w.$('rgf');
   assert.match(text(f), /Gold package · ₹6,499.*Courses: .*Pay for a course instead/);
@@ -105,5 +120,121 @@ test('net banking: banks available now and not available, from the server (CCAve
   assert.ok(b.hidden);
   // the server cannot reach CCAvenue: it says so, and still offers UPI / card
   assert.match(w.payBanksHtml({ live: false, available: [], unavailable: [], error: 'Could not reach CCAvenue.' }), /Could not reach CCAvenue\. You can still pay by UPI or card/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('a course limited to some packages (MIRP: Silver, Gold, Platinum) is not offered with the others', async () => {
+  const s = await site(); const w = s.w;
+  w.spPlans(); await sleep(30);
+  const ids = (code) => { w.spBuy(code); const b = w.document.createElement('div'); b.innerHTML = w.spPlans(); w.spPickX(); return [...b.querySelectorAll('.sppickl input')].map((i) => +i.value); };
+  assert.ok(!ids('bronze').includes(27), 'not with Bronze');
+  assert.ok(ids('gold').includes(27), 'with Gold');
+  assert.deepEqual(s.errors, []);
+});
+
+test('Choose your courses: search, category, chosen list with ×, and a full package says to remove one (nothing greyed out)', async () => {
+  const s = await site(); const w = s.w;
+  w.spPlans(); await sleep(30);
+  w.spBuy('bronze'); await sleep(20);
+  const box = w.document.createElement('div'); box.innerHTML = w.spPlans(); w.document.body.appendChild(box);
+  assert.doesNotMatch(text(box), /Recommended(?! for you)/, 'no "Recommended" tag on every row');
+  assert.ok(w.$('sppq') && w.$('sppcat'), 'search and category');
+  assert.match(text(w.$('sppch')), /No course chosen yet/);
+  const inputs = () => [...box.querySelectorAll('.sppickl input')];
+  const [a, b] = inputs().map((i) => +i.value);
+  w.spPickT(a, true);
+  assert.equal(text(w.$('sppickn')), '1 of 1 chosen');
+  assert.equal(w.$('sppbar').style.width, '100%');
+  assert.match(text(w.$('sppch')), new RegExp(w.cf(a).t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' ?×'));
+  assert.ok(inputs().every((i) => !i.disabled), 'nothing greyed out when full');
+  w.spPickT(b, true);
+  assert.equal(text(w.$('sppicke')), 'You have chosen 1 of 1. Remove one to choose another.');
+  assert.ok(!inputs().find((i) => +i.value == b).checked, 'the extra one is not ticked');
+  // × in the side panel removes it
+  w.$('sppch').querySelector('.sppx').click();
+  assert.equal(text(w.$('sppickn')), '0 of 1 chosen');
+  assert.ok(w.$('sppickgo').disabled);
+  w.spPickT(b, true);
+  assert.equal(text(w.$('sppicke')), '', 'room again: no message');
+  assert.ok(box.querySelector('.sppick.on input').value == b);
+  // search: rows that do not match are hidden, chosen stays chosen
+  w.$('sppq').value = 'zzzz-no-such-course'; w.spPickF();
+  assert.ok(inputs().every((i) => i.closest('.sppick').hidden));
+  assert.ok(!w.$('sppnone').hidden);
+  const t = w.cf(a).t; w.$('sppq').value = t.slice(0, 8).toLowerCase(); w.spPickF();
+  assert.ok(!inputs().find((i) => +i.value == a).closest('.sppick').hidden);
+  assert.ok(w.$('sppnone').hidden);
+  w.$('sppq').value = ''; const cat = w.$('sppcat').options[1].value; w.$('sppcat').value = cat; w.spPickF();
+  assert.ok(inputs().filter((i) => !i.closest('.sppick').hidden).every((i) => i.closest('.sppick').getAttribute('data-cat') == cat));
+  assert.equal(text(w.$('sppickn')), '1 of 1 chosen');
+  box.remove(); w.spPickX();
+  assert.deepEqual(s.errors, []);
+});
+
+test('Fee Payment: a coupon lowers a package price; it is sent with the payment and saved with the record; no "Back to website"', async () => {
+  const s = await site({ onlinePay: false }); const w = s.w;
+  w.hubPayPackage({ code: 'gold', name: 'Gold', amount: 6499, price: 6999, credit: 500, creditFrom: 'Bronze', courses: [1], titles: ['A course'] }); await sleep(40);
+  assert.ok(w.document.querySelector('#register .fxbrand .fxlogo'), 'the logo stays');
+  assert.doesNotMatch(text(w.document.querySelector('#register .fxbrand')), /Back to website/);
+  assert.equal(w.document.querySelector('.fxhome'), null);
+  assert.match(text(w.$('rgf')), /Coupon code \(optional\).*Apply/);
+  w.$('rg_cp').value = 'nope'; w.hubCoupon(); await sleep(20);
+  assert.equal(text(w.$('rg_cpm')), 'Invalid coupon code.');
+  assert.equal(w.$('rg_a').value, '6499');
+  w.$('rg_cp').value = 'only27'; w.hubCoupon(); await sleep(20);
+  assert.equal(text(w.$('rg_cpm')), 'This coupon code is not valid for packages.');
+  assert.deepEqual(plain(s.db.cp.at(-1)), ['ONLY27', null, true], 'checked as a package code');
+  w.$('rg_cp').value = ' pkg300 '; w.hubCoupon(); await sleep(20);
+  assert.equal(w.$('rg_a').value, '6199');
+  assert.match(text(w.$('rg_ah')), /Package price ₹6,999 − ₹500 Bronze credit = ₹6,499 − ₹300 coupon PKG300 = ₹6,199/);
+  assert.match(text(w.$('rg_cpm')), /✓ Coupon PKG300 applied: ₹300 off\. You pay ₹6,199\./);
+  assert.equal(w.$('rg_cpm').className, 'rgcpm cpok', 'not the global .ok class (hidden)');
+  assert.ok(w.$('rg_cpb').nextElementSibling && /Remove/.test(w.$('rg_cpb').nextElementSibling.textContent));
+  const set = (id, v) => { w.$(id).value = v; };
+  set('rg_n', 'Asha R'); set('rg_p', '9876543210'); set('rg_co', 'Anna University'); set('rg_pn', 'Asha R'); set('rg_t', 'T123456'); set('rg_u', '123456789012'); set('rg_e', EM);
+  Object.defineProperty(w.$('rg_f'), 'files', { value: [new w.File(['x'], 'receipt.png', { type: 'image/png' })] });
+  w.hubRegister(w.$('rg_b')); await sleep(60);
+  assert.equal(s.db.qr.length, 1);
+  assert.equal(s.db.qr[0].couponCode, 'PKG300', 'the server applies the code again');
+  const d = s.db.hub[0].data;
+  assert.deepEqual(plain([d.amount, d.coupon, d.discount, d.listAmount]), [6199, 'PKG300', 300, 6499]);
+  assert.deepEqual(s.errors, []);
+});
+
+test('Fee Payment: a % coupon on a course; another course drops it; Remove puts the fee back', async () => {
+  const s = await site({ onlinePay: false }); const w = s.w;
+  w.location.hash = '#register'; await sleep(60);
+  const sel = w.$('rg_c'), opts = [...sel.options].filter((o) => o.value && w.cxVis().some((c) => c.t == o.value && +c.f > 0));
+  sel.value = opts[0].value; w.hubFee();
+  const fee = w.cxVis().find((c) => c.t == opts[0].value).f;
+  w.$('rg_cp').value = 'ingage10'; w.hubCoupon(); await sleep(20);
+  assert.equal(+w.$('rg_a').value, Math.max(Math.min(499, fee), Math.floor(fee * 0.9)));
+  assert.equal(s.db.cp.at(-1)[1], w.cxVis().find((c) => c.t == opts[0].value).i, 'checked for this course');
+  sel.value = opts[1].value; w.hubFee();
+  assert.equal(+w.$('rg_a').value, w.cxVis().find((c) => c.t == opts[1].value).f, 'a coupon is for the course it was applied to');
+  assert.match(text(w.$('rg_cpm')), /The coupon was removed/);
+  w.$('rg_cp').value = 'INGAGE10'; w.hubCoupon(); await sleep(20);
+  assert.ok(+w.$('rg_a').value < w.cxVis().find((c) => c.t == opts[1].value).f);
+  w.hubCouponX();
+  assert.equal(+w.$('rg_a').value, w.cxVis().find((c) => c.t == opts[1].value).f);
+  assert.equal(w.$('rg_cp').value, '');
+  assert.deepEqual(s.errors, []);
+});
+
+test('Admin: the MIRP answer of the skill assessment shows in Skill scores and as a list (with CSV) in Admin → MIRP', async () => {
+  const A = (email, name, mirpInterest, at) => ({ email, createdAt: at, overallPercent: 60, overallLevel: 'Intermediate', personal: { fullName: name, phone: '9876543210', institution: 'Anna University', city: 'Chennai' }, profile: { mirpInterest }, scores: [], recommendedCourses: [] });
+  const s = await site({ assessments: [A('a@x.in', 'Arun', 'Interested', '2026-12-10'), A('b@x.in', 'Bala', 'Not interested', '2026-12-09'), A('c@x.in', 'Chitra', null, '2026-12-08'), A('a@x.in', 'Arun', 'Not interested', '2026-11-01')] });
+  const w = s.w;
+  assert.match(w.adMirpLeads(), /Loading/);
+  await sleep(30);
+  const box = w.document.createElement('div'); box.innerHTML = w.adMirpLeads();
+  assert.match(text(box), /Interested in MIRP \(skill assessment\) · 1.*1 interested · 1 not interested · 1 not asked.*Arun.*a@x\.in.*9876543210.*Anna University.*Chennai.*60%/);
+  assert.doesNotMatch(text(box), /Bala|Chitra/);
+  box.innerHTML = w.adSkills();
+  assert.match(text(box.querySelector('tbody')), /Arun.*🏭 MIRP: Interested.*Bala.*🏭 MIRP: Not interested/);
+  let csv; w.csvDl = (name, rows) => { csv = [name, rows]; };
+  w.adMirpLeadsCsv();
+  assert.equal(csv[0], 'mirp-interested.csv');
+  assert.deepEqual(plain(csv[1].map((r) => [r[0], r[7]])), [['Name', 'MIRP interest'], ['Arun', 'Interested'], ['Bala', 'Not interested']]);
   assert.deepEqual(s.errors, []);
 });

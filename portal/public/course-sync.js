@@ -93,6 +93,9 @@
   }
   function refresh() {
     try { if (w.rebuildD) w.rebuildD(); if (w.render) w.render(); if (w.track) w.track(0); } catch (e) {}
+    // an open course page drawn before the server's copy arrived (outline only, made-up capstones) shows the real content now;
+    // only the page body is drawn again, so the learner stays where they were
+    try { var cv = w.document.getElementById('cv'); if (location.hash == '#course' && cv && w.cvHtml && w.CVI) { var y = w.scrollY; cv.innerHTML = w.cvHtml(w.CVI); w.scrollTo(0, y); } } catch (e) {}
     // a learner in the middle of a test keeps their ticked answers: the page updates on their next step instead
     try { if (location.hash == '#learn' && w.renderLearn && w.US && !w.document.querySelector('#lw input[type=radio]:checked')) w.renderLearn(); } catch (e) {}
   }

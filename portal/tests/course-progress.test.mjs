@@ -32,7 +32,7 @@ test('every course page has: learn (skills, technologies, topics), syllabus, cap
     s.w.show(c.i); await sleep(50);
     const cv = s.w.$('cv');
     const ids = [...cv.querySelectorAll('.cx-left > .cx-sec, .cx-left > .syl')].map((e) => e.id);
-    const caps = ['cx-capstones']; // every course has capstone projects (own or built from its modules)
+    const caps = c.nocap ? [] : ['cx-capstones']; // every course has capstone projects (own or built from its modules), but one marked nocap (MIRP: practicals instead)
     assert.deepEqual(ids, ['cx-overview', 'cx-learn', 'syl', ...caps, 'cx-industry', 'cx-outcomes', 'cx-careers', 'cx-placement'], `${c.t}: section order`);
     const learn = cv.querySelector('#cx-learn');
     assert.ok(learn.querySelectorAll('.cx-chips span').length >= 6, `${c.t}: skills + technologies`);

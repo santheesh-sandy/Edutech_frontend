@@ -34,6 +34,7 @@ const pageImports = {
   hackathons: () => import("./pages/Hackathons"),
   contact: () => import("./pages/ContactUs"),
   webinar: () => import("./pages/WebinarPage"),
+  mirp: () => import("./pages/MirpPage"),
   notFound: () => import("./pages/NotFound"),
 };
 
@@ -48,6 +49,7 @@ const PaymentStatus = lazy(pageImports.payment);
 const Hackathons = lazy(pageImports.hackathons);
 const ContactUs = lazy(pageImports.contact);
 const WebinarPage = lazy(pageImports.webinar);
+const MirpPage = lazy(pageImports.mirp);
 const NotFound = lazy(pageImports.notFound);
 
 // Path aliases -> route key
@@ -65,6 +67,8 @@ const ROUTE_KEYS = {
   "/webinar": "webinar",
   "/webinars": "webinar",
   "/workshop": "webinar",
+  "/mirp": "mirp",
+  "/manufacturing-industry-readiness-program": "mirp",
   "/courses": "courses",
   "/google-courses": "googleCourses",
   "/college-registration": "courses",
@@ -107,6 +111,7 @@ const PAGE_TITLES = {
   internships: "Internships",
   hackathons: "Hackathons",
   webinar: "Career Readiness Webinar",
+  mirp: "Manufacturing Industry Readiness Program (MIRP)",
   courses: "Courses & Certifications",
   googleCourses: "InGage + Google Courses",
   about: "About Us",
@@ -317,6 +322,8 @@ function App() {
         return <Hackathons onNavigate={handleNavigate} />;
       case "webinar":
         return <WebinarPage onNavigate={handleNavigate} />;
+      case "mirp":
+        return <MirpPage onNavigate={handleNavigate} />;
       case "contact":
         return <ContactUs />;
       case "paymentSuccess":

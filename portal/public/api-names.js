@@ -47,11 +47,11 @@
   /* ---------- courses ---------- */
   var QUESTION = map('q:question o:options a:correctOption locked:isLocked');
   var LESSON = map('u:lessonCode ty:type t:title du:duration url:fileUrl tx:text alt:alternateUrl');
-  var MODULE = map('u:moduleCode t:title ls:lessons qs:quiz ex:exercise', { ls: each(LESSON), qs: each(QUESTION) });
+  var MODULE = map('u:moduleCode t:title ls:lessons qs:quiz ex:exercise pr:isPractical', { ls: each(LESSON), qs: each(QUESTION) });
   var CAPSTONE = map('id:capstoneCode e:icon t:title mods:moduleNumbers out:outcomes');
   var COURSE = map('t:title d:category e:icon img:coverImage s:summary h:durationHours f:fee mode:deliveryMode soon:comingSoon hid:isHidden ' +
     'k:skills l:learningOutcomes o:projectOutcomes jr:jobRoles ind:industries pre:prerequisites sal:salaryRanges jobs:jobIndexes ' +
-    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin',
+    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin pk:packageCodes nocap:noCapstones',
     { cur: each(MODULE), caps: each(CAPSTONE), sal: each(tuple(['jobRole', 'minLakhs', 'maxLakhs'])) });
   // two rows of the course list are not courses: the job listings and the hackathons
   var JOBS = map('kind:listType jobs:jobs jr:jobIndexesByCourse', { jobs: each(tuple(['title', 'jobType', 'description'])) });

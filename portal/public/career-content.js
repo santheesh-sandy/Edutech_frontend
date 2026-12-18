@@ -109,6 +109,7 @@
     23: [['Embedded Systems Intern','Internship · 3 months · Stipend','Write and test embedded C code for microcontroller boards.'],['Embedded Software Trainee','Full-time · Chennai / Bengaluru','Develop and debug firmware for electronic products.']],
     24: [['QA Testing Intern','Internship · 3 months · Stipend','Write test cases and report bugs on web and mobile apps.'],['Automation Test Engineer','Full-time · Chennai / Hybrid','Build and run Selenium and API test suites.']],
     25: [['UI/UX Design Intern','Internship · 3 months · Stipend','Create wireframes and Figma screens for client apps.'],['Junior UI Designer','Full-time · Chennai / Hybrid','Design app and website screens and prototypes in Figma.']],
+    27: [['Manufacturing Trainee (Internship)','Internship · 3 months · Stipend','Work on the shop floor with a production team: measurement, assembly and inspection.'],['Production Trainee','Full-time · Chennai / Hosur','Run production steps by the SOP and meet quality and output targets.'],['Quality Inspector (Trainee)','Full-time · Chennai / Hosur','Measure and inspect parts, record results and separate defects.'],['Assembly Technician','Full-time · Chennai / Sriperumbudur','Assemble components with the right tools, fasteners and torque.']],
   };
 
   var CPATH = {
@@ -137,6 +138,7 @@
     23: [['Intern','Embedded Software Trainee','Embedded / Firmware Engineer','Senior Embedded Engineer','Embedded Architect'],'RTOS, embedded Linux, ARM Cortex-M and automotive standards (AUTOSAR, MISRA C).'],
     24: [['Intern','QA Tester','Automation Test Engineer','Senior SDET','QA Lead / Test Manager'],'Java or Python for automation, performance testing (JMeter), mobile testing (Appium) and ISTQB certification.'],
     25: [['Intern','Junior UI Designer','UI/UX Designer','Senior Product Designer','Design Lead'],'Interaction design, front-end basics (HTML/CSS), accessibility and a strong case-study portfolio.'],
+    27: [['Trainee','Production / Quality Trainee','Technician / Inspector','Senior Technician / Line Leader','Supervisor / Quality Engineer'],'Lean manufacturing, SPC, CNC operation, Six Sigma Yellow Belt and a diploma or degree upgrade.'],
   };
 
   var RSD = {
@@ -180,6 +182,7 @@
     23: ['Embedded engineer trained in embedded C, microcontroller programming, GPIO, timers, interrupts, ADC and serial protocols, with hands-on hardware projects.','Embedded C, Microcontrollers, GPIO, Timers and interrupts, PWM, ADC, UART / I2C / SPI, Debugging, Datasheet reading'],
     24: ['Software tester trained in manual and automated testing: test cases, bug reporting, Selenium, API testing with Postman and CI.','Manual testing, Test cases, Bug reporting, Selenium WebDriver, API testing, Postman, Regression testing, JIRA, CI'],
     25: ['UI/UX designer trained in user research, wireframing, Figma, prototyping, design systems and usability testing.','Figma, User research, Personas, Wireframing, Prototyping, Design systems, Usability testing, Typography, Colour'],
+    27: ['Manufacturing trainee trained through the 10-day MIRP: applied maths, physics and chemistry, measurement and inspection, assembly and torque discipline, quality, 5S and shop-floor safety.','Vernier calipers, Micrometers, Engineering drawings, Tolerances, Assembly and torque, 5S, PPE, Inspection, Defect reporting, Root-cause analysis (5 Why, fishbone)'],
   };
 
   var CAP_Q = ['Walk us through your capstone project.', 'Problem → design → what you built → how you tested it → what you would improve.'];
@@ -309,6 +312,16 @@
       ['How do you measure a social media campaign?', 'Reach, engagement rate, clicks, leads and sales against the goal; use UTM links and Analytics.'],
       ['What is a good email open rate and how do you improve it?', 'Varies by industry (often 20-30%); improve with clean lists, segmentation, clear subject lines and good timing.'],
       ['A client’s website traffic suddenly dropped. What do you check?', 'Search Console (indexing, penalties), Analytics tracking, site changes, algorithm updates, server errors.'],
+      CAP_Q],
+    27: [
+      ['How do you read a vernier caliper?', 'Main-scale reading up to the vernier zero, plus the matching vernier line × the least count (usually 0.02 mm). Check zero first.'],
+      ['What does 25.00 ± 0.05 mm mean?', 'Any size from 24.95 to 25.05 mm is acceptable; the tolerance band is 0.10 mm.'],
+      ['What is 5S?', 'Sort, Set in order, Shine, Standardise, Sustain: a clean, organised and safe workplace.'],
+      ['What do you do with a suspect part?', 'Mark it, separate it from good parts and inform the supervisor; never mix it back.'],
+      ['Why does torque matter on a bolted joint?', 'Too little and the joint loosens; too much and the thread or part breaks. Use a calibrated torque wrench in the right sequence.'],
+      ['What is traceability?', 'Linking a part to its batch, machine, operator, date and inspection records so problems can be traced and contained.'],
+      ['How do you find the root cause of a defect?', 'Collect facts, sort causes with a fishbone diagram, then ask why until the root cause is found, and fix that.'],
+      ['What PPE do you wear on the shop floor?', 'Safety shoes, safety glasses, ear protection where needed, the right uniform and gloves only where the SOP allows.'],
       CAP_Q],
     22: [
       ['What is the difference between a data warehouse, a data lake and a data mart?', 'Warehouse: cleaned, integrated data for reporting; lake: raw data of any format; mart: a subject- or department-sized warehouse.'],

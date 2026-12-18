@@ -10,6 +10,7 @@ import {
   Award,
   Users,
   Mail,
+  Factory,
 } from "lucide-react";
 import BrandLogo from "./common/BrandLogo";
 import { useSearch } from "../context/SearchContext";
@@ -377,6 +378,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
   const isInternshipsPage = currentPath === "/internships" || currentPath === "/internship";
   const isHackathonsPage = currentPath === "/hackathons" || currentPath === "/hackathon";
   const isWebinarPage = currentPath === "/webinar" || currentPath === "/webinars" || currentPath === "/workshop";
+  const isMirpPage = currentPath === "/mirp" || currentPath === "/manufacturing-industry-readiness-program";
   const isCoursesPage =
     currentPath === "/courses" ||
     currentPath === "/course" ||
@@ -388,7 +390,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
   const isContactPage = currentPath === "/contact-us" || currentPath === "/contact";
   const isApplyPage = currentPath === "/apply";
 
-  const isAnyOpportunityActive = isCareersPage || isInternshipsPage || isHackathonsPage || isWebinarPage;
+  const isAnyOpportunityActive = isCareersPage || isInternshipsPage || isHackathonsPage || isWebinarPage || isMirpPage;
 
   // Learning portal menu (public/lms, see LearningPortal.jsx): Internships, My Learning, Admin and
   // Log in / Log out sit next to COURSES on every page. On the Courses page the portal reports its live menu; on other
@@ -520,6 +522,13 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
       path: "/webinar",
       icon: WebinarOfficialLogo,
       isActive: isWebinarPage,
+    },
+    {
+      key: "mirp",
+      label: "MIRP · Manufacturing",
+      path: "/mirp",
+      icon: Factory,
+      isActive: isMirpPage,
     },
   ];
 

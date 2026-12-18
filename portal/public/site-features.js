@@ -68,29 +68,29 @@
     var ms = (w.modsAll || w.mods)(c).filter(function (m) { return !/^start here/i.test(m.t); }); // the full course, not one capstone's path
     return ms.map(function (m) {
       return {
-        t: m.t.replace(/^Module \d+:\s*/, ''),
-        cap: !!m.gen,
+        t: m.t.replace(/^(Module|Day|Practical) \d+:\s*/, ''),
+        cap: !!m.gen, pr: !!m.pr,
         items: (m.ls || []).map(function (l) { return { t: l.t, m: l.m || '' }; }),
       };
     });
   }
   function sylStats(c, D) {
-    var mods = D.filter(function (m) { return !m.cap; }), lessons = D.reduce(function (n, m) { return n + m.items.length; }, 0);
-    return { mods: mods.length, lessons: lessons, cap: D.some(function (m) { return m.cap; }) || c.i == 1 };
+    var mods = D.filter(function (m) { return !m.cap && !m.pr; }), lessons = D.reduce(function (n, m) { return n + m.items.length; }, 0);
+    return { mods: mods.length, pr: D.filter(function (m) { return m.pr; }).length, lessons: lessons, cap: !c.nocap && (D.some(function (m) { return m.cap; }) || c.i == 1) };
   }
   function sylModsHtml(c, D, openFirst) {
-    var n = 0;
+    var n = 0, p = 0;
     return '<div class="syl-mods">' + D.map(function (m, k) {
-      var label = m.cap ? '★' : ++n;
+      var label = m.cap ? '★' : m.pr ? 'P' + (++p) : ++n;
       return '<details class="syl-m"' + (openFirst && k == 0 ? ' open' : '') + ' data-i="' + c.i + '"><summary><span class="n">' + label + '</span><span class="t">' +
-        (m.cap ? '' : 'Module ' + n + ': ') + esc(m.t) + '</span><span class="c">' + m.items.length + ' lessons</span></summary><ol>' +
+        (m.cap ? '' : m.pr ? 'Practical ' + p + ': ' : 'Module ' + n + ': ') + esc(m.t) + '</span><span class="c">' + m.items.length + ' lessons</span></summary><ol>' +
         m.items.map(function (x) { return '<li>' + esc(x.t) + (x.m ? '<small>' + esc(x.m) + '</small>' : '') + '</li>'; }).join('') +
         '</ol></details>';
     }).join('') + '</div>';
   }
   function sylSummary(c, D) {
     var s = sylStats(c, D);
-    return '<div class="syl-sum"><span>📚 ' + s.mods + ' modules</span><span>🧩 ' + s.lessons + ' lessons</span><span>⏱ ' + c.h + ' hours</span>' +
+    return '<div class="syl-sum"><span>📚 ' + s.mods + ' modules</span>' + (s.pr ? '<span>🔧 ' + s.pr + ' practical' + (s.pr == 1 ? '' : 's') + '</span>' : '') + '<span>🧩 ' + s.lessons + ' lessons</span><span>⏱ ' + c.h + ' hours</span>' +
       '<span>📝 MCQ test per module</span>' + (s.cap ? '<span>🛠️ Capstone project</span>' : '') + '<span>🎓 Certificate</span></div>' +
       ((c.pre || []).length ? '<p class="syl-req"><b>Before you start:</b> ' + c.pre.map(esc).join(' · ') + '</p>' : '') +
       '';
@@ -283,7 +283,7 @@
       h = h.replace(/<div class="stat"([^>]*)>Enroll now<\/div><div class="meta">Admissions open · /, '<div class="stat"$1>✅ You’re enrolled</div><div class="meta">' )
         .replace(/<div style="margin-top:10px;padding:14px;border:1px solid var\(--ln2\)[^]*?<\/div><\/div><p class="meta"[^>]*>1 Sign in[^<]*<\/p>/, '');
     }
-    var link = '<div class="syl-link" onclick="sylGo()">📄 Review the syllabus · ' + s.mods + ' modules, ' + s.lessons + ' lessons</div>';
+    var link = '<div class="syl-link" onclick="sylGo()">📄 Review the syllabus · ' + s.mods + ' modules, ' + (s.pr ? s.pr + ' practical' + (s.pr == 1 ? '' : 's') + ', ' : '') + s.lessons + ' lessons</div>';
     if (c.soon && !enrolled(i)) h = h.replace('<label>Get notified</label>', function (x) { return link + x; });
     else h = h.replace(/(<button class="btn pb"[^>]*onclick="enroll\()/, function (x) { return (w.progCard ? w.progCard(i) : '') + link + x; });
     var ip = '<div class="card ip-card"><b>🚀 Internship & placement</b><p class="meta" style="margin:6px 0 8px"><b>100% placement assistance</b>. Reach 50% course progress to unlock internships' +

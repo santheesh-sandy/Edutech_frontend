@@ -10,6 +10,6 @@ export const API = {
   jobs: () => "/api/website/jobs",
   hackathons: () => "/api/website/hackathons",
   search: () => "/api/website/search",
-  coupon: (code) => `/api/website/coupons/${part(code)}`,
+  coupon: (code, course) => `/api/website/coupons/${part(code)}${course ? `?course=${encodeURIComponent(course)}` : ""}`,
   forms: () => "/api/forms",
 };

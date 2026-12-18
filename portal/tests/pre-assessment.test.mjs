@@ -7,7 +7,8 @@ const user = { id: 'learner1', email: 'learner@example.test', details: { fullNam
 const expiresAt = Math.floor(Date.now() / 1000) + 3600;
 const QUESTIONS = {
   maxAreas: 3, qualifications: ['10th / 12th', 'Bachelor’s degree (UG)'], genders: ['Female', 'Male'],
-  profile: [{ code: 'stage', text: 'Which best describes you?', options: ['College student', 'Working professional'] }],
+  profile: [{ code: 'stage', text: 'Which best describes you?', options: ['College student', 'Working professional'] },
+    { code: 'mirpInterest', text: 'Are you interested in doing the Manufacturing Industry Readiness Program (MIRP)?', options: ['Interested', 'Not interested'] }],
   workStyle: [{ code: 'learningStyle', text: 'How do you learn best?', options: ['Watching videos and demos', 'Hands-on labs and projects'] }],
   roles: [{ role: 'cyber-analyst', title: 'Cyber security analyst', icon: '🛡️', areas: ['cyber'] }, { role: 'explore', title: 'Not sure yet', icon: '🧭', areas: [] }],
   areas: [{ area: 'cyber', title: 'Cyber security', icon: '🛡️', questions: [] }, { area: 'data', title: 'Data & analytics', icon: '📊', questions: [] }],
@@ -88,6 +89,12 @@ test('a learner with no skill report gets the pre-assessment first: one question
   assert.match(text(), /sounds most like you/);
   assert.ok(gate().querySelector('.sptiles'));
   w.spPick('p', 0); await sleep(650);
+  // the MIRP question: Interested / Not interested, its own screen, needed to go on
+  assert.match(text(), /🏭 MIRP.*Are you interested in doing the Manufacturing Industry Readiness Program \(MIRP\)\?.*7 modules \+ 3 practical days.*Interested.*Not interested/);
+  assert.equal(gate().querySelectorAll('.sptiles button').length, 2);
+  w.spGo(1);
+  assert.match(text(), /Choose an answer to continue/);
+  w.spPick('p', 0); await sleep(650);
   // career role, interests, work style
   assert.match(text(), /career role are you aiming for/);
   w.spGo(1);
@@ -109,6 +116,7 @@ test('a learner with no skill report gets the pre-assessment first: one question
     qualification: 'Bachelor’s degree (UG)', institution: 'Anna University', passingYear: '2026' });
   assert.deepEqual([sent[0].careerRole, [...sent[0].interests], { ...sent[0].workStyle }, { ...sent[0].selfRatings }],
     ['cyber-analyst', ['data'], { learningStyle: 'Hands-on labs and projects' }, { cyber: 3 }]);
+  assert.deepEqual({ ...sent[0].profile }, { stage: 'College student', mirpInterest: 'Interested' }, 'the MIRP answer goes to the server with the profile');
   assert.match(text(), /A firewall/);
   assert.match(text(), /Medium/, 'the difficulty shows');
   assert.equal(gate().querySelector('[onclick="spGo(-1)"]'), null, 'no going back once the round has started');
@@ -137,6 +145,7 @@ test('a question cannot be skipped: there is no "Not sure" option and Next needs
   w.spPick('yr', 2025); await sleep(650);
   w.spPick('g', 1); await sleep(650);
   w.spPick('p', 0); await sleep(650);
+  w.spPick('p', 1); await sleep(650);
   w.spPick('role', 0); await sleep(650);
   w.spPick('a', 0); w.spGo(1);
   w.spGo(1);
@@ -162,6 +171,8 @@ test('no pre-assessment when the learner has a report, or when the server cannot
 test('one time only: with a report there is no Retake, and starting again opens nothing', async () => {
   const { w, gate } = await page({ latest: { report: REPORT } });
   w.sdTab('skills'); await sleep(50);
+  assert.match(w.document.querySelector('.sdpanel').textContent, /Skill assessment completed.*View my assessment score/, 'Skill Assessment: done, the report is on Assessment Score');
+  w.sdTab('score'); await sleep(50);
   assert.match(w.document.body.textContent, /Your skill report/);
   assert.doesNotMatch([...w.document.querySelectorAll('.spw, .sdsh, .sprep')].map((e) => e.textContent).join(' ') + w.document.body.innerText, /Retake/);
   w.spStart(); await sleep(20);
@@ -191,8 +202,24 @@ test('the adaptive skill report: career role readiness, skill gaps with topics, 
   const { w, gate } = await page({ latest: { report: R } });
   assert.equal(gate(), null);
   assert.match(w.document.body.textContent, /Cyber security analyst · 64% ready/, 'the home card shows the role readiness');
-  w.sdTab('skills'); await sleep(50);
+  w.sdTab('score'); await sleep(50);
   const t = w.document.body.textContent;
   for (const x of [/Role readiness/, /Your skill gaps/, /55 points to go/, /Cryptography/, /target 70% reached/, /Closes your Cyber security gap/, /Suggested package for you/, /Specialise & Get Employed/, /₹8,999/, /Buy it: get ₹2,000 off your next upgrade/, /Full Placement Preparation/, /Go straight to the labs/]) assert.match(t, x);
   assert.doesNotMatch(t, /Internship screeningNot included/, 'the suggestion lists only what is included');
+});
+
+test('the menu grows with the learner: new → Skill Assessment, Profile; assessed → + Dashboard, Assessment Score, Packages; paid → + courses and career steps', async () => {
+  const menu = (w) => [...w.document.querySelectorAll('.sdt button')].map((b) => b.textContent.trim());
+  const fresh = await page();
+  fresh.w.spGateClose(); await sleep(30);
+  assert.deepEqual(menu(fresh.w), ['Skill Assessment', 'Profile']);
+  fresh.w.sdTab('plans'); await sleep(20);
+  assert.equal(fresh.w.document.querySelector('.sdt button.on').textContent.trim(), 'Skill Assessment', 'a menu not open yet opens the assessment');
+  const done = await page({ latest: { report: REPORT } });
+  assert.deepEqual(menu(done.w), ['Dashboard', 'Skill Assessment', 'Assessment Score', 'Packages', 'Profile']);
+  done.w.sdTab('mine'); await sleep(20);
+  assert.ok(done.w.document.querySelector('.sdwel'), 'My Courses waits for a payment: the dashboard opens');
+  const paid = await page({ latest: { report: REPORT }, enrollments: { 1: { done: [] } } });
+  assert.deepEqual(menu(paid.w).slice(0, 6), ['Dashboard', 'My Courses (1)', 'Explore Courses', 'Skill Assessment', 'Assessment Score', 'Packages']);
+  assert.match(menu(paid.w).join('|'), /Resume Builder🔒 30%\|Internships & Jobs🔒 50%\|Placement Preparation🔒 80%\|Certification🔒 100%\|Alumni Community🔒 100%\|Profile/);
 });

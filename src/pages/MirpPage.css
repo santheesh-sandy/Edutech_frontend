@@ -1,0 +1,45 @@
+/* Manufacturing Industry Readiness Program page (/mirp): the site's navy and green */
+.mirp { --mn: #0b3272; --mg: #7fae2e; --ml: #e3e8ef; color: #0f1f3d; padding-bottom: 60px; }
+.mirp-hero { background: linear-gradient(135deg, #0b3272 0%, #12408f 60%, #1d5a2a 140%); color: #fff; padding: 120px 0 56px; }
+.mirp-hero-in { max-width: 920px; }
+.mirp-kicker { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 13px; }
+.mirp-hero h1 { color: #fff; font-size: clamp(28px, 4.4vw, 46px); line-height: 1.15; margin: 16px 0 12px; }
+.mirp-hero h1 span { color: #b9e27a; }
+.mirp-hero p { font-size: 18px; line-height: 1.6; color: #d7e2f3; margin: 0 0 20px; }
+.mirp-facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 26px; }
+.mirp-facts span { display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; padding: 8px 14px; font-weight: 600; }
+.mirp-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.mirp-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; padding: 13px 22px; font: inherit; font-weight: 700; cursor: pointer; background: var(--mg); color: #fff; transition: transform 0.15s, box-shadow 0.15s; }
+.mirp-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15); }
+.mirp-btn.o { background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.6); }
+.mirp-sec { margin-top: 48px; }
+.mirp-sec h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 24px; margin: 0 0 14px; color: var(--mn); }
+.mirp-sec h2 small { font-size: 14px; font-weight: 600; color: #5f8f1a; background: #f1f6e8; border-radius: 99px; padding: 3px 12px; }
+.mirp-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.mirp-card { background: #fff; border: 1px solid var(--ml); border-radius: 16px; padding: 20px; }
+.mirp-card h3 { margin: 10px 0 6px; font-size: 17px; }
+.mirp-card p { margin: 0; color: #55606e; line-height: 1.55; }
+.mirp-ic { color: var(--mg); }
+.mirp-table { overflow-x: auto; border: 1px solid var(--ml); border-radius: 14px; margin: 0 0 26px; }
+.mirp-table table { width: 100%; border-collapse: collapse; }
+.mirp-table th { background: #0f2340; color: #fff; text-align: left; padding: 11px 16px; }
+.mirp-table td { padding: 11px 16px; border-top: 1px solid var(--ml); vertical-align: top; line-height: 1.5; }
+.mirp-table td:first-child { font-weight: 650; white-space: nowrap; }
+.mirp-table tr:nth-child(even) td { background: #f7f9fc; }
+.mirp-table tr.tot td { font-weight: 800; background: #f1f6e8; }
+.mirp-note { color: #55606e; line-height: 1.6; margin: 0 0 14px; }
+.mirp-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mirp-days li { display: grid; grid-template-columns: 92px 1fr; gap: 2px 12px; padding: 14px 16px; border: 1px solid var(--ml); border-left: 4px solid var(--mn); border-radius: 12px; background: #fff; }
+.mirp-days li.site { border-left-color: var(--mg); background: #fbfdf7; }
+.mirp-days b { grid-row: span 2; color: var(--mn); white-space: nowrap; }
+.mirp-days em { font-style: normal; font-size: 13px; color: #6b7686; }
+.mirp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+.mirp-ck { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mirp-ck li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
+.mirp-ck svg { color: var(--mg); flex: none; margin-top: 2px; }
+.mirp-end { text-align: center; background: #f1f6e8; border-radius: 20px; padding: 36px 20px; }
+.mirp-end h2 { justify-content: center; }
+.mirp-end p { color: #55606e; margin: 0 0 18px; }
+@media (max-width: 960px) { .mirp-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mirp-two { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .mirp-grid4, .mirp-days { grid-template-columns: 1fr; } .mirp-table td:first-child { white-space: normal; } }
+

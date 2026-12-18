@@ -321,7 +321,8 @@
       },
       from: function (t) { return new Query(t); },
       // a discount code of Admin's coupon list: { data: { couponCode, discountAmount, message } } or an error
-      coupon: function (code) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code)); },
+      // course: the course it is typed for (a code limited to other courses is refused)
+      coupon: function (code, course, forPackage) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code) + (course ? '?course=' + encodeURIComponent(course) : forPackage ? '?for=package' : '')); },
       // College Registration form (hub-forms.js): its choices, and one registration → { registrationNumber, … }
       colleges: {
         options: function () { return api('GET', '/api/college-registrations/options'); },
