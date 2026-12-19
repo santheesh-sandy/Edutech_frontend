@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mxuevags"></script>
+<script src="embed-early.js?v=mxufikc9"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1532,7 +1532,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mxuevags">
+<link rel="stylesheet" href="embed.css?v=mxufikc9">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1742,7 +1742,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=mxuevags"></script>
+<script src="content.js?v=mxufikc9"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -9779,6 +9779,7 @@ window.INDIA_PLACES={
     '.spring>div{width:118px;height:118px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.spring b{font-size:32px;color:#0f1f3d}' +
     '.sparea{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #eef2f7}.sparea:last-child{border:0}.sparea .ic{font-size:26px}.sparea .x{flex:1;min-width:0}' +
     '.sparea .bar{height:8px;background:#e7edf5;border-radius:99px;overflow:hidden;margin:6px 0 2px}.sparea .bar i{display:block;height:100%;background:#0b3272;border-radius:99px}' +
+    '.sprecb{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 18px;padding:14px 18px;border-radius:16px;border:1px solid #cfe3b5;background:linear-gradient(135deg,#f4faec,#eef5ff)}.sprecb .ic{font-size:30px}.sprecb .x{flex:1;min-width:220px}.sprecb small{color:#64748b;font-size:12px;display:block}.sprecb b{display:block;color:#0b3272;margin:1px 0 6px}.sprecb .ch{display:flex;flex-wrap:wrap;gap:6px}.sprecb .ch button{border:1px solid #c7d6ee;background:#fff;color:#0f1f3d;border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.sprecb .ch button:hover{border-color:#8cc63f}.sprecb .pk1{text-align:right}.sprecb .pk1 b{font-size:18px}' +
     '.sprc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.sprc .card{cursor:pointer;margin:0}.sprc .card:hover{border-color:#8cc63f}' +
     '.sppk{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}' +
     '.sppk .pk{position:relative;background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:8px}' +
@@ -10533,11 +10534,24 @@ window.INDIA_PLACES={
     return p.skillCredit ? '<div class="pkcr" title="Once this package is paid, its credit comes off a higher package">🏅 Buy it: get ' + rs(p.skillCredit) + ' off your next upgrade<\/div>' : '';
   }
   var CREDIT_NOTE = '<p class="spnote">Every package you buy gives you credit: Bronze ₹500, Silver ₹1,000, Gold ₹1,500, Platinum ₹2,000. It comes off the next higher package (Bronze → Silver → Gold → Platinum; Platinum again for Platinum), once, after your payment is confirmed.<\/p>';
+  // the courses the skill assessment recommended (MIRP: the MIRP course), newest report; numbers
+  function recNums() { return ((SP.report && SP.report.recommendedCourses) || []).map(function (c) { return +c.courseNumber; }); }
+  // a banner above the package cards (the cards stay short): the courses the skill assessment recommended and the package
+  // that fits them; MIRP: the MIRP course with Silver
+  function recBanner() {
+    var R = SP.report, list = (R && R.recommendedCourses) || [];
+    if (!list.length) return '';
+    var P = ((SP.mine && SP.mine.packages) || []).filter(function (p) { return p.packageCode == R.recommendedPackage; })[0];
+    return '<div class="sprecb"><span class="ic">' + (R.method == 'mirp' ? '🏭' : '📚') + '<\/span><div class="x"><small>From your skill assessment' + (R.method == 'mirp' ? ' · you are interested in MIRP' : '') + '<\/small>' +
+      '<b>Your recommended course' + (list.length == 1 ? '' : 's') + '<\/b><div class="ch">' + list.map(function (c) { var cc = w.cf ? w.cf(c.courseNumber) : null;
+        return '<button type="button" onclick="show(' + (+c.courseNumber) + ')">' + esc((cc && cc.e) || '📘') + ' ' + esc((cc && cc.t) || c.title) + '<\/button>'; }).join('') + '<\/div><\/div>' +
+      (P ? '<div class="pk1"><small>Best package<\/small><b>' + esc(P.name) + '<\/b><button type="button" class="btn hbsm" onclick="spBuy(\'' + esc(P.packageCode) + '\')">Choose ' + esc(P.name) + ' →<\/button><\/div>' : '') + '<\/div>';
+  }
   var nCourses = function (k) { return k == null ? 'all courses' : k + ' course' + (k == 1 ? '' : 's'); };
   function activeView(A) {
     var used = (A.coursesUnlocked || []).length, all = A.courseLimit == null, left = all ? null : Math.max(0, A.courseLimit - used);
-    var list = openable().map(function (c) {
-      return '<div class="spcl"><div><b>' + esc(c.t) + '<\/b><div class="meta">' + esc(w.catOf ? w.catOf(c) : c.d) + ' · ' + rs(c.f) + ' alone<\/div><\/div>' +
+    var rn = recNums(), list = openable(A.packageCode).sort(function (a, b) { return (rn.indexOf(+b.i) > -1) - (rn.indexOf(+a.i) > -1); }).map(function (c) {
+      return '<div class="spcl"><div><b>' + esc(c.t) + '<\/b>' + (rn.indexOf(+c.i) > -1 ? ' <span class="qst ok">⭐ Recommended for you<\/span>' : '') + '<div class="meta">' + esc(w.catOf ? w.catOf(c) : c.d) + ' · ' + rs(c.f) + ' alone<\/div><\/div>' +
         (all || left > 0 ? '<button type="button" class="btn hbsm" onclick="spUnlock(' + c.i + ')">Open course<\/button>' : '') + '<\/div>';
     }).join('');
     return '<div class="spact"><small style="opacity:.85">Your package<\/small><h2>' + esc(A.packageName) + ' · ' + (all ? 'all courses' : A.courseLimit + ' course' + (A.courseLimit == 1 ? '' : 's')) + '<\/h2>' +
@@ -10575,7 +10589,7 @@ window.INDIA_PLACES={
     return (A ? activeView(A) : '<div class="sdsh"><div><h3 style="margin:0">Yearly packages<\/h3><p class="meta" style="margin:4px 0 0">One payment, many courses: open the courses you choose, any time during the year.<\/p><\/div>' +
         (SP.report || !SP.reportOk ? '' : '<button type="button" class="lk" onclick="spStart()">Not sure? Take the skill assessment →<\/button>') + '<\/div>') +
       (pend ? '<div class="card" style="margin:0 0 16px;border-color:#f3d48b;background:#fffaf0"><b>⏳ ' + esc(pend.packageName) + ' package: payment under verification<\/b><p class="meta" style="margin:6px 0 0">UTR ' + esc(pend.paymentReference || '') + '. Your package starts as soon as our team confirms the payment, usually within a few working hours.<\/p><\/div>' : '') +
-      (A ? '<h3 class="sds">Upgrade or renew<\/h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁<\/span><div><b>' + rs(M.credit.amount) + ' credit<\/b> from your ' + esc(M.credit.fromPackage || '') + ' package. It comes off a higher package (shown on its card).<\/div><\/div>' : '') + '<div class="sppk">' + cards + '<\/div>' + CREDIT_NOTE +
+      (A ? '<h3 class="sds">Upgrade or renew<\/h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁<\/span><div><b>' + rs(M.credit.amount) + ' credit<\/b> from your ' + esc(M.credit.fromPackage || '') + ' package. It comes off a higher package (shown on its card).<\/div><\/div>' : '') + (A ? '' : recBanner()) + '<div class="sppk">' + cards + '<\/div>' + CREDIT_NOTE +
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments<\/h3><div class="card" style="margin:0" data-keep>' + hist + '<\/div>' : '');
   };
 
@@ -11339,10 +11353,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mxuevags"></script>
-<script src="flow.js?v=mxuevags"></script>
-<script src="course-cloud.js?v=mxuevags"></script>
-<script src="site-live.js?v=mxuevags"></script>
-<script src="course-page.js?v=mxuevags"></script>
+<script src="embed.js?v=mxufikc9"></script>
+<script src="flow.js?v=mxufikc9"></script>
+<script src="course-cloud.js?v=mxufikc9"></script>
+<script src="site-live.js?v=mxufikc9"></script>
+<script src="course-page.js?v=mxufikc9"></script>
 </body>
 </html>

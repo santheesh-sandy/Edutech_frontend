@@ -22,8 +22,8 @@ async function site(o = {}) {
   const fires = []; w.Swal.fire = (x) => { fires.push(x); return Promise.resolve(x.preConfirm && !x.didOpen ? { isConfirmed: true, value: x.preConfirm() } : {}); };
   w.sbOn = () => true; w.US = { email: EM, name: 'Asha R', role: 's' }; // signed in to the server
   w.sbGet = (cb) => cb({
-    skills: { latest: () => Promise.resolve({ data: { report: { recommendedPackage: 'gold', recommendedCourses: [] } } }) },
-    packages: { mine: () => Promise.resolve({ data: { packages: PKGS, credit: { amount: 500, fromPackage: 'Bronze' }, subscriptions: [], active: null } }), qr: (b) => { db.qr.push(b); return Promise.resolve({ data: { ok: true } }); } },
+    skills: { latest: () => Promise.resolve({ data: { report: o.report || { recommendedPackage: 'gold', recommendedCourses: [] } } }) },
+    packages: { mine: () => Promise.resolve({ data: { packages: o.packages || PKGS, credit: { amount: 500, fromPackage: 'Bronze' }, subscriptions: o.subscriptions || [], active: o.active || null } }), qr: (b) => { db.qr.push(b); return Promise.resolve({ data: { ok: true } }); } },
     from: () => ({ insert: (b) => { db.hub.push(b); return Promise.resolve({ error: null }); } }),
     admin: (name) => Promise.resolve(name == 'skills-packages' ? { data: { subscriptions: [], assessments: o.assessments || [] } } : { data: {} }),
     // the coupon check (GET /api/website/coupons/:code): PKG300 ₹300 off, INGAGE10 10% off, ONLY27 only for course 27
@@ -236,5 +236,40 @@ test('Admin: the MIRP answer of the skill assessment shows in Skill scores and a
   w.adMirpLeadsCsv();
   assert.equal(csv[0], 'mirp-interested.csv');
   assert.deepEqual(plain(csv[1].map((r) => [r[0], r[7]])), [['Name', 'MIRP interest'], ['Arun', 'Interested'], ['Bala', 'Not interested']]);
+  assert.deepEqual(s.errors, []);
+});
+
+test('Packages shows the recommended courses from the skill assessment (a banner above the short cards); MIRP: the MIRP course with Silver', async () => {
+  const SILVER = { packageCode: 'silver', name: 'Silver', price: 4999, skillCredit: 1000, courseLimit: 3, color: '#7d8590', stage: 'Practise', features: F };
+  const s = await site({ packages: [PKGS[0], SILVER, PKGS[1]], report: { method: 'mirp', recommendedPackage: 'silver', recommendedCourses: [{ courseNumber: 27, title: 'Manufacturing Industry Readiness Program (MIRP)' }] } });
+  const w = s.w;
+  w.spPlans(); await sleep(30);
+  const box = w.document.createElement('div'); box.innerHTML = w.spPlans();
+  const ban = box.querySelector('.sprecb');
+  assert.ok(ban, 'the banner shows');
+  assert.match(text(ban), /interested in MIRP.*Your recommended course.*Manufacturing Industry Readiness Program.*Best package ?Silver.*Choose Silver/);
+  assert.equal(ban.querySelectorAll('.ch button').length, 1, 'the MIRP course only');
+  assert.ok(ban.compareDocumentPosition(box.querySelector('.sppk')) & 4, 'above the package cards');
+  assert.equal(box.querySelectorAll('.sppk .pk .sprc').length, 0, 'the cards stay short (no box inside)');
+  assert.match(text(box.querySelector('.sppk .pk.rec')), /Best for you.*Silver/);
+  // Choose Silver from the banner → the course chooser with MIRP ticked
+  w.spBuy('silver'); const pick = w.document.createElement('div'); pick.innerHTML = w.spPlans();
+  assert.ok([...pick.querySelectorAll('.sppickl input:checked, .sppick.on input')].some((i) => +i.value == 27), 'MIRP is ticked for Silver');
+  w.spPickX();
+  assert.deepEqual(s.errors, []);
+});
+
+test('Packages: no banner without recommended courses; with a package, the recommended course is first in "Choose a course to open"', async () => {
+  const s0 = await site(); s0.w.spPlans(); await sleep(30);
+  const b0 = s0.w.document.createElement('div'); b0.innerHTML = s0.w.spPlans();
+  assert.equal(b0.querySelector('.sprecb'), null);
+  const s = await site({ report: { recommendedPackage: 'gold', recommendedCourses: [{ courseNumber: 6, title: 'Cyber Security Essentials' }] },
+    active: { id: 'x', packageCode: 'gold', packageName: 'Gold', courseLimit: 5, coursesUnlocked: [], status: 'active', endsOn: new Date(Date.now() + 864e5).toISOString() } });
+  const w = s.w; w.spPlans(); await sleep(30);
+  const box = w.document.createElement('div'); box.innerHTML = w.spPlans();
+  const rows = [...box.querySelectorAll('.card .spcl')];
+  assert.ok(rows.length > 1);
+  assert.match(text(rows[0]), /⭐ Recommended for you/);
+  assert.equal(rows.filter((x) => /Recommended for you/.test(text(x))).length, 1);
   assert.deepEqual(s.errors, []);
 });
