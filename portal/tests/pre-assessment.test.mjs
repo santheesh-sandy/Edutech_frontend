@@ -9,6 +9,10 @@ const QUESTIONS = {
   maxAreas: 3, qualifications: ['10th / 12th', 'Bachelor’s degree (UG)'], genders: ['Female', 'Male'],
   profile: [{ code: 'stage', text: 'Which best describes you?', options: ['College student', 'Working professional'] },
     { code: 'mirpInterest', text: 'Are you interested in doing the Manufacturing Industry Readiness Program (MIRP)?', options: ['Interested', 'Not interested'] }],
+  mirp: [{ code: 'mirpExperience', text: 'Have you worked or trained in a manufacturing plant before?', options: ['Yes, I have worked in one', 'Only an internship or plant visit', 'No, this will be my first time'] },
+    { code: 'mirpRole', text: 'Which manufacturing job interests you most?', options: ['Production and assembly', 'Quality and inspection', 'Maintenance', 'Not sure yet'] },
+    { code: 'mirpPractical', text: 'Can you attend the 3 practical days at a partner manufacturing facility?', options: ['Yes, I can attend', 'Yes, but I need travel and stay details', 'Not sure yet'] },
+    { code: 'mirpStart', text: 'When can you start the program?', options: ['Right away', 'Within a month', 'After my exams or notice period'] }],
   workStyle: [{ code: 'learningStyle', text: 'How do you learn best?', options: ['Watching videos and demos', 'Hands-on labs and projects'] }],
   roles: [{ role: 'cyber-analyst', title: 'Cyber security analyst', icon: '🛡️', areas: ['cyber'] }, { role: 'explore', title: 'Not sure yet', icon: '🧭', areas: [] }],
   areas: [{ area: 'cyber', title: 'Cyber security', icon: '🛡️', questions: [] }, { area: 'data', title: 'Data & analytics', icon: '📊', questions: [] }],
@@ -22,7 +26,7 @@ const REPORT = { createdAt: new Date().toISOString(), overallPercent: 55, overal
   recommendedCourses: [], recommendedPackage: null };
 
 // enrollments: the learner's courses; latest: what the server says about the skill report (or an error status)
-async function page({ enrollments = {}, latest = { report: null } } = {}) {
+async function page({ enrollments = {}, latest = { report: null }, skills = REPORT } = {}) {
   const sent = [];
   const s = await loadSite({
     url: 'https://site.test/#learn', api: { url: 'https://api.test', key: 'public' },
@@ -35,7 +39,7 @@ async function page({ enrollments = {}, latest = { report: null } } = {}) {
       if (post && name == 'answer') { const r = body.questionCode == 'cyber-1' ? att(1, Q2) : att(2, null); return { ok: true, status: 200, json: async () => r, text: async () => JSON.stringify(r) }; }
       if (name == 'latest' && typeof latest == 'number') return { ok: false, status: latest, json: async () => ({}), text: async () => '{}' };
       const data = {
-        user: { ...user, role: 'student' }, latest, questions: QUESTIONS, skills: REPORT,
+        user: { ...user, role: 'student' }, latest, questions: QUESTIONS, skills,
         'learner-dashboard': { data: { profile: { fullName: 'Asha Kumar' }, progress: { enrollments, lmsData: {} }, student: { details: { email: user.email } }, payments: [] } },
         'course-catalog': [],
       }[name] || { data: [] };
@@ -94,8 +98,8 @@ test('a learner with no skill report gets the pre-assessment first: one question
   assert.equal(gate().querySelectorAll('.sptiles button').length, 2);
   w.spGo(1);
   assert.match(text(), /Choose an answer to continue/);
-  w.spPick('p', 0); await sleep(650);
-  // career role, interests, work style
+  w.spPick('p', 1); await sleep(650);
+  // Not interested: career role, interests, work style
   assert.match(text(), /career role are you aiming for/);
   w.spGo(1);
   assert.match(text(), /Choose a career role/);
@@ -116,7 +120,7 @@ test('a learner with no skill report gets the pre-assessment first: one question
     qualification: 'Bachelor’s degree (UG)', institution: 'Anna University', passingYear: '2026' });
   assert.deepEqual([sent[0].careerRole, [...sent[0].interests], { ...sent[0].workStyle }, { ...sent[0].selfRatings }],
     ['cyber-analyst', ['data'], { learningStyle: 'Hands-on labs and projects' }, { cyber: 3 }]);
-  assert.deepEqual({ ...sent[0].profile }, { stage: 'College student', mirpInterest: 'Interested' }, 'the MIRP answer goes to the server with the profile');
+  assert.deepEqual({ ...sent[0].profile }, { stage: 'College student', mirpInterest: 'Not interested' }, 'the MIRP answer goes to the server with the profile');
   assert.match(text(), /A firewall/);
   assert.match(text(), /Medium/, 'the difficulty shows');
   assert.equal(gate().querySelector('[onclick="spGo(-1)"]'), null, 'no going back once the round has started');
@@ -222,4 +226,55 @@ test('the menu grows with the learner: new → Skill Assessment, Profile; assess
   const paid = await page({ latest: { report: REPORT }, enrollments: { 1: { done: [] } } });
   assert.deepEqual(menu(paid.w).slice(0, 6), ['Dashboard', 'My Courses (1)', 'Explore Courses', 'Skill Assessment', 'Assessment Score', 'Packages']);
   assert.match(menu(paid.w).join('|'), /Resume Builder🔒 30%\|Internships & Jobs🔒 50%\|Placement Preparation🔒 80%\|Certification🔒 100%\|Alumni Community🔒 100%\|Profile/);
+});
+
+const MIRP_REPORT = { method: 'mirp', createdAt: new Date().toISOString(), overallPercent: null, overallLevel: null, profile: { goal: 'Get my first job', mirpInterest: 'Interested' },
+  personal: { fullName: 'Asha Kumar' }, scores: [], recommendedCourses: [{ courseNumber: 27, title: 'Manufacturing Industry Readiness Program (MIRP)', fee: 4999, reason: 'The program you are interested in' }],
+  recommendedPackage: 'silver', packageReasons: ['You are interested in the Manufacturing Industry Readiness Program (MIRP).'],
+  suggestedPackage: { packageCode: 'silver', name: 'Silver', price: 4999, skillCredit: 1000, stage: 'Practise', features: [['Courses', '1 Core + 1 Supporting Module']] },
+  mirp: QUESTIONS.mirp.map((q, i) => ({ code: q.code, text: q.text, answer: q.options[i == 1 ? 1 : 0] })) };
+
+test('MIRP interested: 4 MIRP questions, no career role or technical round, then the report suggests Silver with the MIRP course only', async () => {
+  const { w, gate, sent } = await page({ skills: MIRP_REPORT });
+  const text = () => gate().textContent;
+  w.spBegin();
+  w.spGo(1); w.$('pa1_p').value = '9876543210'; w.spGo(1);
+  w.$('pa1_s').value = 'Tamil Nadu'; w.$('pa1_s').dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(20);
+  w.$('pa1_c').value = 'Chennai'; w.spGo(1);
+  w.spPick('ql', 1); await sleep(650);
+  w.$('pa1_o').value = 'Anna University'; w.spGo(1);
+  w.spPick('yr', 2026); await sleep(650);
+  w.spPick('g', 0); await sleep(650);
+  w.spPick('p', 0); await sleep(650);
+  w.spPick('p', 0); await sleep(650); // Interested
+  // the MIRP questions, one per screen; the career role and the technical round are skipped
+  assert.match(text(), /🏭 MIRP.*manufacturing plant before/);
+  assert.match(text(), /6 \/ 11|11 \/ 11|\d+ \/ 13/, 'the progress counts the MIRP questions, not a technical round');
+  w.spGo(1);
+  assert.match(text(), /Choose an answer to continue/);
+  w.spPick('m', 0); await sleep(650);
+  assert.match(text(), /manufacturing job interests you/);
+  w.spPick('m', 1); await sleep(650);
+  assert.match(text(), /3 practical days/);
+  w.spPick('m', 0); await sleep(650);
+  assert.match(text(), /When can you start/);
+  assert.doesNotMatch(text(), /career role|technical round/);
+  w.spPick('m', 0); await sleep(650);
+  assert.match(text(), /Finish my assessment/, 'the last MIRP question finishes the assessment');
+  assert.equal(sent.length, 0, 'nothing is sent until Finish');
+  w.spGo(1); await sleep(100);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].name, 'skills', 'no technical round is started');
+  assert.deepEqual({ ...sent[0].profile }, { stage: 'College student', mirpInterest: 'Interested' });
+  assert.deepEqual({ ...sent[0].mirp }, { mirpExperience: 'Yes, I have worked in one', mirpRole: 'Quality and inspection', mirpPractical: 'Yes, I can attend', mirpStart: 'Right away' });
+  assert.equal(sent[0].personal.phone, '9876543210');
+  await sleep(2700);
+  assert.match(text(), /Your report is ready/);
+  assert.match(text(), /Manufacturing Industry Readiness Program \(MIRP\)/);
+  assert.match(text(), /Your MIRP answers.*Quality and inspection/);
+  assert.match(text(), /Suggested package for you.*Silver/);
+  assert.equal(gate().querySelectorAll('.sprc .card').length, 1, 'the MIRP course only');
+  assert.doesNotMatch(text(), /null%|Skills by area/);
+  w.spFinish();
+  assert.match(w.document.body.textContent, /Assessment complete: MIRP/);
 });

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mxt0cxsm"></script>
+<script src="embed-early.js?v=mxuevags"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1532,7 +1532,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mxt0cxsm">
+<link rel="stylesheet" href="embed.css?v=mxuevags">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1742,7 +1742,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=mxt0cxsm"></script>
+<script src="content.js?v=mxuevags"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -9938,7 +9938,7 @@ window.INDIA_PLACES={
     '.sparea .bar{position:relative;overflow:visible}.sparea .bar u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#f08c2e;border-radius:2px}' +
     '.sprole{display:flex;gap:14px;align-items:center;margin:0 0 18px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#0b3272,#1f5fbf);color:#fff}' +
     '.sprole .ic{font-size:34px}.sprole .x{flex:1;min-width:0}.sprole small{opacity:.85}.sprole b{display:block;font-size:17px}.sprole .rb{height:8px;border-radius:99px;background:rgba(255,255,255,.25);margin:8px 0 2px;overflow:hidden}.sprole .rb i{display:block;height:100%;background:#8cc63f;border-radius:99px}' +
-    '.sprole .pc{font-size:28px;font-weight:800;white-space:nowrap}' +
+    '.sprole .pc{font-size:28px;font-weight:800;white-space:nowrap}.spmirpr small{display:block}.spmans{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #eef2f7}.spmans:first-of-type{border-top:0}.spmans b{text-align:right}' +
     '.spgaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.spgap{background:#fff;border:1px solid #f3d6bf;border-left:5px solid #f08c2e;border-radius:14px;padding:14px 16px}' +
     '.spgap.ok{border-color:#cfe6b5;border-left-color:#8cc63f}.spgap h4{margin:0 0 4px;font-size:15px}.spgap .meta{font-size:12.5px}' +
     '.spchip{display:inline-block;margin:6px 6px 0 0;padding:3px 10px;border-radius:99px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:600}' +
@@ -9994,7 +9994,7 @@ window.INDIA_PLACES={
     });
   }
   // the answers of one run of the assessment
-  function freshRun() { SP.role = ''; SP.interests = []; SP.ws = {}; SP.rate = {}; SP.att = null; SP.tpick = null; SP.tbusy = false; SP.starting = false; }
+  function freshRun() { SP.mirp = {}; SP.role = ''; SP.interests = []; SP.ws = {}; SP.rate = {}; SP.att = null; SP.tpick = null; SP.tbusy = false; SP.starting = false; }
   // a new sign-in starts fresh
   w.spReset = function () { SP.report = undefined; SP.reportOk = false; SP.mine = undefined; SP.q = null; SP.taking = false; SP.step = 0; SP.prof = {}; SP.per = null; freshRun(); SP.gate = false; SP.gateSeen = false; SP.phase = ''; };
 
@@ -10007,6 +10007,10 @@ window.INDIA_PLACES={
   var LOOK = { stage: 'tiles', goal: 'stack', hours: 'bars', mirpInterest: 'tiles' };
   var ASK = { stage: ['🧭 About you', 'Which one sounds most like you right now?'], goal: ['🎯 Your goal', 'What’s the big thing you want from InGage?'], hours: ['⏳ Your time', 'How much time can you give each week?'],
     mirpInterest: ['🏭 MIRP', 'Are you interested in doing the Manufacturing Industry Readiness Program (MIRP)?<small class="spmirp">10 days · 7 modules + 3 practical days at a partner manufacturing facility · placement support with hiring partners<\/small>'] };
+  // MIRP interested: these 4 questions instead of the rest, then the assessment is complete (Silver with the MIRP course)
+  var MIRP_EMO = { mirpExperience: ['🏭', '🔍', '🌱'], mirpRole: ['🔩', '📏', '🛠️', '🤔'], mirpPractical: ['✅', '🚌', '🤔'], mirpStart: ['🚀', '📅', '🎓'] };
+  var MIRP_ASK = { mirpExperience: '🏭 MIRP · Experience', mirpRole: '🏭 MIRP · Your job', mirpPractical: '🏭 MIRP · Practical days', mirpStart: '🏭 MIRP · Start' };
+  var mirpOn = function () { return SP.prof.mirpInterest == 'Interested' && !!(SP.q && (SP.q.mirp || []).length); };
   var RATE = [['🌱', 'New to it'], ['🙂', 'Know the basics'], ['😊', 'Some practice'], ['😎', 'Confident'], ['🚀', 'Expert']];
   var KICK = ['⚡ Quick one', '🧩 Brain teaser', '🏁 Think fast', '💪 Last one'];
   function first() { return String((SP.per && SP.per.fullName) || (w.US && w.US.name) || '').trim().split(' ')[0]; }
@@ -10081,6 +10085,7 @@ window.INDIA_PLACES={
   function steps() {
     var Q = SP.q, out = FIELDS.map(function (k) { return { t: 'f', k: k }; });
     Q.profile.forEach(function (p) { out.push({ t: 'profile', p: p }); });
+    if (mirpOn()) { Q.mirp.forEach(function (p) { out.push({ t: 'mirp', p: p }); }); return out; }
     out.push({ t: 'role' }); out.push({ t: 'interests' });
     (Q.workStyle || []).forEach(function (p) { out.push({ t: 'ws', p: p }); });
     techAreas().forEach(function (code) { var a = areaObj(code); if (a) out.push({ t: 'rate', a: a }); });
@@ -10090,6 +10095,7 @@ window.INDIA_PLACES={
   function answered(s) {
     if (s.t == 'f') return !fieldErr(s.k);
     if (s.t == 'profile') return !!SP.prof[s.p.code];
+    if (s.t == 'mirp') return !!SP.mirp[s.p.code];
     if (s.t == 'role') return !!roleObj();
     if (s.t == 'interests') return SP.interests.length > 0;
     if (s.t == 'ws') return !!SP.ws[s.p.code];
@@ -10098,20 +10104,20 @@ window.INDIA_PLACES={
   }
   function sectionOf(s) {
     if (s.t == 'tech') { var q = SP.att && SP.att.question; return q ? q.areaIcon + ' ' + esc(q.areaTitle) : '🧪 Technical round'; }
-    return s.t == 'f' ? '👤 About you' : s.t == 'profile' ? '🧭 Your goals' : s.t == 'role' ? '🎯 Career goal' : s.t == 'interests' ? '💡 Interests' : s.t == 'ws' ? '🤝 Work style' : s.a.icon + ' ' + esc(s.a.title);
+    return s.t == 'mirp' ? '🏭 MIRP' : s.t == 'f' ? '👤 About you' : s.t == 'profile' ? '🧭 Your goals' : s.t == 'role' ? '🎯 Career goal' : s.t == 'interests' ? '💡 Interests' : s.t == 'ws' ? '🤝 Work style' : s.a.icon + ' ' + esc(s.a.title);
   }
   var letter = function (i) { return String.fromCharCode(65 + i); };
   var DIFF = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   function stepHtml(s) {
     if (s.t == 'f') return fieldHtml(s.k);
-    if (s.t == 'profile' || s.t == 'ws') {
-      var code = s.p.code, ws = s.t == 'ws', look = ws ? 'stack' : LOOK[code] || 'tiles', em = (ws ? WS_EMO : EMO)[code] || [], cur = (ws ? SP.ws : SP.prof)[code];
-      var ask = ws ? [WS_ASK[code] || '🤝 Work style', esc(s.p.text)] : ASK[code] || ['🧭 About you', esc(s.p.text)], n = s.p.options.length, kind = ws ? 'w' : 'p';
+    if (s.t == 'profile' || s.t == 'ws' || s.t == 'mirp') {
+      var code = s.p.code, ws = s.t == 'ws', mi = s.t == 'mirp', look = ws || mi ? 'stack' : LOOK[code] || 'tiles', em = (ws ? WS_EMO : mi ? MIRP_EMO : EMO)[code] || [], cur = (ws ? SP.ws : mi ? SP.mirp : SP.prof)[code];
+      var ask = ws ? [WS_ASK[code] || '🤝 Work style', esc(s.p.text)] : mi ? [MIRP_ASK[code] || '🏭 MIRP', esc(s.p.text)] : ASK[code] || ['🧭 About you', esc(s.p.text)], n = s.p.options.length, kind = ws ? 'w' : mi ? 'm' : 'p';
       var pick = function (i) { return 'spPick(\'' + kind + '\',' + i + ')'; }, body;
       if (look == 'stack') body = '<div class="spans spstack">' + s.p.options.map(function (o, i) { return opt('sprow', cur == o, pick(i), '<span class="e">' + (em[i] || '⭐') + '<\/span><span class="x">' + esc(o) + '<\/span><span class="ar">→<\/span>', i); }).join('') + '<\/div>';
       else if (look == 'bars') body = '<div class="spans spbars">' + s.p.options.map(function (o, i) { return opt('', cur == o, pick(i), '<div class="col" style="height:' + Math.round(22 + ((i + 1) / n) * 56) + '%"><span>' + (em[i] || '⏳') + '<\/span><\/div>' + esc(o), i); }).join('') + '<\/div>';
       else body = '<div class="spans sptiles">' + s.p.options.map(function (o, i) { return opt('sptile', cur == o, pick(i), '<span class="ck">✓<\/span><span class="e">' + (em[i] || '⭐') + '<\/span>' + esc(o), i); }).join('') + '<\/div>';
-      return head(ask[0], ask[1], ws ? 'No right or wrong answer — it shapes your study plan.' : look == 'bars' ? 'Be realistic — we plan your courses around it.' : 'Tap one to continue.') + body;
+      return head(ask[0], ask[1], mi ? 'A few questions about the program — then your assessment is complete.' : ws ? 'No right or wrong answer — it shapes your study plan.' : look == 'bars' ? 'Be realistic — we plan your courses around it.' : 'Tap one to continue.') + body;
     }
     if (s.t == 'role') {
       return head('🎯 Career goal', 'Which career role are you aiming for?', 'Your technical questions come from the skills this role needs.') +
@@ -10149,13 +10155,14 @@ window.INDIA_PLACES={
     var S = steps(), s = S[SP.step]; SP.err = ''; SP.errAt = '';
     if (kind == 't') return answerTech(v);
     // an option that is not on the screen (e.g. a key past the last one) changes nothing
-    var list = { g: SP.q.genders, ql: SP.q.qualifications, p: s.p && s.p.options, w: s.p && s.p.options, role: SP.q.roles, a: SP.q.areas }[kind];
+    var list = { g: SP.q.genders, ql: SP.q.qualifications, p: s.p && s.p.options, w: s.p && s.p.options, m: s.p && s.p.options, role: SP.q.roles, a: SP.q.areas }[kind];
     if (list && !(v >= 0 && v < list.length)) return;
     if (kind == 'g') SP.per.gender = SP.q.genders[v];
     else if (kind == 'ql') SP.per.qualification = SP.q.qualifications[v];
     else if (kind == 'yr') { SP.per.passingYear = String(v); if ($('pa1_y')) $('pa1_y').value = v; }
     else if (kind == 'p') SP.prof[s.p.code] = s.p.options[v];
     else if (kind == 'w') SP.ws[s.p.code] = s.p.options[v];
+    else if (kind == 'm') SP.mirp[s.p.code] = s.p.options[v];
     else if (kind == 'role') { var nr = SP.q.roles[v]; if (!nr) return; if (SP.role != nr.role) { SP.role = nr.role; SP.rate = {}; } }
     else if (kind == 'r') SP.rate[s.a.area] = v;
     else if (kind == 'a') {
@@ -10183,6 +10190,7 @@ window.INDIA_PLACES={
       else SP.err = s.t == 'interests' ? 'Choose at least one topic.' : s.t == 'role' ? 'Choose a career role.' : 'Choose an answer to continue.';
       return redraw();
     }
+    if (n > 0 && s.t == 'mirp' && SP.step == S.length - 1) return submitMirp();
     SP.dir = n < 0 ? -1 : 1;
     SP.step = Math.max(0, Math.min(S.length - 1, SP.step + n));
     redraw();
@@ -10236,10 +10244,20 @@ window.INDIA_PLACES={
   }
   function submit() {
     if (SP.busy || !SP.att) return;
+    send({ attemptId: SP.att.attemptId });
+  }
+  // MIRP interested: details, about-you answers and the MIRP answers complete the assessment (no technical round)
+  function submitMirp() {
+    if (SP.busy) return;
+    collect();
+    for (var i = 0; i < FIELDS.length; i++) { var fe = fieldErr(FIELDS[i]); if (fe) { SP.step = i; SP.dir = -1; SP.err = fe[1]; SP.errAt = fe[0]; return redraw(); } }
+    send({ personal: Object.assign({}, SP.per, { phone: digits(SP.per.phone) }), profile: SP.prof, mirp: SP.mirp });
+  }
+  function send(body) {
     SP.busy = true; redraw();
     var per = Object.assign({}, SP.per, { phone: digits(SP.per.phone) });
     client(function (c) {
-      c.skills.submit({ attemptId: SP.att.attemptId }).then(function (r) {
+      c.skills.submit(body).then(function (r) {
         SP.busy = false;
         if (r.status == 409) return alreadyDone();
         if (r.status == 404) { SP.att = null; SP.err = (r.error && r.error.message) || 'Your session ended. Please start the technical questions again.'; return redraw(); }
@@ -10266,7 +10284,7 @@ window.INDIA_PLACES={
   function cube(faces, cls) { return '<div class="' + cls + '">' + faces.map(function (f) { return '<b>' + f + '<\/b>'; }).join('') + '<\/div>'; }
   function tip(s) {
     if (s.t == 'f') return s.k == 'qual' || s.k == 'gender' ? 'Tip: press A–' + letter((s.k == 'qual' ? SP.q.qualifications : SP.q.genders).length - 1) + ' to pick' : 'Press Enter ↵ to continue';
-    if (s.t == 'profile' || s.t == 'ws') return 'Tip: press A–' + letter(s.p.options.length - 1) + ' to answer';
+    if (s.t == 'profile' || s.t == 'ws' || s.t == 'mirp') return 'Tip: press A–' + letter(s.p.options.length - 1) + ' to answer';
     if (s.t == 'tech') return SP.att && SP.att.question ? 'Tip: press A–' + letter(SP.att.question.options.length - 1) + ' to answer' : '';
     return s.t == 'rate' ? 'Tip: press 1–5' : '';
   }
@@ -10281,7 +10299,7 @@ window.INDIA_PLACES={
       body = '<div class="spgc spana" role="status"><div class="sphero3">' + cube(['🧮', '📊', '🧠', '✨', '🎯', '📚'], 'cb fast') + '<\/div><h2>Building your skill report…<\/h2>' +
         '<ul><li>Checking your answers<\/li><li>Measuring each skill<\/li><li>Matching InGage courses to you<\/li><\/ul><\/div>';
     } else if (SP.phase == 'report') {
-      body = '<div class="spanim"><div class="spgdone"><div><span class="sptrophy">🏆<\/span><h1>Your skill report is ready' + (nm ? ', ' + esc(nm) : '') + '! 🎉<\/h1><\/div>' +
+      body = '<div class="spanim"><div class="spgdone"><div><span class="sptrophy">🏆<\/span><h1>Your ' + (SP.report && SP.report.method == 'mirp' ? '' : 'skill ') + 'report is ready' + (nm ? ', ' + esc(nm) : '') + '! 🎉<\/h1><\/div>' +
         '<button type="button" class="btn spbig sppulse" onclick="spFinish()">Go to my dashboard →<\/button><\/div>' +
         report(SP.report) + '<div style="text-align:center;margin:26px 0 10px"><button type="button" class="btn spbig" onclick="spFinish()">Go to my dashboard →<\/button><\/div><\/div>' +
         '<div class="spconf" aria-hidden="true">' + confetti() + '<\/div>';
@@ -10294,14 +10312,14 @@ window.INDIA_PLACES={
       prefill();
       var S = steps(), s = S[SP.step], tech = s.t == 'tech', A = SP.att;
       // the technical round counts as its questions (an estimate until the server says how many)
-      var nT = techAreas().length, all = S.length - 1 + (A ? A.total : nT ? nT * perArea(nT) : 15), at = SP.step + (tech && A ? A.answered : 0), pc = Math.round((at / all) * 100);
+      var nT = techAreas().length, all = mirpOn() ? S.length : S.length - 1 + (A ? A.total : nT ? nT * perArea(nT) : 15), at = SP.step + (tech && A ? A.answered : 0), pc = Math.round((at / all) * 100);
       if (tech && !A && !SP.starting && !SP.err) setTimeout(startTech, 0);
       prog = '<div class="spprog"><div class="t"><span>' + sectionOf(s) + '<\/span><span>' + Math.min(all, at + 1) + ' / ' + all + '<\/span><\/div>' +
         '<div class="tr"><i style="width:' + pc + '%"><\/i><em style="left:' + Math.max(2, pc) + '%">🚀<\/em><\/div><\/div>';
       body = '<div class="spgc">' + (SP.flash ? '<span class="splock">✓ Got it!<\/span>' : '') + (SP.err ? '<p class="sperr spetop" role="alert">⚠️ ' + esc(SP.err) + '<\/p>' : '') + stepHtml(s) +
         (tech && (A || SP.starting) ? (SP.busy ? '<p class="splocked">Saving your answers…<\/p>' : '') :
         '<div class="spnav"><button type="button" class="btn o" onclick="spGo(-1)"' + (SP.step ? '' : ' disabled') + '>← Back<\/button><span class="r">' +
-        '<button type="button" class="btn" onclick="spGo(1)"' + (SP.busy ? ' disabled' : '') + '>' + (SP.busy ? 'Saving…' : S[SP.step + 1] && S[SP.step + 1].t == 'tech' ? 'Start the technical round 🧪' : 'Next →') + '<\/button><\/span><\/div>') +
+        '<button type="button" class="btn" onclick="spGo(1)"' + (SP.busy ? ' disabled' : '') + '>' + (SP.busy ? 'Saving…' : S[SP.step + 1] && S[SP.step + 1].t == 'tech' ? 'Start the technical round 🧪' : s.t == 'mirp' && !S[SP.step + 1] ? 'Finish my assessment ✅' : 'Next →') + '<\/button><\/span><\/div>') +
         '<p class="spkey">' + tip(s) + '<\/p><\/div>';
     }
     return '<div class="spgbg" aria-hidden="true"><i class="o o1"><\/i><i class="o o2"><\/i>' + cube(['', '', '', '', '', ''], 'spcube c1') + cube(['', '', '', '', '', ''], 'spcube c2') + '<i class="spring3"><\/i><\/div>' +
@@ -10378,6 +10396,7 @@ window.INDIA_PLACES={
     if (s.t == 'tech' && SP.att && SP.att.question && i < SP.att.question.options.length) w.spPick('t', i);
     else if (s.t == 'profile' && i < s.p.options.length) w.spPick('p', i);
     else if (s.t == 'ws' && i < s.p.options.length) w.spPick('w', i);
+    else if (s.t == 'mirp' && i < s.p.options.length) w.spPick('m', i);
     else if (s.t == 'role' && i < SP.q.roles.length) w.spPick('role', i);
     else if (s.t == 'interests' && i < SP.q.areas.length) w.spPick('a', i);
     else if (s.t == 'f' && s.k == 'qual' && i < SP.q.qualifications.length) w.spPick('ql', i);
@@ -10386,7 +10405,34 @@ window.INDIA_PLACES={
 
   /* ---------- the skill report ---------- */
   function pkName(code) { var P = (SP.mine && SP.mine.packages) || [], p = P.filter(function (x) { return x.packageCode == code; })[0]; return p ? p.name : String(code || '').replace(/^./, function (c) { return c.toUpperCase(); }); }
+  function pkgCard(R, P) {
+    var feats = (P.features || []).filter(function (f) { return f[1]; }).map(function (f) { return '<li><span><small>' + esc(f[0]) + '<\/small>' + esc(f[1]) + '<\/span><\/li>'; }).join('');
+    return '<div class="sppkg"><div class="hd"><div><small class="meta">📦 Suggested package for you<\/small><h3>' + esc(P.name) + (P.stage ? ' · ' + esc(P.stage) : '') + '<\/h3><\/div>' +
+      '<div style="text-align:right"><b style="font-size:22px">' + rs(P.price) + '<\/b>' + (P.skillCredit ? '<div class="meta" style="font-size:12px">Buy it: get ' + rs(P.skillCredit) + ' off your next upgrade<\/div>' : '') + '<\/div><\/div>' +
+      '<div class="bd"><div><b>Why this package<\/b><ul style="margin-top:6px">' + (R.packageReasons || []).map(function (t) { return '<li>' + esc(t) + '<\/li>'; }).join('') + '<\/ul><\/div>' +
+      '<div><b>What it includes<\/b><ul class="spfeat" style="margin-top:6px">' + feats + '<\/ul><\/div><\/div>' +
+      '<div style="padding:0 18px 16px;text-align:right"><button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →<\/button><\/div><\/div>';
+  }
+  function courseCards(R) {
+    return (R.recommendedCourses || []).map(function (c) {
+      var cc = w.cf ? w.cf(c.courseNumber) : null;
+      return '<div class="card" role="button" tabindex="0" onclick="spGateClose();show(' + c.courseNumber + ')"><div style="font-size:26px">' + (cc && cc.e ? cc.e : '📘') + '<\/div><b>' + esc(c.title) + '<\/b>' +
+        (c.fee ? '<div class="meta" style="margin-top:4px">' + rs(c.fee) + ' alone<\/div>' : '') + (c.reason ? '<div class="why">' + esc(c.reason) + '<\/div>' : '') + '<\/div>';
+    }).join('');
+  }
+  // MIRP interested: no scores; the MIRP answers, the MIRP course and the Silver package
+  function mirpReport(R) {
+    var p = R.profile || {}, courses = courseCards(R), P = R.suggestedPackage;
+    return '<div class="sdsh"><div><h3 style="margin:0">Your assessment report<\/h3><p class="meta" style="margin:4px 0 0" data-keep>Taken on ' + (dt(R.createdAt) || dt(Date.now())) + (p.goal ? ' · Goal: ' + esc(p.goal) : '') + '<\/p><\/div><\/div>' +
+      '<div class="sprole spmirpr"><span class="ic">🏭<\/span><div class="x"><small>You are interested in<\/small><b>Manufacturing Industry Readiness Program (MIRP)<\/b>' +
+      '<small>10 days · 7 modules + 3 practical days at a partner manufacturing facility · placement support with hiring partners<\/small><\/div><\/div>' +
+      '<div class="card"><h4 style="margin:0 0 8px">Your MIRP answers<\/h4>' + (R.mirp || []).map(function (x) { return '<div class="spmans"><span class="meta">' + esc(x.text) + '<\/span><b>' + esc(x.answer || '—') + '<\/b><\/div>'; }).join('') + '<\/div>' +
+      (courses ? '<h3 class="sds" style="margin-top:26px">Recommended course for you<\/h3><div class="sprc">' + courses + '<\/div>' : '') +
+      (P ? pkgCard(R, P) : '<div class="sphome" style="margin-top:22px"><span class="ic">📦<\/span><div class="x"><b>Suggested package: ' + esc(pkName(R.recommendedPackage || 'silver')) + '<\/b><div class="meta">Includes the MIRP course.<\/div><\/div>' +
+        '<button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →<\/button><\/div>');
+  }
   function report(R) {
+    if (R.method == 'mirp') return mirpReport(R);
     var A = R.method == 'adaptive', ring = 'background:conic-gradient(#0b3272 ' + (R.overallPercent * 3.6) + 'deg,#e7edf5 0)';
     var areas = R.scores.map(function (s) {
       var tgt = s.targetPercent != null;
@@ -10395,11 +10441,7 @@ window.INDIA_PLACES={
         (s.difficultyReached ? ' · reached ' + esc(DIFF[s.difficultyReached] || s.difficultyReached) : '') + (tgt ? ' · target ' + s.targetPercent + '%' : '') + '<\/span><\/div><\/div>';
     }).join('');
     var weak = R.scores.slice().sort(function (a, b) { return a.percent - b.percent; })[0];
-    var courses = (R.recommendedCourses || []).map(function (c) {
-      var cc = w.cf ? w.cf(c.courseNumber) : null;
-      return '<div class="card" role="button" tabindex="0" onclick="spGateClose();show(' + c.courseNumber + ')"><div style="font-size:26px">' + (cc && cc.e ? cc.e : '📘') + '<\/div><b>' + esc(c.title) + '<\/b>' +
-        (c.fee ? '<div class="meta" style="margin-top:4px">' + rs(c.fee) + ' alone<\/div>' : '') + (c.reason ? '<div class="why">' + esc(c.reason) + '<\/div>' : '') + '<\/div>';
-    }).join('');
+    var courses = courseCards(R);
     var p = R.profile || {}, role = A && R.careerRole;
     var head0 = '<div class="sdsh"><div><h3 style="margin:0">Your skill report<\/h3><p class="meta" style="margin:4px 0 0" data-keep>Taken on ' + (dt(R.createdAt) || dt(Date.now())) + (p.goal ? ' · Goal: ' + esc(p.goal) : '') + '<\/p><\/div>' + '<\/div>';
     var roleBox = role ? '<div class="sprole"><span class="ic">' + esc(role.icon) + '<\/span><div class="x"><small>Career role<\/small><b>' + esc(role.title) + '<\/b>' +
@@ -10424,14 +10466,8 @@ window.INDIA_PLACES={
     var tips = A && (R.tips || []).length ? '<div class="card sptips"><h4 style="margin:0 0 6px">📚 How you learn best<\/h4><ul style="margin:0;padding-left:18px">' + R.tips.map(function (t) { return '<li>' + esc(t) + '<\/li>'; }).join('') + '<\/ul>' +
       ((R.interests || []).length ? '<div class="meta" style="margin-top:8px">Interests: ' + R.interests.map(function (x) { return esc(x.icon + ' ' + x.title); }).join(' · ') + '<\/div>' : '') + '<\/div>' : '';
     var P = A && R.suggestedPackage, pkg;
-    if (P) {
-      var feats = (P.features || []).filter(function (f) { return f[1]; }).map(function (f) { return '<li><span><small>' + esc(f[0]) + '<\/small>' + esc(f[1]) + '<\/span><\/li>'; }).join('');
-      pkg = '<div class="sppkg"><div class="hd"><div><small class="meta">📦 Suggested package for you<\/small><h3>' + esc(P.name) + (P.stage ? ' · ' + esc(P.stage) : '') + '<\/h3><\/div>' +
-        '<div style="text-align:right"><b style="font-size:22px">' + rs(P.price) + '<\/b>' + (P.skillCredit ? '<div class="meta" style="font-size:12px">Buy it: get ' + rs(P.skillCredit) + ' off your next upgrade<\/div>' : '') + '<\/div><\/div>' +
-        '<div class="bd"><div><b>Why this package<\/b><ul style="margin-top:6px">' + (R.packageReasons || []).map(function (t) { return '<li>' + esc(t) + '<\/li>'; }).join('') + '<\/ul><\/div>' +
-        '<div><b>What it includes<\/b><ul class="spfeat" style="margin-top:6px">' + feats + '<\/ul><\/div><\/div>' +
-        '<div style="padding:0 18px 16px;text-align:right"><button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →<\/button><\/div><\/div>';
-    } else {
+    if (P) pkg = pkgCard(R, P);
+    else {
       pkg = '<div class="sphome" style="margin-top:22px"><span class="ic">📦<\/span><div class="x"><b>Suggested package: ' + esc(pkName(R.recommendedPackage)) + '<\/b><div class="meta">Covers the ' + (R.recommendedCourses || []).length + ' courses above.<\/div><\/div>' +
         '<button type="button" class="btn" onclick="spGateClose();sdTab(\'plans\')">See packages →<\/button><\/div>';
     }
@@ -10445,7 +10481,7 @@ window.INDIA_PLACES={
     if (!SP.report && !SP.reportOk) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️<\/span><h2>Skill assessment unavailable<\/h2><p class="meta">' + esc(offWhy(SP.offStatus)) + '<\/p><\/div><\/div>';
     if (SP.report && score) return report(SP.report);
     if (SP.report) return '<div class="spw"><div class="spq" style="text-align:center"><div style="font-size:48px">✅<\/div><h2 style="margin:8px 0">Skill assessment completed<\/h2>' +
-      '<p class="meta" style="max-width:520px;margin:0 auto 18px">Your skill level is <b>' + SP.report.overallPercent + '%<\/b>. The assessment is taken once; your full report, recommended courses and package are on Assessment Score.<\/p>' +
+      '<p class="meta" style="max-width:520px;margin:0 auto 18px">' + (SP.report.method == 'mirp' ? 'You chose the MIRP program.' : 'Your skill level is <b>' + SP.report.overallPercent + '%<\/b>.') + ' The assessment is taken once; your full report, recommended courses and package are on Assessment Score.<\/p>' +
       '<button type="button" class="btn" onclick="sdTab(\'score\')">View my assessment score →<\/button><\/div><\/div>';
     return '<div class="spw"><div class="spq" style="text-align:center"><div style="font-size:48px">🎯<\/div><h2 style="margin:8px 0">Find your skill level in 5 minutes<\/h2>' +
       '<p class="meta" style="max-width:520px;margin:0 auto 18px">Tell us your career goal, interests and how you like to work, then answer technical questions that adapt to you. You get a skill-gap report for your role, the InGage courses that close the gaps, and the package that suits you best.<\/p>' +
@@ -10466,6 +10502,8 @@ window.INDIA_PLACES={
     var R = SP.report;
     if (R === undefined || (!R && !SP.reportOk)) return ''; // the server cannot say (e.g. not updated yet): no start card
     if (!R) return '<div class="sphome"><span class="ic">🎯<\/span><div class="x"><b>Take your free skill assessment<\/b><div class="meta">5 minutes · get your skill report and the courses that fit you.<\/div><\/div><button type="button" class="btn" onclick="spStart()">Start →<\/button><\/div>';
+    if (R.method == 'mirp') return '<div class="sphome"><span class="ic">🏭<\/span><div class="x"><b>Assessment complete: MIRP<\/b><div class="meta">Suggested: ' + esc(pkName(R.recommendedPackage || 'silver')) + ' package with the MIRP course.<\/div><\/div>' +
+      '<button type="button" class="btn o" onclick="sdTab(\'score\')">View report<\/button><\/div>';
     return '<div class="sphome"><span class="ic">📊<\/span><div class="x"><b>Your skill level: ' + R.overallPercent + '%<\/b> ' + badge(R.overallLevel) +
       (R.careerRole && R.roleReadiness != null ? '<div class="meta"><b>' + esc(R.careerRole.title) + '<\/b> · ' + R.roleReadiness + '% ready<\/div>' : '') +
       '<div class="meta">' + R.scores.map(function (s) { return esc(s.title) + ' ' + s.percent + '%'; }).join(' · ') + '<\/div><\/div>' +
@@ -10747,6 +10785,11 @@ window.INDIA_PLACES={
         '<td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '<\/td><\/tr>';
     }).join('');
   }
+  // the MIRP answers of a learner who chose MIRP in the assessment; others: their overall score
+  function mirpAns(a) {
+    if (a.method == 'mirp') return (a.mirp || []).map(function (x) { return esc(x.answer || '—'); }).join('<br>');
+    return a.overallPercent != null ? 'Overall ' + a.overallPercent + '%' : '—';
+  }
   // Admin → MIRP: the learners who said in the skill assessment they are interested (the newest assessment of each)
   w.adMirpLeads = function () {
     // the answers are on the InGage server (no server: this browser has no skill assessments)
@@ -10758,14 +10801,14 @@ window.INDIA_PLACES={
     var yes = all.filter(function (a) { return (a.profile || {}).mirpInterest == 'Interested'; }), no = all.filter(function (a) { return (a.profile || {}).mirpInterest == 'Not interested'; }).length;
     return '<div class="card" style="margin-top:14px"><div class="jb"><b>Interested in MIRP (skill assessment) · ' + yes.length + '<\/b><button class="btn o" type="button" onclick="adMirpLeadsCsv()">⬇ Download CSV<\/button><\/div>' +
       '<p class="meta" style="margin:6px 0 10px">' + yes.length + ' interested · ' + no + ' not interested · ' + (all.length - yes.length - no) + ' not asked (assessment taken before the question was added).<\/p>' +
-      (yes.length ? '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner<\/th><th align="left">Phone<\/th><th align="left">College / qualification<\/th><th align="left">City<\/th><th align="left">Overall<\/th><th align="left">Taken on<\/th><\/tr><\/thead><tbody>' +
-        yes.map(function (a) { var p = a.personal || {}; return '<tr><td><b>' + esc(p.fullName || '—') + '<\/b><div class="meta" style="font-size:12px">' + esc(a.email || '') + '<\/div><\/td><td>' + esc(p.phone || '—') + '<\/td><td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '<\/td><td>' + esc([p.city, p.state].filter(Boolean).join(', ') || '—') + '<\/td><td>' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '<\/td><td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '<\/td><\/tr>'; }).join('') +
+      (yes.length ? '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner<\/th><th align="left">Phone<\/th><th align="left">College / qualification<\/th><th align="left">City<\/th><th align="left">MIRP answers<\/th><th align="left">Taken on<\/th><\/tr><\/thead><tbody>' +
+        yes.map(function (a) { var p = a.personal || {}; return '<tr><td><b>' + esc(p.fullName || '—') + '<\/b><div class="meta" style="font-size:12px">' + esc(a.email || '') + '<\/div><\/td><td>' + esc(p.phone || '—') + '<\/td><td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '<\/td><td>' + esc([p.city, p.state].filter(Boolean).join(', ') || '—') + '<\/td><td style="font-size:12.5px">' + mirpAns(a) + '<\/td><td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '<\/td><\/tr>'; }).join('') +
         '<\/tbody><\/table><\/div>' : '<p class="meta">No learner has said they are interested yet.<\/p>') + '<\/div>';
   };
   w.adMirpLeadsCsv = function () {
     var seen = {}, all = (AS.rows || []).filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
-    w.csvDl('mirp-interested.csv', [['Name', 'Email', 'Phone', 'College', 'Qualification', 'City', 'State', 'MIRP interest', 'Overall %', 'Taken on']].concat(all.filter(function (a) { return (a.profile || {}).mirpInterest; }).map(function (a) {
-      var p = a.personal || {}; return [p.fullName || '', a.email || '', p.phone || '', p.institution || '', p.qualification || '', p.city || '', p.state || '', a.profile.mirpInterest, a.overallPercent != null ? a.overallPercent : '', dt(a.createdAt)];
+    w.csvDl('mirp-interested.csv', [['Name', 'Email', 'Phone', 'College', 'Qualification', 'City', 'State', 'MIRP interest', 'Plant experience', 'Job interest', 'Practical days', 'Can start', 'Overall %', 'Taken on']].concat(all.filter(function (a) { return (a.profile || {}).mirpInterest; }).map(function (a) {
+      var p = a.personal || {}; return [p.fullName || '', a.email || '', p.phone || '', p.institution || '', p.qualification || '', p.city || '', p.state || '', a.profile.mirpInterest].concat(['mirpExperience', 'mirpRole', 'mirpPractical', 'mirpStart'].map(function (k) { var x = (a.mirp || []).filter(function (m) { return m.code == k; })[0]; return x ? x.answer || '' : ''; })).concat([a.overallPercent != null ? a.overallPercent : '', dt(a.createdAt)]);
     })));
   };
   w.adSkills = function () {
@@ -11296,10 +11339,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mxt0cxsm"></script>
-<script src="flow.js?v=mxt0cxsm"></script>
-<script src="course-cloud.js?v=mxt0cxsm"></script>
-<script src="site-live.js?v=mxt0cxsm"></script>
-<script src="course-page.js?v=mxt0cxsm"></script>
+<script src="embed.js?v=mxuevags"></script>
+<script src="flow.js?v=mxuevags"></script>
+<script src="course-cloud.js?v=mxuevags"></script>
+<script src="site-live.js?v=mxuevags"></script>
+<script src="course-page.js?v=mxuevags"></script>
 </body>
 </html>
