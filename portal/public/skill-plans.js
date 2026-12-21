@@ -1129,13 +1129,22 @@
     if (x.a && x.a.method == 'mirp') h += '<details class="adpd"><summary>MIRP answers</summary>' + (x.a.mirp || []).map(function (m) { return '<div>' + esc(m.text) + ' <b>' + esc(m.answer || '—') + '</b></div>'; }).join('') + '</details>';
     return h || '<span class="meta">—</span>';
   }
+  // the courses cell: "5 courses · 2% done", each course with its progress folded under it (the full list is in the CSV)
+  function courseCell(x) {
+    var cs = x.cs || [], pc = function (d, n) { return n ? Math.min(100, Math.round(d * 100 / n)) : 0; };
+    var head = (x.st == 'Completed' ? '🎓 ' : x.st == 'Enrolled' ? '✅ ' : '') + esc(x.st);
+    if (!cs.length) return head;
+    var d = cs.reduce(function (a, c) { return a + c.d; }, 0), n = cs.reduce(function (a, c) { return a + c.n; }, 0);
+    return head + '<div class="meta" style="font-size:12px">' + cs.length + ' course' + (cs.length > 1 ? 's' : '') + ' · ' + pc(d, n) + '% done</div>' +
+      '<details class="adpd"><summary>Courses</summary>' + cs.map(function (c) { return '<div title="' + c.d + ' of ' + c.n + ' lessons">' + esc(c.t) + ' <b>' + pc(c.d, c.n) + '%</b></div>'; }).join('') + '</details>';
+  }
   w.adPeopleRows = function () {
     var dt0 = w.adLearnerDetail && w.sbOn && w.sbOn(), list = peopleList().filter(function (x) { return pf(x, AS.f); });
     if (!list.length) return '<tr><td colspan="6" class="meta">No learners found.</td></tr>';
     return list.map(function (x) {
       var nm = dt0 ? '<a class="lk" title="Progress, MCQ answers and certificates" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">' + esc(x.n) + '</a>' : esc(x.n);
       return '<tr><td>' + nm + '<div class="meta" style="font-size:12px">' + esc(x.e) + (x.o ? '<br>🏢 ' + esc(x.o) : '') + (x.p && x.p != '—' ? '<br>Signed in with ' + esc(x.p) : '') + '</div></td>' +
-        '<td>' + (x.st == 'Completed' ? '🎓 ' : x.st == 'Enrolled' ? '✅ ' : '') + esc(x.st) + '<div class="meta" style="font-size:12px">' + x.pr + '</div></td><td class="meta" style="font-size:12px">' + esc(x.sc) + '</td>' +
+        '<td style="font-size:13px;min-width:150px">' + courseCell(x) + '</td><td class="meta" style="font-size:12px">' + esc(x.sc) + '</td>' +
         '<td style="font-size:13px">' + skillCell(x.a) + '</td><td style="font-size:13px">' + mirpCell(x) + '</td><td>' + (dt0 ? '<button class="btn o" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">Details</button>' : '') + '</td></tr>';
     }).join('');
   };

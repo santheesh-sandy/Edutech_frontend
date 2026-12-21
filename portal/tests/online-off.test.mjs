@@ -97,6 +97,14 @@ test('Admin → Learners is one page: each learner once, with the skill assessme
   w.adPeopleCsv();
   assert.equal(csv[0], 'learners.csv');
   assert.deepEqual(JSON.parse(JSON.stringify([csv[1][1][1], csv[1][1][9], csv[1][1][12], csv[1][1][14]])), ['mira@x.in', 'MIRP', 'Interested', 'Maintenance']);
+  // the courses cell is short: a count and % done; each course is folded under "Courses"
+  const lines = [['Course A', 8, 149], ['Course B', 0, 120], ['Course C', 1, 160], ['Course D', 0, 37], ['Course E', 0, 2]].map(([t, d, n]) => ({ t, d, n }));
+  const orig = w.adLearnRows; w.adLearnRows = () => [{ n: 'Long', e: 'long@x.in', o: '', p: 'Email', st: 'Enrolled', pr: 'x', cs: lines, sc: '—' }];
+  w.adPeopleF('all'); await sleep(10);
+  const cell = w.$('adlt').querySelector('tr td:nth-child(2)');
+  assert.match(text(cell), /^✅ Enrolled\s*5 courses · 2% done\s*Courses\s*Course A 5%\s*Course B 0%/);
+  assert.equal(cell.querySelector('details').open, false, 'the list is folded');
+  w.adLearnRows = orig;
   w.adSearch('nobody'); assert.match(text(w.$('adlt')), /No learners found/);
   assert.deepEqual(s.errors, []);
 });
