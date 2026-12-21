@@ -72,7 +72,7 @@
   };
 
   // why online payment could not start, in plain words, and what the learner can do instead
-  var OTHER = ' You can pay with Scan QR instead, or WhatsApp 99416 56492 for help.';
+  var OTHER = ' Please WhatsApp 99416 56492 and we will help you pay.';
   function why(status, j) {
     var code = (j && (j.error || j.code)) || '', msg = (j && j.message) || '';
     if (code == 'payments_off') return 'Online payment is not available right now. Why: the CCAvenue payment gateway is not switched on for this website yet.' + OTHER;
@@ -200,7 +200,7 @@
         '<ul style="margin:8px 0 0;padding-left:18px"><li><b>10002 · Merchant Authentication failed</b>: CCAvenue has not yet approved this website address for our account, so it cannot take the payment here. Nothing was charged.</li>' +
         '<li><b>Invalid request / session expired</b>: the payment page was open too long. Close this and press Pay again.</li>' +
         '<li><b>Transaction declined by bank</b>: your bank stopped it. Try another card or UPI app.</li></ul>' +
-        '<p style="margin:8px 0 0">Close this window and pay with <b>Scan QR</b>, or WhatsApp <b>99416 56492</b>, and we will help you finish.</p></details>',
+        '<p style="margin:8px 0 0">Close this window and try <b>UPI</b> or <b>net banking</b>, or WhatsApp <b>99416 56492</b>, and we will help you finish.</p></details>',
       width: 'min(860px,96vw)', padding: '14px', showConfirmButton: false, showCloseButton: true, allowOutsideClick: false,
       didOpen: function () {
         post('ccavframe');

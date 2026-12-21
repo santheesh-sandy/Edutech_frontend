@@ -196,3 +196,21 @@ test('a staff account signed in with Google (isStaff from the server) opens Admi
   assert.equal(w.document.getElementById('spgate'), null);
   assert.deepEqual(s.errors, []);
 });
+
+
+test('live site: no Scan QR anywhere; checkout and Fee Payment pay on CCAvenue (UPI, card, net banking)', async () => {
+  assert.doesNotMatch(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /qrPay\s*:\s*true/, 'the live index does not switch Scan QR on');
+  const s = await loadSite({ storage: LEARN, qrPay: false }); const w = s.w;
+  w.CFG.upi.id = 'ingage@axis'; // even with a UPI ID set
+  assert.equal(w.qrOn(), false); assert.equal(w.qrPic(), '');
+  const c = w.cxVis().find((x) => !x.soon);
+  w.sylContinue(c.i); await sleep(20);
+  assert.deepEqual([...w.document.querySelectorAll('#ckb .pmt button')].map(text), ['📱UPI', '💳Card', '🏦Net banking']);
+  w.location.hash = '#register'; await sleep(60);
+  const d = w.document;
+  assert.equal(d.querySelector('#rgf input[name="rg_m"][value="qr"]'), null, 'no "I already paid" choice');
+  assert.equal(d.querySelector('#rgf .rgqr'), null, 'no QR picture');
+  assert.ok(d.getElementById('rg_pp'), 'Pay with: UPI / Card / Net banking');
+  assert.match(text(w.$('rg_b')), /CCAvenue/);
+  assert.deepEqual(s.errors, []);
+});

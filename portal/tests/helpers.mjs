@@ -33,11 +33,12 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * @param {object} [o.storage]   localStorage seed
  * @param {{url:string,key:string}} [o.api]  CFG.api for the page (default: off, so tests never reach the real project)
  * @param {(url:string,key:string,opts:object)=>object} [o.createClient]  a fake API client (replaces public/api-client.js)
+ * @param {boolean} [o.qrPay]  CFG.qrPay: "Scan QR" shown (the live site hides it: no CFG.qrPay; QR tests keep it on)
  * @param {boolean} [o.onlinePay]  CFG.onlinePay: CCAvenue online payment shown (the live site hides it: no CFG.onlinePay; tests switch it on to check it)
  */
-export async function loadSite({ chatApi = 'https://mock.test/chat', ai, net, url = 'https://site.test/#home', storage = {}, session = {}, teaserMs = 600000, api = { url: '', key: '' }, createClient, onlinePay = true } = {}) {
+export async function loadSite({ chatApi = 'https://mock.test/chat', ai, net, url = 'https://site.test/#home', storage = {}, session = {}, teaserMs = 600000, api = { url: '', key: '' }, createClient, onlinePay = true, qrPay = true } = {}) {
   // a fake API client: the real api-client.js is left out, so window.ingageApi stays the fake
-  let html = (createClient ? HTML.replace('<script src="api-client.js"></script>', '') : HTML).replace(/,onlinePay:true\/\*[^*]*\*\//, '').replace(/var CFG=\{api:\{url:'[^']*',key:'[^']*'\}/, () => 'var CFG={onlinePay:' + !!onlinePay + ',api:' + JSON.stringify(api))
+  let html = (createClient ? HTML.replace('<script src="api-client.js"></script>', '') : HTML).replace(/,onlinePay:true\/\*[^*]*\*\//, '').replace(/var CFG=\{api:\{url:'[^']*',key:'[^']*'\}/, () => 'var CFG={onlinePay:' + !!onlinePay + ',qrPay:' + !!qrPay + ',api:' + JSON.stringify(api))
     .replace("var CHAT_API='';", 'var CHAT_API=' + JSON.stringify(chatApi) + ';')
     .replace(/<script src="https?:[^"]+"><\/script>/g, '')
     .replace(/<script src="([\w.-]+\.js)"><\/script>/g, (_, f) => '<script>' + pub(f) + '</script>')

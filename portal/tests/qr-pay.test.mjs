@@ -48,7 +48,7 @@ test('online payment that cannot start says why and what to do instead', async (
   s.w.ccav(); await sleep(60);
   const msg = s.w.$('cker').textContent;
   assert.match(msg, /Why: the CCAvenue payment gateway is not switched on/);
-  assert.match(msg, /Scan QR/);
+  assert.match(msg, /WhatsApp 99416 56492/);
   // other reasons, in plain words
   assert.match(s.w.payWhy(0, {}), /could not reach our server/);
   assert.match(s.w.payWhy(401, { error: 'no_session' }), /you are signed out/);

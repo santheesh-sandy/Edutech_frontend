@@ -21,8 +21,11 @@
   function put(e, ci, r) { var a = all(); a[e] = a[e] || {}; a[e][ci] = r; w.sv(K, a); }
   function cfg() { return (w.CFG && w.CFG.upi) || {}; }
   function hasId() { return /^[\w.\-]{2,}@[A-Za-z][\w]{1,}$/.test(String(cfg().id || '').trim()); }
-  function qrImg() { var p = String(cfg().qr || '').trim(); return p ? (w.hubImg ? w.hubImg(p) : p) : ''; }
-  function qrOn() { return hasId() || !!qrImg(); }
+  // Scan QR is off unless CFG.qrPay is true: learners pay on CCAvenue's page (UPI, card, net banking). Admin keeps the QR
+  // payments already sent, to check and approve.
+  function qrAllowed() { return !!(w.CFG && w.CFG.qrPay === true); }
+  function qrImg() { var p = qrAllowed() ? String(cfg().qr || '').trim() : ''; return p ? (w.hubImg ? w.hubImg(p) : p) : ''; }
+  function qrOn() { return qrAllowed() && (hasId() || !!qrImg()); }
   function rs(n) { return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function upiLink(amt, c) {
     var u = cfg();

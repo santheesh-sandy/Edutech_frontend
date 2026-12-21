@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mxx3wz7t"></script>
+<script src="embed-early.js?v=mxx8kl7d"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1534,7 +1534,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mxx3wz7t">
+<link rel="stylesheet" href="embed.css?v=mxx8kl7d">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1746,7 +1746,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=mxx3wz7t"></script>
+<script src="content.js?v=mxx8kl7d"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -3795,8 +3795,11 @@ window.INDIA_PLACES={
   function put(e, ci, r) { var a = all(); a[e] = a[e] || {}; a[e][ci] = r; w.sv(K, a); }
   function cfg() { return (w.CFG && w.CFG.upi) || {}; }
   function hasId() { return /^[\w.\-]{2,}@[A-Za-z][\w]{1,}$/.test(String(cfg().id || '').trim()); }
-  function qrImg() { var p = String(cfg().qr || '').trim(); return p ? (w.hubImg ? w.hubImg(p) : p) : ''; }
-  function qrOn() { return hasId() || !!qrImg(); }
+  // Scan QR is off unless CFG.qrPay is true: learners pay on CCAvenue's page (UPI, card, net banking). Admin keeps the QR
+  // payments already sent, to check and approve.
+  function qrAllowed() { return !!(w.CFG && w.CFG.qrPay === true); }
+  function qrImg() { var p = qrAllowed() ? String(cfg().qr || '').trim() : ''; return p ? (w.hubImg ? w.hubImg(p) : p) : ''; }
+  function qrOn() { return qrAllowed() && (hasId() || !!qrImg()); }
   function rs(n) { return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function upiLink(amt, c) {
     var u = cfg();
@@ -4226,7 +4229,7 @@ window.INDIA_PLACES={
   };
 
   // why online payment could not start, in plain words, and what the learner can do instead
-  var OTHER = ' You can pay with Scan QR instead, or WhatsApp 99416 56492 for help.';
+  var OTHER = ' Please WhatsApp 99416 56492 and we will help you pay.';
   function why(status, j) {
     var code = (j && (j.error || j.code)) || '', msg = (j && j.message) || '';
     if (code == 'payments_off') return 'Online payment is not available right now. Why: the CCAvenue payment gateway is not switched on for this website yet.' + OTHER;
@@ -4354,7 +4357,7 @@ window.INDIA_PLACES={
         '<ul style="margin:8px 0 0;padding-left:18px"><li><b>10002 · Merchant Authentication failed<\/b>: CCAvenue has not yet approved this website address for our account, so it cannot take the payment here. Nothing was charged.<\/li>' +
         '<li><b>Invalid request / session expired<\/b>: the payment page was open too long. Close this and press Pay again.<\/li>' +
         '<li><b>Transaction declined by bank<\/b>: your bank stopped it. Try another card or UPI app.<\/li><\/ul>' +
-        '<p style="margin:8px 0 0">Close this window and pay with <b>Scan QR<\/b>, or WhatsApp <b>99416 56492<\/b>, and we will help you finish.<\/p><\/details>',
+        '<p style="margin:8px 0 0">Close this window and try <b>UPI<\/b> or <b>net banking<\/b>, or WhatsApp <b>99416 56492<\/b>, and we will help you finish.<\/p><\/details>',
       width: 'min(860px,96vw)', padding: '14px', showConfirmButton: false, showCloseButton: true, allowOutsideClick: false,
       didOpen: function () {
         post('ccavframe');
@@ -8704,7 +8707,8 @@ window.INDIA_PLACES={
       : '<select id="rg_c" onchange="hubFee()">' + opts() + '<\/select>', first = pre;
     f.innerHTML = (msg || '') +
       // online payment (CCAvenue) off: only "I already paid" (QR / bank + receipt), so no choice is shown
-      (w.onlinePayOn && !w.onlinePayOn() ? '' : '<div class="rgpm" role="radiogroup" aria-label="How do you want to pay?"><label class="fxpick"><input type="radio" name="rg_m" value="rzp" checked onchange="hubPayMode()"><span>💳 <b>Pay online now<\/b><small>CCAvenue · UPI, cards, net banking' + (w.rzpTest && w.rzpTest() ? ' · test mode, no money is charged' : '') + '<\/small><\/span><\/label>' +
+      (w.onlinePayOn && !w.onlinePayOn() ? '' : w.qrOn && !w.qrOn() ? '<input type="radio" name="rg_m" value="rzp" checked hidden>' + // Scan QR off: online payment only
+        '<div class="rgonl" id="rg_pp"><b style="display:block;font-size:14px;margin:12px 0 0">Pay with<\/b>' + (w.payPickHtml ? w.payPickHtml('rg_pm') : '') + '<\/div><div id="rg_banks" class="rgonl"><\/div>' : '<div class="rgpm" role="radiogroup" aria-label="How do you want to pay?"><label class="fxpick"><input type="radio" name="rg_m" value="rzp" checked onchange="hubPayMode()"><span>💳 <b>Pay online now<\/b><small>CCAvenue · UPI, cards, net banking' + (w.rzpTest && w.rzpTest() ? ' · test mode, no money is charged' : '') + '<\/small><\/span><\/label>' +
       '<label class="fxpick"><input type="radio" name="rg_m" value="qr" onchange="hubPayMode()"><span>🔳 <b>I already paid<\/b><small>By the QR code or a bank transfer: upload the receipt<\/small><\/span><\/label><\/div>' +
         '<div class="rgonl" id="rg_pp"><b style="display:block;font-size:14px;margin:12px 0 0">Pay with<\/b>' + (w.payPickHtml ? w.payPickHtml('rg_pm') : '') + '<\/div><div id="rg_banks" class="rgonl"><\/div>') +
       (w.qrPic && w.qrPic() ? '<div class="rgqr rgman"><img src="' + esc(w.qrPic()) + '" alt="UPI QR code to pay ingage EduTech" onerror="this.parentNode.style.display=\'none\'"><div><b>Scan &amp; pay<\/b><p class="meta" style="margin:6px 0 0">Scan this QR in GPay, PhonePe, Paytm, BHIM or any UPI app (or pay by RuPay, Visa or Mastercard) to INGAGE TECHNOLOGIES and pay the course fee. Then fill in the details below and upload the payment screenshot.<\/p><span class="rgamt" id="rg_qa"><\/span><\/div><\/div>' : '') +
@@ -8827,7 +8831,7 @@ window.INDIA_PLACES={
     var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
       !(data.amount > 0) ? 'the amount to pay' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : '';
     if (bad) return w.sw({ icon: 'warning', title: 'Please enter ' + bad, confirmButtonText: 'OK' });
-    if (!w.payCheckout) return w.sw({ icon: 'error', title: 'Online payment is not available', text: 'Please refresh the page, or pay by the QR code and choose "I already paid".' });
+    if (!w.payCheckout) return w.sw({ icon: 'error', title: 'Online payment is not available', text: 'Please refresh the page, or WhatsApp 99416 56492 and choose "I already paid".' });
     var reset = function () { b.disabled = false; b.textContent = btnLabel(); };
     b.disabled = true; b.textContent = 'Opening CCAvenue…';
     var method = w.payPickVal ? w.payPickVal('rg_pm') : undefined; // UPI / debit card / credit card / net banking → CCAvenue opens on that tab
@@ -8835,14 +8839,14 @@ window.INDIA_PLACES={
       billing: { name: data.name, email: data.email, phone: data.phone, college: data.college } }, function (e, r) {
       if (r && r.redirect) return;
       reset();
-      if (e) { if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again or pay by the QR code.', confirmButtonText: 'OK' }); return; }
+      if (e) { if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again with UPI or net banking, or WhatsApp 99416 56492.', confirmButtonText: 'OK' }); return; }
       var nm = PKG.name; PKG = null; if (w.spRefresh) w.spRefresh();
       regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Payment received for the <b>' + esc(nm) + '<\/b> package. Your courses open as soon as the payment is confirmed.<\/div>');
       w.scrollTo(0, 0);
     });
     w.payCheckout({ method: method, amount: data.amount, title: data.course, name: data.name, email: data.email, phone: data.phone, registration: { name: data.name, email: data.email, phone: data.phone, college: data.college, course: data.course, coupon: data.coupon } }, function (e, r) {
       if (r && r.redirect) return; // on to CCAvenue's page: the backend saves the registration when the payment is made
-      if (e) { reset(); if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again or pay by the QR code.', confirmButtonText: 'OK' }); return; }
+      if (e) { reset(); if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again with UPI or net banking, or WhatsApp 99416 56492.', confirmButtonText: 'OK' }); return; }
       data.payee = data.name; data.paid = new Date().toISOString().slice(0, 10); data.txn = r.id; data.utr = String(r.id).replace(/^pay_/, '');
       data.gateway = 'CCAvenue' + (r.test ? ' (test)' : ''); data.test = !!r.test; data.method = r.method || '';
       b.textContent = 'Saving…';
@@ -11428,10 +11432,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mxx3wz7t"></script>
-<script src="flow.js?v=mxx3wz7t"></script>
-<script src="course-cloud.js?v=mxx3wz7t"></script>
-<script src="site-live.js?v=mxx3wz7t"></script>
-<script src="course-page.js?v=mxx3wz7t"></script>
+<script src="embed.js?v=mxx8kl7d"></script>
+<script src="flow.js?v=mxx8kl7d"></script>
+<script src="course-cloud.js?v=mxx8kl7d"></script>
+<script src="site-live.js?v=mxx8kl7d"></script>
+<script src="course-page.js?v=mxx8kl7d"></script>
 </body>
 </html>

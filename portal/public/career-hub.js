@@ -764,7 +764,8 @@
       : '<select id="rg_c" onchange="hubFee()">' + opts() + '</select>', first = pre;
     f.innerHTML = (msg || '') +
       // online payment (CCAvenue) off: only "I already paid" (QR / bank + receipt), so no choice is shown
-      (w.onlinePayOn && !w.onlinePayOn() ? '' : '<div class="rgpm" role="radiogroup" aria-label="How do you want to pay?"><label class="fxpick"><input type="radio" name="rg_m" value="rzp" checked onchange="hubPayMode()"><span>💳 <b>Pay online now</b><small>CCAvenue · UPI, cards, net banking' + (w.rzpTest && w.rzpTest() ? ' · test mode, no money is charged' : '') + '</small></span></label>' +
+      (w.onlinePayOn && !w.onlinePayOn() ? '' : w.qrOn && !w.qrOn() ? '<input type="radio" name="rg_m" value="rzp" checked hidden>' + // Scan QR off: online payment only
+        '<div class="rgonl" id="rg_pp"><b style="display:block;font-size:14px;margin:12px 0 0">Pay with</b>' + (w.payPickHtml ? w.payPickHtml('rg_pm') : '') + '</div><div id="rg_banks" class="rgonl"></div>' : '<div class="rgpm" role="radiogroup" aria-label="How do you want to pay?"><label class="fxpick"><input type="radio" name="rg_m" value="rzp" checked onchange="hubPayMode()"><span>💳 <b>Pay online now</b><small>CCAvenue · UPI, cards, net banking' + (w.rzpTest && w.rzpTest() ? ' · test mode, no money is charged' : '') + '</small></span></label>' +
       '<label class="fxpick"><input type="radio" name="rg_m" value="qr" onchange="hubPayMode()"><span>🔳 <b>I already paid</b><small>By the QR code or a bank transfer: upload the receipt</small></span></label></div>' +
         '<div class="rgonl" id="rg_pp"><b style="display:block;font-size:14px;margin:12px 0 0">Pay with</b>' + (w.payPickHtml ? w.payPickHtml('rg_pm') : '') + '</div><div id="rg_banks" class="rgonl"></div>') +
       (w.qrPic && w.qrPic() ? '<div class="rgqr rgman"><img src="' + esc(w.qrPic()) + '" alt="UPI QR code to pay ingage EduTech" onerror="this.parentNode.style.display=\'none\'"><div><b>Scan &amp; pay</b><p class="meta" style="margin:6px 0 0">Scan this QR in GPay, PhonePe, Paytm, BHIM or any UPI app (or pay by RuPay, Visa or Mastercard) to INGAGE TECHNOLOGIES and pay the course fee. Then fill in the details below and upload the payment screenshot.</p><span class="rgamt" id="rg_qa"></span></div></div>' : '') +
@@ -887,7 +888,7 @@
     var bad = !data.name ? 'the student name' : !/^[+\d][\d\s-]{7,}$/.test(data.phone) ? 'a valid phone number' : !data.college ? 'the college name' : !data.course ? 'the course' :
       !(data.amount > 0) ? 'the amount to pay' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email) ? 'a valid email' : '';
     if (bad) return w.sw({ icon: 'warning', title: 'Please enter ' + bad, confirmButtonText: 'OK' });
-    if (!w.payCheckout) return w.sw({ icon: 'error', title: 'Online payment is not available', text: 'Please refresh the page, or pay by the QR code and choose "I already paid".' });
+    if (!w.payCheckout) return w.sw({ icon: 'error', title: 'Online payment is not available', text: 'Please refresh the page, or WhatsApp 99416 56492 and choose "I already paid".' });
     var reset = function () { b.disabled = false; b.textContent = btnLabel(); };
     b.disabled = true; b.textContent = 'Opening CCAvenue…';
     var method = w.payPickVal ? w.payPickVal('rg_pm') : undefined; // UPI / debit card / credit card / net banking → CCAvenue opens on that tab
@@ -895,14 +896,14 @@
       billing: { name: data.name, email: data.email, phone: data.phone, college: data.college } }, function (e, r) {
       if (r && r.redirect) return;
       reset();
-      if (e) { if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again or pay by the QR code.', confirmButtonText: 'OK' }); return; }
+      if (e) { if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again with UPI or net banking, or WhatsApp 99416 56492.', confirmButtonText: 'OK' }); return; }
       var nm = PKG.name; PKG = null; if (w.spRefresh) w.spRefresh();
       regForm('<div class="hbbulk" style="background:#e7f6d6">✅ Payment received for the <b>' + esc(nm) + '</b> package. Your courses open as soon as the payment is confirmed.</div>');
       w.scrollTo(0, 0);
     });
     w.payCheckout({ method: method, amount: data.amount, title: data.course, name: data.name, email: data.email, phone: data.phone, registration: { name: data.name, email: data.email, phone: data.phone, college: data.college, course: data.course, coupon: data.coupon } }, function (e, r) {
       if (r && r.redirect) return; // on to CCAvenue's page: the backend saves the registration when the payment is made
-      if (e) { reset(); if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again or pay by the QR code.', confirmButtonText: 'OK' }); return; }
+      if (e) { reset(); if (e != 'cancelled') w.sw({ icon: 'error', title: 'Payment not completed', text: e + ' You can try again with UPI or net banking, or WhatsApp 99416 56492.', confirmButtonText: 'OK' }); return; }
       data.payee = data.name; data.paid = new Date().toISOString().slice(0, 10); data.txn = r.id; data.utr = String(r.id).replace(/^pay_/, '');
       data.gateway = 'CCAvenue' + (r.test ? ' (test)' : ''); data.test = !!r.test; data.method = r.method || '';
       b.textContent = 'Saving…';
