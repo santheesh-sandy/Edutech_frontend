@@ -112,7 +112,7 @@
     setTimeout(function () { S.etag = null; load(); }, 1500 * S.retry);
   }
   function needsCatalog() {
-    if (/^#(college-registration|career-readiness|set-password)$/.test(location.hash)) return false;
+    if (/^#(college-registration|set-password)$/.test(location.hash)) return false;
     if (document.querySelector('#lo.on')) return false;
     try { if (sessionStorage.getItem('lms-auth-pending') === '1') return false; } catch (e) {}
     return true;

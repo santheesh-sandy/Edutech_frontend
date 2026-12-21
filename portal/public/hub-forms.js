@@ -1,9 +1,9 @@
 /* ingage EduTech – public Career Hub forms
- *   #college-registration  College Registration: step 1 of College Registration → Fee Payment → Career Readiness;
+ *   #college-registration  College Registration: step 1 of College Registration → Fee Payment;
  *                          saved by the server in MongoDB collegeRegistrations (POST /api/college-registrations)
- *   #career-readiness      Career Readiness Challenge: 5 steps, 24 questions, score out of 125 and a 90-day plan
  *   #register              Course fee payment details + receipt (career-hub.js)
- * Answers are saved on this website only (no other portal): Admin → College registrations / Career Readiness /
+ *   #contact               Contact: saved by the server in MongoDB websiteFormSubmissions (POST /api/forms)
+ * Answers are saved on this website only (no other portal): Admin → College registrations /
  * Registrations shows them, and Admin → Form links gives the three links to share with students and colleges.
  * With CFG.sheet.url set (a Google Apps Script web app, see google-apps-script/Code.gs) each answer is also added to a
  * Google Sheet, and payment receipts are stored in Google Drive.
@@ -264,111 +264,27 @@
     });
   }
 
-  /* ===== Career Readiness Challenge ===== */
-  var RATE = [
-    ['ratingIndustry', 'Industry readiness', 'How ready are you currently for the industry?', 'Rate your current level of industry readiness based on what you can actually do today—not where you want to be. Do you have the necessary skills that the job role demands?'],
-    ['ratingTechnical', 'Technical', 'Rate your Technical Readiness', 'How confident are you with the technical and practical skills related to your field of study or career goal? Examples: Programming, engineering concepts, data analysis, cloud technologies, electronics, design tools, domain-specific software, etc.'],
-    ['ratingAi', 'AI', 'Rate your AI Readiness', 'How confident are you in understanding and using AI as part of your academic or professional work? Examples: Google AI Studio, Machine Learning, prompt engineering, NotebookLM, building AI applications, or applying AI to your domain.'],
-    ['ratingDigital', 'Digital skills', 'Rate your Digital Skills', 'How confidently can you use digital tools and technologies required during your study and for your employability? Examples: Cloud platforms, productivity tools, collaboration platforms, data tools, digital applications, software tools.'],
-    ['ratingCommunication', 'Communication', 'Rate your Communication Skills', 'How confidently can you communicate your ideas with others in academic or professional situations? Examples: AI-based presentations, explaining a technical concept using AI, interviews, professional emails, discussions, teamwork.'],
-    ['ratingProblemSolving', 'Problem solving', 'Rate your Problem-Solving Ability', 'How confidently can you understand a problem, identify possible solutions, and apply your knowledge to solve it? Examples: Debugging code, solving engineering problems, analysing data, identifying causes, developing solutions.'],
-    ['ratingWorkplace', 'Workplace', 'Rate your Workplace Readiness', 'How prepared are you to work effectively in a professional environment? Examples: Teamwork, professionalism, meeting deadlines, responsibility, adaptability, colleagues, feedback.'],
-    ['ratingCertification', 'Certification', 'Rate your Global Certification Readiness', 'How prepared are you to pursue and demonstrate a globally recognised professional certification related to your career goal?'],
-    ['ratingStrongestArea', 'Strongest area', 'What is your strongest career-readiness area?', 'Based on your self-assessment above, rate the area where you currently feel most confident.']];
-  var DOMAINS = ['Artificial Intelligence & Machine Learning', 'Data Analytics & Data Science', 'Cloud Computing', 'Cybersecurity', 'Software Development & Programming', 'Web & Mobile Application Development',
-    'Internet of Things (IoT) & Industrial IoT', 'Robotics & Automation', 'Electronics & Embedded Systems', 'AR / VR / XR & Metaverse', '3D Modelling & Digital Design', 'Digital Marketing & E-Commerce',
-    'Finance & FinTech', 'Business & Management', 'Healthcare & HealthTech', 'Manufacturing & Industry 4.0 / 5.0', 'Automotive & Mobility', 'Education & EdTech', 'Media, Animation & Creative Technology',
-    'Research & Innovation', 'Consulting & Professional Services', 'Government / Public Sector', 'Entrepreneurship / Startup', 'Not Sure Yet'];
-  var ASSETS = ['Knowledge', 'Skills', 'Proof', 'Credential', 'Experience'];
-  var CAND = [['A', 'Candidate A: "I know Cloud."'], ['B', 'Candidate B: "I know Cloud" + Project + Demonstrated Skills + Relevant Credential']];
-  var SUPPORT = ['Faculty mentor', 'Industry professional', 'Alumni', 'Certification mentor', 'Peer group', 'Other'];
-  var PLAN = [['skill30', 'What skill will you build in the next 30 days?'], ['project60', 'What project will you create in the next 60 days?'],
-    ['credential90', 'What certification, portfolio, or industry experience will you pursue in the next 90 days?'], ['action7', 'What is the first action you will take within the next 7 days?']];
-  var STEPS = [['Your details', 'Start with a few basics.'], ['Readiness', 'Be honest: rate what you can do today, not where you want to be.'], ['Direction', 'Where do you want to be in three years?'],
-    ['Career assets', 'Knowledge, skills, proof, credential, experience: what do you have, and what do you need?'], ['Action plan', 'Turn it into action across the next 7, 30, 60 and 90 days.']];
-  var CR = { step: 0, a: {}, bad: {} };
-  w.CRQ = { RATE: RATE, STEPS: STEPS, MAX: 125 };
-  // score (same as the Career Hub): each of the 9 ratings 1–3 = 5, 4–5 = 10 (90); each career asset chosen = 10 (20); candidate B = 15, A = 5. Max 125.
-  function score(a) {
-    var s = 0;
-    RATE.forEach(function (r) { var v = +a[r[0]] || 0; if (v) s += v >= 4 ? 10 : 5; });
-    if (a.strongestAsset) s += 10;
-    if (a.urgentAsset) s += 10;
-    if (a.candidate) s += a.candidate == 'B' ? 15 : 5;
-    return s;
-  }
-  w.crScore = score;
-  function readinessPage() {
-    crxPage('career-readiness', crxSide('target', 'Get Industry Ready!', 'Build the skills, earn global certifications and know where you stand today.', [['clock', '5 quick steps'], ['chart', 'Score out of 125'], ['rocket', 'Your 90-day plan']]),
-      'Career Readiness Challenge', 'Get to know where you stand today &amp; set your career plan for the next 90 days.', 'crc');
-  }
-  function keep() { // remember what is on screen before re-drawing
-    var a = CR.a;
-    ['name', 'email', 'mobile', 'gap', 'role', 'domain', 'skill30', 'project60', 'credential90', 'action7'].forEach(function (k) { var e = $('crq_' + k); if (e) a[k] = String(e.value || '').trim(); });
-    RATE.forEach(function (r) { var v = val('crq_' + r[0]); if (v) a[r[0]] = +v; });
-    ['degree', 'strongestAsset', 'urgentAsset', 'candidate'].forEach(function (k) { if (d.querySelector('input[name="crq_' + k + '"]')) a[k] = val('crq_' + k); });
-    if (d.querySelector('input[name="crq_support"]')) a.support = vals('crq_support');
-  }
-  function stepHtml() {
-    var a = CR.a, b = CR.bad, n = 0, t = function (k, ph, rows) { return rows ? '<textarea id="crq_' + k + '" rows="' + rows + '" maxlength="1000"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>' + esc(a[k] || '') + '</textarea>' : '<input id="crq_' + k + '" value="' + esc(a[k] || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>'; };
-    switch (CR.step) {
-      case 0: return q(1, 'Name of the student', t('name').replace('<input', '<input autocomplete="name" maxlength="100"'), 1, '', b.name) +
-        q(2, 'Mail ID', t('email').replace('<input', '<input type="email" autocomplete="email" maxlength="255"'), 1, '', b.email) +
-        q(3, 'Mobile no', t('mobile', '+919876543210').replace('<input', '<input type="tel" autocomplete="tel"'), 1, '', b.mobile);
-      case 1: n = 4;
-        return q(4, 'Do you believe your degree alone will get you the career you want?', radios('crq_degree', ['Yes', 'No'], a.degree), 1, '', b.degree) +
-          RATE.map(function (r, i) { return q(5 + i, r[2], '<div class="fxscale">' + [1, 2, 3, 4, 5].map(function (v) { return '<label><input type="radio" name="crq_' + r[0] + '" value="' + v + '"' + (+a[r[0]] === v ? ' checked' : '') + '><span>' + v + '</span></label>'; }).join('') + '</div><div class="fxends"><span>1 · Needs significant improvement</span><span>5 · Industry ready</span></div>', 1, r[3], b[r[0]]); }).join('');
-      case 2: return q(14, 'What is your biggest gap between where you are today and where you want to be in 3 years?', t('gap', '', 4), 0) +
-        q(15, 'In 3 years, what kind of professional do you want to become?', t('role', '', 4), 0) +
-        q(16, 'Which industry or domain do you want to work in?', '<select id="crq_domain"><option value="">Choose a domain…</option>' + DOMAINS.map(function (x) { return '<option' + (a.domain == x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>', 1, '', b.domain);
-      case 3: return q(17, 'Which career asset do you currently have the strongest evidence for?', radios('crq_strongestAsset', ASSETS, a.strongestAsset), 0) +
-        q(18, 'Which career asset do you need to build most urgently?', radios('crq_urgentAsset', ASSETS, a.urgentAsset), 0) +
-        q(19, 'If you were an employer, which candidate would give you more evidence of capability?', radios('crq_candidate', CAND, a.candidate), 0);
-      default: return PLAN.map(function (p, i) { return q(20 + i, p[1], t(p[0], '', 3), 1, '', b[p[0]]); }).join('') +
-        q(24, 'Who can support you in your career journey?', checks('crq_support', SUPPORT, a.support), 1, 'Pick at least one.', b.support);
-    }
-  }
-  function crDraw() {
-    var c = $('crc'); if (!c) return;
-    if (CR.done) return resultHtml(c);
-    c.innerHTML = '<ol class="fxsteps" aria-label="Progress">' + STEPS.map(function (s, i) { return '<li class="' + (i < CR.step ? 'done' : i == CR.step ? 'fxcur' : '') + '"><span>' + (i < CR.step ? '✓' : i + 1) + '</span><b>' + s[0] + '</b></li>'; }).join('') + '</ol>' +
-      '<p class="fxstep">Step ' + (CR.step + 1) + ' of ' + STEPS.length + '</p><h3 class="fxsh">' + STEPS[CR.step][0] + '</h3><p class="meta" style="margin:0 0 16px">' + STEPS[CR.step][1] + '</p>' +
-      '<div class="fxstack">' + stepHtml() + '</div><div class="fxact">' + (CR.step ? '<button type="button" class="btn o" onclick="crBack()">← Back</button>' : '<span></span>') +
-      '<button type="button" class="btn fxsub" id="crnext" onclick="crNext(this)">' + (CR.step < STEPS.length - 1 ? 'Continue →' : 'Submit assessment →') + '</button></div>';
-  }
-  function check() {
-    var a = CR.a, b = {};
-    if (CR.step == 0) { b.name = !a.name; b.email = !EMAIL.test(a.email || ''); b.mobile = !/^\+?[0-9]{8,15}$/.test(String(a.mobile || '').replace(/[\s-]/g, '')); }
-    if (CR.step == 1) { b.degree = !a.degree; RATE.forEach(function (r) { b[r[0]] = !a[r[0]]; }); }
-    if (CR.step == 2) b.domain = !a.domain;
-    if (CR.step == 4) { PLAN.forEach(function (p) { b[p[0]] = !a[p[0]]; }); b.support = !(a.support && a.support.length); }
-    Object.keys(b).forEach(function (k) { if (!b[k]) delete b[k]; });
-    CR.bad = b; return !Object.keys(b).length;
-  }
-  w.crBack = function () { keep(); CR.bad = {}; CR.step = Math.max(0, CR.step - 1); crDraw(); top(); };
-  w.crNext = function (btn) {
-    keep();
-    if (!check()) { crDraw(); var e = d.querySelector('#crc .fxq.bad'), n = Object.keys(CR.bad).length; into(e, 'center'); sw({ icon: 'warning', title: 'Please answer every required question', text: n + ' question' + (n > 1 ? 's need' : ' needs') + ' an answer (marked in red).', confirmButtonText: 'OK' }); return; }
-    if (CR.step < STEPS.length - 1) { CR.step++; crDraw(); top(); return; }
-    var a = CR.a, s = score(a), data = { name: a.name, email: a.email, phone: a.mobile, domain: a.domain, score: s, total: 125, degreeAloneEnough: a.degree,
-      biggestGap: a.gap || '', futureRole: a.role || '', strongestAsset: a.strongestAsset || '', urgentAsset: a.urgentAsset || '', candidateChoice: a.candidate || '',
-      skillIn30Days: a.skill30, projectIn60Days: a.project60, credentialIn90Days: a.credential90, firstActionIn7Days: a.action7, supportSources: (a.support || []).join(', '), source: 'Career Readiness Challenge' };
-    RATE.forEach(function (r) { data[r[0]] = a[r[0]]; });
-    submit('readiness', data, btn, 'Submit assessment →', function () {
-      CR.done = { score: s, max: 125 }; crDraw(); top();
-      sw({ icon: 'success', title: 'Assessment submitted 🎉', html: 'Your Career Readiness score: <b>' + s + ' / 125</b>', confirmButtonText: 'See my result' });
+  /* ===== Contact (#contact): name, email and message saved on the server (websiteFormSubmissions); staff get an email ===== */
+  w.ctSend = function (btn) {
+    var v = function (id) { return String(($(id) || {}).value || '').trim(); }, n = v('cn'), e = v('ce'), m = v('cm'), box = $('cok');
+    var say = function (t, bad) { if (box) { box.textContent = t; box.style.display = 'block'; box.className = bad ? 'ok ctbad' : 'ok'; } };
+    if (!n) return say('Please enter your name.', 1);
+    if (!EMAIL.test(e)) return say('Please enter a valid email address.', 1);
+    if (!m) return say('Please type your message.', 1);
+    if (!(w.sbOn && w.sbOn() && w.sbGet)) return say('Your message could not be sent from here. Please email sriharsha@myingage.com or call +91 99416 56492.', 1);
+    var label = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    var end = function () { if (btn) { btn.disabled = false; btn.textContent = label; } };
+    w.sbGet(function (c) {
+      if (!c || !c.forms) { end(); return say('Your message could not be sent right now. Please try again.', 1); }
+      c.forms.send({ type: 'contact', subject: 'Contact – ' + n, page: w.location.pathname + w.location.hash, fields: { Name: n, Email: e, Message: m } }).then(function (r) {
+        end();
+        if (r.error) return say(r.error.message || 'Your message could not be sent. Please try again.', 1);
+        ['cn', 'ce', 'cm'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+        say('Thanks! We’ll get back to you shortly.');
+      }, function () { end(); say('No connection. Please try again.', 1); });
     });
   };
-  function top() { into($('crc')); }
-  function resultHtml(c) {
-    var a = CR.a, s = CR.done.score, mx = CR.done.max || 125, pct = Math.round(s / mx * 100), first = String(a.name || '').split(/\s+/)[0];
-    c.innerHTML = '<div class="fxres"><div class="fxring" style="--p:' + pct + '" role="img" aria-label="Score ' + s + ' out of ' + mx + '"><div><b>' + s + '</b> <span>out of ' + mx + '</span></div></div>' +
-      '<div><h3 class="fxsh">Well done, ' + esc(first) + '! 🎉</h3><p class="meta" style="margin:0">Your score is the sum of your readiness ratings, the career assets you chose and your pick between the two candidates. Ratings of 1–3 earn 5 marks and 4–5 earn 10.</p></div></div>' +
-      '<h4 class="fxh4">How you rated yourself</h4><div class="fxbars">' + RATE.map(function (r) { var v = +a[r[0]] || 0; return '<div><span>' + esc(r[1]) + '</span><i><b style="width:' + v * 20 + '%"></b></i><em>' + v + '/5</em></div>'; }).join('') + '</div>' +
-      '<h4 class="fxh4">Your action plan</h4><ul class="fxplan">' + [['Within 7 days', a.action7], ['Next 30 days', a.skill30], ['Next 60 days', a.project60], ['Next 90 days', a.credential90]].map(function (p) { return '<li><b>' + p[0] + '</b><span>' + esc(p[1]) + '</span></li>'; }).join('') + '</ul>' +
-      '<div class="fxcta"><div><b>Want to level up your skills even more? 🚀</b><p class="meta" style="margin:4px 0 0">Your next big opportunity is one click away.</p></div><a class="btn" href="#courses">Explore courses →</a></div>';
-  }
-  w.crReset = function () { CR.step = 0; CR.a = {}; CR.bad = {}; CR.done = null; if (w.US && w.US.role != 'a') { CR.a.name = w.US.name || ''; CR.a.email = EMAIL.test(w.US.email || '') ? w.US.email : ''; } crDraw(); };
+  try { var cts = d.createElement('style'); cts.textContent = '.ok.ctbad{background:#fdecea;color:#b91c1c}'; d.head.appendChild(cts); } catch (e) { /* no head */ }
 
   /* ---------- styles ---------- */
   var css = '.fxw{max-width:880px}.fxo{margin:0 0 8px;color:#4a7a10;font:800 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}.fxt{margin:0 0 14px;line-height:1.15}.fxt em{font-style:normal}' +
@@ -405,18 +321,18 @@
   try { var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st); } catch (e) { /* no head */ }
 
   // College Registration (crx-…): the website's navy and green, hero, steps and two-column card
-  try { var cs = d.createElement('style'); cs.textContent = "#college-registration,#career-readiness,#register{padding:0!important;background:#f4f7fc}html.emb #college-registration,html.emb #career-readiness,html.emb #register{padding-top:0!important}.crx-body{min-width:0}.crx-body .fxq{margin:0 0 16px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.crx-body .fxq legend{display:block;width:100%;float:none;margin:0 0 6px;padding:0;font:700 15px Inter,system-ui,sans-serif;color:#0a192f;text-transform:none;letter-spacing:0}.crx-body .fxn{min-width:22px;height:22px;margin-right:8px;border-radius:6px;background:#e8eefa;color:#15428f;font-size:12px}.crx-body .fxq.bad{box-shadow:none}.crx-body .fxq.bad input,.crx-body .fxq.bad select,.crx-body .fxq.bad textarea{border-color:#e11d48!important;background:#fff7f8}.crx-body .fxq input:not([type=radio]):not([type=checkbox]),.crx-body .fxq select,.crx-body .fxq textarea{box-sizing:border-box;min-height:46px;padding:10px 14px;border:1.5px solid #cfd8e6!important;border-radius:10px;background:#fff;font:500 15px Inter,system-ui,sans-serif;color:#0f172a}.crx-body .fxq input:focus,.crx-body .fxq select:focus,.crx-body .fxq textarea:focus{outline:none;border-color:#15428f!important;box-shadow:0 0 0 4px rgba(21,66,143,.12)}.crx-body .fxpick{border-radius:10px}.crx-body .fxpick input{accent-color:#15428f}.crx-body .fxpick:has(input:checked){border-color:#15428f;background:#f1f5fd}.crx-body .fxsteps .done span{background:#15428f;border-color:#15428f;color:#fff}.crx-body .fxsteps .fxcur span{border-color:#15428f;color:#15428f;box-shadow:0 0 0 4px rgba(21,66,143,.15)}.crx-body .btn:not(.o):not(.lk){border-radius:12px;background:linear-gradient(180deg,#1a4fa8,#15428f);color:#fff;box-shadow:0 10px 24px -12px rgba(21,66,143,.8)}.crx-body .btn.o{border-radius:12px;border-color:#cfd8e6;color:#15428f}.crx{padding-top:28px;--nv:#15428f;--nvd:#0f3370;--nvx:#0a192f;--gr:#76b82a;--ln:#dde5f0;--tx:#0f172a;--mu:#475569;font-family:Inter,system-ui,sans-serif;color:var(--tx);padding-bottom:56px}.crx-w{max-width:1180px;margin:0 auto;padding:0 28px}.crx-card{display:grid;grid-template-columns:330px 1fr;gap:34px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 18px 50px -24px rgba(15,51,112,.28);border:1px solid #e7edf6}.crx-side{position:relative;overflow:hidden;border-radius:16px;padding:34px 26px 44px;text-align:center;background:linear-gradient(180deg,#eef3fb,#e4ecf8)}.crx-side:after{content:\"\";position:absolute;left:-10%;right:-10%;bottom:-60px;height:120px;border-radius:50%;background:rgba(21,66,143,.09)}.crx-big{display:inline-grid;place-items:center;width:84px;height:84px;color:var(--nv)}.crx-big svg{width:84px;height:84px}.crx-side h3{margin:14px 0 10px;font-size:26px;font-weight:800;color:var(--nvx)}.crx-side p{margin:0 auto 20px;max-width:270px;font-size:16px;line-height:1.55;color:#334155}.crx-side ul{position:relative;z-index:1;list-style:none;margin:0 auto;padding:0;display:inline-grid;gap:14px;text-align:left}.crx-side li{display:flex;align-items:center;gap:12px;font-size:15.5px;color:#1e293b}.crx-side li svg{width:22px;height:22px;color:var(--nv);flex:none}.crx-main{padding:16px 10px 8px 0;min-width:0}.crx-main h2{margin:0;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:var(--nvx);letter-spacing:-.01em}.crx-sub{margin:4px 0 18px;font-size:17px;color:#334155}.crx-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}.crx-f{min-width:0}.crx-f.wide{grid-column:1/-1}#college-registration .crx-f>label{display:block;margin:0 0 6px;font-size:15px;font-weight:700;color:var(--nvx);text-transform:none;letter-spacing:0}#college-registration .crx-f>label.crx-chk{display:flex;font-size:15px;font-weight:500;color:#1e293b}.crx-f>label i{color:#e11d48;font-style:normal}.crx-in,.crx-sel{position:relative}.crx-in svg{position:absolute;left:14px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:#334155;pointer-events:none}.crx-in input,.crx-sel select{width:100%;box-sizing:border-box;height:46px;border:1.5px solid #cfd8e6;border-radius:10px;background:#fff;font:500 15px Inter,system-ui,sans-serif;color:var(--tx);transition:border-color .15s,box-shadow .15s}.crx-in input{padding:0 14px 0 48px}.crx-in input::placeholder{color:#64748b}.crx-sel select{appearance:none;-webkit-appearance:none;padding:0 42px 0 18px;cursor:pointer}.crx-sel:after{content:\"\";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid #0f172a;border-bottom:2px solid #0f172a;transform:translateY(-70%) rotate(45deg);pointer-events:none}.crx-in input:focus,.crx-sel select:focus{outline:none;border-color:var(--nv);box-shadow:0 0 0 4px rgba(21,66,143,.12)}.crx-f.bad input,.crx-f.bad select{border-color:#e11d48;background:#fff7f8}.crx-err{margin:6px 0 0;font-size:13px;font-weight:600;color:#be123c}.crx-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:22px}.crx-chk{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px;color:#1e293b;font-weight:500!important}.crx-chk input{width:20px;height:20px;margin:0;accent-color:var(--nv);flex:none;cursor:pointer}.crx-chk a{color:var(--nv);font-weight:600;text-decoration:none}.crx-chk a:hover{text-decoration:underline}.crx-go{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 28px;border:0;border-radius:12px;background:linear-gradient(180deg,#1a4fa8,var(--nv));color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px -12px rgba(21,66,143,.8);transition:transform .15s,box-shadow .15s}.crx-go svg{width:20px;height:20px}.crx-go:hover{transform:translateY(-1px);box-shadow:0 14px 28px -12px rgba(21,66,143,.9)}.crx-go:disabled{opacity:.7;cursor:wait;transform:none}.crx-go:focus-visible,.crx-ghost:focus-visible{outline:3px solid rgba(118,184,42,.6);outline-offset:2px}.crx-ghost{height:48px;padding:0 22px;border:1.5px solid #cfd8e6;border-radius:12px;background:#fff;color:var(--nv);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}.crx-done{display:flex;flex-direction:column;justify-content:center}.crx-tick{display:grid;place-items:center;width:58px;height:58px;margin-bottom:14px;border-radius:50%;background:var(--gr);color:#fff;font-size:30px;font-weight:800;animation:crxpop .45s cubic-bezier(.2,1.4,.4,1)}.crx-done p{margin:6px 0;font-size:16px;line-height:1.6;color:#1e293b}.crx-no{color:var(--nv);letter-spacing:.02em}.crx-act{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}@keyframes crxpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}@media(max-width:960px){.crx-card{grid-template-columns:1fr}.crx-side{padding:24px 20px 34px}.crx-side ul{grid-template-columns:repeat(3,auto);gap:10px 18px}.crx-main{padding:4px}}@media(max-width:640px){.crx-w{padding-left:16px;padding-right:16px}.crx-grid{grid-template-columns:1fr}.crx-card{padding:14px;gap:18px}.crx-side ul{grid-template-columns:1fr}.crx-go{width:100%;justify-content:center}.crx-foot{flex-direction:column;align-items:stretch}.crx-act{flex-direction:column}}@media(prefers-reduced-motion:reduce){.crx *{animation:none!important;transition:none!important}}"; d.head.appendChild(cs); } catch (e) { /* no head */ }
+  try { var cs = d.createElement('style'); cs.textContent = "#college-registration,#register{padding:0!important;background:#f4f7fc}html.emb #college-registration,html.emb #register{padding-top:0!important}.crx-body{min-width:0}.crx-body .fxq{margin:0 0 16px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.crx-body .fxq legend{display:block;width:100%;float:none;margin:0 0 6px;padding:0;font:700 15px Inter,system-ui,sans-serif;color:#0a192f;text-transform:none;letter-spacing:0}.crx-body .fxn{min-width:22px;height:22px;margin-right:8px;border-radius:6px;background:#e8eefa;color:#15428f;font-size:12px}.crx-body .fxq.bad{box-shadow:none}.crx-body .fxq.bad input,.crx-body .fxq.bad select,.crx-body .fxq.bad textarea{border-color:#e11d48!important;background:#fff7f8}.crx-body .fxq input:not([type=radio]):not([type=checkbox]),.crx-body .fxq select,.crx-body .fxq textarea{box-sizing:border-box;min-height:46px;padding:10px 14px;border:1.5px solid #cfd8e6!important;border-radius:10px;background:#fff;font:500 15px Inter,system-ui,sans-serif;color:#0f172a}.crx-body .fxq input:focus,.crx-body .fxq select:focus,.crx-body .fxq textarea:focus{outline:none;border-color:#15428f!important;box-shadow:0 0 0 4px rgba(21,66,143,.12)}.crx-body .fxpick{border-radius:10px}.crx-body .fxpick input{accent-color:#15428f}.crx-body .fxpick:has(input:checked){border-color:#15428f;background:#f1f5fd}.crx-body .fxsteps .done span{background:#15428f;border-color:#15428f;color:#fff}.crx-body .fxsteps .fxcur span{border-color:#15428f;color:#15428f;box-shadow:0 0 0 4px rgba(21,66,143,.15)}.crx-body .btn:not(.o):not(.lk){border-radius:12px;background:linear-gradient(180deg,#1a4fa8,#15428f);color:#fff;box-shadow:0 10px 24px -12px rgba(21,66,143,.8)}.crx-body .btn.o{border-radius:12px;border-color:#cfd8e6;color:#15428f}.crx{padding-top:28px;--nv:#15428f;--nvd:#0f3370;--nvx:#0a192f;--gr:#76b82a;--ln:#dde5f0;--tx:#0f172a;--mu:#475569;font-family:Inter,system-ui,sans-serif;color:var(--tx);padding-bottom:56px}.crx-w{max-width:1180px;margin:0 auto;padding:0 28px}.crx-card{display:grid;grid-template-columns:330px 1fr;gap:34px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 18px 50px -24px rgba(15,51,112,.28);border:1px solid #e7edf6}.crx-side{position:relative;overflow:hidden;border-radius:16px;padding:34px 26px 44px;text-align:center;background:linear-gradient(180deg,#eef3fb,#e4ecf8)}.crx-side:after{content:\"\";position:absolute;left:-10%;right:-10%;bottom:-60px;height:120px;border-radius:50%;background:rgba(21,66,143,.09)}.crx-big{display:inline-grid;place-items:center;width:84px;height:84px;color:var(--nv)}.crx-big svg{width:84px;height:84px}.crx-side h3{margin:14px 0 10px;font-size:26px;font-weight:800;color:var(--nvx)}.crx-side p{margin:0 auto 20px;max-width:270px;font-size:16px;line-height:1.55;color:#334155}.crx-side ul{position:relative;z-index:1;list-style:none;margin:0 auto;padding:0;display:inline-grid;gap:14px;text-align:left}.crx-side li{display:flex;align-items:center;gap:12px;font-size:15.5px;color:#1e293b}.crx-side li svg{width:22px;height:22px;color:var(--nv);flex:none}.crx-main{padding:16px 10px 8px 0;min-width:0}.crx-main h2{margin:0;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:var(--nvx);letter-spacing:-.01em}.crx-sub{margin:4px 0 18px;font-size:17px;color:#334155}.crx-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}.crx-f{min-width:0}.crx-f.wide{grid-column:1/-1}#college-registration .crx-f>label{display:block;margin:0 0 6px;font-size:15px;font-weight:700;color:var(--nvx);text-transform:none;letter-spacing:0}#college-registration .crx-f>label.crx-chk{display:flex;font-size:15px;font-weight:500;color:#1e293b}.crx-f>label i{color:#e11d48;font-style:normal}.crx-in,.crx-sel{position:relative}.crx-in svg{position:absolute;left:14px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:#334155;pointer-events:none}.crx-in input,.crx-sel select{width:100%;box-sizing:border-box;height:46px;border:1.5px solid #cfd8e6;border-radius:10px;background:#fff;font:500 15px Inter,system-ui,sans-serif;color:var(--tx);transition:border-color .15s,box-shadow .15s}.crx-in input{padding:0 14px 0 48px}.crx-in input::placeholder{color:#64748b}.crx-sel select{appearance:none;-webkit-appearance:none;padding:0 42px 0 18px;cursor:pointer}.crx-sel:after{content:\"\";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid #0f172a;border-bottom:2px solid #0f172a;transform:translateY(-70%) rotate(45deg);pointer-events:none}.crx-in input:focus,.crx-sel select:focus{outline:none;border-color:var(--nv);box-shadow:0 0 0 4px rgba(21,66,143,.12)}.crx-f.bad input,.crx-f.bad select{border-color:#e11d48;background:#fff7f8}.crx-err{margin:6px 0 0;font-size:13px;font-weight:600;color:#be123c}.crx-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:22px}.crx-chk{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px;color:#1e293b;font-weight:500!important}.crx-chk input{width:20px;height:20px;margin:0;accent-color:var(--nv);flex:none;cursor:pointer}.crx-chk a{color:var(--nv);font-weight:600;text-decoration:none}.crx-chk a:hover{text-decoration:underline}.crx-go{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 28px;border:0;border-radius:12px;background:linear-gradient(180deg,#1a4fa8,var(--nv));color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px -12px rgba(21,66,143,.8);transition:transform .15s,box-shadow .15s}.crx-go svg{width:20px;height:20px}.crx-go:hover{transform:translateY(-1px);box-shadow:0 14px 28px -12px rgba(21,66,143,.9)}.crx-go:disabled{opacity:.7;cursor:wait;transform:none}.crx-go:focus-visible,.crx-ghost:focus-visible{outline:3px solid rgba(118,184,42,.6);outline-offset:2px}.crx-ghost{height:48px;padding:0 22px;border:1.5px solid #cfd8e6;border-radius:12px;background:#fff;color:var(--nv);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}.crx-done{display:flex;flex-direction:column;justify-content:center}.crx-tick{display:grid;place-items:center;width:58px;height:58px;margin-bottom:14px;border-radius:50%;background:var(--gr);color:#fff;font-size:30px;font-weight:800;animation:crxpop .45s cubic-bezier(.2,1.4,.4,1)}.crx-done p{margin:6px 0;font-size:16px;line-height:1.6;color:#1e293b}.crx-no{color:var(--nv);letter-spacing:.02em}.crx-act{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}@keyframes crxpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}@media(max-width:960px){.crx-card{grid-template-columns:1fr}.crx-side{padding:24px 20px 34px}.crx-side ul{grid-template-columns:repeat(3,auto);gap:10px 18px}.crx-main{padding:4px}}@media(max-width:640px){.crx-w{padding-left:16px;padding-right:16px}.crx-grid{grid-template-columns:1fr}.crx-card{padding:14px;gap:18px}.crx-side ul{grid-template-columns:1fr}.crx-go{width:100%;justify-content:center}.crx-foot{flex-direction:column;align-items:stretch}.crx-act{flex-direction:column}}@media(prefers-reduced-motion:reduce){.crx *{animation:none!important;transition:none!important}}"; d.head.appendChild(cs); } catch (e) { /* no head */ }
 
   /* ---------- stand-alone form pages ----------
    * Inside the website the three form links open without the site header and footer; a small logo on top of each
    * form leads back to the website. On the portal itself (its own header is shown) the logo stays hidden. */
   var brandCss = '.fxbrand{display:none}html.emb .fxbrand{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:880px;box-sizing:border-box;margin:0 auto 26px;padding:0 24px 18px;border-bottom:1px solid #e3e8ef}' +
-    'html.emb #college-registration,html.emb #career-readiness,html.emb #register,html.emb #set-password{padding-top:24px!important}' +
+    'html.emb #college-registration,html.emb #register,html.emb #set-password{padding-top:24px!important}' +
     '.fxbrand a.fxlogo{display:inline-flex;flex-direction:column;line-height:1;text-decoration:none;font:800 24px/1 Inter,sans-serif;letter-spacing:-.02em}.fxbrand a.fxlogo b{color:#8cc63f;font-weight:800}.fxbrand a.fxlogo span{color:#0b3272;font-size:20px}' +
     '.fxbrand .fxhome{font:600 13.5px Inter,sans-serif;color:#0b3272;text-decoration:none}.fxbrand .fxhome:hover{text-decoration:underline}';
   try { var bs = d.createElement('style'); bs.textContent = brandCss; d.head.appendChild(bs); } catch (e) { /* no head */ }
   function brand() {
-    ['career-readiness', 'register', 'set-password'].forEach(function (id) { // College Registration shows the website header
+    ['register', 'set-password'].forEach(function (id) { // College Registration shows the website header
       var s = $(id); if (!s || s.querySelector(':scope>.fxbrand')) return;
       var b = d.createElement('div'); b.className = 'fxbrand';
       b.innerHTML = '<a class="fxlogo" href="/" target="_top" aria-label="ingage EduTech home"><b>ingage</b><span>EduTech</span></a>';
@@ -427,12 +343,11 @@
 
   /* ---------- start ---------- */
   function init() {
-    collegePage(); readinessPage();
+    collegePage();
     if ($('crf') && !$('crf').innerHTML) { collegeForm(); crOptions(); }
-    if ($('crc') && !$('crc').innerHTML) w.crReset();
     brand();
   }
   init();
-  w.addEventListener('load', function () { init(); if (/^#(college-registration|career-readiness)$/.test(location.hash) && w.route) w.route(); });
-  if (/^#(college-registration|career-readiness)$/.test(location.hash) && w.route) w.route();
+  w.addEventListener('load', function () { init(); if (location.hash == '#college-registration' && w.route) w.route(); });
+  if (location.hash == '#college-registration' && w.route) w.route();
 })(window);

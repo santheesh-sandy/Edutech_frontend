@@ -72,3 +72,65 @@ test('a .zip course material is downloaded, not opened in the page', async () =>
   assert.equal(a.getAttribute('href'), 'https://cdn.test/lab-files.zip');
   assert.equal(el.querySelector('.matb iframe'), null);
 });
+
+test('Admin → Learners is one page: each learner once, with the skill assessment and MIRP; no Skill scores or MIRP pages', async () => {
+  const s = await loadSite({ storage: LEARN }); const w = s.w, doc = w.document;
+  const A = (email, pct, at, x = {}) => ({ email, createdAt: at, overallPercent: pct, overallLevel: pct > 70 ? 'Advanced' : 'Beginner', recommendedPackage: 'silver',
+    personal: { fullName: email.split('@')[0] }, profile: { mirpInterest: 'Not interested' }, scores: [{ area: 'networking', title: 'Networking', percent: pct }], ...x });
+  w.sbOn = () => true;
+  w.sbGet = (cb) => cb({ admin: () => Promise.resolve({ data: { subscriptions: [], assessments: [A(EM, 82, '2026-12-10'), A(EM, 40, '2026-12-01'),
+    A('mira@x.in', null, '2026-12-12', { method: 'mirp', overallLevel: '', scores: [], profile: { mirpInterest: 'Interested' }, mirp: [{ code: 'mirpRole', text: 'Which job?', answer: 'Maintenance' }] })] } }) });
+  w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd();
+  w.AT = 'sk'; w.location.hash = '#admin'; await sleep(80);
+  assert.equal(w.AT, 'ln', 'an old link to Skill scores opens Learners');
+  const menu = text(doc.querySelector('.ads') || doc.querySelector('#adb'));
+  assert.doesNotMatch(menu, /Skill scores|🏭 MIRP|\bMIRP\b(?! ·)/);
+  await sleep(20); w.adRender(); await sleep(10);
+  const rows = () => [...doc.querySelectorAll('#adlt tr')].map(text);
+  assert.equal(rows().filter((r) => r.includes(EM)).length, 1, 'one row per learner, the newest assessment');
+  assert.match(rows().find((r) => r.includes(EM)), /82%.*Advanced/);
+  assert.match(rows().find((r) => r.includes('mira@x.in')), /MIRP route.*Interested.*Maintenance/, 'a learner who only took the assessment is listed too');
+  assert.match(text(doc.querySelector('#adb')), /Took the skill assessment \(2\).*Interested in MIRP \(1\).*Enrolled in MIRP \(0\)/);
+  w.adPeopleF('mirpi'); await sleep(10);
+  assert.deepEqual(rows().map((r) => r.includes('mira@x.in')), [true]);
+  let csv; w.csvDl = (name, r) => { csv = [name, r]; };
+  w.adPeopleCsv();
+  assert.equal(csv[0], 'learners.csv');
+  assert.deepEqual(JSON.parse(JSON.stringify([csv[1][1][1], csv[1][1][9], csv[1][1][12], csv[1][1][14]])), ['mira@x.in', 'MIRP', 'Interested', 'Maintenance']);
+  w.adSearch('nobody'); assert.match(text(w.$('adlt')), /No learners found/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('a course given free shows Free (not its price) to that learner; a package course shows Included; others keep the price', async () => {
+  const s = await loadSite({ storage: LEARN }); const w = s.w;
+  const [a, b, c] = w.cxVis().filter((x) => !x.soon && +x.f > 0);
+  w.localStorage.setItem('sf_enr', JSON.stringify({ [EM]: { [a.i]: { amt: 0, pm: 'Free access (Admin)', date: '21/12/2026', done: [] }, [b.i]: { amt: 0, pm: 'Package · Silver', date: '21/12/2026', done: [] } } }));
+  w.US = { email: EM, name: 'R Learner', role: 's' };
+  const card = (x) => { const d = w.document.createElement('div'); d.innerHTML = w.card(x); return text(d.querySelector('.lxp .cfee')); };
+  assert.match(card(a), /^Free ₹[\d,]+ · yours$/);
+  assert.match(card(b), /^Included in your package/);
+  assert.match(card(c), /^₹[\d,]+ incl\. GST$/);
+  assert.equal(w.myFree(c), '');
+  w.US = null;
+  assert.match(card(a), /incl\. GST/, 'signed out: the price');
+});
+
+test('Contact: the message is sent to the server (saved in MongoDB), checked first; a server error is shown', async () => {
+  const s = await loadSite({ url: 'https://site.test/#contact' }); const w = s.w, sent = [];
+  let answer = { data: { id: 'f1' } };
+  w.sbOn = () => true;
+  w.sbGet = (cb) => cb({ forms: { send: (b) => { sent.push(b); return Promise.resolve(answer); } } });
+  const btn = w.document.querySelector('#contact button.btn');
+  assert.match(btn.getAttribute('onclick'), /ctSend/);
+  btn.click(); await sleep(10);
+  assert.equal(text(w.$('cok')), 'Please enter your name.'); assert.equal(sent.length, 0);
+  w.$('cn').value = 'Asha'; w.$('ce').value = 'not-an-email'; w.$('cm').value = 'Hi'; btn.click(); await sleep(10);
+  assert.equal(text(w.$('cok')), 'Please enter a valid email address.');
+  w.$('ce').value = 'asha@test.in'; btn.click(); await sleep(20);
+  assert.deepEqual(JSON.parse(JSON.stringify(sent[0])), { type: 'contact', subject: 'Contact – Asha', page: '/#contact', fields: { Name: 'Asha', Email: 'asha@test.in', Message: 'Hi' } });
+  assert.match(text(w.$('cok')), /Thanks!/); assert.equal(w.$('cn').value, '', 'the form is cleared');
+  answer = { error: { message: 'Too many submissions. Please try again in a few minutes.' } };
+  w.$('cn').value = 'Asha'; w.$('ce').value = 'asha@test.in'; w.$('cm').value = 'Again'; btn.click(); await sleep(20);
+  assert.equal(text(w.$('cok')), 'Too many submissions. Please try again in a few minutes.'); assert.equal(w.$('cm').value, 'Again', 'kept to try again');
+  assert.deepEqual(s.errors, []);
+});

@@ -261,7 +261,6 @@
   function jobs() {
     var ids = enrolled(), roles = ids.map(function (k) { var c = w.cf(k), h = w.careerAside ? w.careerAside(c, { mi: null }) : ''; return h ? '<div class="card"><b class="meta" style="display:block;margin-bottom:4px">' + esc(c.t) + '</b>' + h + '</div>' : ''; }).join('');
     return intro('Internships & jobs', 'Internships and entry-level roles your course prepares you for. Build a resume for each role you like.') + sub() +
-      '<div class="sdban"><div><b>🎯 Career Readiness Challenge</b><span class="meta">Know where you stand: a score out of 125 and a 90-day plan.</span></div><button class="btn" type="button" onclick="nav(\'career-readiness\')">Take the challenge →</button></div>' +
       (gate('jobs') || safe('nxJobs')) + (roles ? '<h3 class="sds" style="margin-top:30px">Roles your courses prepare you for</h3><div class="grid g2">' + roles + '</div>' : '') +
       // the internship programme (only for signed-in students: the public Internships page opens this tab)
       (w.internDash ? '<div class="sdip">' + (function () { try { return w.internDash(); } catch (e) { return ''; } })() + '</div>' : '');

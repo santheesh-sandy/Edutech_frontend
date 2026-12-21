@@ -321,9 +321,11 @@
       },
       from: function (t) { return new Query(t); },
       // a discount code of Admin's coupon list: { data: { couponCode, discountAmount, message } } or an error
-      // course: the course it is typed for (a code limited to other courses is refused)
-      coupon: function (code, course, forPackage) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code) + (course ? '?course=' + encodeURIComponent(course) : forPackage ? '?for=package' : '')); },
+      // course: the course it is typed for (a code limited to other courses is refused); forPackage: true or the packageCode
+      coupon: function (code, course, forPackage) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code) + (course ? '?course=' + encodeURIComponent(course) : forPackage ? '?for=package' + (typeof forPackage == 'string' ? '&package=' + encodeURIComponent(forPackage) : '') : '')); },
       // College Registration form (hub-forms.js): its choices, and one registration → { registrationNumber, … }
+      // a website form (Contact …) → saved in MongoDB websiteFormSubmissions: { type, subject, page, fields: { Label: value } }
+      forms: { send: function (body) { return api('POST', '/api/forms', body); } },
       colleges: {
         options: function () { return api('GET', '/api/college-registrations/options'); },
         register: function (body) { return api('POST', '/api/college-registrations', body); }

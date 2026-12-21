@@ -182,7 +182,7 @@ test('Fee Payment: a coupon lowers a package price; it is sent with the payment 
   assert.equal(text(w.$('rg_cpm')), 'Invalid coupon code.');
   assert.equal(w.$('rg_a').value, '6499');
   w.$('rg_cp').value = 'only27'; w.hubCoupon(); await sleep(20);
-  assert.equal(text(w.$('rg_cpm')), 'This coupon code is not valid for packages.');
+  assert.equal(text(w.$('rg_cpm')), 'This coupon code is not valid for this package.');
   assert.deepEqual(plain(s.db.cp.at(-1)), ['ONLY27', null, true], 'checked as a package code');
   w.$('rg_cp').value = ' pkg300 '; w.hubCoupon(); await sleep(20);
   assert.equal(w.$('rg_a').value, '6199');

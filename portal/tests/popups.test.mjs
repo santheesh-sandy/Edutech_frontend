@@ -35,8 +35,7 @@ test('the code that builds the forms shows a success popup after each submit', (
   const hub = readFileSync(new URL('../public/hub-forms.js', import.meta.url), 'utf8');
   const reg = readFileSync(new URL('../public/career-hub.js', import.meta.url), 'utf8');
   assert.match(hub, /Registration submitted/);
-  assert.match(hub, /Assessment submitted/);
-  assert.match(hub, /Please answer every required question[\s\S]*crNext|crNext[\s\S]*Please answer every required question/);
+  assert.doesNotMatch(hub, /crNext|Career Readiness Challenge/, 'the Career Readiness Challenge is removed');
   assert.match(reg, /Payment details submitted/);
 });
 

@@ -72,7 +72,6 @@ const ROUTE_KEYS = {
   "/courses": "courses",
   "/google-courses": "googleCourses",
   "/college-registration": "courses",
-  "/career-readiness": "courses",
   "/fee-payment": "courses",
   "/set-password": "courses",
   "/admin": "courses",

@@ -1035,7 +1035,7 @@
         AS.busy = false;
         if (r.error) AS.err = r.status == 401 || r.status == 403 ? 'Only staff can see the skill scores. Please log in again as staff.' : (r.error.message || 'Could not load the skill scores (error ' + (r.status || '?') + ').');
         else { AS.rows = (r.data && r.data.assessments) || []; AS.subs = (r.data && r.data.subscriptions) || []; }
-        try { if (w.location.hash == '#admin' && (w.AT == 'sk' || w.AT == 'mirp') && w.adRender) w.adRender(); } catch (e) { /* the page has closed */ }
+        try { if (w.location.hash == '#admin' && (w.AT == 'ln' || w.AT == 'sk' || w.AT == 'mirp') && w.adRender) w.adRender(); } catch (e) { /* the page has closed */ }
       }, function () { AS.busy = false; AS.err = 'No connection to the InGage server.'; try { if (w.adRender) w.adRender(); } catch (e) { /* the page has closed */ } });
     });
   }
@@ -1089,6 +1089,79 @@
       var p = a.personal || {}; return [p.fullName || '', a.email || '', p.phone || '', p.institution || '', p.qualification || '', p.city || '', p.state || '', a.profile.mirpInterest].concat(['mirpExperience', 'mirpRole', 'mirpPractical', 'mirpStart'].map(function (k) { var x = (a.mirp || []).filter(function (m) { return m.code == k; })[0]; return x ? x.answer || '' : ''; })).concat([a.overallPercent != null ? a.overallPercent : '', dt(a.createdAt)]);
     })));
   };
+
+  /* ---------- Admin → Learners: one page, one row per learner ----------
+   * The learner list (sign-in, courses, progress, MCQ), their latest skill assessment (GET /api/admin/skills-packages)
+   * and MIRP (interest from the assessment, progress and readiness when enrolled), with filters and CSV downloads.
+   * (It replaces the separate Skill scores and MIRP pages, which listed the same learners again.) */
+  AS.f = 'all';
+  function latestByEmail() {
+    var m = {}; (AS.rows || []).forEach(function (a) { var k = String(a.email || '').toLowerCase(); if (k && !m[k]) m[k] = a; }); return m;
+  }
+  function peopleList() {
+    var q = String(w.AQ || '').trim().toLowerCase(), sk = latestByEmail(), mi = w.adMirpMap ? w.adMirpMap() : {};
+    var base = (w.adLearnRows ? w.adLearnRows() : []).map(function (x) { return Object.assign({}, x); }), have = {};
+    base.forEach(function (x) { have[String(x.e).toLowerCase()] = 1; });
+    // learners who took the assessment but are not in the list above (no courses saved in this browser yet)
+    Object.keys(sk).forEach(function (k) {
+      if (have[k]) return; var a = sk[k], p = a.personal || {};
+      if (q && [p.fullName, k, p.institution, p.city].join(' ').toLowerCase().indexOf(q) < 0) return;
+      base.push({ n: p.fullName || k.split('@')[0], e: k, o: p.institution || '', p: '—', st: 'Not enrolled', pr: '—', sc: '—' });
+    });
+    base.forEach(function (x) { var k = String(x.e).toLowerCase(); x.a = sk[k] || null; x.m = mi[k] || null; x.mi = x.a ? (x.a.profile || {}).mirpInterest || '' : ''; });
+    return base;
+  }
+  var PF = [['all', 'All'], ['skill', 'Took the skill assessment'], ['mirpi', 'Interested in MIRP'], ['mirpe', 'Enrolled in MIRP']];
+  function pf(x, f) { return f == 'skill' ? !!x.a : f == 'mirpi' ? x.mi == 'Interested' : f == 'mirpe' ? !!x.m : true; }
+  function skillCell(a) {
+    if (!a) return '<span class="meta">Not taken</span>';
+    var pk = pkName(a.recommendedPackage), recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
+    var head = a.method == 'mirp' ? '<b>🏭 MIRP route</b>' : '<b>' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '</b> <span style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '</span>';
+    var areas = (a.scores || []).map(function (x) { return '<div>' + esc(x.title || x.area) + ': <b>' + (x.percent != null ? x.percent : '—') + '%</b></div>'; }).join('');
+    var more = areas + (a.careerRole ? '<div>Role: ' + esc(a.careerRole.title) + (a.roleReadiness != null ? ' · ' + a.roleReadiness + '% ready' : '') + '</div>' : '') +
+      (recs.length ? '<div>Courses: ' + esc(recs.join(', ')) + '</div>' : '') + '<div class="meta">Taken ' + esc(dt(a.createdAt)) + '</div>';
+    return head + (pk ? '<div class="meta" style="font-size:12px">Package: ' + esc(pk) + '</div>' : '') + '<details class="adpd"><summary>Details</summary>' + more + '</details>';
+  }
+  function mirpCell(x) {
+    var h = '';
+    if (x.m) h += '<b>✅ Enrolled</b><div class="meta" style="font-size:12px">' + x.m.p + '% done · readiness ' + x.m.S.readiness + '% (' + esc(x.m.S.band) + ')</div>';
+    if (x.mi) h += '<span class="admi ' + (x.mi == 'Interested' ? 'y' : 'n') + '">' + esc(x.mi) + '</span>';
+    if (x.a && x.a.method == 'mirp') h += '<details class="adpd"><summary>MIRP answers</summary>' + (x.a.mirp || []).map(function (m) { return '<div>' + esc(m.text) + ' <b>' + esc(m.answer || '—') + '</b></div>'; }).join('') + '</details>';
+    return h || '<span class="meta">—</span>';
+  }
+  w.adPeopleRows = function () {
+    var dt0 = w.adLearnerDetail && w.sbOn && w.sbOn(), list = peopleList().filter(function (x) { return pf(x, AS.f); });
+    if (!list.length) return '<tr><td colspan="6" class="meta">No learners found.</td></tr>';
+    return list.map(function (x) {
+      var nm = dt0 ? '<a class="lk" title="Progress, MCQ answers and certificates" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">' + esc(x.n) + '</a>' : esc(x.n);
+      return '<tr><td>' + nm + '<div class="meta" style="font-size:12px">' + esc(x.e) + (x.o ? '<br>🏢 ' + esc(x.o) : '') + (x.p && x.p != '—' ? '<br>Signed in with ' + esc(x.p) : '') + '</div></td>' +
+        '<td>' + (x.st == 'Completed' ? '🎓 ' : x.st == 'Enrolled' ? '✅ ' : '') + esc(x.st) + '<div class="meta" style="font-size:12px">' + x.pr + '</div></td><td class="meta" style="font-size:12px">' + esc(x.sc) + '</td>' +
+        '<td style="font-size:13px">' + skillCell(x.a) + '</td><td style="font-size:13px">' + mirpCell(x) + '</td><td>' + (dt0 ? '<button class="btn o" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">Details</button>' : '') + '</td></tr>';
+    }).join('');
+  };
+  w.adPeopleF = function (f) { AS.f = f; if (w.adRender) w.adRender(); };
+  w.adPeople = function () {
+    var on = w.sbOn && w.sbOn();
+    if (on && AS.rows === null && !AS.err && !AS.busy) adSkillsLoad();
+    var all = peopleList(), n = function (f) { return all.filter(function (x) { return pf(x, f); }).length; };
+    return '<div class="card"><div class="jb"><b>Learners (' + all.length + ')</b><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<input id="adq" placeholder="Search name, email, organisation…" value="' + esc(w.AQ || '') + '" oninput="adSearch(this.value)" style="max-width:280px">' +
+      (on ? '<button class="btn o" type="button" onclick="adSkillsReload()">↻ Refresh</button>' : '') + '<button class="btn o" type="button" onclick="adPeopleCsv()">⬇ Export CSV</button>' +
+      (w.adMirpCsv ? '<button class="btn o" type="button" onclick="adMirpCsv()">⬇ MIRP scorecards</button>' : '') + '</div></div>' +
+      '<div class="xo" style="margin:10px 0 4px;display:flex;flex-wrap:wrap;gap:6px">' + PF.map(function (f) { return '<span class="chip' + (AS.f == f[0] ? ' on' : '') + '" onclick="adPeopleF(\'' + f[0] + '\')">' + f[1] + ' (' + n(f[0]) + ')</span>'; }).join('') + '</div>' +
+      (AS.err ? '<p class="meta" style="color:#b91c1c">' + esc(AS.err) + '</p>' : on && AS.rows === null ? '<p class="meta">Loading the skill assessments…</p>' : '') +
+      '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner</th><th align="left">Courses</th><th align="left">MCQ scores</th><th align="left">Skill assessment</th><th align="left">MIRP</th><th></th></tr></thead><tbody id="adlt">' + w.adPeopleRows() + '</tbody></table></div></div>';
+  };
+  w.adPeopleCsv = function () {
+    var K = ['mirpExperience', 'mirpRole', 'mirpPractical', 'mirpStart'];
+    w.csvDl('learners.csv', [['Name', 'Email', 'Organisation', 'Signed in with', 'Status', 'Progress', 'MCQ scores', 'Skill overall %', 'Skill level', 'Assessment route', 'Recommended package', 'Assessment taken on',
+      'MIRP interest', 'Plant experience', 'Job interest', 'Practical days', 'Can start', 'MIRP enrolled', 'MIRP progress %', 'MIRP readiness %']].concat(peopleList().filter(function (x) { return pf(x, AS.f); }).map(function (x) {
+      var a = x.a || {}, ans = function (k) { var m = (a.mirp || []).filter(function (y) { return y.code == k; })[0]; return m ? m.answer || '' : ''; };
+      return [x.n, x.e, x.o, x.p, x.st, x.pr, x.sc, a.overallPercent != null ? a.overallPercent : '', a.overallLevel || '', x.a ? (a.method == 'mirp' ? 'MIRP' : 'Skills') : '', pkName(a.recommendedPackage) || '', x.a ? dt(a.createdAt) : '',
+        x.mi].concat(K.map(ans), [x.m ? 'Yes' : 'No', x.m ? x.m.p : '', x.m ? x.m.S.readiness : '']);
+    })));
+  };
+  try { var pcs = d.createElement('style'); pcs.textContent = '.admi{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}.admi.y{background:#dcfce7;color:#166534}.admi.n{background:#f1f5f9;color:#475569}.adpd{margin-top:4px;font-size:12px}.adpd summary{cursor:pointer;color:#2563eb;font-weight:600}.adpd>div{margin:2px 0}'; d.head.appendChild(pcs); } catch (e) { /* no head */ }
   w.adSkills = function () {
     if (AS.rows === null && !AS.err) adSkillsLoad();
     var n = AS.rows ? Object.keys(AS.rows.reduce(function (m, a) { m[String(a.email || a.id).toLowerCase()] = 1; return m; }, {})).length : 0;

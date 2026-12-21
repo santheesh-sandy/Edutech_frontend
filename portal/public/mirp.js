@@ -84,6 +84,8 @@
       (R.length ? '<div style="overflow:auto;margin-top:14px"><table class="mrpadm" style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr><th align="left">Learner</th><th>Progress</th>' + th + '<th>Readiness</th></tr></thead><tbody>' + body + '</tbody></table></div>'
         : '<p class="meta" style="margin:14px 0 0">No learner is enrolled in MIRP yet.</p>') + '</div>' + (w.adMirpLeads ? w.adMirpLeads() : '');
   };
+  // email (lower case) → { p: progress %, S: scorecard } of every learner enrolled in MIRP (Admin → Learners)
+  w.adMirpMap = function (D) { var m = {}; rows(D || w.adData()).forEach(function (r) { m[String(r.e).toLowerCase()] = r; }); return m; };
   w.adMirpCsv = function () {
     var M = w.MIRP, R = rows(w.adData());
     w.csvDl('mirp-scorecards.csv', [['Learner', 'Email', 'Progress %'].concat(M.areas.map(function (a) { return a[1] + ' (' + a[2] + '%)'; }), ['Readiness %', 'Band'])].concat(R.map(function (r) {

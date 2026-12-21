@@ -21,8 +21,10 @@ export function useCoupon(price, course) {
     setChecking(true);
     try {
       const coupon = await courseService.checkCoupon(code, course);
-      // a % code (PAYMENT_COUPONS) or ₹ off (an Admin coupon)
-      const off = coupon.percentOff ? Math.round((price * coupon.percentOff) / 100) : Math.round(Number(coupon.discountAmount) || 0);
+      // a % code (PAYMENT_COUPONS), ₹ off or a fixed price (an Admin coupon)
+      const off = coupon.percentOff ? Math.round((price * coupon.percentOff) / 100)
+        : Number(coupon.fixedPrice) > 0 ? Math.max(0, price - Math.round(Number(coupon.fixedPrice)))
+          : Math.round(Number(coupon.discountAmount) || 0);
       setDiscount(off);
       setCouponMessage({ text: coupon.message || (coupon.percentOff ? `Coupon applied: ${coupon.percentOff}% off` : `Coupon applied: ₹${off} off`), isError: false });
     } catch (error) {

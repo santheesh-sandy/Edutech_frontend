@@ -3,10 +3,10 @@
 // a dashboard, so a refresh never shows the Courses page before the dashboard.
 
 // Portal pages in the address bar (/courses#learn, /courses#course …) open that page directly.
-export const PORTAL_HASH = /^#(landing|course|courses|learn|admin|portal|register|college-registration|career-readiness|set-password|internships?)$/;
+export const PORTAL_HASH = /^#(landing|course|courses|learn|admin|portal|register|college-registration|set-password|internships?)$/;
 
 // Website paths that open a portal page directly
-const PATH_HASH = { "/college-registration": "#college-registration", "/career-readiness": "#career-readiness", "/fee-payment": "#register", "/set-password": "#set-password", "/admin": "#admin", "/internships": "#internship", "/internship": "#internship" };
+const PATH_HASH = { "/college-registration": "#college-registration", "/fee-payment": "#register", "/set-password": "#set-password", "/admin": "#admin", "/internships": "#internship", "/internship": "#internship" };
 
 // something picked on another page that the portal has to do first (LearningPortal.jsx, applyPending…)
 const PENDING = ["lms-auth-pending", "lms-show", "lms-regn"];

@@ -70,7 +70,7 @@ test('student dashboard: learning, career tools and profile; a course opens its 
   assert.equal([...w.document.querySelectorAll('#sdgp .sdp')].length, 5, 'InGage + Google programs');
   assert.ok(w.document.querySelectorAll('.sdpanel .card.cc').length >= 20, 'InGage courses');
   w.sdTab('jobs'); await sleep(10);
-  assert.match(text(w.$('lw')), /Career Readiness Challenge/);
+  assert.doesNotMatch(text(w.$('lw')), /Career Readiness/, 'the Career Readiness Challenge is removed');
   assert.match(text(w.$('lw')), /Unlocks at 50% progress/, 'career tools open at the course milestones');
   w.sdTab('cert'); await sleep(10);
   assert.equal(w.document.querySelectorAll('.sdcr').length, 2); assert.match(text(w.$('lw')), /lessons? to go/);
@@ -123,7 +123,8 @@ test('registration form → queue → verify payment creates the student account
 
   w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd();
   w.AT = 'hreg'; w.location.hash = '#admin'; await sleep(80);
-  assert.match(text(w.$('adb')), /CAREER HUB.*Registrations \(1\).*College registrations.*Students.*Users.*Batches.*Career Readiness/);
+  assert.match(text(w.$('adb')), /LEARNING.*Overview.*Courses.*Learners.*Payments.*CAREER HUB.*Registrations \(1\).*College registrations.*Students.*Users.*Batches/);
+  assert.doesNotMatch(text(w.$('adb')), /Career Readiness|Skill scores|🏭 MIRP/, 'Career Readiness is removed; Skill scores and MIRP are part of Learners');
   assert.match(text(w.document.querySelector('.hbtbl tbody')), /Asha R.*Google Generative AI Program.*Pending/);
   const grp = (k) => w.document.querySelector('.ads .adgp[data-g="' + k + '"]');
   assert.ok(!grp('hub').classList.contains('shut'), 'the group of the open page is open');
@@ -168,9 +169,8 @@ test('college registration: the design (one card, no banner or step bar, 7 field
   assert.equal(doc.querySelector('.crx-hero, .crx-steps'), null, 'no page banner or step bar');
   assert.equal(text(doc.querySelector('#crf .crx-main h2')), 'College Registration');
   assert.match(text(doc.querySelector('#crf .crx-side')), /Let’s Get Started!/);
-  // the other two form pages use the same card
-  assert.match(text(doc.querySelector('#career-readiness .crx-card .crx-main h2')), /Career Readiness Challenge/);
-  assert.ok(doc.querySelector('#career-readiness .crx-side') && doc.querySelector('#career-readiness #crc'));
+  // Fee Payment uses the same card (the Career Readiness page is removed)
+  assert.equal(w.$('career-readiness'), null);
   assert.match(text(doc.querySelector('#register .crx-card .crx-main h2')), /Fee Payment/);
   assert.ok(doc.querySelector('#register .crx-side') && doc.querySelector('#register #rgf'), 'Fee Payment gets its panel too');
   assert.deepEqual([...doc.querySelectorAll('#crf .crx-f>label:not(.crx-chk)')].map((l) => text(l).replace(/\s*\*$/, '')),
@@ -249,42 +249,7 @@ test('college registration: if the server cannot be reached the visitor is told 
   assert.match(text(w.$('crf')), /CR-2026-00008/);
 });
 
-test('career readiness challenge: 5 steps, scored on this site, answers shown in Admin with readable names', async () => {
-  const log = netLog();
-  const s = await loadSite({ url: 'https://site.test/#career-readiness', net: log.net }); const w = s.w, doc = w.document;
-  assert.ok(w.$('career-readiness').classList.contains('on'));
-  const next = () => w.crNext(w.$('crnext'));
-  const pick = (n, v) => { doc.querySelector(`input[name="crq_${n}"][value="${v}"]`).checked = true; };
-  next(); await sleep(5);
-  assert.equal(doc.querySelectorAll('#crc .fxq.bad').length, 3, 'step 1 needs name, mail and mobile');
-  w.$('crq_name').value = 'Asha R'; w.$('crq_email').value = 'asha@test.in'; w.$('crq_mobile').value = '+91 98765 43210'; next(); await sleep(5);
-  assert.match(text(doc.querySelector('.fxstep')), /Step 2 of 5/);
-  assert.equal(doc.querySelectorAll('.fxscale').length, 9, 'nine 1–5 ratings (Q5–Q13)');
-  assert.match(text(doc.querySelectorAll('#crc .fxq legend')[9]), /^13What is your strongest career-readiness area/);
-  pick('degree', 'No'); w.CRQ.RATE.forEach((r, i) => pick(r[0], i < 4 ? 5 : 2)); next(); await sleep(5);
-  next(); await sleep(5); assert.ok(doc.querySelector('#crc .fxq.bad'), 'domain is required');
-  w.$('crq_domain').value = 'Cloud Computing'; next(); await sleep(5);
-  pick('strongestAsset', 'Knowledge'); pick('urgentAsset', 'Proof'); pick('candidate', 'B'); next(); await sleep(5);
-  ['skill30', 'project60', 'credential90', 'action7'].forEach((k) => { w.$('crq_' + k).value = 'Plan ' + k; });
-  pick('support', 'Alumni'); pick('support', 'Faculty mentor'); next(); await sleep(30);
-  // 4×10 + 5×5 ratings + 10 + 10 assets + 15 candidate B = 100
-  assert.match(text(w.$('crc')), /100 out of 125/);
-  assert.match(text(w.$('crc')), /Within 7 days\s*Plan action7/);
-  const r = hub(w); assert.equal(r.length, 1); assert.equal(r[0].kind, 'readiness');
-  assert.deepEqual([r[0].data.score, r[0].data.total, r[0].data.domain, r[0].data.ratingAi, r[0].data.candidateChoice, r[0].data.supportSources], [100, 125, 'Cloud Computing', 5, 'B', 'Faculty mentor, Alumni']);
-  assert.equal(w.crScore({}), 0);
-  assert.deepEqual(log.outside(), [], 'nothing is sent to another portal');
-  // Admin → Career Readiness
-  await asAdmin(w, 'hcr');
-  assert.match(text(doc.querySelector('.hbcri')), /Asha R.*asha@test\.in.*Cloud Computing.*100\/125/);
-  w.hubToggle(r[0].id); await sleep(20);
-  const det = text(doc.querySelector('.hbcrd'));
-  assert.match(det, /AI skills \(1–5\)\s*5/); assert.match(det, /Candidate pick\s*B/); assert.match(det, /First action in 7 days\s*Plan action7/);
-  assert.equal(doc.querySelector('.hblu').getAttribute('href'), 'https://site.test/#career-readiness');
-  assert.deepEqual(s.errors, []);
-});
-
-test('the three form links: shown in Admin, copyable, and website links when inside /lms/', async () => {
+test('the two form links: shown in Admin, copyable, and website links when inside /lms/', async () => {
   const s = await loadSite({ url: 'https://site.test/#home' }); const w = s.w, doc = w.document;
   await asAdmin(w, 'hreg');
   assert.equal(doc.querySelector('.hblu').getAttribute('href'), 'https://site.test/#register');
@@ -296,14 +261,12 @@ test('the three form links: shown in Admin, copyable, and website links when ins
   assert.equal(copied, 'https://site.test/#register'); assert.match(text(b), /Copied/);
   // inside the website (served at /lms/) the links are the website's own pages
   const l = await loadSite({ url: 'https://www.ingage.test/lms/index.html#home' });
-  assert.deepEqual(['career-readiness', 'college-registration', 'register'].map(l.w.hubFormLink),
-    ['https://www.ingage.test/career-readiness', 'https://www.ingage.test/college-registration', 'https://www.ingage.test/fee-payment']);
+  assert.deepEqual(['college-registration', 'register'].map(l.w.hubFormLink), ['https://www.ingage.test/college-registration', 'https://www.ingage.test/fee-payment']);
   // menu, footer and chatbot point at the forms on this site, never at another portal
-  const nlc = doc.getElementById('nlc');
-  assert.equal(nlc.getAttribute('href'), '#career-readiness'); assert.equal(nlc.target, '');
-  assert.equal(nlc.style.display, 'none', 'Career Readiness is not in the menu (the form is shared by its link)');
-  assert.deepEqual([...doc.querySelectorAll('footer a')].map((a) => a.getAttribute('href')).filter((h) => h.startsWith('#')).slice(-3), ['#career-readiness', '#college-registration', '#register']);
-  assert.match(w.cbA('do you have placement support?'), /href="#career-readiness"/);
+  assert.equal(doc.getElementById('nlc'), null, 'no Career Readiness link in the menu');
+  assert.deepEqual([...doc.querySelectorAll('footer a')].map((a) => a.getAttribute('href')).filter((h) => h.startsWith('#')).slice(-2), ['#college-registration', '#register']);
+  assert.doesNotMatch(doc.documentElement.outerHTML, /#career-readiness/, 'no link to the removed page');
+  assert.doesNotMatch(w.cbA('do you have placement support?'), /career-readiness/);
   assert.doesNotMatch(doc.documentElement.outerHTML, /portal\.ingageedutech/);
   assert.deepEqual(s.errors, []); assert.deepEqual(l.errors, []);
 });
@@ -317,5 +280,22 @@ test('admin username Ingage is linked to its staff email (no connect button); da
   for (const rule of ['#admin .jb>div{display:flex;align-items:center', '#admin .xo .chip{flex:0 0 auto', 'label>input[type=checkbox]', '#admin .hba{margin-left:auto']) assert.ok(css.includes(rule), rule);
   w.AT = 'dbt'; w.adRender(); await sleep(20);
   assert.equal(doc.querySelectorAll('#adb .card .xo .chip').length, 3, 'Doubts: Open / Answered / All');
+  assert.deepEqual(s.errors, []);
+});
+
+test('Admin delete erases rows (no Deleted bin); a student delete warns that the account and data go and removes its user row too', async () => {
+  const row = (id, kind, email, status) => ({ id, kind, status, deleted: false, data: { email, name: id }, created_at: '2026-12-01T00:00:00Z' });
+  const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_hub: JSON.stringify([
+    row('r1', 'registration', 'reg@test.in', 'pending'), row('s1', 'student', 'Stu@Test.in', 'active'), row('u1', 'user', 'stu@test.in', 'active'), row('u2', 'user', 'other@test.in', 'active'),
+  ]) } });
+  const w = s.w; const asked = [];
+  w.sw = (o) => { asked.push(o); return Promise.resolve({ isConfirmed: true }); };
+  await asAdmin(w, 'hreg');
+  w.hubDel(['r1']); await sleep(20);
+  assert.match(asked[0].title, /permanently/); assert.doesNotMatch(asked[0].text, /restore|login account/);
+  assert.deepEqual(hub(w).map((r) => r.id), ['s1', 'u1', 'u2'], 'the registration is gone, not moved to a bin');
+  w.hubDel(['s1']); await sleep(20);
+  assert.match(asked[1].text, /login account and all their data .* are erased too\. Payment records are kept/);
+  assert.deepEqual(hub(w).map((r) => r.id), ['u2'], 'the user row of the same email goes with the student');
   assert.deepEqual(s.errors, []);
 });

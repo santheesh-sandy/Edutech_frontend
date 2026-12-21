@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mxufikc9"></script>
+<script src="embed-early.js?v=mxww6r8v"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -479,9 +479,11 @@
       },
       from: function (t) { return new Query(t); },
       // a discount code of Admin's coupon list: { data: { couponCode, discountAmount, message } } or an error
-      // course: the course it is typed for (a code limited to other courses is refused)
-      coupon: function (code, course, forPackage) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code) + (course ? '?course=' + encodeURIComponent(course) : forPackage ? '?for=package' : '')); },
+      // course: the course it is typed for (a code limited to other courses is refused); forPackage: true or the packageCode
+      coupon: function (code, course, forPackage) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code) + (course ? '?course=' + encodeURIComponent(course) : forPackage ? '?for=package' + (typeof forPackage == 'string' ? '&package=' + encodeURIComponent(forPackage) : '') : '')); },
       // College Registration form (hub-forms.js): its choices, and one registration → { registrationNumber, … }
+      // a website form (Contact …) → saved in MongoDB websiteFormSubmissions: { type, subject, page, fields: { Label: value } }
+      forms: { send: function (body) { return api('POST', '/api/forms', body); } },
       colleges: {
         options: function () { return api('GET', '/api/college-registrations/options'); },
         register: function (body) { return api('POST', '/api/college-registrations', body); }
@@ -1532,12 +1534,12 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mxufikc9">
+<link rel="stylesheet" href="embed.css?v=mxww6r8v">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
 <a class="logo" href="#landing"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M4 9l13-6 13 6-13 6zM4 17l13 6 13-6M4 24l13 6 13-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span>ingage <small style="font-weight:600;opacity:.8">EduTech</small></span></a>
-<nav aria-label="Main"><a href="#landing" data-v="landing">Home</a><a href="#courses" data-v="courses">Courses</a><a href="#home" data-v="home">Why Us</a><a href="#about" data-v="about">About</a><a href="#contact" data-v="contact">Contact</a><a href="#career-readiness" data-v="career-readiness" id="nlc" style="display:none" title="Take the free Career Readiness Challenge">Career Readiness</a><!-- hidden from the menu: share the form link from Admin instead --><a href="#learn" data-v="learn" id="nl" style="display:none">My Learning</a><a href="#next" data-v="next" id="nl2" style="display:none">Career</a><a href="#admin" data-v="admin" id="nl3" style="display:none">Admin</a></nav>
+<nav aria-label="Main"><a href="#landing" data-v="landing">Home</a><a href="#courses" data-v="courses">Courses</a><a href="#home" data-v="home">Why Us</a><a href="#about" data-v="about">About</a><a href="#contact" data-v="contact">Contact</a><a href="#learn" data-v="learn" id="nl" style="display:none">My Learning</a><a href="#next" data-v="next" id="nl2" style="display:none">Career</a><a href="#admin" data-v="admin" id="nl3" style="display:none">Admin</a></nav>
 <button class="btn" id="hb" onclick="openLogin()">Log in</button>
 </div></header>
 
@@ -1605,7 +1607,7 @@ body.ai-open .ai-fab:after{color:#fff}
 
 <section class="v" id="contact"><div class="w"><h2>Get in Touch</h2><p class="sub">We’d love to hear from you.</p>
 <div class="two"><div class="card"><p>📞 <b><a href="tel:+919941656492">+91 99416 56492</a></b></p><p>✉️ <b><a href="mailto:sriharsha@myingage.com">sriharsha@myingage.com</a></b></p><p>📍 <b>Chennai, India</b></p></div>
-<div class="card"><b>Send us a message</b><label>Name</label><input id="cn"><label>Email</label><input id="ce" type="email"><label>Message</label><textarea id="cm" rows="4"></textarea><br><br><button class="btn" onclick="done('cok','Thanks! We’ll get back to you shortly.')">Submit</button><div class="ok" id="cok"></div></div></div></div></section>
+<div class="card"><b>Send us a message</b><label>Name</label><input id="cn"><label>Email</label><input id="ce" type="email"><label>Message</label><textarea id="cm" rows="4"></textarea><br><br><button class="btn" type="button" onclick="ctSend(this)">Submit</button><div class="ok" id="cok"></div></div></div></div></section>
 
 <!-- removed from site: <section class="v" id="portal"><div class="w"><h2 id="gr">Welcome back!</h2><p class="sub">Student dashboard (demo data). <a class="lk" style="font-size:14px" onclick="logout()">Log out</a></p>
 <div class="grid g3" style="margin-bottom:22px"><div class="card"><div class="stat">3</div>Enrolled</div><div class="card"><div class="stat">2</div>In Progress</div><div class="card"><div class="stat">1</div>Completed</div></div>
@@ -1624,7 +1626,7 @@ body.ai-open .ai-fab:after{color:#fff}
 <section class="v" id="learn"><div class="w"><div class="fbar"></div><div id="lw"></div></div></section>
 <section class="v" id="nf"><div class="w" style="text-align:center;padding:90px 20px"><div style="font:800 72px/1 Inter,sans-serif;color:#0b3272">404</div><h2 style="margin:14px 0 8px">Page not found</h2><p class="sub" style="max-width:460px;margin:0 auto 22px">The page you opened does not exist or has moved.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" onclick="nav(US?(US.role=='a'?'admin':'learn'):'landing')">Go to my home</button><button class="btn o" type="button" onclick="nav('courses')">Browse courses</button></div></div></section>
 <section class="v" id="next"><div class="w"><div class="fbar"></div><div id="nx"></div></div></section>
-<footer><div class="w"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><span>© 2026 ingage EduTech · Learn · Upskill · Grow</span><span>Chennai, India · <a href="tel:+919941656492">+91 99416 56492</a> · <a href="mailto:sriharsha@myingage.com">sriharsha@myingage.com</a> · <a href="#career-readiness">Career Readiness</a> · <a href="#college-registration">College registration</a> · <a href="#register">Fee payment</a></span></div></div></footer>
+<footer><div class="w"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><span>© 2026 ingage EduTech · Learn · Upskill · Grow</span><span>Chennai, India · <a href="tel:+919941656492">+91 99416 56492</a> · <a href="mailto:sriharsha@myingage.com">sriharsha@myingage.com</a> · <a href="#college-registration">College registration</a> · <a href="#register">Fee payment</a></span></div></div></footer>
 
 <div class="ov" id="mo"><div class="md"><button class="x" onclick="cl_()">×</button><div id="mb"></div></div></div>
 <div class="ov" id="lo"><div class="md auth"><button class="x" onclick="cl_()">×</button>
@@ -1733,6 +1735,8 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
       (R.length ? '<div style="overflow:auto;margin-top:14px"><table class="mrpadm" style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr><th align="left">Learner<\/th><th>Progress<\/th>' + th + '<th>Readiness<\/th><\/tr><\/thead><tbody>' + body + '<\/tbody><\/table><\/div>'
         : '<p class="meta" style="margin:14px 0 0">No learner is enrolled in MIRP yet.<\/p>') + '<\/div>' + (w.adMirpLeads ? w.adMirpLeads() : '');
   };
+  // email (lower case) → { p: progress %, S: scorecard } of every learner enrolled in MIRP (Admin → Learners)
+  w.adMirpMap = function (D) { var m = {}; rows(D || w.adData()).forEach(function (r) { m[String(r.e).toLowerCase()] = r; }); return m; };
   w.adMirpCsv = function () {
     var M = w.MIRP, R = rows(w.adData());
     w.csvDl('mirp-scorecards.csv', [['Learner', 'Email', 'Progress %'].concat(M.areas.map(function (a) { return a[1] + ' (' + a[2] + '%)'; }), ['Readiness %', 'Band'])].concat(R.map(function (r) {
@@ -1742,7 +1746,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=mxufikc9"></script>
+<script src="content.js?v=mxww6r8v"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -1811,7 +1815,10 @@ if(window.lmsContent)window.lmsContent(C);
 var D=["All"].concat(C.filter(function(c){return !c.hid}).map(function(c){return c.d}).filter(function(v,i,a){return a.indexOf(v)==i})),dep="All",$=function(i){return document.getElementById(i)};
 function fee(n){return "₹"+(+n||0).toLocaleString("en-IN")}
 var LXI={clk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><\/svg>',lap:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/><\/svg>',awd:'<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/><\/svg>',cap:'<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><\/svg>',brf:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/><\/svg>',usr:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.7 4.5 4.5"/><\/svg>',lay:'<svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5M2 17.5l10 5 10-5"/><\/svg>',rkt:'<svg viewBox="0 0 24 24"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3c1-4 4.5-8 12-9-1 7.5-5 11-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/><\/svg>',chk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" class="f"/><path d="m7.5 12.5 3 3 6-6.5" class="w"/><\/svg>',trd:'<svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/><\/svg>',bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" class="y"/><\/svg>'};
-function card(c){var cst=cardSt(c),I=LXI;return '<div class="card cc lxc" onclick="show('+c.i+')"><div class="top lxm">'+(c.img?'<img src="'+c.img+'" alt="'+c.t+'" loading="lazy">':'<span class="lxe">'+c.e+'<\/span>')+(c.soon?'<span class="lxb soon">Coming soon<\/span>':+c.h>=60?'<span class="lxb">'+I.trd+' High demand<\/span>':'')+'<\/div><div class="ctag lxt"><span class="pill">'+c.d+'<\/span>'+cst.b+'<span class="lxlv">'+I.cap+' Beginner Friendly<\/span><\/div><h3 title="'+String(c.t).replace(/"/g,'&quot;')+'">'+c.t+'<\/h3><p class="lxs">'+c.s+'<\/p><div class="lxf"><span>'+I.clk+'<b>'+c.h+' Hours<\/b><\/span><span>'+I.lap+'<b>Hands-on Labs<\/b><\/span><span>'+I.awd+'<b>Certificate<\/b><\/span><\/div><div class="lxg"><span>'+I.brf+'<b>Assured Internship<\/b><\/span><span>'+I.usr+'<b>Placement Assistance<\/b><\/span>'+(c.nocap?'<span>'+I.lay+'<b>Practical Training<\/b><\/span>':'<span>'+I.lay+'<b>Capstone Project<\/b><\/span>')+'<span>'+I.rkt+'<b>Job-Ready Skills<\/b><\/span><\/div><div class="lxp"><span class="cfee"><b>'+fee(c.f)+'<\/b> <span>incl. GST<\/span><\/span><ul><li>'+I.chk+'Industry-demand skills<\/li><li>'+I.chk+'Industry-oriented use cases<\/li><li>'+I.chk+'Employable from day 1<\/li><\/ul><\/div><div class="price'+(cst.k?' '+cst.k:'')+'">'+cst.a+'<\/div><\/div>'}
+/* the price on a course for the signed-in learner: a course given to them free shows Free, one unlocked by a package "Included" */
+function myFree(c){var e=myE()[c.i];return e&&String(e.amt)!==''&&e.amt!=null&&+e.amt===0?(/^Package/.test(e.pm||'')?'Included in your package':'Free'):''}
+function feeTag(c){var z=myFree(c);return z?'<span class="cfee cfree"><b>'+z+'<\/b> <span><s>'+fee(c.f)+'<\/s> · yours<\/span><\/span>':'<span class="cfee"><b>'+fee(c.f)+'<\/b> <span>incl. GST<\/span><\/span>'}
+function card(c){var cst=cardSt(c),I=LXI;return '<div class="card cc lxc" onclick="show('+c.i+')"><div class="top lxm">'+(c.img?'<img src="'+c.img+'" alt="'+c.t+'" loading="lazy">':'<span class="lxe">'+c.e+'<\/span>')+(c.soon?'<span class="lxb soon">Coming soon<\/span>':+c.h>=60?'<span class="lxb">'+I.trd+' High demand<\/span>':'')+'<\/div><div class="ctag lxt"><span class="pill">'+c.d+'<\/span>'+cst.b+'<span class="lxlv">'+I.cap+' Beginner Friendly<\/span><\/div><h3 title="'+String(c.t).replace(/"/g,'&quot;')+'">'+c.t+'<\/h3><p class="lxs">'+c.s+'<\/p><div class="lxf"><span>'+I.clk+'<b>'+c.h+' Hours<\/b><\/span><span>'+I.lap+'<b>Hands-on Labs<\/b><\/span><span>'+I.awd+'<b>Certificate<\/b><\/span><\/div><div class="lxg"><span>'+I.brf+'<b>Assured Internship<\/b><\/span><span>'+I.usr+'<b>Placement Assistance<\/b><\/span>'+(c.nocap?'<span>'+I.lay+'<b>Practical Training<\/b><\/span>':'<span>'+I.lay+'<b>Capstone Project<\/b><\/span>')+'<span>'+I.rkt+'<b>Job-Ready Skills<\/b><\/span><\/div><div class="lxp">'+feeTag(c)+'<ul><li>'+I.chk+'Industry-demand skills<\/li><li>'+I.chk+'Industry-oriented use cases<\/li><li>'+I.chk+'Employable from day 1<\/li><\/ul><\/div><div class="price'+(cst.k?' '+cst.k:'')+'">'+cst.a+'<\/div><\/div>'}
 /* course list order for a signed-in learner: Completed, In progress (Continue learning), Enrolled, other open courses, Coming soon */
 function cardRank(c){return {'st-dn':0,'st-ip':1,'st-en':2,'':3,'st-soon':4}[cardSt(c).k]}
 /* status shown on every course card: the badge sits next to the department pill and the action at the bottom, in the same place on every card */
@@ -1823,7 +1830,7 @@ function cardSt(c){var e=myE()[c.i];if(e){var n=dnCnt(e,c.i),t=nTot(c.i)||1,p=Ma
 function render(){setTimeout(rvInit,0);var q=$("q").value.toLowerCase();$("cl").innerHTML=cxVis().filter(function(c){return (dep=="All"||catOf(c)==dep)&&(c.t+c.s+c.k.join(" ")).toLowerCase().indexOf(q)>-1}).map(function(c,k){return [c,k]}).sort(function(a,b){return (cardRank(a[0])-cardRank(b[0]))||(a[1]-b[1])}).map(function(x){return card(x[0])}).join("")||'<p class="meta">No courses match your search.<\/p>';
 $("chips").innerHTML=D.map(function(d){return '<span class="chip'+(d==dep?" on":"")+'" onclick="dep=\''+d+'\';render()">'+d+'<\/span>'}).join("")}
 function track(i){var V=cxVis();if(!V[i])i=0;$("tt").innerHTML=V.map(function(c,j){return '<button class="'+(j==i?"on":"")+'" onclick="track('+j+')" title="'+c.t+'">'+c.e+'<\/button>'}).join("");var c=V[i];$("tp").innerHTML='<div class="meta" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase">'+c.d+'<\/div><b style="font-size:20px">'+c.t+'<\/b><div>'+c.k.map(function(k){return '<span class="pill">✓ '+k+'<\/span>'}).join("")+'<\/div>'}
-function cvHtml(i){var c=cf(i),e=myE()[i];if(!c||(c.hid&&!e))return '<h2>Course not available<\/h2><p class="sub">This course is not open right now.<\/p><a class="btn" href="#courses">Browse courses →<\/a>';if(c.soon&&!e)return soonHtml(c);return '<span class="pill">'+c.d.toUpperCase()+'<\/span><span class="pill">⏱ '+c.h+' Hours<\/span><span class="pill pfee">💰 '+fee(c.f)+' incl. GST<\/span><h2 style="margin-top:14px">'+c.t+'<\/h2><p class="sub" style="margin-bottom:18px">'+c.s+'<\/p><div class="two"><div>'+demo(c)+'<b>What You’ll Learn<\/b><ul class="ck">'+li(c.l)+'<\/ul><b>Learning Outcomes<\/b><ul class="ck">'+li(c.o)+'<\/ul><\/div><div><div class="card"><div class="stat" style="font-size:26px">Enroll now<\/div><div class="meta">Admissions open · '+c.h+' hours<\/div><ul class="ck"><li>Hands-on labs &amp; capstone projects<\/li><li>Verified certificate<\/li><li>Placement guidance<\/li><\/ul><button class="btn pb" style="background:var(--br2)" onclick="enroll('+i+')">'+(e?'Continue learning →':'Enroll now →')+'<\/button><div style="margin-top:10px;padding:14px;border:1px solid var(--ln2);border-radius:12px;text-align:center"><div class="meta" style="font-size:12px">Course fee<\/div><div style="font-size:26px;font-weight:800;color:var(--brt)">'+fee(c.f)+'<\/div><\/div><p class="meta" style="font-size:12px;margin:10px 0 0">1 Sign in / Sign up → 2 Pay → 3 Start learning<\/p><\/div><\/div><\/div>'}
+function cvHtml(i){var c=cf(i),e=myE()[i];if(!c||(c.hid&&!e))return '<h2>Course not available<\/h2><p class="sub">This course is not open right now.<\/p><a class="btn" href="#courses">Browse courses →<\/a>';if(c.soon&&!e)return soonHtml(c);return '<span class="pill">'+c.d.toUpperCase()+'<\/span><span class="pill">⏱ '+c.h+' Hours<\/span><span class="pill pfee">'+(myFree(c)?'🎁 '+myFree(c):'💰 '+fee(c.f)+' incl. GST')+'<\/span><h2 style="margin-top:14px">'+c.t+'<\/h2><p class="sub" style="margin-bottom:18px">'+c.s+'<\/p><div class="two"><div>'+demo(c)+'<b>What You’ll Learn<\/b><ul class="ck">'+li(c.l)+'<\/ul><b>Learning Outcomes<\/b><ul class="ck">'+li(c.o)+'<\/ul><\/div><div><div class="card"><div class="stat" style="font-size:26px">Enroll now<\/div><div class="meta">Admissions open · '+c.h+' hours<\/div><ul class="ck"><li>Hands-on labs &amp; capstone projects<\/li><li>Verified certificate<\/li><li>Placement guidance<\/li><\/ul><button class="btn pb" style="background:var(--br2)" onclick="enroll('+i+')">'+(e?'Continue learning →':'Enroll now →')+'<\/button><div style="margin-top:10px;padding:14px;border:1px solid var(--ln2);border-radius:12px;text-align:center"><div class="meta" style="font-size:12px">Course fee<\/div><div style="font-size:26px;font-weight:800;color:var(--brt)">'+fee(c.f)+'<\/div><\/div><p class="meta" style="font-size:12px;margin:10px 0 0">1 Sign in / Sign up → 2 Pay → 3 Start learning<\/p><\/div><\/div><\/div>'}
 var CVI=+(window.pageBack&&pageBack('course'))||1;
 function show(i){cl_();CVI=i;nav("course")}
 function soonHtml(c){return '<span class="pill">'+c.d.toUpperCase()+'<\/span><span class="pill">🔜 COMING SOON<\/span><span class="pill pfee">💰 '+fee(c.f)+' incl. GST<\/span><h2 style="margin-top:14px">'+c.t+'<\/h2><p class="sub" style="margin-bottom:18px">'+c.s+'<\/p><div class="two"><div>'+demo(c)+'<b>What You’ll Learn<\/b><ul class="ck">'+li(c.l)+'<\/ul><b>Learning Outcomes<\/b><ul class="ck">'+li(c.o)+'<\/ul><\/div><div><div class="card"><div class="stat">Coming soon<\/div><div class="meta">We are preparing this course.<\/div><label>Get notified<\/label><input id="nte" type="email" placeholder="name@email.com"><br><br><button class="btn pb" onclick="notifyMe('+c.i+')">Notify me<\/button><div class="ok" id="ntok"><\/div><p class="meta" style="margin:12px 0 0">Meanwhile, start with <a class="lk" onclick="show(1)">IT Network System Administrator<\/a>.<\/p><\/div><\/div><\/div>'}
@@ -1867,7 +1874,7 @@ if(/\b(certificate|certified)\b/.test(s))return '🎓 Yes, you receive a certifi
 if(/\b(naac|nba|accreditation)\b/.test(s))return 'We support NAAC &amp; NBA with student outcome reports, placement data documentation, industry linkage evidence (MoUs), 45-hour value-added course credits and faculty development records.';
 if(/\b(coe|centre of excellence|center of excellence)\b/.test(s))return 'We set up state-of-the-art AR/VR/IoT lab benches inside campuses (CoE labs) and run certified programs on them.';
 if(/\bhackathons?\b/.test(s))return 'We run 50+ hackathons a year: win cash pools and placement vouchers, and pitch prototypes to industry panels.';
-if(/\b(placement|placements|job|jobs|career|internship|internships)\b/.test(s))return 'Placement support covers placement drives, an internship pipeline, hackathons and startup incubation. Highlights: 10,000+ placements a year, 10,000+ internships a semester and a 35% placement conversion rate.<br><a class="lk" href="#career-readiness">Take the Career Readiness Challenge →<\/a>';
+if(/\b(placement|placements|job|jobs|career|internship|internships)\b/.test(s))return 'Placement support covers placement drives, an internship pipeline, hackathons and startup incubation. Highlights: 10,000+ placements a year, 10,000+ internships a semester and a 35% placement conversion rate.';
 if(/\b(contact|call|phone|email|counsel|callback|human|agent)\b/.test(s))return '📞 +91 99416 56492 · ✉️ sriharsha@myingage.com<br>Or request a callback from the Home page.';
 if(/\bdemo\b/.test(s))return 'Every course has a 30-second demo video. Open any course from Courses to play it.';
 if(c){if(/\b(fee|fees|price|cost|much)\b/.test(s))return 'For <b>'+c.t+'<\/b> ('+c.h+' hours), tap Enroll now or WhatsApp us on <a class="lk" href="https://wa.me/919941656492" target="_blank">99416 56492<\/a>.'+lk;return '<b>'+c.e+' '+c.t+'<\/b><br>'+c.s+'<br>⏱ '+c.h+' hours'+lk}
@@ -2162,7 +2169,7 @@ function adLearnRows(){var us=ld('sf_users',{}),en=enr(),lm=ld('sf_lms',{}),q=AQ
  return Object.keys(us).filter(function(e){var u=us[e];return !q||(u.n+' '+e+' '+(u.org||'')).toLowerCase().indexOf(q)>-1}).map(function(e){var u=us[e],ks=Object.keys(en[e]||{}).filter(function(ci){return cf(+ci)}),lq=(lm[e]||{}).lq||{},sc=Object.keys(lq).sort().map(function(k){return qLabel(k)+' '+lq[k].s+'/'+(QSET[k]?QSET[k].length:'?')}).join(' · '),
   pr=ks.map(function(ci){var x=en[e][ci];return cf(+ci).t+': '+dnCnt(x,+ci)+'/'+nTot(+ci)}),dn=ks.filter(function(ci){return dnCnt(en[e][ci],+ci)>=nTot(+ci)}).length;
   return {n:u.n,e:e,o:u.org||'',p:u.p||'Email',st:!ks.length?'Not enrolled':dn==ks.length?'Completed':'Enrolled',pr:pr.join(' · ')||'—',sc:sc||'—'}})}
-function adLearners(){var r=adLearnRows(),dt=window.adLearnerDetail&&sbOn();return r.length?r.map(function(x){return '<tr><td>'+(dt?'<a class="lk" title="Progress, MCQ answers and certificates" onclick="adLearnerDetail(\''+esc(x.e)+'\')">'+esc(x.n)+'<\/a>':esc(x.n))+'<\/td><td>'+esc(x.e)+'<\/td><td>'+(x.o?'🏢 '+esc(x.o):'—')+'<\/td><td>'+esc(x.p)+'<\/td><td>'+(x.st=='Completed'?'🎓 ':x.st=='Enrolled'?'✅ ':'')+x.st+'<\/td><td>'+x.pr+'<\/td><td class="meta">'+esc(x.sc)+'<\/td><td>'+(window.adLearnerDetail&&sbOn()?'<button class="btn o" onclick="adLearnerDetail(\''+esc(x.e)+'\')">Details<\/button>':'')+'<\/td><\/tr>'}).join(''):'<tr><td colspan="8" class="meta">No learners found.<\/td><\/tr>'}
+function adLearners(){if(window.adPeopleRows)return adPeopleRows();var r=adLearnRows(),dt=window.adLearnerDetail&&sbOn();return r.length?r.map(function(x){return '<tr><td>'+(dt?'<a class="lk" title="Progress, MCQ answers and certificates" onclick="adLearnerDetail(\''+esc(x.e)+'\')">'+esc(x.n)+'<\/a>':esc(x.n))+'<\/td><td>'+esc(x.e)+'<\/td><td>'+(x.o?'🏢 '+esc(x.o):'—')+'<\/td><td>'+esc(x.p)+'<\/td><td>'+(x.st=='Completed'?'🎓 ':x.st=='Enrolled'?'✅ ':'')+x.st+'<\/td><td>'+x.pr+'<\/td><td class="meta">'+esc(x.sc)+'<\/td><td>'+(window.adLearnerDetail&&sbOn()?'<button class="btn o" onclick="adLearnerDetail(\''+esc(x.e)+'\')">Details<\/button>':'')+'<\/td><\/tr>'}).join(''):'<tr><td colspan="8" class="meta">No learners found.<\/td><\/tr>'}
 function adSearch(v){AQ=v;$('adlt').innerHTML=adLearners()}
 function adPays(){var en=enr(),us=ld('sf_users',{}),o=[];Object.keys(en).forEach(function(e){Object.keys(en[e]).forEach(function(ci){var x=en[e][ci];if(x&&cf(+ci))o.push({e:e,ci:+ci,n:(x.bill&&x.bill.name)||(us[e]&&us[e].n)||e,x:x})})});return o}
 function adExport(k){if(k=='l'){csvDl('learners.csv',[['Name','Email','Organisation','Signed in with','Status','Progress','MCQ scores']].concat(adLearnRows().map(function(x){return [x.n,x.e,x.o,x.p,x.st,x.pr,x.sc]})))}else{csvDl('payments.csv',[['Invoice','Name','Email','Course','Company','GSTIN','Mode','Amount (incl. GST)','Date','Transaction ID']].concat(adPays().map(function(p){var b=p.x.bill||{};return [p.x.inv||'',p.n,p.e,cf(p.ci).t,b.co||'',b.gstin||'',p.x.pm||'',p.x.amt,p.x.date,p.x.txn]})))}sw({toast:true,position:'top-end',icon:'success',title:'CSV downloaded',timer:1600,showConfirmButton:false})}
@@ -2174,17 +2181,18 @@ function adData(){var us=ld('sf_users',{}),en=enr(),lm=ld('sf_lms',{}),tot=adTot
  Object.keys(lm).forEach(function(e){var u=lm[e],nm=(us[e]&&us[e].n)||e;if(u.task)D.ts.push([e,nm,u.task]);(u.doubts||[]).forEach(function(d,i){D.ds.push([e,nm,d,i])});(u.apps||[]).forEach(function(j){D.apps.push({e:e,n:nm,j:j,st:(u.appSt||{})[j]||'Applied'})})});
  D.openD=D.ds.filter(function(x){return !x[2].a}).length;D.openT=D.ts.filter(function(x){return x[2].st!='Reviewed'}).length;D.newA=D.apps.filter(function(x){return x.st=='Applied'}).length;return D}
 function adRender(){var D=adData(),h='';
- var T=[['ov','📊 Overview'],['crs','📚 Courses'],['ln','👩‍🎓 Learners'],['sk','📈 Skill scores'],['mirp','🏭 MIRP'],['pay','💳 Payments'],['qr','🔳 QR payments'+(window.qrPendN&&qrPendN()?' ('+qrPendN()+')':'')],['dbt','💬 Doubts'+(D.openD?' ('+D.openD+')':'')],['task','🧪 Practical tasks'+(D.openT?' ('+D.openT+')':'')],['jobs','💼 Jobs & internships'],['apps','📨 Applications'+(D.newA?' ('+D.newA+')':'')],['hack','🏆 Hackathons'],['cert','🎓 Certificates'],['mcq','📝 MCQ results'],['perr','⚠️ Payment errors']];
+ if(AT=='sk'||AT=='mirp')AT='ln'; /* Skill scores and MIRP are part of Learners (skill-plans.js adPeople) */
+ var T=[['ov','📊 Overview'],['crs','📚 Courses'],['ln','👩‍🎓 Learners'],['pay','💳 Payments'],['qr','🔳 QR payments'+(window.qrPendN&&qrPendN()?' ('+qrPendN()+')':'')],['dbt','💬 Doubts'+(D.openD?' ('+D.openD+')':'')],['task','🧪 Practical tasks'+(D.openT?' ('+D.openT+')':'')],['jobs','💼 Jobs & internships'],['apps','📨 Applications'+(D.newA?' ('+D.newA+')':'')],['hack','🏆 Hackathons'],['cert','🎓 Certificates'],['mcq','📝 MCQ results'],['perr','⚠️ Payment errors']];
  h+='<div class="xo" style="margin:6px 0 20px;display:flex;flex-wrap:wrap;gap:8px">'+T.map(function(x){return '<span style="flex:0 0 auto" class="chip'+(AT==x[0]?' on':'')+'" onclick="AT=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div>';
  var st=function(n,l,t){return '<div class="card"'+(t?' style="cursor:pointer" onclick="AT=\''+t+'\';adRender()"':'')+'><div class="stat">'+n+'<\/div>'+l+'<\/div>'};
  var tbl=function(hd,rows,empty){return '<div class="tw"><table style="width:100%"><thead><tr>'+hd.map(function(x){return '<th align="left">'+x+'<\/th>'}).join('')+'<\/tr><\/thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+hd.length+'" class="meta">'+empty+'<\/td><\/tr>')+'<\/tbody><\/table><\/div>'};
  if(AT=='ov'){h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:22px">'+st(Object.keys(D.us).length,'Students','ln')+st(D.pays.length,'Enrollments','pay')+st(fee(D.rev),'Revenue (incl. GST)','pay')+st(D.fin.length,'Certificates earned','cert')+st(D.openD,'Open doubts','dbt')+st(D.openT,'Tasks to review','task')+st(D.newA,'New applications','apps')+(window.qrPendN?st(qrPendN(),'QR payments to verify','qr'):'')+st(hackUp().length,'Upcoming hackathons','hack')+'<\/div>';
   h+='<div class="card"><div class="jb"><b>Courses<\/b><button class="btn o" onclick="AT=\'crs\';adRender()">Manage courses →<\/button><\/div>'+tbl(['Course','Fee','Enrolled','Status'],C.map(function(c){return '<tr><td>'+c.e+' '+esc(c.t)+'<\/td><td>'+fee(c.f)+'<\/td><td>'+cxEnrolled(c.i)+'<\/td><td>'+(c.hid?'🚫 Hidden':c.soon?'🔜 Coming soon':'✅ Live')+'<\/td><\/tr>'}),'')+'<\/div>'}
  else if(AT=='crs'){h+=CE?cxEditor():cxList()}
+ else if(AT=='ln'&&window.adPeople){h+=adPeople()}
  else if(AT=='ln'){h+='<div class="card"><div class="jb"><b>Learners<\/b><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="adq" placeholder="Search name, email, organisation…" value="'+esc(AQ)+'" oninput="adSearch(this.value)" style="max-width:280px"><button class="btn o" onclick="adExport(\'l\')">⬇ Export CSV<\/button><\/div><\/div><div class="tw"><table style="width:100%"><thead><tr><th align="left">Name<\/th><th align="left">Email<\/th><th align="left">Organisation<\/th><th align="left">Signed in with<\/th><th align="left">Status<\/th><th align="left">Progress<\/th><th align="left">MCQ scores<\/th><th><\/th><\/tr><\/thead><tbody id="adlt">'+adLearners()+'<\/tbody><\/table><\/div><\/div>'}
  else if(AT=='pay'){h+='<div class="card"><div class="jb"><b>Payments &amp; invoices<\/b><button class="btn o" onclick="adExport(\'p\')">⬇ Export CSV<\/button><\/div>'+tbl(['Invoice','Learner','Company / GSTIN','Mode','Amount','Date',''],D.pays.map(function(p){var b=p.x.bill||{};return '<tr><td>'+esc(p.x.inv||'—')+'<\/td><td>'+esc(p.n)+'<div class="meta" style="font-size:12px">'+esc(p.e)+'<br>📚 '+esc(cf(p.ci).t)+'<\/div><\/td><td>'+(b.co?esc(b.co)+'<div class="meta" style="font-size:12px">'+esc(b.gstin||'')+'<\/div>':'—')+'<\/td><td>'+esc(p.x.pm||'—')+'<\/td><td>'+fee(p.x.amt)+'<\/td><td>'+esc(p.x.date)+'<\/td><td><button class="btn o" onclick="rcpt(\''+esc(p.e)+'\','+p.ci+')">Invoice<\/button><\/td><\/tr>'}),'No payments yet.')+'<\/div>'}
  else if(AT=='perr'){h+=window.adPerr?adPerr():''}
- else if(AT=='sk'){h+=window.adSkills?adSkills():''}else if(AT=='mirp'){h+=window.adMirp?adMirp(D):''}
  else if(AT=='qr'){h+=window.qrAdmin?qrAdmin():''}else if(AT=='dbt'){var ds=D.ds.filter(function(x){return ADF=='all'||(ADF=='open'?!x[2].a:!!x[2].a)});
   h+='<div class="card"><div class="jb"><b>Student doubts<\/b><div class="xo">'+[['open','Open ('+D.openD+')'],['ans','Answered ('+(D.ds.length-D.openD)+')'],['all','All ('+D.ds.length+')']].map(function(x){return '<span class="chip'+(ADF==x[0]?' on':'')+'" onclick="ADF=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div><\/div><p class="meta" style="margin-top:6px">Doubts come from the chat assistant and the LMS. Learners see your reply under <b>My doubts<\/b> in the chat.<\/p>'+
   (ds.length?ds.map(function(x){var d=x[2],k=x[0]+'_'+x[3];return '<div style="padding:12px 0;border-bottom:1px solid var(--ln)"><b>'+esc(x[1])+'<\/b> <span class="meta">· '+esc(x[0])+' · '+esc(d.d||'')+'<\/span><div style="margin:4px 0">❓ '+esc(d.q)+'<\/div>'+(d.a&&ADE!=k?'<div class="ok" style="display:block">💬 '+esc(d.a)+' <a class="lk" style="font-size:13px;margin-left:8px" onclick="ADE=\''+esc(k)+'\';adRender()">Edit<\/a><\/div>':'<div style="display:flex;gap:8px;margin-top:8px"><input id="adr_'+esc(k)+'" placeholder="Type reply…" value="'+esc(d.a||'')+'"><button class="btn" onclick="adReply(\''+esc(x[0])+'\','+x[3]+',\''+esc(k)+'\')">'+(d.a?'Save':'Reply')+'<\/button><\/div>')+'<\/div>'}).join(''):'<p class="meta">Nothing here.<\/p>')+'<\/div>'}
@@ -5283,7 +5291,7 @@ window.INDIA_PLACES={
     setTimeout(function () { S.etag = null; load(); }, 1500 * S.retry);
   }
   function needsCatalog() {
-    if (/^#(college-registration|career-readiness|set-password)$/.test(location.hash)) return false;
+    if (/^#(college-registration|set-password)$/.test(location.hash)) return false;
     if (document.querySelector('#lo.on')) return false;
     try { if (sessionStorage.getItem('lms-auth-pending') === '1') return false; } catch (e) {}
     return true;
@@ -7921,9 +7929,6 @@ window.INDIA_PLACES={
     batch: { tab: 'hbat', label: 'Batches', ico: 'calendar', title: 'Batches', sub: 'Scheduled runs of each course',
       st: [['open', 'Open for enrollment'], ['running', 'In progress'], ['completed', 'Completed'], ['closed', 'Closed']],
       f: [['code', 'Code'], ['batch', 'Batch', 1], ['course', 'Course', 1, 'course'], ['trainer', 'Trainer'], ['starts', 'Starts', 0, 'date'], ['tz', 'Time zone'], ['capacity', 'Capacity', 0, 'number']] },
-    readiness: { tab: 'hcr', label: 'Career Readiness', ico: 'target', title: 'Career Readiness', sub: 'Responses to the Career Readiness Challenge',
-      st: [['pending', 'New'], ['reviewed', 'Reviewed']],
-      f: [['name', 'Name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'], ['domain', 'Domain'], ['score', 'Score', 0, 'number'], ['total', 'Out of', 0, 'number'], ['college', 'College'], ['year', 'Year']] }
   };
   var TAB = {}; Object.keys(K).forEach(function (k) { TAB[K[k].tab] = k; });
 
@@ -8017,7 +8022,10 @@ window.INDIA_PLACES={
     });
   }
   function drop(ids, cb) {
-    var done = function (err) { if (!err) H.rows = H.rows.filter(function (r) { return ids.indexOf(r.id) < 0; }); if (!H.cloud) saveLocal(H.rows); cb && cb(err); };
+    // a deleted student or user: the server also erases the other student / user rows of that email
+    var person = function (r) { return r.kind == 'student' || r.kind == 'user'; }, em = function (r) { return String((r.data && r.data.email) || '').trim().toLowerCase(); };
+    var gone = {}; H.rows.forEach(function (r) { if (ids.indexOf(r.id) > -1 && person(r) && em(r)) gone[em(r)] = 1; });
+    var done = function (err) { if (!err) H.rows = H.rows.filter(function (r) { return ids.indexOf(r.id) < 0 && !(person(r) && gone[em(r)]); }); if (!H.cloud) saveLocal(H.rows); cb && cb(err); };
     if (!H.cloud) { done(); return; }
     w.sbGet(function (c) { c.from(T).delete().in('id', ids).then(function (r) { done(r.error && r.error.message); }, function (e) { done((e && e.message) || 'network'); }); });
   }
@@ -8139,12 +8147,14 @@ window.INDIA_PLACES={
   };
   w.hubDel = function (ids, hard) {
     ids = [].concat(ids); if (!ids.length) return;
-    w.sw({ icon: 'warning', title: hard ? 'Delete permanently?' : 'Delete ' + ids.length + ' item' + (ids.length > 1 ? 's' : '') + '?', text: hard ? 'This cannot be undone.' : 'Registrations move to Deleted, where you can restore them. Other items are removed.',
+    // every delete erases the rows from the database (no restore). A student or user also loses their login account,
+    // profile, progress, courses, results, resume and skill assessment; their payment records are kept (server: account-erase.js)
+    var people = byIds(ids).some(function (x) { return x.kind == 'student' || x.kind == 'user'; });
+    w.sw({ icon: 'warning', title: 'Delete ' + ids.length + ' item' + (ids.length > 1 ? 's' : '') + ' permanently?',
+      text: (people ? 'Their login account and all their data (profile, progress, courses, results, resume, skill assessment) are erased too. Payment records are kept. ' : '') + 'This cannot be undone.',
       showCancelButton: true, confirmButtonText: 'Delete', confirmButtonColor: '#b3261e', reverseButtons: true }).then(function (r) {
       if (!r.isConfirmed) return;
-      var rs = byIds(ids), soft = !hard && rs.every(function (x) { return x.kind == 'registration'; });
-      var cb = function (err) { if (err) return fail(err); V.sel = {}; w.adRender(); };
-      if (soft) put(rs.map(function (x) { return Object.assign({}, x, { deleted: true }); }), cb); else drop(ids, cb);
+      drop(ids, function (err) { if (err) return fail(err); V.sel = {}; w.adRender(); });
     });
   };
   w.hubRestore = function (id) { var r = byIds([id])[0]; if (r) put([Object.assign({}, r, { deleted: false })], function (err) { if (err) fail(err); else w.adRender(); }); };
@@ -8252,11 +8262,10 @@ window.INDIA_PLACES={
     return '<a class="btn o" href="' + esc(u) + '" target="_blank" rel="noopener">📊 Google Sheet<\/a>';
   }
   /* The three public forms on this website, with links to share with students and colleges.
-   * Inside the website (/lms/) the links are the site's own pages (/career-readiness …); otherwise #hash links. */
-  var FORMS = [['readiness', 'career-readiness', '🎯', 'Career Readiness Challenge', 'Students: 5 steps, score out of 125 and a 90-day plan'],
-    ['college', 'college-registration', '🏫', 'College registration', 'Colleges: Internship Enrolment 2026–27'],
+   * Inside the website (/lms/) the links are the site's own pages (/college-registration …); otherwise #hash links. */
+  var FORMS = [['college', 'college-registration', '🏫', 'College registration', 'Colleges: Internship Enrolment 2026–27'],
     ['registration', 'register', '💳', 'Fee payment', 'Students: payment details and receipt'], ];
-  var ROUTE = { 'career-readiness': '/career-readiness', 'college-registration': '/college-registration', register: '/fee-payment' };
+  var ROUTE = { 'college-registration': '/college-registration', register: '/fee-payment' };
   w.hubFormLink = function (page) {
     var l = w.location, inSite = /\/lms\//.test(l.pathname);
     return inSite ? l.origin + ROUTE[page] : l.origin + l.pathname + '#' + page;
@@ -8705,11 +8714,11 @@ window.INDIA_PLACES={
     set(feeOf(t));
     if (t && w.hubPrograms) w.hubPrograms(function (list) { set(feeOf(t, list)); });
   };
-  // the amount after the coupon (the server works it out the same way): a % code or ₹ off, never below the minimum fee
+  // the amount after the coupon (the server works it out the same way): a % code, ₹ off or a fixed price, never below the minimum fee
   function cpPay(list, forWhat) {
     if (!CPN) return list;
     if (CPN.for != forWhat) { CPN = null; cpMsg('The coupon was removed: apply it again for this choice.', 1); return list; }
-    var less = CPN.pct ? Math.floor(list * (100 - CPN.pct) / 100) : list - CPN.amt;
+    var less = CPN.pct ? Math.floor(list * (100 - CPN.pct) / 100) : CPN.fix ? Math.min(list, CPN.fix) : list - CPN.amt;
     return Math.max(Math.min(CPN.min || 1, list), less);
   }
   function cpLine(list, pay) { return CPN && pay < list ? ' − ₹' + (list - pay).toLocaleString('en-IN') + ' coupon <b>' + esc(CPN.code) + '<\/b> = <b>₹' + pay.toLocaleString('en-IN') + '<\/b>' : ''; }
@@ -8719,7 +8728,7 @@ window.INDIA_PLACES={
   // keep what the learner typed when the form is drawn again for the Remove button
   function regKeep() { var b = $('rg_cpb'); if (b && b.nextElementSibling && !CPN) b.nextElementSibling.remove(); if (b && CPN && !b.nextElementSibling) b.insertAdjacentHTML('afterend', '<button type="button" class="lk" onclick="hubCouponX()">Remove<\/button>'); }
   w.hubCoupon = function () {
-    var i = $('rg_cp'), b = $('rg_cpb'), k = String((i || {}).value || '').trim().toUpperCase(), c = $('rg_c');
+    var i = $('rg_cp'), b = $('rg_cpb'), k = String((i || {}).value || '').replace(/\s+/g, '').toUpperCase(), c = $('rg_c');
     if (!k) { CPN = null; w.hubFee(); regKeep(); return cpMsg('Enter a coupon code.', 1); }
     var forWhat = PKG ? PKG.code : c && c.value;
     if (!forWhat) return cpMsg('Select the course first.', 1);
@@ -8728,12 +8737,12 @@ window.INDIA_PLACES={
     var done = function (ok, t) { if (b) { b.disabled = false; b.textContent = 'Apply'; } if (!ok) { CPN = null; w.hubFee(); } regKeep(); cpMsg(t, !ok); };
     w.sbGet(function (cl) {
       if (!cl || !cl.coupon) return done(false, 'Coupons are not available right now.');
-      cl.coupon(k, PKG ? null : cpCourse(forWhat), !!PKG).then(function (r) {
+      cl.coupon(k, PKG ? null : cpCourse(forWhat), PKG ? PKG.code : false).then(function (r) {
         var x = r && r.data && r.data.data;
-        if (r.error || !x || !(+x.percentOff > 0 || +x.discountAmount > 0)) return done(false, r && r.status == 429 ? 'Too many tries. Please wait a few minutes.' : r && r.status == 400 ? (PKG ? 'This coupon code is not valid for packages.' : 'This coupon code is not valid for this course.') : 'Invalid coupon code.');
-        CPN = { code: String(x.couponCode || k).toUpperCase(), pct: +x.percentOff || 0, amt: Math.round(+x.discountAmount || 0), min: +x.minFee || 1, for: forWhat };
+        if (r.error || !x || !(+x.percentOff > 0 || +x.discountAmount > 0 || +x.fixedPrice > 0)) return done(false, r && r.status == 429 ? 'Too many tries. Please wait a few minutes.' : r && r.status == 400 ? (PKG ? 'This coupon code is not valid for this package.' : 'This coupon code is not valid for this course.') : 'Invalid coupon code.');
+        CPN = { code: String(x.couponCode || k).toUpperCase(), pct: +x.percentOff || 0, amt: Math.round(+x.discountAmount || 0), fix: Math.round(+x.fixedPrice || 0), min: +x.minFee || 1, for: forWhat };
         w.hubFee();
-        done(true, '✓ ' + (x.message || ('Coupon ' + CPN.code + ' applied: ' + (CPN.pct ? CPN.pct + '% off' : '₹' + CPN.amt.toLocaleString('en-IN') + ' off'))) + '. You pay ₹' + (+paidAmount() || 0).toLocaleString('en-IN') + '.');
+        done(true, '✓ ' + (x.message || ('Coupon ' + CPN.code + ' applied: ' + (CPN.pct ? CPN.pct + '% off' : CPN.fix ? 'price ₹' + CPN.fix.toLocaleString('en-IN') : '₹' + CPN.amt.toLocaleString('en-IN') + ' off'))) + '. You pay ₹' + (+paidAmount() || 0).toLocaleString('en-IN') + '.');
       }, function () { done(false, 'No connection. Please try again.'); });
     });
   };
@@ -9273,7 +9282,7 @@ window.INDIA_PLACES={
     '.swal2-popup.swal2-toast{border-radius:14px!important;padding:10px 14px!important}.swal2-toast .swal2-title{font-size:14px!important;font-weight:700!important}' +
     '#hb,#lo .btn:not(.o){background:#0b3272!important;color:#fff!important}#hb:hover,#lo .btn:not(.o):hover{background:#082657!important;box-shadow:0 4px 14px rgba(11,50,114,.35)!important}' +
     '.gcard{color:inherit;text-decoration:none}.gsec{margin-top:44px;padding-top:30px;border-top:1px solid #e3e8ef}.gsh{margin:0 0 18px}.gsh h3{margin:0 0 4px;font-size:24px;color:#0f1f3d}.gsh h3 em{font-style:normal;color:#4285F4}' +
-    '.cc.lxc{padding:14px;border:1.5px solid #e2e8f0;border-radius:24px;background:#fff;display:flex;flex-direction:column;gap:0;box-shadow:0 4px 20px rgba(15,23,42,.05);cursor:pointer}.cc.lxc:hover{transform:translateY(-4px);border-color:#9ccc5c;box-shadow:0 14px 30px rgba(15,23,42,.09)}.cc.lxc .top.lxm{position:relative;height:auto;aspect-ratio:16/8;margin:0 0 14px;padding:0;border-radius:18px;overflow:hidden;background:#0b1329;display:block}.cc.lxc:hover .top{transform:none}.lxm img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0;transition:transform .5s cubic-bezier(.16,1,.3,1)}.lxc:hover .lxm img{transform:scale(1.05)}.lxe{display:grid;place-items:center;height:100%;font-size:54px}.lxb{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(10,15,29,.85);color:#fff;font:800 11px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;border:1px solid rgba(255,255,255,.22);border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 10px rgba(0,0,0,.25)}.lxb svg{width:14px;height:14px;stroke:#fbbf24;stroke-width:2.4}.lxb.soon{background:rgba(71,85,105,.9)}.lxc .ctag.lxt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.lxt .pill{background:#e3f3d0;color:#2f6a0c;border:0;border-radius:999px;padding:5px 14px;font:700 13px Inter,sans-serif;margin:0;text-transform:none;letter-spacing:0}.lxlv{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#55606e;font-size:13px;font-weight:500}.lxlv svg{width:18px;height:18px}.cc.lxc h3{margin:2px 0 6px;font-size:19px;font-weight:800;color:#0f1f3d;line-height:1.25;letter-spacing:-.01em}.lxs{margin:0 0 12px;color:#55606e;font-size:14px;line-height:1.5;min-height:4.5em}.lxf{display:flex;gap:5px;margin:0 0 12px}.lxf span{flex:1 1 auto;justify-content:center;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;background:#f1f3f6;border-radius:999px;padding:6px 8px;font-size:12px;color:#1f2d44}.lxf b{font-weight:700}.lxf svg{width:16px;height:16px}.lxg{display:grid;grid-template-columns:repeat(4,1fr);background:#eef7e4;border-radius:16px;padding:12px 4px;margin:0 0 12px}.lxg span{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 4px;border-left:1px solid #d3e6bd}.lxg span:first-child{border-left:0}.lxg svg{width:24px;height:24px;stroke:#2f8a12}.lxg b{font-size:11.5px;line-height:1.25;color:#1f2d44;font-weight:700}.lxp{display:flex;align-items:center;gap:14px;padding:12px 2px 0;border-top:1px solid #eef1f5;margin-bottom:auto}.lxc .cfee{display:flex;flex-direction:column;flex:none;padding-right:14px;border-right:1px solid #e3e8ef;font-size:13px;color:#55606e}.lxc .cfee>b{font-size:26px;font-weight:900;color:#2f7a0c;line-height:1.05;letter-spacing:-.02em}.lxc .cfee>span{text-transform:capitalize}.lxp ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:12.5px;color:#1f2d44;font-weight:600}.lxp li{display:flex;align-items:center;gap:7px}.lxp li svg{width:16px;height:16px;flex:none}.lxp svg .f{fill:#2f9a12;stroke:none}.lxp svg .w{stroke:#fff;stroke-width:2.6}.lxc svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cc.lxc .price{margin-top:14px;padding:13px 18px;border:0;border-radius:14px;background:#3d7a0e;color:#fff;font:800 15px Inter,sans-serif;text-align:center;transition:background .25s}.cc.lxc:hover .price{background:#2f6a0c}.cc.lxc .price.st-soon{background:#e2e8f0;color:#475569}.lxc .ctag .cst{border-radius:999px;font-size:12px;padding:4px 10px}@media(max-width:420px){.lxg{grid-template-columns:repeat(2,1fr);row-gap:10px}.lxg span:nth-child(3){border-left:0}.lxp{flex-direction:column;align-items:flex-start}.lxc .cfee{border-right:0}}' +
+    '.cc.lxc{padding:14px;border:1.5px solid #e2e8f0;border-radius:24px;background:#fff;display:flex;flex-direction:column;gap:0;box-shadow:0 4px 20px rgba(15,23,42,.05);cursor:pointer}.cc.lxc:hover{transform:translateY(-4px);border-color:#9ccc5c;box-shadow:0 14px 30px rgba(15,23,42,.09)}.cc.lxc .top.lxm{position:relative;height:auto;aspect-ratio:16/8;margin:0 0 14px;padding:0;border-radius:18px;overflow:hidden;background:#0b1329;display:block}.cc.lxc:hover .top{transform:none}.lxm img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0;transition:transform .5s cubic-bezier(.16,1,.3,1)}.lxc:hover .lxm img{transform:scale(1.05)}.lxe{display:grid;place-items:center;height:100%;font-size:54px}.lxb{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(10,15,29,.85);color:#fff;font:800 11px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;border:1px solid rgba(255,255,255,.22);border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 10px rgba(0,0,0,.25)}.lxb svg{width:14px;height:14px;stroke:#fbbf24;stroke-width:2.4}.lxb.soon{background:rgba(71,85,105,.9)}.lxc .ctag.lxt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.lxt .pill{background:#e3f3d0;color:#2f6a0c;border:0;border-radius:999px;padding:5px 14px;font:700 13px Inter,sans-serif;margin:0;text-transform:none;letter-spacing:0}.lxlv{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#55606e;font-size:13px;font-weight:500}.lxlv svg{width:18px;height:18px}.cc.lxc h3{margin:2px 0 6px;font-size:19px;font-weight:800;color:#0f1f3d;line-height:1.25;letter-spacing:-.01em}.lxs{margin:0 0 12px;color:#55606e;font-size:14px;line-height:1.5;min-height:4.5em}.lxf{display:flex;gap:5px;margin:0 0 12px}.lxf span{flex:1 1 auto;justify-content:center;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;background:#f1f3f6;border-radius:999px;padding:6px 8px;font-size:12px;color:#1f2d44}.lxf b{font-weight:700}.lxf svg{width:16px;height:16px}.lxg{display:grid;grid-template-columns:repeat(4,1fr);background:#eef7e4;border-radius:16px;padding:12px 4px;margin:0 0 12px}.lxg span{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 4px;border-left:1px solid #d3e6bd}.lxg span:first-child{border-left:0}.lxg svg{width:24px;height:24px;stroke:#2f8a12}.lxg b{font-size:11.5px;line-height:1.25;color:#1f2d44;font-weight:700}.lxp{display:flex;align-items:center;gap:14px;padding:12px 2px 0;border-top:1px solid #eef1f5;margin-bottom:auto}.lxc .cfee{display:flex;flex-direction:column;flex:none;padding-right:14px;border-right:1px solid #e3e8ef;font-size:13px;color:#55606e}.lxc .cfee>b{font-size:26px;font-weight:900;color:#2f7a0c;line-height:1.05;letter-spacing:-.02em}.lxc .cfee>span{text-transform:capitalize}.lxc .cfee.cfree>b{font-size:24px}.lxc .cfee.cfree>span{text-transform:none}.lxc .cfee.cfree s{color:#94a3b8}.lxp ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:12.5px;color:#1f2d44;font-weight:600}.lxp li{display:flex;align-items:center;gap:7px}.lxp li svg{width:16px;height:16px;flex:none}.lxp svg .f{fill:#2f9a12;stroke:none}.lxp svg .w{stroke:#fff;stroke-width:2.6}.lxc svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cc.lxc .price{margin-top:14px;padding:13px 18px;border:0;border-radius:14px;background:#3d7a0e;color:#fff;font:800 15px Inter,sans-serif;text-align:center;transition:background .25s}.cc.lxc:hover .price{background:#2f6a0c}.cc.lxc .price.st-soon{background:#e2e8f0;color:#475569}.lxc .ctag .cst{border-radius:999px;font-size:12px;padding:4px 10px}@media(max-width:420px){.lxg{grid-template-columns:repeat(2,1fr);row-gap:10px}.lxg span:nth-child(3){border-left:0}.lxp{flex-direction:column;align-items:flex-start}.lxc .cfee{border-right:0}}' +
     '.cc.kc{padding:0;overflow:hidden;border-radius:20px;border:1.5px solid #e2e8f0;background:#fff;display:flex;flex-direction:column;box-shadow:0 4px 20px rgba(15,23,42,.05);cursor:pointer}.cc.kc:hover{transform:translateY(-4px);border-color:#cbd5e1;box-shadow:0 14px 30px rgba(15,23,42,.09)}.cc.kc .top.kcm{position:relative;height:auto;aspect-ratio:16/9.5;margin:0;padding:0;border-radius:0;background:#0b1329;display:block;overflow:hidden}.cc.kc:hover .top{transform:none}.kc .kci{position:absolute;inset:0}.kc .kci img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)}.kc:hover .kci img{transform:scale(1.05)}.kc .kce{display:grid;place-items:center;height:100%;font-size:54px}.kc .kco{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.5),rgba(15,23,42,.05) 40%,rgba(15,23,42,.35));pointer-events:none}.kc .kcb{position:absolute;top:12px;left:12px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:rgba(10,15,29,.85);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 11px;color:#fff;font:600 12.5px Inter,sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.25)}.kc .kcb b{color:#4ade80;font-weight:800;margin-left:-5px}.kc .kcb>i{font-style:normal;font-weight:500;opacity:.75}.kc .kcb em{font-style:normal;color:rgba(255,255,255,.4)}.kc .kcg{font-weight:700;letter-spacing:-.02em}.kc .kcg i{font-style:normal}.kc .ctag.kcx{position:absolute;top:12px;right:12px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin:0}.kc .kcx .pill,.kc .kcp,.kc .kcx .cst{display:inline-flex;align-items:center;background:#f59e0b;color:#111827;font:800 10px Inter,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:4px 9px;border-radius:6px;border:0;margin:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}.kc .kcx .pill{background:rgba(255,255,255,.94)}.kc .kcp.soon{background:#e2e8f0}.kc .kcx .cst{background:#4ade80}.kc .kcy{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1}.kc .kcr{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex:1}.kc .kcl{flex:1;min-width:0}.cc.kc h3{margin:0 0 6px;font-size:17.5px;font-weight:800;color:#10182b;line-height:1.3;letter-spacing:-.015em;transition:color .2s}.cc.kc:hover h3{color:#1e4f9a}.kc .kcs{margin:0;font-size:12.5px;color:#64748b;line-height:1.45;font-weight:500}.kc .kct{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex:none}.kc .kcd{font-size:12.5px;font-weight:700;color:#475569;margin-bottom:5px;white-space:nowrap}.kc .cfee{font-size:11px;color:#94a3b8;font-weight:600;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}.kc .cfee.free b{font-size:12px;font-weight:800;color:#3d6b0e;background:#eef6e2;border-radius:999px;padding:4px 10px;letter-spacing:0}.kc .cfee b{font-size:21px;font-weight:900;color:#10182b;line-height:1.05;letter-spacing:-.02em}.cc.kc .price{margin-top:14px;padding:10px 18px;border:0;border-top:0;border-radius:12px;background:#10182b;color:#fff;font:700 13.5px Inter,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(16,24,43,.12);transition:background .25s,transform .25s}.cc.kc:hover .price{background:#1e4f9a}.cc.kc .price.st-soon{background:#e2e8f0;color:#475569;box-shadow:none}@media(max-width:600px){.kc .kcy{padding:16px 14px}.cc.kc h3{font-size:16px}.kc .cfee b{font-size:19px}}#chips{background:#eef2f7;border:1px solid #e2e8f0;border-radius:18px;padding:5px;gap:4px!important}#chips .chip{flex:none;border:0;background:transparent;font:700 12px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#64748b;padding:9px 14px;border-radius:13px}#chips .chip:hover{color:#0f1f3d;transform:none;background:rgba(255,255,255,.6)}#chips .chip.on{background:#fff;color:#0f1f3d;box-shadow:0 2px 8px rgba(15,23,42,.12)}#chips .cn{margin-left:6px;background:#dde3ec;color:#475569;border-radius:6px;padding:1px 6px;font-size:10.5px}#chips .chip.on .cn{background:#0b3272;color:#fff}html,body{overflow-x:clip}.pt.marquee-wrapper{display:block;overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding:20px 0;background:#fff;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}.mq-track{display:flex;gap:14px;width:max-content;animation:mqx 32s linear infinite}.pt.marquee-wrapper:hover .mq-track{animation-play-state:paused}.mq-track>span{flex:none}.mq-track span{opacity:1!important;transform:none!important}.mq-track span:hover{transform:translateY(-3px)!important}@keyframes mqx{to{transform:translateX(calc(-50% - 7px))}}@media(prefers-reduced-motion:reduce){.mq-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}}';
   try { var tt = d.createElement('style'); tt.id = 'sitetheme'; tt.textContent = theme; d.head.appendChild(tt); } catch (e) { /* no head */ }
 
@@ -9294,11 +9303,11 @@ window.INDIA_PLACES={
 </script>
 <script>
 /* ingage EduTech – public Career Hub forms
- *   #college-registration  College Registration: step 1 of College Registration → Fee Payment → Career Readiness;
+ *   #college-registration  College Registration: step 1 of College Registration → Fee Payment;
  *                          saved by the server in MongoDB collegeRegistrations (POST /api/college-registrations)
- *   #career-readiness      Career Readiness Challenge: 5 steps, 24 questions, score out of 125 and a 90-day plan
  *   #register              Course fee payment details + receipt (career-hub.js)
- * Answers are saved on this website only (no other portal): Admin → College registrations / Career Readiness /
+ *   #contact               Contact: saved by the server in MongoDB websiteFormSubmissions (POST /api/forms)
+ * Answers are saved on this website only (no other portal): Admin → College registrations /
  * Registrations shows them, and Admin → Form links gives the three links to share with students and colleges.
  * With CFG.sheet.url set (a Google Apps Script web app, see google-apps-script/Code.gs) each answer is also added to a
  * Google Sheet, and payment receipts are stored in Google Drive.
@@ -9559,111 +9568,27 @@ window.INDIA_PLACES={
     });
   }
 
-  /* ===== Career Readiness Challenge ===== */
-  var RATE = [
-    ['ratingIndustry', 'Industry readiness', 'How ready are you currently for the industry?', 'Rate your current level of industry readiness based on what you can actually do today—not where you want to be. Do you have the necessary skills that the job role demands?'],
-    ['ratingTechnical', 'Technical', 'Rate your Technical Readiness', 'How confident are you with the technical and practical skills related to your field of study or career goal? Examples: Programming, engineering concepts, data analysis, cloud technologies, electronics, design tools, domain-specific software, etc.'],
-    ['ratingAi', 'AI', 'Rate your AI Readiness', 'How confident are you in understanding and using AI as part of your academic or professional work? Examples: Google AI Studio, Machine Learning, prompt engineering, NotebookLM, building AI applications, or applying AI to your domain.'],
-    ['ratingDigital', 'Digital skills', 'Rate your Digital Skills', 'How confidently can you use digital tools and technologies required during your study and for your employability? Examples: Cloud platforms, productivity tools, collaboration platforms, data tools, digital applications, software tools.'],
-    ['ratingCommunication', 'Communication', 'Rate your Communication Skills', 'How confidently can you communicate your ideas with others in academic or professional situations? Examples: AI-based presentations, explaining a technical concept using AI, interviews, professional emails, discussions, teamwork.'],
-    ['ratingProblemSolving', 'Problem solving', 'Rate your Problem-Solving Ability', 'How confidently can you understand a problem, identify possible solutions, and apply your knowledge to solve it? Examples: Debugging code, solving engineering problems, analysing data, identifying causes, developing solutions.'],
-    ['ratingWorkplace', 'Workplace', 'Rate your Workplace Readiness', 'How prepared are you to work effectively in a professional environment? Examples: Teamwork, professionalism, meeting deadlines, responsibility, adaptability, colleagues, feedback.'],
-    ['ratingCertification', 'Certification', 'Rate your Global Certification Readiness', 'How prepared are you to pursue and demonstrate a globally recognised professional certification related to your career goal?'],
-    ['ratingStrongestArea', 'Strongest area', 'What is your strongest career-readiness area?', 'Based on your self-assessment above, rate the area where you currently feel most confident.']];
-  var DOMAINS = ['Artificial Intelligence & Machine Learning', 'Data Analytics & Data Science', 'Cloud Computing', 'Cybersecurity', 'Software Development & Programming', 'Web & Mobile Application Development',
-    'Internet of Things (IoT) & Industrial IoT', 'Robotics & Automation', 'Electronics & Embedded Systems', 'AR / VR / XR & Metaverse', '3D Modelling & Digital Design', 'Digital Marketing & E-Commerce',
-    'Finance & FinTech', 'Business & Management', 'Healthcare & HealthTech', 'Manufacturing & Industry 4.0 / 5.0', 'Automotive & Mobility', 'Education & EdTech', 'Media, Animation & Creative Technology',
-    'Research & Innovation', 'Consulting & Professional Services', 'Government / Public Sector', 'Entrepreneurship / Startup', 'Not Sure Yet'];
-  var ASSETS = ['Knowledge', 'Skills', 'Proof', 'Credential', 'Experience'];
-  var CAND = [['A', 'Candidate A: "I know Cloud."'], ['B', 'Candidate B: "I know Cloud" + Project + Demonstrated Skills + Relevant Credential']];
-  var SUPPORT = ['Faculty mentor', 'Industry professional', 'Alumni', 'Certification mentor', 'Peer group', 'Other'];
-  var PLAN = [['skill30', 'What skill will you build in the next 30 days?'], ['project60', 'What project will you create in the next 60 days?'],
-    ['credential90', 'What certification, portfolio, or industry experience will you pursue in the next 90 days?'], ['action7', 'What is the first action you will take within the next 7 days?']];
-  var STEPS = [['Your details', 'Start with a few basics.'], ['Readiness', 'Be honest: rate what you can do today, not where you want to be.'], ['Direction', 'Where do you want to be in three years?'],
-    ['Career assets', 'Knowledge, skills, proof, credential, experience: what do you have, and what do you need?'], ['Action plan', 'Turn it into action across the next 7, 30, 60 and 90 days.']];
-  var CR = { step: 0, a: {}, bad: {} };
-  w.CRQ = { RATE: RATE, STEPS: STEPS, MAX: 125 };
-  // score (same as the Career Hub): each of the 9 ratings 1–3 = 5, 4–5 = 10 (90); each career asset chosen = 10 (20); candidate B = 15, A = 5. Max 125.
-  function score(a) {
-    var s = 0;
-    RATE.forEach(function (r) { var v = +a[r[0]] || 0; if (v) s += v >= 4 ? 10 : 5; });
-    if (a.strongestAsset) s += 10;
-    if (a.urgentAsset) s += 10;
-    if (a.candidate) s += a.candidate == 'B' ? 15 : 5;
-    return s;
-  }
-  w.crScore = score;
-  function readinessPage() {
-    crxPage('career-readiness', crxSide('target', 'Get Industry Ready!', 'Build the skills, earn global certifications and know where you stand today.', [['clock', '5 quick steps'], ['chart', 'Score out of 125'], ['rocket', 'Your 90-day plan']]),
-      'Career Readiness Challenge', 'Get to know where you stand today &amp; set your career plan for the next 90 days.', 'crc');
-  }
-  function keep() { // remember what is on screen before re-drawing
-    var a = CR.a;
-    ['name', 'email', 'mobile', 'gap', 'role', 'domain', 'skill30', 'project60', 'credential90', 'action7'].forEach(function (k) { var e = $('crq_' + k); if (e) a[k] = String(e.value || '').trim(); });
-    RATE.forEach(function (r) { var v = val('crq_' + r[0]); if (v) a[r[0]] = +v; });
-    ['degree', 'strongestAsset', 'urgentAsset', 'candidate'].forEach(function (k) { if (d.querySelector('input[name="crq_' + k + '"]')) a[k] = val('crq_' + k); });
-    if (d.querySelector('input[name="crq_support"]')) a.support = vals('crq_support');
-  }
-  function stepHtml() {
-    var a = CR.a, b = CR.bad, n = 0, t = function (k, ph, rows) { return rows ? '<textarea id="crq_' + k + '" rows="' + rows + '" maxlength="1000"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>' + esc(a[k] || '') + '<\/textarea>' : '<input id="crq_' + k + '" value="' + esc(a[k] || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>'; };
-    switch (CR.step) {
-      case 0: return q(1, 'Name of the student', t('name').replace('<input', '<input autocomplete="name" maxlength="100"'), 1, '', b.name) +
-        q(2, 'Mail ID', t('email').replace('<input', '<input type="email" autocomplete="email" maxlength="255"'), 1, '', b.email) +
-        q(3, 'Mobile no', t('mobile', '+919876543210').replace('<input', '<input type="tel" autocomplete="tel"'), 1, '', b.mobile);
-      case 1: n = 4;
-        return q(4, 'Do you believe your degree alone will get you the career you want?', radios('crq_degree', ['Yes', 'No'], a.degree), 1, '', b.degree) +
-          RATE.map(function (r, i) { return q(5 + i, r[2], '<div class="fxscale">' + [1, 2, 3, 4, 5].map(function (v) { return '<label><input type="radio" name="crq_' + r[0] + '" value="' + v + '"' + (+a[r[0]] === v ? ' checked' : '') + '><span>' + v + '<\/span><\/label>'; }).join('') + '<\/div><div class="fxends"><span>1 · Needs significant improvement<\/span><span>5 · Industry ready<\/span><\/div>', 1, r[3], b[r[0]]); }).join('');
-      case 2: return q(14, 'What is your biggest gap between where you are today and where you want to be in 3 years?', t('gap', '', 4), 0) +
-        q(15, 'In 3 years, what kind of professional do you want to become?', t('role', '', 4), 0) +
-        q(16, 'Which industry or domain do you want to work in?', '<select id="crq_domain"><option value="">Choose a domain…<\/option>' + DOMAINS.map(function (x) { return '<option' + (a.domain == x ? ' selected' : '') + '>' + esc(x) + '<\/option>'; }).join('') + '<\/select>', 1, '', b.domain);
-      case 3: return q(17, 'Which career asset do you currently have the strongest evidence for?', radios('crq_strongestAsset', ASSETS, a.strongestAsset), 0) +
-        q(18, 'Which career asset do you need to build most urgently?', radios('crq_urgentAsset', ASSETS, a.urgentAsset), 0) +
-        q(19, 'If you were an employer, which candidate would give you more evidence of capability?', radios('crq_candidate', CAND, a.candidate), 0);
-      default: return PLAN.map(function (p, i) { return q(20 + i, p[1], t(p[0], '', 3), 1, '', b[p[0]]); }).join('') +
-        q(24, 'Who can support you in your career journey?', checks('crq_support', SUPPORT, a.support), 1, 'Pick at least one.', b.support);
-    }
-  }
-  function crDraw() {
-    var c = $('crc'); if (!c) return;
-    if (CR.done) return resultHtml(c);
-    c.innerHTML = '<ol class="fxsteps" aria-label="Progress">' + STEPS.map(function (s, i) { return '<li class="' + (i < CR.step ? 'done' : i == CR.step ? 'fxcur' : '') + '"><span>' + (i < CR.step ? '✓' : i + 1) + '<\/span><b>' + s[0] + '<\/b><\/li>'; }).join('') + '<\/ol>' +
-      '<p class="fxstep">Step ' + (CR.step + 1) + ' of ' + STEPS.length + '<\/p><h3 class="fxsh">' + STEPS[CR.step][0] + '<\/h3><p class="meta" style="margin:0 0 16px">' + STEPS[CR.step][1] + '<\/p>' +
-      '<div class="fxstack">' + stepHtml() + '<\/div><div class="fxact">' + (CR.step ? '<button type="button" class="btn o" onclick="crBack()">← Back<\/button>' : '<span><\/span>') +
-      '<button type="button" class="btn fxsub" id="crnext" onclick="crNext(this)">' + (CR.step < STEPS.length - 1 ? 'Continue →' : 'Submit assessment →') + '<\/button><\/div>';
-  }
-  function check() {
-    var a = CR.a, b = {};
-    if (CR.step == 0) { b.name = !a.name; b.email = !EMAIL.test(a.email || ''); b.mobile = !/^\+?[0-9]{8,15}$/.test(String(a.mobile || '').replace(/[\s-]/g, '')); }
-    if (CR.step == 1) { b.degree = !a.degree; RATE.forEach(function (r) { b[r[0]] = !a[r[0]]; }); }
-    if (CR.step == 2) b.domain = !a.domain;
-    if (CR.step == 4) { PLAN.forEach(function (p) { b[p[0]] = !a[p[0]]; }); b.support = !(a.support && a.support.length); }
-    Object.keys(b).forEach(function (k) { if (!b[k]) delete b[k]; });
-    CR.bad = b; return !Object.keys(b).length;
-  }
-  w.crBack = function () { keep(); CR.bad = {}; CR.step = Math.max(0, CR.step - 1); crDraw(); top(); };
-  w.crNext = function (btn) {
-    keep();
-    if (!check()) { crDraw(); var e = d.querySelector('#crc .fxq.bad'), n = Object.keys(CR.bad).length; into(e, 'center'); sw({ icon: 'warning', title: 'Please answer every required question', text: n + ' question' + (n > 1 ? 's need' : ' needs') + ' an answer (marked in red).', confirmButtonText: 'OK' }); return; }
-    if (CR.step < STEPS.length - 1) { CR.step++; crDraw(); top(); return; }
-    var a = CR.a, s = score(a), data = { name: a.name, email: a.email, phone: a.mobile, domain: a.domain, score: s, total: 125, degreeAloneEnough: a.degree,
-      biggestGap: a.gap || '', futureRole: a.role || '', strongestAsset: a.strongestAsset || '', urgentAsset: a.urgentAsset || '', candidateChoice: a.candidate || '',
-      skillIn30Days: a.skill30, projectIn60Days: a.project60, credentialIn90Days: a.credential90, firstActionIn7Days: a.action7, supportSources: (a.support || []).join(', '), source: 'Career Readiness Challenge' };
-    RATE.forEach(function (r) { data[r[0]] = a[r[0]]; });
-    submit('readiness', data, btn, 'Submit assessment →', function () {
-      CR.done = { score: s, max: 125 }; crDraw(); top();
-      sw({ icon: 'success', title: 'Assessment submitted 🎉', html: 'Your Career Readiness score: <b>' + s + ' / 125<\/b>', confirmButtonText: 'See my result' });
+  /* ===== Contact (#contact): name, email and message saved on the server (websiteFormSubmissions); staff get an email ===== */
+  w.ctSend = function (btn) {
+    var v = function (id) { return String(($(id) || {}).value || '').trim(); }, n = v('cn'), e = v('ce'), m = v('cm'), box = $('cok');
+    var say = function (t, bad) { if (box) { box.textContent = t; box.style.display = 'block'; box.className = bad ? 'ok ctbad' : 'ok'; } };
+    if (!n) return say('Please enter your name.', 1);
+    if (!EMAIL.test(e)) return say('Please enter a valid email address.', 1);
+    if (!m) return say('Please type your message.', 1);
+    if (!(w.sbOn && w.sbOn() && w.sbGet)) return say('Your message could not be sent from here. Please email sriharsha@myingage.com or call +91 99416 56492.', 1);
+    var label = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    var end = function () { if (btn) { btn.disabled = false; btn.textContent = label; } };
+    w.sbGet(function (c) {
+      if (!c || !c.forms) { end(); return say('Your message could not be sent right now. Please try again.', 1); }
+      c.forms.send({ type: 'contact', subject: 'Contact – ' + n, page: w.location.pathname + w.location.hash, fields: { Name: n, Email: e, Message: m } }).then(function (r) {
+        end();
+        if (r.error) return say(r.error.message || 'Your message could not be sent. Please try again.', 1);
+        ['cn', 'ce', 'cm'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+        say('Thanks! We’ll get back to you shortly.');
+      }, function () { end(); say('No connection. Please try again.', 1); });
     });
   };
-  function top() { into($('crc')); }
-  function resultHtml(c) {
-    var a = CR.a, s = CR.done.score, mx = CR.done.max || 125, pct = Math.round(s / mx * 100), first = String(a.name || '').split(/\s+/)[0];
-    c.innerHTML = '<div class="fxres"><div class="fxring" style="--p:' + pct + '" role="img" aria-label="Score ' + s + ' out of ' + mx + '"><div><b>' + s + '<\/b> <span>out of ' + mx + '<\/span><\/div><\/div>' +
-      '<div><h3 class="fxsh">Well done, ' + esc(first) + '! 🎉<\/h3><p class="meta" style="margin:0">Your score is the sum of your readiness ratings, the career assets you chose and your pick between the two candidates. Ratings of 1–3 earn 5 marks and 4–5 earn 10.<\/p><\/div><\/div>' +
-      '<h4 class="fxh4">How you rated yourself<\/h4><div class="fxbars">' + RATE.map(function (r) { var v = +a[r[0]] || 0; return '<div><span>' + esc(r[1]) + '<\/span><i><b style="width:' + v * 20 + '%"><\/b><\/i><em>' + v + '/5<\/em><\/div>'; }).join('') + '<\/div>' +
-      '<h4 class="fxh4">Your action plan<\/h4><ul class="fxplan">' + [['Within 7 days', a.action7], ['Next 30 days', a.skill30], ['Next 60 days', a.project60], ['Next 90 days', a.credential90]].map(function (p) { return '<li><b>' + p[0] + '<\/b><span>' + esc(p[1]) + '<\/span><\/li>'; }).join('') + '<\/ul>' +
-      '<div class="fxcta"><div><b>Want to level up your skills even more? 🚀<\/b><p class="meta" style="margin:4px 0 0">Your next big opportunity is one click away.<\/p><\/div><a class="btn" href="#courses">Explore courses →<\/a><\/div>';
-  }
-  w.crReset = function () { CR.step = 0; CR.a = {}; CR.bad = {}; CR.done = null; if (w.US && w.US.role != 'a') { CR.a.name = w.US.name || ''; CR.a.email = EMAIL.test(w.US.email || '') ? w.US.email : ''; } crDraw(); };
+  try { var cts = d.createElement('style'); cts.textContent = '.ok.ctbad{background:#fdecea;color:#b91c1c}'; d.head.appendChild(cts); } catch (e) { /* no head */ }
 
   /* ---------- styles ---------- */
   var css = '.fxw{max-width:880px}.fxo{margin:0 0 8px;color:#4a7a10;font:800 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}.fxt{margin:0 0 14px;line-height:1.15}.fxt em{font-style:normal}' +
@@ -9700,18 +9625,18 @@ window.INDIA_PLACES={
   try { var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st); } catch (e) { /* no head */ }
 
   // College Registration (crx-…): the website's navy and green, hero, steps and two-column card
-  try { var cs = d.createElement('style'); cs.textContent = "#college-registration,#career-readiness,#register{padding:0!important;background:#f4f7fc}html.emb #college-registration,html.emb #career-readiness,html.emb #register{padding-top:0!important}.crx-body{min-width:0}.crx-body .fxq{margin:0 0 16px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.crx-body .fxq legend{display:block;width:100%;float:none;margin:0 0 6px;padding:0;font:700 15px Inter,system-ui,sans-serif;color:#0a192f;text-transform:none;letter-spacing:0}.crx-body .fxn{min-width:22px;height:22px;margin-right:8px;border-radius:6px;background:#e8eefa;color:#15428f;font-size:12px}.crx-body .fxq.bad{box-shadow:none}.crx-body .fxq.bad input,.crx-body .fxq.bad select,.crx-body .fxq.bad textarea{border-color:#e11d48!important;background:#fff7f8}.crx-body .fxq input:not([type=radio]):not([type=checkbox]),.crx-body .fxq select,.crx-body .fxq textarea{box-sizing:border-box;min-height:46px;padding:10px 14px;border:1.5px solid #cfd8e6!important;border-radius:10px;background:#fff;font:500 15px Inter,system-ui,sans-serif;color:#0f172a}.crx-body .fxq input:focus,.crx-body .fxq select:focus,.crx-body .fxq textarea:focus{outline:none;border-color:#15428f!important;box-shadow:0 0 0 4px rgba(21,66,143,.12)}.crx-body .fxpick{border-radius:10px}.crx-body .fxpick input{accent-color:#15428f}.crx-body .fxpick:has(input:checked){border-color:#15428f;background:#f1f5fd}.crx-body .fxsteps .done span{background:#15428f;border-color:#15428f;color:#fff}.crx-body .fxsteps .fxcur span{border-color:#15428f;color:#15428f;box-shadow:0 0 0 4px rgba(21,66,143,.15)}.crx-body .btn:not(.o):not(.lk){border-radius:12px;background:linear-gradient(180deg,#1a4fa8,#15428f);color:#fff;box-shadow:0 10px 24px -12px rgba(21,66,143,.8)}.crx-body .btn.o{border-radius:12px;border-color:#cfd8e6;color:#15428f}.crx{padding-top:28px;--nv:#15428f;--nvd:#0f3370;--nvx:#0a192f;--gr:#76b82a;--ln:#dde5f0;--tx:#0f172a;--mu:#475569;font-family:Inter,system-ui,sans-serif;color:var(--tx);padding-bottom:56px}.crx-w{max-width:1180px;margin:0 auto;padding:0 28px}.crx-card{display:grid;grid-template-columns:330px 1fr;gap:34px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 18px 50px -24px rgba(15,51,112,.28);border:1px solid #e7edf6}.crx-side{position:relative;overflow:hidden;border-radius:16px;padding:34px 26px 44px;text-align:center;background:linear-gradient(180deg,#eef3fb,#e4ecf8)}.crx-side:after{content:\"\";position:absolute;left:-10%;right:-10%;bottom:-60px;height:120px;border-radius:50%;background:rgba(21,66,143,.09)}.crx-big{display:inline-grid;place-items:center;width:84px;height:84px;color:var(--nv)}.crx-big svg{width:84px;height:84px}.crx-side h3{margin:14px 0 10px;font-size:26px;font-weight:800;color:var(--nvx)}.crx-side p{margin:0 auto 20px;max-width:270px;font-size:16px;line-height:1.55;color:#334155}.crx-side ul{position:relative;z-index:1;list-style:none;margin:0 auto;padding:0;display:inline-grid;gap:14px;text-align:left}.crx-side li{display:flex;align-items:center;gap:12px;font-size:15.5px;color:#1e293b}.crx-side li svg{width:22px;height:22px;color:var(--nv);flex:none}.crx-main{padding:16px 10px 8px 0;min-width:0}.crx-main h2{margin:0;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:var(--nvx);letter-spacing:-.01em}.crx-sub{margin:4px 0 18px;font-size:17px;color:#334155}.crx-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}.crx-f{min-width:0}.crx-f.wide{grid-column:1/-1}#college-registration .crx-f>label{display:block;margin:0 0 6px;font-size:15px;font-weight:700;color:var(--nvx);text-transform:none;letter-spacing:0}#college-registration .crx-f>label.crx-chk{display:flex;font-size:15px;font-weight:500;color:#1e293b}.crx-f>label i{color:#e11d48;font-style:normal}.crx-in,.crx-sel{position:relative}.crx-in svg{position:absolute;left:14px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:#334155;pointer-events:none}.crx-in input,.crx-sel select{width:100%;box-sizing:border-box;height:46px;border:1.5px solid #cfd8e6;border-radius:10px;background:#fff;font:500 15px Inter,system-ui,sans-serif;color:var(--tx);transition:border-color .15s,box-shadow .15s}.crx-in input{padding:0 14px 0 48px}.crx-in input::placeholder{color:#64748b}.crx-sel select{appearance:none;-webkit-appearance:none;padding:0 42px 0 18px;cursor:pointer}.crx-sel:after{content:\"\";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid #0f172a;border-bottom:2px solid #0f172a;transform:translateY(-70%) rotate(45deg);pointer-events:none}.crx-in input:focus,.crx-sel select:focus{outline:none;border-color:var(--nv);box-shadow:0 0 0 4px rgba(21,66,143,.12)}.crx-f.bad input,.crx-f.bad select{border-color:#e11d48;background:#fff7f8}.crx-err{margin:6px 0 0;font-size:13px;font-weight:600;color:#be123c}.crx-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:22px}.crx-chk{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px;color:#1e293b;font-weight:500!important}.crx-chk input{width:20px;height:20px;margin:0;accent-color:var(--nv);flex:none;cursor:pointer}.crx-chk a{color:var(--nv);font-weight:600;text-decoration:none}.crx-chk a:hover{text-decoration:underline}.crx-go{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 28px;border:0;border-radius:12px;background:linear-gradient(180deg,#1a4fa8,var(--nv));color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px -12px rgba(21,66,143,.8);transition:transform .15s,box-shadow .15s}.crx-go svg{width:20px;height:20px}.crx-go:hover{transform:translateY(-1px);box-shadow:0 14px 28px -12px rgba(21,66,143,.9)}.crx-go:disabled{opacity:.7;cursor:wait;transform:none}.crx-go:focus-visible,.crx-ghost:focus-visible{outline:3px solid rgba(118,184,42,.6);outline-offset:2px}.crx-ghost{height:48px;padding:0 22px;border:1.5px solid #cfd8e6;border-radius:12px;background:#fff;color:var(--nv);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}.crx-done{display:flex;flex-direction:column;justify-content:center}.crx-tick{display:grid;place-items:center;width:58px;height:58px;margin-bottom:14px;border-radius:50%;background:var(--gr);color:#fff;font-size:30px;font-weight:800;animation:crxpop .45s cubic-bezier(.2,1.4,.4,1)}.crx-done p{margin:6px 0;font-size:16px;line-height:1.6;color:#1e293b}.crx-no{color:var(--nv);letter-spacing:.02em}.crx-act{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}@keyframes crxpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}@media(max-width:960px){.crx-card{grid-template-columns:1fr}.crx-side{padding:24px 20px 34px}.crx-side ul{grid-template-columns:repeat(3,auto);gap:10px 18px}.crx-main{padding:4px}}@media(max-width:640px){.crx-w{padding-left:16px;padding-right:16px}.crx-grid{grid-template-columns:1fr}.crx-card{padding:14px;gap:18px}.crx-side ul{grid-template-columns:1fr}.crx-go{width:100%;justify-content:center}.crx-foot{flex-direction:column;align-items:stretch}.crx-act{flex-direction:column}}@media(prefers-reduced-motion:reduce){.crx *{animation:none!important;transition:none!important}}"; d.head.appendChild(cs); } catch (e) { /* no head */ }
+  try { var cs = d.createElement('style'); cs.textContent = "#college-registration,#register{padding:0!important;background:#f4f7fc}html.emb #college-registration,html.emb #register{padding-top:0!important}.crx-body{min-width:0}.crx-body .fxq{margin:0 0 16px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.crx-body .fxq legend{display:block;width:100%;float:none;margin:0 0 6px;padding:0;font:700 15px Inter,system-ui,sans-serif;color:#0a192f;text-transform:none;letter-spacing:0}.crx-body .fxn{min-width:22px;height:22px;margin-right:8px;border-radius:6px;background:#e8eefa;color:#15428f;font-size:12px}.crx-body .fxq.bad{box-shadow:none}.crx-body .fxq.bad input,.crx-body .fxq.bad select,.crx-body .fxq.bad textarea{border-color:#e11d48!important;background:#fff7f8}.crx-body .fxq input:not([type=radio]):not([type=checkbox]),.crx-body .fxq select,.crx-body .fxq textarea{box-sizing:border-box;min-height:46px;padding:10px 14px;border:1.5px solid #cfd8e6!important;border-radius:10px;background:#fff;font:500 15px Inter,system-ui,sans-serif;color:#0f172a}.crx-body .fxq input:focus,.crx-body .fxq select:focus,.crx-body .fxq textarea:focus{outline:none;border-color:#15428f!important;box-shadow:0 0 0 4px rgba(21,66,143,.12)}.crx-body .fxpick{border-radius:10px}.crx-body .fxpick input{accent-color:#15428f}.crx-body .fxpick:has(input:checked){border-color:#15428f;background:#f1f5fd}.crx-body .fxsteps .done span{background:#15428f;border-color:#15428f;color:#fff}.crx-body .fxsteps .fxcur span{border-color:#15428f;color:#15428f;box-shadow:0 0 0 4px rgba(21,66,143,.15)}.crx-body .btn:not(.o):not(.lk){border-radius:12px;background:linear-gradient(180deg,#1a4fa8,#15428f);color:#fff;box-shadow:0 10px 24px -12px rgba(21,66,143,.8)}.crx-body .btn.o{border-radius:12px;border-color:#cfd8e6;color:#15428f}.crx{padding-top:28px;--nv:#15428f;--nvd:#0f3370;--nvx:#0a192f;--gr:#76b82a;--ln:#dde5f0;--tx:#0f172a;--mu:#475569;font-family:Inter,system-ui,sans-serif;color:var(--tx);padding-bottom:56px}.crx-w{max-width:1180px;margin:0 auto;padding:0 28px}.crx-card{display:grid;grid-template-columns:330px 1fr;gap:34px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 18px 50px -24px rgba(15,51,112,.28);border:1px solid #e7edf6}.crx-side{position:relative;overflow:hidden;border-radius:16px;padding:34px 26px 44px;text-align:center;background:linear-gradient(180deg,#eef3fb,#e4ecf8)}.crx-side:after{content:\"\";position:absolute;left:-10%;right:-10%;bottom:-60px;height:120px;border-radius:50%;background:rgba(21,66,143,.09)}.crx-big{display:inline-grid;place-items:center;width:84px;height:84px;color:var(--nv)}.crx-big svg{width:84px;height:84px}.crx-side h3{margin:14px 0 10px;font-size:26px;font-weight:800;color:var(--nvx)}.crx-side p{margin:0 auto 20px;max-width:270px;font-size:16px;line-height:1.55;color:#334155}.crx-side ul{position:relative;z-index:1;list-style:none;margin:0 auto;padding:0;display:inline-grid;gap:14px;text-align:left}.crx-side li{display:flex;align-items:center;gap:12px;font-size:15.5px;color:#1e293b}.crx-side li svg{width:22px;height:22px;color:var(--nv);flex:none}.crx-main{padding:16px 10px 8px 0;min-width:0}.crx-main h2{margin:0;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:var(--nvx);letter-spacing:-.01em}.crx-sub{margin:4px 0 18px;font-size:17px;color:#334155}.crx-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}.crx-f{min-width:0}.crx-f.wide{grid-column:1/-1}#college-registration .crx-f>label{display:block;margin:0 0 6px;font-size:15px;font-weight:700;color:var(--nvx);text-transform:none;letter-spacing:0}#college-registration .crx-f>label.crx-chk{display:flex;font-size:15px;font-weight:500;color:#1e293b}.crx-f>label i{color:#e11d48;font-style:normal}.crx-in,.crx-sel{position:relative}.crx-in svg{position:absolute;left:14px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:#334155;pointer-events:none}.crx-in input,.crx-sel select{width:100%;box-sizing:border-box;height:46px;border:1.5px solid #cfd8e6;border-radius:10px;background:#fff;font:500 15px Inter,system-ui,sans-serif;color:var(--tx);transition:border-color .15s,box-shadow .15s}.crx-in input{padding:0 14px 0 48px}.crx-in input::placeholder{color:#64748b}.crx-sel select{appearance:none;-webkit-appearance:none;padding:0 42px 0 18px;cursor:pointer}.crx-sel:after{content:\"\";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid #0f172a;border-bottom:2px solid #0f172a;transform:translateY(-70%) rotate(45deg);pointer-events:none}.crx-in input:focus,.crx-sel select:focus{outline:none;border-color:var(--nv);box-shadow:0 0 0 4px rgba(21,66,143,.12)}.crx-f.bad input,.crx-f.bad select{border-color:#e11d48;background:#fff7f8}.crx-err{margin:6px 0 0;font-size:13px;font-weight:600;color:#be123c}.crx-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:22px}.crx-chk{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px;color:#1e293b;font-weight:500!important}.crx-chk input{width:20px;height:20px;margin:0;accent-color:var(--nv);flex:none;cursor:pointer}.crx-chk a{color:var(--nv);font-weight:600;text-decoration:none}.crx-chk a:hover{text-decoration:underline}.crx-go{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 28px;border:0;border-radius:12px;background:linear-gradient(180deg,#1a4fa8,var(--nv));color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px -12px rgba(21,66,143,.8);transition:transform .15s,box-shadow .15s}.crx-go svg{width:20px;height:20px}.crx-go:hover{transform:translateY(-1px);box-shadow:0 14px 28px -12px rgba(21,66,143,.9)}.crx-go:disabled{opacity:.7;cursor:wait;transform:none}.crx-go:focus-visible,.crx-ghost:focus-visible{outline:3px solid rgba(118,184,42,.6);outline-offset:2px}.crx-ghost{height:48px;padding:0 22px;border:1.5px solid #cfd8e6;border-radius:12px;background:#fff;color:var(--nv);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}.crx-done{display:flex;flex-direction:column;justify-content:center}.crx-tick{display:grid;place-items:center;width:58px;height:58px;margin-bottom:14px;border-radius:50%;background:var(--gr);color:#fff;font-size:30px;font-weight:800;animation:crxpop .45s cubic-bezier(.2,1.4,.4,1)}.crx-done p{margin:6px 0;font-size:16px;line-height:1.6;color:#1e293b}.crx-no{color:var(--nv);letter-spacing:.02em}.crx-act{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}@keyframes crxpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}@media(max-width:960px){.crx-card{grid-template-columns:1fr}.crx-side{padding:24px 20px 34px}.crx-side ul{grid-template-columns:repeat(3,auto);gap:10px 18px}.crx-main{padding:4px}}@media(max-width:640px){.crx-w{padding-left:16px;padding-right:16px}.crx-grid{grid-template-columns:1fr}.crx-card{padding:14px;gap:18px}.crx-side ul{grid-template-columns:1fr}.crx-go{width:100%;justify-content:center}.crx-foot{flex-direction:column;align-items:stretch}.crx-act{flex-direction:column}}@media(prefers-reduced-motion:reduce){.crx *{animation:none!important;transition:none!important}}"; d.head.appendChild(cs); } catch (e) { /* no head */ }
 
   /* ---------- stand-alone form pages ----------
    * Inside the website the three form links open without the site header and footer; a small logo on top of each
    * form leads back to the website. On the portal itself (its own header is shown) the logo stays hidden. */
   var brandCss = '.fxbrand{display:none}html.emb .fxbrand{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:880px;box-sizing:border-box;margin:0 auto 26px;padding:0 24px 18px;border-bottom:1px solid #e3e8ef}' +
-    'html.emb #college-registration,html.emb #career-readiness,html.emb #register,html.emb #set-password{padding-top:24px!important}' +
+    'html.emb #college-registration,html.emb #register,html.emb #set-password{padding-top:24px!important}' +
     '.fxbrand a.fxlogo{display:inline-flex;flex-direction:column;line-height:1;text-decoration:none;font:800 24px/1 Inter,sans-serif;letter-spacing:-.02em}.fxbrand a.fxlogo b{color:#8cc63f;font-weight:800}.fxbrand a.fxlogo span{color:#0b3272;font-size:20px}' +
     '.fxbrand .fxhome{font:600 13.5px Inter,sans-serif;color:#0b3272;text-decoration:none}.fxbrand .fxhome:hover{text-decoration:underline}';
   try { var bs = d.createElement('style'); bs.textContent = brandCss; d.head.appendChild(bs); } catch (e) { /* no head */ }
   function brand() {
-    ['career-readiness', 'register', 'set-password'].forEach(function (id) { // College Registration shows the website header
+    ['register', 'set-password'].forEach(function (id) { // College Registration shows the website header
       var s = $(id); if (!s || s.querySelector(':scope>.fxbrand')) return;
       var b = d.createElement('div'); b.className = 'fxbrand';
       b.innerHTML = '<a class="fxlogo" href="/" target="_top" aria-label="ingage EduTech home"><b>ingage<\/b><span>EduTech<\/span><\/a>';
@@ -9722,14 +9647,13 @@ window.INDIA_PLACES={
 
   /* ---------- start ---------- */
   function init() {
-    collegePage(); readinessPage();
+    collegePage();
     if ($('crf') && !$('crf').innerHTML) { collegeForm(); crOptions(); }
-    if ($('crc') && !$('crc').innerHTML) w.crReset();
     brand();
   }
   init();
-  w.addEventListener('load', function () { init(); if (/^#(college-registration|career-readiness)$/.test(location.hash) && w.route) w.route(); });
-  if (/^#(college-registration|career-readiness)$/.test(location.hash) && w.route) w.route();
+  w.addEventListener('load', function () { init(); if (location.hash == '#college-registration' && w.route) w.route(); });
+  if (location.hash == '#college-registration' && w.route) w.route();
 })(window);
 
 </script>
@@ -10771,7 +10695,7 @@ window.INDIA_PLACES={
         AS.busy = false;
         if (r.error) AS.err = r.status == 401 || r.status == 403 ? 'Only staff can see the skill scores. Please log in again as staff.' : (r.error.message || 'Could not load the skill scores (error ' + (r.status || '?') + ').');
         else { AS.rows = (r.data && r.data.assessments) || []; AS.subs = (r.data && r.data.subscriptions) || []; }
-        try { if (w.location.hash == '#admin' && (w.AT == 'sk' || w.AT == 'mirp') && w.adRender) w.adRender(); } catch (e) { /* the page has closed */ }
+        try { if (w.location.hash == '#admin' && (w.AT == 'ln' || w.AT == 'sk' || w.AT == 'mirp') && w.adRender) w.adRender(); } catch (e) { /* the page has closed */ }
       }, function () { AS.busy = false; AS.err = 'No connection to the InGage server.'; try { if (w.adRender) w.adRender(); } catch (e) { /* the page has closed */ } });
     });
   }
@@ -10825,6 +10749,79 @@ window.INDIA_PLACES={
       var p = a.personal || {}; return [p.fullName || '', a.email || '', p.phone || '', p.institution || '', p.qualification || '', p.city || '', p.state || '', a.profile.mirpInterest].concat(['mirpExperience', 'mirpRole', 'mirpPractical', 'mirpStart'].map(function (k) { var x = (a.mirp || []).filter(function (m) { return m.code == k; })[0]; return x ? x.answer || '' : ''; })).concat([a.overallPercent != null ? a.overallPercent : '', dt(a.createdAt)]);
     })));
   };
+
+  /* ---------- Admin → Learners: one page, one row per learner ----------
+   * The learner list (sign-in, courses, progress, MCQ), their latest skill assessment (GET /api/admin/skills-packages)
+   * and MIRP (interest from the assessment, progress and readiness when enrolled), with filters and CSV downloads.
+   * (It replaces the separate Skill scores and MIRP pages, which listed the same learners again.) */
+  AS.f = 'all';
+  function latestByEmail() {
+    var m = {}; (AS.rows || []).forEach(function (a) { var k = String(a.email || '').toLowerCase(); if (k && !m[k]) m[k] = a; }); return m;
+  }
+  function peopleList() {
+    var q = String(w.AQ || '').trim().toLowerCase(), sk = latestByEmail(), mi = w.adMirpMap ? w.adMirpMap() : {};
+    var base = (w.adLearnRows ? w.adLearnRows() : []).map(function (x) { return Object.assign({}, x); }), have = {};
+    base.forEach(function (x) { have[String(x.e).toLowerCase()] = 1; });
+    // learners who took the assessment but are not in the list above (no courses saved in this browser yet)
+    Object.keys(sk).forEach(function (k) {
+      if (have[k]) return; var a = sk[k], p = a.personal || {};
+      if (q && [p.fullName, k, p.institution, p.city].join(' ').toLowerCase().indexOf(q) < 0) return;
+      base.push({ n: p.fullName || k.split('@')[0], e: k, o: p.institution || '', p: '—', st: 'Not enrolled', pr: '—', sc: '—' });
+    });
+    base.forEach(function (x) { var k = String(x.e).toLowerCase(); x.a = sk[k] || null; x.m = mi[k] || null; x.mi = x.a ? (x.a.profile || {}).mirpInterest || '' : ''; });
+    return base;
+  }
+  var PF = [['all', 'All'], ['skill', 'Took the skill assessment'], ['mirpi', 'Interested in MIRP'], ['mirpe', 'Enrolled in MIRP']];
+  function pf(x, f) { return f == 'skill' ? !!x.a : f == 'mirpi' ? x.mi == 'Interested' : f == 'mirpe' ? !!x.m : true; }
+  function skillCell(a) {
+    if (!a) return '<span class="meta">Not taken<\/span>';
+    var pk = pkName(a.recommendedPackage), recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
+    var head = a.method == 'mirp' ? '<b>🏭 MIRP route<\/b>' : '<b>' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '<\/b> <span style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '<\/span>';
+    var areas = (a.scores || []).map(function (x) { return '<div>' + esc(x.title || x.area) + ': <b>' + (x.percent != null ? x.percent : '—') + '%<\/b><\/div>'; }).join('');
+    var more = areas + (a.careerRole ? '<div>Role: ' + esc(a.careerRole.title) + (a.roleReadiness != null ? ' · ' + a.roleReadiness + '% ready' : '') + '<\/div>' : '') +
+      (recs.length ? '<div>Courses: ' + esc(recs.join(', ')) + '<\/div>' : '') + '<div class="meta">Taken ' + esc(dt(a.createdAt)) + '<\/div>';
+    return head + (pk ? '<div class="meta" style="font-size:12px">Package: ' + esc(pk) + '<\/div>' : '') + '<details class="adpd"><summary>Details<\/summary>' + more + '<\/details>';
+  }
+  function mirpCell(x) {
+    var h = '';
+    if (x.m) h += '<b>✅ Enrolled<\/b><div class="meta" style="font-size:12px">' + x.m.p + '% done · readiness ' + x.m.S.readiness + '% (' + esc(x.m.S.band) + ')<\/div>';
+    if (x.mi) h += '<span class="admi ' + (x.mi == 'Interested' ? 'y' : 'n') + '">' + esc(x.mi) + '<\/span>';
+    if (x.a && x.a.method == 'mirp') h += '<details class="adpd"><summary>MIRP answers<\/summary>' + (x.a.mirp || []).map(function (m) { return '<div>' + esc(m.text) + ' <b>' + esc(m.answer || '—') + '<\/b><\/div>'; }).join('') + '<\/details>';
+    return h || '<span class="meta">—<\/span>';
+  }
+  w.adPeopleRows = function () {
+    var dt0 = w.adLearnerDetail && w.sbOn && w.sbOn(), list = peopleList().filter(function (x) { return pf(x, AS.f); });
+    if (!list.length) return '<tr><td colspan="6" class="meta">No learners found.<\/td><\/tr>';
+    return list.map(function (x) {
+      var nm = dt0 ? '<a class="lk" title="Progress, MCQ answers and certificates" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">' + esc(x.n) + '<\/a>' : esc(x.n);
+      return '<tr><td>' + nm + '<div class="meta" style="font-size:12px">' + esc(x.e) + (x.o ? '<br>🏢 ' + esc(x.o) : '') + (x.p && x.p != '—' ? '<br>Signed in with ' + esc(x.p) : '') + '<\/div><\/td>' +
+        '<td>' + (x.st == 'Completed' ? '🎓 ' : x.st == 'Enrolled' ? '✅ ' : '') + esc(x.st) + '<div class="meta" style="font-size:12px">' + x.pr + '<\/div><\/td><td class="meta" style="font-size:12px">' + esc(x.sc) + '<\/td>' +
+        '<td style="font-size:13px">' + skillCell(x.a) + '<\/td><td style="font-size:13px">' + mirpCell(x) + '<\/td><td>' + (dt0 ? '<button class="btn o" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">Details<\/button>' : '') + '<\/td><\/tr>';
+    }).join('');
+  };
+  w.adPeopleF = function (f) { AS.f = f; if (w.adRender) w.adRender(); };
+  w.adPeople = function () {
+    var on = w.sbOn && w.sbOn();
+    if (on && AS.rows === null && !AS.err && !AS.busy) adSkillsLoad();
+    var all = peopleList(), n = function (f) { return all.filter(function (x) { return pf(x, f); }).length; };
+    return '<div class="card"><div class="jb"><b>Learners (' + all.length + ')<\/b><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<input id="adq" placeholder="Search name, email, organisation…" value="' + esc(w.AQ || '') + '" oninput="adSearch(this.value)" style="max-width:280px">' +
+      (on ? '<button class="btn o" type="button" onclick="adSkillsReload()">↻ Refresh<\/button>' : '') + '<button class="btn o" type="button" onclick="adPeopleCsv()">⬇ Export CSV<\/button>' +
+      (w.adMirpCsv ? '<button class="btn o" type="button" onclick="adMirpCsv()">⬇ MIRP scorecards<\/button>' : '') + '<\/div><\/div>' +
+      '<div class="xo" style="margin:10px 0 4px;display:flex;flex-wrap:wrap;gap:6px">' + PF.map(function (f) { return '<span class="chip' + (AS.f == f[0] ? ' on' : '') + '" onclick="adPeopleF(\'' + f[0] + '\')">' + f[1] + ' (' + n(f[0]) + ')<\/span>'; }).join('') + '<\/div>' +
+      (AS.err ? '<p class="meta" style="color:#b91c1c">' + esc(AS.err) + '<\/p>' : on && AS.rows === null ? '<p class="meta">Loading the skill assessments…<\/p>' : '') +
+      '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner<\/th><th align="left">Courses<\/th><th align="left">MCQ scores<\/th><th align="left">Skill assessment<\/th><th align="left">MIRP<\/th><th><\/th><\/tr><\/thead><tbody id="adlt">' + w.adPeopleRows() + '<\/tbody><\/table><\/div><\/div>';
+  };
+  w.adPeopleCsv = function () {
+    var K = ['mirpExperience', 'mirpRole', 'mirpPractical', 'mirpStart'];
+    w.csvDl('learners.csv', [['Name', 'Email', 'Organisation', 'Signed in with', 'Status', 'Progress', 'MCQ scores', 'Skill overall %', 'Skill level', 'Assessment route', 'Recommended package', 'Assessment taken on',
+      'MIRP interest', 'Plant experience', 'Job interest', 'Practical days', 'Can start', 'MIRP enrolled', 'MIRP progress %', 'MIRP readiness %']].concat(peopleList().filter(function (x) { return pf(x, AS.f); }).map(function (x) {
+      var a = x.a || {}, ans = function (k) { var m = (a.mirp || []).filter(function (y) { return y.code == k; })[0]; return m ? m.answer || '' : ''; };
+      return [x.n, x.e, x.o, x.p, x.st, x.pr, x.sc, a.overallPercent != null ? a.overallPercent : '', a.overallLevel || '', x.a ? (a.method == 'mirp' ? 'MIRP' : 'Skills') : '', pkName(a.recommendedPackage) || '', x.a ? dt(a.createdAt) : '',
+        x.mi].concat(K.map(ans), [x.m ? 'Yes' : 'No', x.m ? x.m.p : '', x.m ? x.m.S.readiness : '']);
+    })));
+  };
+  try { var pcs = d.createElement('style'); pcs.textContent = '.admi{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}.admi.y{background:#dcfce7;color:#166534}.admi.n{background:#f1f5f9;color:#475569}.adpd{margin-top:4px;font-size:12px}.adpd summary{cursor:pointer;color:#2563eb;font-weight:600}.adpd>div{margin:2px 0}'; d.head.appendChild(pcs); } catch (e) { /* no head */ }
   w.adSkills = function () {
     if (AS.rows === null && !AS.err) adSkillsLoad();
     var n = AS.rows ? Object.keys(AS.rows.reduce(function (m, a) { m[String(a.email || a.id).toLowerCase()] = 1; return m; }, {})).length : 0;
@@ -11101,7 +11098,6 @@ window.INDIA_PLACES={
   function jobs() {
     var ids = enrolled(), roles = ids.map(function (k) { var c = w.cf(k), h = w.careerAside ? w.careerAside(c, { mi: null }) : ''; return h ? '<div class="card"><b class="meta" style="display:block;margin-bottom:4px">' + esc(c.t) + '<\/b>' + h + '<\/div>' : ''; }).join('');
     return intro('Internships & jobs', 'Internships and entry-level roles your course prepares you for. Build a resume for each role you like.') + sub() +
-      '<div class="sdban"><div><b>🎯 Career Readiness Challenge<\/b><span class="meta">Know where you stand: a score out of 125 and a 90-day plan.<\/span><\/div><button class="btn" type="button" onclick="nav(\'career-readiness\')">Take the challenge →<\/button><\/div>' +
       (gate('jobs') || safe('nxJobs')) + (roles ? '<h3 class="sds" style="margin-top:30px">Roles your courses prepare you for<\/h3><div class="grid g2">' + roles + '<\/div>' : '') +
       // the internship programme (only for signed-in students: the public Internships page opens this tab)
       (w.internDash ? '<div class="sdip">' + (function () { try { return w.internDash(); } catch (e) { return ''; } })() + '<\/div>' : '');
@@ -11353,10 +11349,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mxufikc9"></script>
-<script src="flow.js?v=mxufikc9"></script>
-<script src="course-cloud.js?v=mxufikc9"></script>
-<script src="site-live.js?v=mxufikc9"></script>
-<script src="course-page.js?v=mxufikc9"></script>
+<script src="embed.js?v=mxww6r8v"></script>
+<script src="flow.js?v=mxww6r8v"></script>
+<script src="course-cloud.js?v=mxww6r8v"></script>
+<script src="site-live.js?v=mxww6r8v"></script>
+<script src="course-page.js?v=mxww6r8v"></script>
 </body>
 </html>

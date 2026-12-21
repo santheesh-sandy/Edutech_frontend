@@ -45,9 +45,6 @@
     batch: { tab: 'hbat', label: 'Batches', ico: 'calendar', title: 'Batches', sub: 'Scheduled runs of each course',
       st: [['open', 'Open for enrollment'], ['running', 'In progress'], ['completed', 'Completed'], ['closed', 'Closed']],
       f: [['code', 'Code'], ['batch', 'Batch', 1], ['course', 'Course', 1, 'course'], ['trainer', 'Trainer'], ['starts', 'Starts', 0, 'date'], ['tz', 'Time zone'], ['capacity', 'Capacity', 0, 'number']] },
-    readiness: { tab: 'hcr', label: 'Career Readiness', ico: 'target', title: 'Career Readiness', sub: 'Responses to the Career Readiness Challenge',
-      st: [['pending', 'New'], ['reviewed', 'Reviewed']],
-      f: [['name', 'Name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'], ['domain', 'Domain'], ['score', 'Score', 0, 'number'], ['total', 'Out of', 0, 'number'], ['college', 'College'], ['year', 'Year']] }
   };
   var TAB = {}; Object.keys(K).forEach(function (k) { TAB[K[k].tab] = k; });
 
@@ -141,7 +138,10 @@
     });
   }
   function drop(ids, cb) {
-    var done = function (err) { if (!err) H.rows = H.rows.filter(function (r) { return ids.indexOf(r.id) < 0; }); if (!H.cloud) saveLocal(H.rows); cb && cb(err); };
+    // a deleted student or user: the server also erases the other student / user rows of that email
+    var person = function (r) { return r.kind == 'student' || r.kind == 'user'; }, em = function (r) { return String((r.data && r.data.email) || '').trim().toLowerCase(); };
+    var gone = {}; H.rows.forEach(function (r) { if (ids.indexOf(r.id) > -1 && person(r) && em(r)) gone[em(r)] = 1; });
+    var done = function (err) { if (!err) H.rows = H.rows.filter(function (r) { return ids.indexOf(r.id) < 0 && !(person(r) && gone[em(r)]); }); if (!H.cloud) saveLocal(H.rows); cb && cb(err); };
     if (!H.cloud) { done(); return; }
     w.sbGet(function (c) { c.from(T).delete().in('id', ids).then(function (r) { done(r.error && r.error.message); }, function (e) { done((e && e.message) || 'network'); }); });
   }
@@ -263,12 +263,14 @@
   };
   w.hubDel = function (ids, hard) {
     ids = [].concat(ids); if (!ids.length) return;
-    w.sw({ icon: 'warning', title: hard ? 'Delete permanently?' : 'Delete ' + ids.length + ' item' + (ids.length > 1 ? 's' : '') + '?', text: hard ? 'This cannot be undone.' : 'Registrations move to Deleted, where you can restore them. Other items are removed.',
+    // every delete erases the rows from the database (no restore). A student or user also loses their login account,
+    // profile, progress, courses, results, resume and skill assessment; their payment records are kept (server: account-erase.js)
+    var people = byIds(ids).some(function (x) { return x.kind == 'student' || x.kind == 'user'; });
+    w.sw({ icon: 'warning', title: 'Delete ' + ids.length + ' item' + (ids.length > 1 ? 's' : '') + ' permanently?',
+      text: (people ? 'Their login account and all their data (profile, progress, courses, results, resume, skill assessment) are erased too. Payment records are kept. ' : '') + 'This cannot be undone.',
       showCancelButton: true, confirmButtonText: 'Delete', confirmButtonColor: '#b3261e', reverseButtons: true }).then(function (r) {
       if (!r.isConfirmed) return;
-      var rs = byIds(ids), soft = !hard && rs.every(function (x) { return x.kind == 'registration'; });
-      var cb = function (err) { if (err) return fail(err); V.sel = {}; w.adRender(); };
-      if (soft) put(rs.map(function (x) { return Object.assign({}, x, { deleted: true }); }), cb); else drop(ids, cb);
+      drop(ids, function (err) { if (err) return fail(err); V.sel = {}; w.adRender(); });
     });
   };
   w.hubRestore = function (id) { var r = byIds([id])[0]; if (r) put([Object.assign({}, r, { deleted: false })], function (err) { if (err) fail(err); else w.adRender(); }); };
@@ -376,11 +378,10 @@
     return '<a class="btn o" href="' + esc(u) + '" target="_blank" rel="noopener">📊 Google Sheet</a>';
   }
   /* The three public forms on this website, with links to share with students and colleges.
-   * Inside the website (/lms/) the links are the site's own pages (/career-readiness …); otherwise #hash links. */
-  var FORMS = [['readiness', 'career-readiness', '🎯', 'Career Readiness Challenge', 'Students: 5 steps, score out of 125 and a 90-day plan'],
-    ['college', 'college-registration', '🏫', 'College registration', 'Colleges: Internship Enrolment 2026–27'],
+   * Inside the website (/lms/) the links are the site's own pages (/college-registration …); otherwise #hash links. */
+  var FORMS = [['college', 'college-registration', '🏫', 'College registration', 'Colleges: Internship Enrolment 2026–27'],
     ['registration', 'register', '💳', 'Fee payment', 'Students: payment details and receipt'], ];
-  var ROUTE = { 'career-readiness': '/career-readiness', 'college-registration': '/college-registration', register: '/fee-payment' };
+  var ROUTE = { 'college-registration': '/college-registration', register: '/fee-payment' };
   w.hubFormLink = function (page) {
     var l = w.location, inSite = /\/lms\//.test(l.pathname);
     return inSite ? l.origin + ROUTE[page] : l.origin + l.pathname + '#' + page;
@@ -829,11 +830,11 @@
     set(feeOf(t));
     if (t && w.hubPrograms) w.hubPrograms(function (list) { set(feeOf(t, list)); });
   };
-  // the amount after the coupon (the server works it out the same way): a % code or ₹ off, never below the minimum fee
+  // the amount after the coupon (the server works it out the same way): a % code, ₹ off or a fixed price, never below the minimum fee
   function cpPay(list, forWhat) {
     if (!CPN) return list;
     if (CPN.for != forWhat) { CPN = null; cpMsg('The coupon was removed: apply it again for this choice.', 1); return list; }
-    var less = CPN.pct ? Math.floor(list * (100 - CPN.pct) / 100) : list - CPN.amt;
+    var less = CPN.pct ? Math.floor(list * (100 - CPN.pct) / 100) : CPN.fix ? Math.min(list, CPN.fix) : list - CPN.amt;
     return Math.max(Math.min(CPN.min || 1, list), less);
   }
   function cpLine(list, pay) { return CPN && pay < list ? ' − ₹' + (list - pay).toLocaleString('en-IN') + ' coupon <b>' + esc(CPN.code) + '</b> = <b>₹' + pay.toLocaleString('en-IN') + '</b>' : ''; }
@@ -843,7 +844,7 @@
   // keep what the learner typed when the form is drawn again for the Remove button
   function regKeep() { var b = $('rg_cpb'); if (b && b.nextElementSibling && !CPN) b.nextElementSibling.remove(); if (b && CPN && !b.nextElementSibling) b.insertAdjacentHTML('afterend', '<button type="button" class="lk" onclick="hubCouponX()">Remove</button>'); }
   w.hubCoupon = function () {
-    var i = $('rg_cp'), b = $('rg_cpb'), k = String((i || {}).value || '').trim().toUpperCase(), c = $('rg_c');
+    var i = $('rg_cp'), b = $('rg_cpb'), k = String((i || {}).value || '').replace(/\s+/g, '').toUpperCase(), c = $('rg_c');
     if (!k) { CPN = null; w.hubFee(); regKeep(); return cpMsg('Enter a coupon code.', 1); }
     var forWhat = PKG ? PKG.code : c && c.value;
     if (!forWhat) return cpMsg('Select the course first.', 1);
@@ -852,12 +853,12 @@
     var done = function (ok, t) { if (b) { b.disabled = false; b.textContent = 'Apply'; } if (!ok) { CPN = null; w.hubFee(); } regKeep(); cpMsg(t, !ok); };
     w.sbGet(function (cl) {
       if (!cl || !cl.coupon) return done(false, 'Coupons are not available right now.');
-      cl.coupon(k, PKG ? null : cpCourse(forWhat), !!PKG).then(function (r) {
+      cl.coupon(k, PKG ? null : cpCourse(forWhat), PKG ? PKG.code : false).then(function (r) {
         var x = r && r.data && r.data.data;
-        if (r.error || !x || !(+x.percentOff > 0 || +x.discountAmount > 0)) return done(false, r && r.status == 429 ? 'Too many tries. Please wait a few minutes.' : r && r.status == 400 ? (PKG ? 'This coupon code is not valid for packages.' : 'This coupon code is not valid for this course.') : 'Invalid coupon code.');
-        CPN = { code: String(x.couponCode || k).toUpperCase(), pct: +x.percentOff || 0, amt: Math.round(+x.discountAmount || 0), min: +x.minFee || 1, for: forWhat };
+        if (r.error || !x || !(+x.percentOff > 0 || +x.discountAmount > 0 || +x.fixedPrice > 0)) return done(false, r && r.status == 429 ? 'Too many tries. Please wait a few minutes.' : r && r.status == 400 ? (PKG ? 'This coupon code is not valid for this package.' : 'This coupon code is not valid for this course.') : 'Invalid coupon code.');
+        CPN = { code: String(x.couponCode || k).toUpperCase(), pct: +x.percentOff || 0, amt: Math.round(+x.discountAmount || 0), fix: Math.round(+x.fixedPrice || 0), min: +x.minFee || 1, for: forWhat };
         w.hubFee();
-        done(true, '✓ ' + (x.message || ('Coupon ' + CPN.code + ' applied: ' + (CPN.pct ? CPN.pct + '% off' : '₹' + CPN.amt.toLocaleString('en-IN') + ' off'))) + '. You pay ₹' + (+paidAmount() || 0).toLocaleString('en-IN') + '.');
+        done(true, '✓ ' + (x.message || ('Coupon ' + CPN.code + ' applied: ' + (CPN.pct ? CPN.pct + '% off' : CPN.fix ? 'price ₹' + CPN.fix.toLocaleString('en-IN') : '₹' + CPN.amt.toLocaleString('en-IN') + ' off'))) + '. You pay ₹' + (+paidAmount() || 0).toLocaleString('en-IN') + '.');
       }, function () { done(false, 'No connection. Please try again.'); });
     });
   };

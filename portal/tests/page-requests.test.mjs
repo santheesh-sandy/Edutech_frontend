@@ -163,7 +163,7 @@ test('public forms skip catalog and learner sync even with a saved session', asy
     'ingage-auth': JSON.stringify({ user, expires_at: session.expiresAt }),
   });
   assert.equal(w.CLOUD.uid, user.id);
-  for (const hash of ['college-registration', 'career-readiness', 'set-password']) {
+  for (const hash of ['college-registration', 'set-password']) {
     w.location.hash = hash;
     await sleep(50);
     w.courseSyncLoad();
