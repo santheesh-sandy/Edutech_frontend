@@ -210,7 +210,23 @@ test('live site: no Scan QR anywhere; checkout and Fee Payment pay on CCAvenue (
   const d = w.document;
   assert.equal(d.querySelector('#rgf input[name="rg_m"][value="qr"]'), null, 'no "I already paid" choice');
   assert.equal(d.querySelector('#rgf .rgqr'), null, 'no QR picture');
-  assert.ok(d.getElementById('rg_pp'), 'Pay with: UPI / Card / Net banking');
-  assert.match(text(w.$('rg_b')), /CCAvenue/);
+  // the Fee Payment page in the course checkout look: details + payment method | your order
+  assert.ok(d.querySelector('#register .rgck .rgord'), 'checkout layout');
+  assert.equal(d.querySelector('#register .crx-side'), null, 'no old side panel');
+  assert.deepEqual([...d.querySelectorAll('#rg_pmt button')].map(text), ['📱UPI', '💳Card', '🏦Net banking']);
+  w.hubPm('card'); assert.ok(d.querySelector('#rg_pmn input[name="rg_ct"][value="credit"]'), 'debit / credit choice');
+  const sel = d.getElementById('rg_c'); const opt = [...sel.options].find((o) => o.value && o.parentNode.label === 'InGage courses');
+  sel.value = opt.value; w.hubFee();
+  assert.match(text(d.getElementById('rg_ot')), new RegExp(opt.value.replace(/[()]/g, '.')));
+  assert.match(text(d.getElementById('rg_sum')), /Course fee.*Taxable value.*Includes GST @ 18%.*Due today/);
+  assert.match(text(w.$('rg_b')), /^Pay ₹[\d,]+ securely →$/);
+  // Pay without the terms ticked: asked to agree first, nothing sent
+  let asked = ''; w.sw = (o) => { asked = o.title; }; let sent = 0; w.payCheckout = () => { sent++; };
+  ['rg_n', 'rg_p', 'rg_co', 'rg_e'].forEach((id, i) => { d.getElementById(id).value = ['Mira K', '9876543210', 'PSG College', 'mira@x.in'][i]; });
+  w.hubRegister(w.$('rg_b'));
+  assert.match(asked, /Terms/); assert.equal(sent, 0);
+  let body = null; w.payCheckout = (o) => { body = o; };
+  d.getElementById('rg_tc').checked = true; w.hubPm('nb'); w.hubRegister(w.$('rg_b'));
+  assert.equal(body.method, 'netbanking'); assert.equal(body.registration.college, 'PSG College');
   assert.deepEqual(s.errors, []);
 });
