@@ -198,6 +198,7 @@
         // CCAvenue's own error pages show only a code: what the common ones mean, and what to do
         '<details style="margin:10px 2px 0;text-align:left;font:13px/1.55 Inter,system-ui,sans-serif;color:#475569"><summary style="cursor:pointer;font-weight:600;color:#0f1f3d">CCAvenue shows an error? Why it happens and what to do</summary>' +
         '<ul style="margin:8px 0 0;padding-left:18px"><li><b>10002 · Merchant Authentication failed</b>: CCAvenue has not yet approved this website address for our account, so it cannot take the payment here. Nothing was charged.</li>' +
+        '<li><b>10003</b>: the payment option asked for is not active on our CCAvenue account (cards today). Nothing was charged. Please pay by UPI or net banking.</li>' +
         '<li><b>Invalid request / session expired</b>: the payment page was open too long. Close this and press Pay again.</li>' +
         '<li><b>Transaction declined by bank</b>: your bank stopped it. Try another card or UPI app.</li></ul>' +
         '<p style="margin:8px 0 0">Close this window and try <b>UPI</b> or <b>net banking</b>, or WhatsApp <b>99416 56492</b>, and we will help you finish.</p></details>',
