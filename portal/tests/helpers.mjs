@@ -37,7 +37,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  */
 export async function loadSite({ chatApi = 'https://mock.test/chat', ai, net, url = 'https://site.test/#home', storage = {}, session = {}, teaserMs = 600000, api = { url: '', key: '' }, createClient, onlinePay = true } = {}) {
   // a fake API client: the real api-client.js is left out, so window.ingageApi stays the fake
-  let html = (createClient ? HTML.replace('<script src="api-client.js"></script>', '') : HTML).replace(/var CFG=\{api:\{url:'[^']*',key:'[^']*'\}/, () => 'var CFG={onlinePay:' + !!onlinePay + ',api:' + JSON.stringify(api))
+  let html = (createClient ? HTML.replace('<script src="api-client.js"></script>', '') : HTML).replace(/,onlinePay:true\/\*[^*]*\*\//, '').replace(/var CFG=\{api:\{url:'[^']*',key:'[^']*'\}/, () => 'var CFG={onlinePay:' + !!onlinePay + ',api:' + JSON.stringify(api))
     .replace("var CHAT_API='';", 'var CHAT_API=' + JSON.stringify(chatApi) + ';')
     .replace(/<script src="https?:[^"]+"><\/script>/g, '')
     .replace(/<script src="([\w.-]+\.js)"><\/script>/g, (_, f) => '<script>' + pub(f) + '</script>')

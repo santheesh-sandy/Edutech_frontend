@@ -120,6 +120,36 @@
     w.payBanks(function (b) { var e2 = d.getElementById(id); if (e2) e2.innerHTML = w.payBanksHtml(b); });
   };
 
+  /* How the learner pays online: UPI, Card (debit or credit) or Net banking. The choice goes to the server
+   * (paymentMethod: upi | debit | credit | netbanking), which opens CCAvenue's page straight on that tab
+   * (OPTUPI, OPTDBCRD, OPTCRDC, OPTNBK). Used by the Fee Payment form and the packages; the course checkout has its own buttons. */
+  var PM = [['upi', '📱', 'UPI', 'GPay · PhonePe · Paytm · BHIM'], ['card', '💳', 'Card', 'Debit or credit card'], ['netbanking', '🏦', 'Net banking', 'All major banks']];
+  w.payPickHtml = function (name, sel) {
+    pickCss(); sel = sel || 'upi';
+    var card = sel == 'debit' || sel == 'credit' ? sel : 'debit', top = sel == 'debit' || sel == 'credit' ? 'card' : sel;
+    return '<div class="ppk" data-pp="' + esc(name) + '"><div class="ppm" role="radiogroup" aria-label="Pay with">' + PM.map(function (m) {
+      return '<label class="ppo"><input type="radio" name="' + esc(name) + '" value="' + m[0] + '"' + (m[0] == top ? ' checked' : '') + ' onchange="payPickCard(\'' + esc(name) + '\')"><span><i>' + m[1] + '</i><b>' + m[2] + '</b><small>' + m[3] + '</small></span></label>';
+    }).join('') + '</div><div class="ppc" id="' + esc(name) + '_ct"' + (top == 'card' ? '' : ' hidden') + '>' + [['debit', 'Debit card'], ['credit', 'Credit card']].map(function (c) {
+      return '<label><input type="radio" name="' + esc(name) + '_c" value="' + c[0] + '"' + (c[0] == card ? ' checked' : '') + '> ' + c[1] + '</label>';
+    }).join('') + '</div></div>';
+  };
+  w.payPickCard = function (name) { var b = d.getElementById(name + '_ct'), r = d.querySelector('input[name="' + name + '"]:checked'); if (b) b.hidden = !(r && r.value == 'card'); };
+  // the chosen method: upi | debit | credit | netbanking
+  w.payPickVal = function (name) {
+    var r = d.querySelector('input[name="' + name + '"]:checked'), v = r ? r.value : 'upi';
+    if (v != 'card') return v;
+    var c = d.querySelector('input[name="' + name + '_c"]:checked'); return c ? c.value : 'debit';
+  };
+  function pickCss() {
+    if (d.getElementById('ppcss')) return;
+    var s = d.createElement('style'); s.id = 'ppcss';
+    s.textContent = '.ppk{margin:10px 0 4px;text-align:left}.ppm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:520px){.ppm{grid-template-columns:1fr}}' +
+      '.ppo{cursor:pointer;position:relative}.ppo input{position:absolute;opacity:0;pointer-events:none}.ppo span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:1.5px solid #dbe4f3;border-radius:12px;background:#fff;text-align:center;height:100%;box-sizing:border-box}' +
+      '.ppo i{font-style:normal;font-size:20px}.ppo b{font-size:14px;color:#0f1f3d}.ppo small{font-size:11.5px;color:#64748b;line-height:1.3}.ppo input:checked+span{border-color:#8dc63f;background:#f3fae9;box-shadow:0 0 0 2px rgba(141,198,63,.25)}' +
+      '.ppo input:focus-visible+span{outline:2px solid #0b3272;outline-offset:2px}.ppc{display:flex;gap:18px;margin:10px 2px 0;font-size:14px}.ppc[hidden]{display:none}.ppc label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;margin:0}.ppc input{width:auto;margin:0}.ppo b,.ppo small{text-transform:none;letter-spacing:0}';
+    d.head.appendChild(s);
+  }
+
   w.payCheckout = function (o, cb) {
     o = o || {};
     if (!(Math.round((+o.amount || 0) * 100) >= 100)) return cb('The amount must be at least ₹1.');
@@ -184,7 +214,7 @@
   var M = [['upi', 'UPI', 'GPay · PhonePe · Paytm · BHIM'], ['card', 'Card', 'Visa · Mastercard · RuPay'], ['netbanking', 'Net banking', 'All major banks']];
   function dummy(o, cb) {
     css();
-    var sel = o.method && M.some(function (m) { return m[0] == o.method; }) ? o.method : 'upi';
+    var om = o.method == 'debit' || o.method == 'credit' ? 'card' : o.method, sel = om && M.some(function (m) { return m[0] == om; }) ? om : 'upi';
     var html = '<div class="rzd"><div class="rzh"><div><b>' + esc(BRAND()) + '</b><small>' + esc(o.title || 'Course fee') + '</small></div><span class="rzt">TEST MODE</span></div>' +
       '<div class="rza"><span>Amount</span><b>' + inr(o.amount) + '</b></div>' +
       '<div class="rzm">' + M.map(function (m) { return '<label class="rzo"><input type="radio" name="rzm" value="' + m[0] + '"' + (m[0] == sel ? ' checked' : '') + '><span><b>' + m[1] + '</b><small>' + m[2] + '</small></span></label>'; }).join('') + '</div>' +

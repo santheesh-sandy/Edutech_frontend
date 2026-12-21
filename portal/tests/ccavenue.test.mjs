@@ -76,7 +76,7 @@ test('with the backend, the fee form goes to CCAvenue with an order made by the 
   $('rg_n').value = 'Asha R'; $('rg_p').value = '9000000001'; $('rg_co').value = 'PSG College'; $('rg_e').value = 'asha@test.in';
   w.hubRegister($('rg_b')); await sleep(60);
   assert.equal(orders.length, 1);
-  assert.deepEqual(orders[0].body, { registration: { name: 'Asha R', email: 'asha@test.in', phone: '9000000001', college: 'PSG College', course: 'Google Generative AI Program' } });
+  assert.deepEqual(orders[0].body, { registration: { name: 'Asha R', email: 'asha@test.in', phone: '9000000001', college: 'PSG College', course: 'Google Generative AI Program' }, paymentMethod: 'upi' }, 'with the method picked on the form (UPI first)');
   assert.equal(posted.length, 1, 'the form was posted to CCAvenue');
   assert.match(posted[0].action, /^https:\/\/test\.ccavenue\.com\//);
   assert.deepEqual(posted[0].fields, { encRequest: 'abc123', access_code: 'AVTEST' });

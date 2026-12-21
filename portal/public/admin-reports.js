@@ -62,8 +62,30 @@
       box.innerHTML = err ? '<p class="meta">' + esc(err.message) + '</p>' : detail(d);
     });
   };
+  // contact, college, education, package and the registration / Fee Payment forms the learner sent
+  function profileHtml(d) {
+    var P = d.profile || {}, row = function (k, v) { return v == null || String(v).trim() === '' ? '' : '<tr><th align="left" style="width:34%;font-weight:600;padding:4px 8px 4px 0">' + k + '</th><td style="padding:4px 0">' + esc(v) + '</td></tr>'; };
+    var place = [P.address, P.city, P.state, P.pinCode].filter(function (x) { return x; }).join(', ');
+    var rows = row('Name', P.fullName) + row('Email', (d.learner || {}).email) + row('Phone', P.phone) + row('🏫 College', P.college) +
+      row('Qualification', [P.qualification, P.passingYear ? '(' + P.passingYear + ')' : ''].join(' ').trim()) + row('Stage', P.stage) + row('Career goal', P.goal) +
+      row('Gender', P.gender) + row('Address', place) + row('MIRP interest', P.mirpInterest) + row('Signed in with', P.signInMethod) +
+      row('Joined', P.joinedOn ? day(P.joinedOn) : '') + row('Last sign-in', P.lastSignInAt ? day(P.lastSignInAt) : '');
+    var h = '<h4 style="margin:4px 0 6px">👤 Details</h4>' + (rows ? '<table style="width:100%;font-size:13.5px;border-collapse:collapse">' + rows + '</table>' : '<p class="meta">No details given yet.</p>');
+    var pk = d.packages || [];
+    if (pk.length) h += '<h4 style="margin:16px 0 6px">📦 Packages (' + pk.length + ')</h4>' + pk.map(function (s) {
+      return '<div class="meta" style="font-size:13px;margin:3px 0"><b style="color:inherit">' + esc(s.packageName || s.packageCode) + '</b> · ' + esc(s.status || '') + ' · ' + inr(s.amountPaid) + (s.paymentMethod ? ' · ' + esc(s.paymentMethod) : '') + ' · ' + day(s.startsOn || s.createdAt) + '</div>';
+    }).join('');
+    var fm = d.forms || [], L = { name: 'Name', phone: 'Phone', college: 'College', course: 'Course', comp: 'Complimentary course', package: 'Package', amount: 'Amount (₹)', paid: 'Paid on', txn: 'Transaction ID', utr: 'UTR', gateway: 'Paid by', method: 'Method', coupon: 'Coupon', city: 'City', origin: 'Origin', code: 'Code' };
+    if (fm.length) h += '<h4 style="margin:16px 0 6px">🧾 Forms sent (' + fm.length + ')</h4>' + fm.map(function (f, i) {
+      var dt = f.details || {};
+      return '<details style="margin:6px 0;border:1px solid var(--ln);border-radius:8px;padding:8px 10px"' + (i === 0 ? ' open' : '') + '><summary style="cursor:pointer"><b>' + esc(f.type == 'registration' ? 'Fee Payment / registration' : f.type == 'student' ? 'Student record' : 'User record') + '</b> <span class="meta">· ' + esc(f.status) + ' · ' + day(f.createdAt) + '</span></summary>' +
+        '<table style="width:100%;font-size:13px;margin-top:6px">' + Object.keys(L).map(function (k) { return row(L[k], dt[k]); }).join('') + '</table></details>';
+    }).join('');
+    return h;
+  }
   function detail(d) {
     var L = d.learner || {}, h = '<p style="margin:0 0 12px"><b>' + esc(L.fullName || L.email) + '</b> <span class="meta">· ' + esc(L.email) + '</span></p>';
+    h += profileHtml(d);
     if (!d.isLinked && (d.enrollments || []).length) h += '<p class="meta">Module progress and MCQ answers appear after <code>npm run setup</code> has run on the server.</p>';
     h += '<h4 style="margin:14px 0 6px">📚 Enrolments (' + (d.enrollments || []).length + ')</h4>';
     h += (d.enrollments || []).map(function (e) {

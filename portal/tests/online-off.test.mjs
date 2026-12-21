@@ -13,7 +13,7 @@ test('online payment off: checkout offers only Scan QR, the fee form only "I alr
   const s = await loadSite({ storage: LEARN, onlinePay: false }); const w = s.w;
   assert.equal(w.onlinePayOn(), false);
   delete w.CFG.onlinePay; assert.equal(w.onlinePayOn(), false, 'CCAvenue is hidden unless CFG.onlinePay = true');
-  assert.doesNotMatch(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /onlinePay\s*:\s*true/, 'the site does not switch it on');
+  assert.match(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /var CFG=\{api:[^\n]*,onlinePay:true\//, 'the live site switches CCAvenue on');
   w.CFG.upi.id = 'ingage@axis';
   const c = w.cxVis().find((x) => !x.soon);
   w.sylContinue(c.i); await sleep(20);
@@ -79,7 +79,7 @@ test('Admin → Learners is one page: each learner once, with the skill assessme
     personal: { fullName: email.split('@')[0] }, profile: { mirpInterest: 'Not interested' }, scores: [{ area: 'networking', title: 'Networking', percent: pct }], ...x });
   w.sbOn = () => true;
   w.sbGet = (cb) => cb({ admin: () => Promise.resolve({ data: { subscriptions: [], assessments: [A(EM, 82, '2026-12-10'), A(EM, 40, '2026-12-01'),
-    A('mira@x.in', null, '2026-12-12', { method: 'mirp', overallLevel: '', scores: [], profile: { mirpInterest: 'Interested' }, mirp: [{ code: 'mirpRole', text: 'Which job?', answer: 'Maintenance' }] })] } }) });
+    A('mira@x.in', null, '2026-12-12', { method: 'mirp', overallLevel: '', scores: [], personal: { fullName: 'mira', institution: 'PSG College', phone: '9876543210', city: 'Coimbatore' }, profile: { mirpInterest: 'Interested' }, mirp: [{ code: 'mirpRole', text: 'Which job?', answer: 'Maintenance' }] })] } }) });
   w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd();
   w.AT = 'sk'; w.location.hash = '#admin'; await sleep(80);
   assert.equal(w.AT, 'ln', 'an old link to Skill scores opens Learners');
@@ -90,13 +90,14 @@ test('Admin → Learners is one page: each learner once, with the skill assessme
   assert.equal(rows().filter((r) => r.includes(EM)).length, 1, 'one row per learner, the newest assessment');
   assert.match(rows().find((r) => r.includes(EM)), /82%.*Advanced/);
   assert.match(rows().find((r) => r.includes('mira@x.in')), /MIRP route.*Interested.*Maintenance/, 'a learner who only took the assessment is listed too');
+  assert.match(rows().find((r) => r.includes('mira@x.in')), /📞 9876543210.*🏫 PSG College, Coimbatore/, 'phone and college in the table');
   assert.match(text(doc.querySelector('#adb')), /Took the skill assessment \(2\).*Interested in MIRP \(1\).*Enrolled in MIRP \(0\)/);
   w.adPeopleF('mirpi'); await sleep(10);
   assert.deepEqual(rows().map((r) => r.includes('mira@x.in')), [true]);
   let csv; w.csvDl = (name, r) => { csv = [name, r]; };
   w.adPeopleCsv();
   assert.equal(csv[0], 'learners.csv');
-  assert.deepEqual(JSON.parse(JSON.stringify([csv[1][1][1], csv[1][1][9], csv[1][1][12], csv[1][1][14]])), ['mira@x.in', 'MIRP', 'Interested', 'Maintenance']);
+  assert.deepEqual(JSON.parse(JSON.stringify([csv[1][1][1], csv[1][1][2], csv[1][1][3], csv[1][1][11], csv[1][1][14], csv[1][1][16]])), ['mira@x.in', '9876543210', 'PSG College', 'MIRP', 'Interested', 'Maintenance']);
   // the courses cell is short: a count and % done; each course is folded under "Courses"
   const lines = [['Course A', 8, 149], ['Course B', 0, 120], ['Course C', 1, 160], ['Course D', 0, 37], ['Course E', 0, 2]].map(([t, d, n]) => ({ t, d, n }));
   const orig = w.adLearnRows; w.adLearnRows = () => [{ n: 'Long', e: 'long@x.in', o: '', p: 'Email', st: 'Enrolled', pr: 'x', cs: lines, sc: '—' }];
@@ -140,5 +141,58 @@ test('Contact: the message is sent to the server (saved in MongoDB), checked fir
   answer = { error: { message: 'Too many submissions. Please try again in a few minutes.' } };
   w.$('cn').value = 'Asha'; w.$('ce').value = 'asha@test.in'; w.$('cm').value = 'Again'; btn.click(); await sleep(20);
   assert.equal(text(w.$('cok')), 'Too many submissions. Please try again in a few minutes.'); assert.equal(w.$('cm').value, 'Again', 'kept to try again');
+  assert.deepEqual(s.errors, []);
+});
+
+test('online payment on: course checkout, Fee Payment and packages offer UPI, Card (debit/credit) and Net banking, sent to the server', async () => {
+  const s = await loadSite({ storage: LEARN, onlinePay: true }); const w = s.w, sent = [];
+  w.payCheckout = (o, cb) => { sent.push(o.method); cb('cancelled'); };
+  // course checkout
+  const c = w.cxVis().find((x) => !x.soon && +x.f > 0);
+  w.sylContinue(c.i); await sleep(20);
+  assert.deepEqual([...w.document.querySelectorAll('#ckb .pmt button')].map(text).filter((t) => !/QR/.test(t)), ['📱UPI', '💳Card', '🏦Net banking']);
+  w.pm('card'); await sleep(10);
+  assert.match(text(w.$('ckb')), /Debit card.*Credit card.*never see or store your card/);
+  // the picker shared by Fee Payment and packages
+  const box = w.document.createElement('div'); box.innerHTML = w.payPickHtml('tp'); w.document.body.appendChild(box);
+  assert.deepEqual([...box.querySelectorAll('.ppo b')].map(text), ['UPI', 'Card', 'Net banking']);
+  assert.equal(w.payPickVal('tp'), 'upi');
+  assert.equal(box.querySelector('#tp_ct').hidden, true, 'debit/credit only under Card');
+  box.querySelector('input[value="card"]').checked = true; w.payPickCard('tp');
+  assert.equal(box.querySelector('#tp_ct').hidden, false); assert.equal(w.payPickVal('tp'), 'debit');
+  box.querySelector('input[name="tp_c"][value="credit"]').checked = true; assert.equal(w.payPickVal('tp'), 'credit');
+  box.querySelector('input[value="netbanking"]').checked = true; assert.equal(w.payPickVal('tp'), 'netbanking');
+  assert.deepEqual(s.errors, []);
+});
+
+test('Admin → a learner\'s Details: contact, college, education, packages and the forms they sent', async () => {
+  const s = await loadSite({ storage: LEARN }); const w = s.w;
+  let html = '';
+  w.sw = (o) => { html = o.html; const c = w.document.createElement('div'); c.className = 'swal2-html-container'; w.document.body.appendChild(c); return Promise.resolve({}); };
+  w.sbOn = () => true;
+  w.sbGet = (cb) => cb({ admin: (what, q, done) => Promise.resolve({ data: { learner: { email: 'enr@x.in', fullName: 'Enr' }, isLinked: true, enrollments: [], quizzes: [], certificates: [],
+    profile: { fullName: 'Enr K', phone: '9876500000', college: 'PSG College', qualification: 'B.E.', passingYear: '2026', city: 'Coimbatore', signInMethod: 'google' },
+    packages: [{ packageName: 'Silver', status: 'active', amountPaid: 4999, paymentMethod: 'UPI', createdAt: '2026-12-01' }],
+    forms: [{ type: 'registration', status: 'verified', createdAt: '2026-12-02', details: { college: 'PSG College of Tech', course: 'IoT', amount: 499, txn: 'T1' } }] } }) });
+  w.adLearnerDetail('enr@x.in'); await sleep(30);
+  const box = w.document.querySelector('.swal2-html-container');
+  const t = box.textContent.replace(/\s+/g, ' ');
+  assert.match(t, /Details.*Phone ?9876500000.*College ?PSG College.*Qualification ?B\.E\. \(2026\).*Signed in with ?google/);
+  assert.match(t, /Packages \(1\).*Silver.*active.*₹4,999.*UPI/);
+  assert.match(t, /Forms sent \(1\).*Fee Payment \/ registration.*College ?PSG College of Tech.*Transaction ID ?T1/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('a staff account signed in with Google (isStaff from the server) opens Admin, never the student skill assessment', async () => {
+  const s = await loadSite({}); const w = s.w;
+  w.sbUser({ id: 'u1', email: 'Boss@Ingage.in', isStaff: true, role: 'admin', user_metadata: { full_name: 'Boss' }, app_metadata: { provider: 'google' } }, true);
+  assert.deepEqual([w.US.email, w.US.role], ['boss@ingage.in', 'a']);
+  assert.equal(w.CLOUD.staff, true);
+  const l = await loadSite({});
+  l.w.sbUser({ id: 'u2', email: 'learner@x.in', isStaff: false, user_metadata: { full_name: 'L' }, app_metadata: { provider: 'google' } }, true);
+  assert.deepEqual([l.w.US.email, l.w.US.role], ['learner@x.in', 's'], 'a learner stays a learner');
+  // an assessment that opened before the role was known closes for staff, and on #admin
+  w.spStart && w.spGate(false);
+  assert.equal(w.document.getElementById('spgate'), null);
   assert.deepEqual(s.errors, []);
 });

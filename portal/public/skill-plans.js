@@ -627,13 +627,16 @@
   // student-dash.js asks on every dashboard draw: a learner with no skill report gets the pre-assessment first
   w.spGate = function (isStudent) {
     who();
-    if (!isStudent || SP.gate || SP.gateSeen) return;
+    if (!isStudent) { if (SP.gate) w.spGateClose(); return; } // staff (Admin / mentor): never the assessment, even if it opened before the role was known
+    if (SP.gate || SP.gateSeen) return;
     loadReport();
     if (SP.report !== null || !SP.reportOk) return; // still loading (it asks again), already done, or the server could not say
     SP.gate = true; SP.gateSeen = true; SP.phase = 'welcome'; SP.step = 0; SP.dir = 1; SP.err = '';
     SP.prof = {}; freshRun(); SP.per = null; prefill(); loadQuestions(); paint();
   };
   w.spGateClose = function () { if (!SP.gate) return; SP.gate = false; SP.phase = ''; SP.errAt = ''; paint(); };
+  // Admin is never covered by the assessment
+  w.addEventListener('hashchange', function () { if (SP.gate && /^#admin/.test(w.location.hash)) w.spGateClose(); });
   w.spBegin = function () { SP.phase = ''; SP.dir = 1; paint(); };
   // only when the assessment cannot load (the server says why)
   w.spLater = function () { w.spGateClose(); if (w.sdTab) w.sdTab('home'); };
@@ -954,9 +957,16 @@
     var list = '<div style="text-align:left;font-size:13.5px;margin:10px 0 0"><b>Courses:</b> ' + names.map(esc).join(', ') + '</div>';
     var useQr = w.qrOn && w.qrOn();
     // online: CCAvenue (UPI, cards, net banking); when it cannot start, the learner is told why
-    var online = function () {
+    // online: the learner picks UPI, card (debit/credit) or net banking; CCAvenue's page opens on that tab
+    var pick = function () { return w.payPickHtml ? '<div style="margin-top:14px;text-align:left"><b style="font-size:14px">Pay with</b>' + w.payPickHtml('sp_pm') + '</div>' : ''; };
+    var picked = function () { return w.payPickVal ? w.payPickVal('sp_pm') : undefined; };
+    var online = function (method) {
+      if (method === undefined && w.payPickHtml) {
+        return w.Swal.fire({ title: 'Pay online · ' + rs(effective(p)), html: pick(), showCancelButton: true, confirmButtonText: 'Continue to pay →', preConfirm: picked })
+          .then(function (r) { if (r.isConfirmed) online(r.value || ''); });
+      }
       if (!w.payCheckout) return w.Swal.fire({ icon: 'error', title: 'Online payment unavailable', text: 'Online payment could not start. Why: the payment page did not load. Please refresh the page and try again.' });
-      w.payCheckout({ amount: effective(p), title: p.name + ' package', packageCode: p.packageCode, courses: courses, email: w.US && w.US.email }, function (err) {
+      w.payCheckout({ method: method || undefined, amount: effective(p), title: p.name + ' package', packageCode: p.packageCode, courses: courses, email: w.US && w.US.email }, function (err) {
         if (err && err != 'cancelled') w.Swal.fire({ icon: 'error', title: /not available|could not start/.test(String(err)) ? 'Online payment unavailable' : 'Payment could not start', text: String(err), confirmButtonText: 'OK' });
       });
     };
@@ -964,8 +974,8 @@
     if (!useQr && !onlineOn) return w.Swal.fire({ icon: 'info', title: 'Payment by QR is not set up yet', html: 'Please WhatsApp <b>99416 56492</b> and we will help you buy the ' + esc(p.name) + ' package.' });
     if (!useQr) {
       return w.Swal.fire({ title: p.name + ' package', html: 'Pay <b>' + rs(effective(p)) + '</b> (' + nCourses(p.courseLimit) + ').' + list +
-        '<div style="max-width:300px;margin:12px auto 0;text-align:left">' + priceBox(p) + '</div>' + CREDIT_NOTE, showCancelButton: true, confirmButtonText: 'Pay online →' }).then(function (r) {
-        if (r.isConfirmed) online();
+        '<div style="max-width:300px;margin:12px auto 0;text-align:left">' + priceBox(p) + '</div>' + CREDIT_NOTE + pick(), showCancelButton: true, confirmButtonText: 'Pay online →', preConfirm: picked }).then(function (r) {
+        if (r.isConfirmed) online(r.value || '');
       });
     }
     var u = (w.CFG && w.CFG.upi) || {}, pic = w.qrPic ? w.qrPic() : '', id = String(u.id || '').trim();
@@ -1108,7 +1118,10 @@
       if (q && [p.fullName, k, p.institution, p.city].join(' ').toLowerCase().indexOf(q) < 0) return;
       base.push({ n: p.fullName || k.split('@')[0], e: k, o: p.institution || '', p: '—', st: 'Not enrolled', pr: '—', sc: '—' });
     });
-    base.forEach(function (x) { var k = String(x.e).toLowerCase(); x.a = sk[k] || null; x.m = mi[k] || null; x.mi = x.a ? (x.a.profile || {}).mirpInterest || '' : ''; });
+    base.forEach(function (x) {
+      var k = String(x.e).toLowerCase(), pe; x.a = sk[k] || null; x.m = mi[k] || null; x.mi = x.a ? (x.a.profile || {}).mirpInterest || '' : '';
+      pe = (x.a && x.a.personal) || {}; x.o = x.o || pe.institution || ''; x.ph = pe.phone || ''; x.city = pe.city || ''; // college, phone and city from the skill assessment
+    });
     return base;
   }
   var PF = [['all', 'All'], ['skill', 'Took the skill assessment'], ['mirpi', 'Interested in MIRP'], ['mirpe', 'Enrolled in MIRP']];
@@ -1143,7 +1156,7 @@
     if (!list.length) return '<tr><td colspan="6" class="meta">No learners found.</td></tr>';
     return list.map(function (x) {
       var nm = dt0 ? '<a class="lk" title="Progress, MCQ answers and certificates" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">' + esc(x.n) + '</a>' : esc(x.n);
-      return '<tr><td>' + nm + '<div class="meta" style="font-size:12px">' + esc(x.e) + (x.o ? '<br>🏢 ' + esc(x.o) : '') + (x.p && x.p != '—' ? '<br>Signed in with ' + esc(x.p) : '') + '</div></td>' +
+      return '<tr><td>' + nm + '<div class="meta" style="font-size:12px">' + esc(x.e) + (x.ph ? '<br>📞 ' + esc(x.ph) : '') + (x.o ? '<br>🏫 ' + esc(x.o) + (x.city ? ', ' + esc(x.city) : '') : '') + (x.p && x.p != '—' ? '<br>Signed in with ' + esc(x.p) : '') + '</div></td>' +
         '<td style="font-size:13px;min-width:150px">' + courseCell(x) + '</td><td class="meta" style="font-size:12px">' + esc(x.sc) + '</td>' +
         '<td style="font-size:13px">' + skillCell(x.a) + '</td><td style="font-size:13px">' + mirpCell(x) + '</td><td>' + (dt0 ? '<button class="btn o" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">Details</button>' : '') + '</td></tr>';
     }).join('');
@@ -1163,10 +1176,10 @@
   };
   w.adPeopleCsv = function () {
     var K = ['mirpExperience', 'mirpRole', 'mirpPractical', 'mirpStart'];
-    w.csvDl('learners.csv', [['Name', 'Email', 'Organisation', 'Signed in with', 'Status', 'Progress', 'MCQ scores', 'Skill overall %', 'Skill level', 'Assessment route', 'Recommended package', 'Assessment taken on',
+    w.csvDl('learners.csv', [['Name', 'Email', 'Phone', 'College / organisation', 'City', 'Signed in with', 'Status', 'Progress', 'MCQ scores', 'Skill overall %', 'Skill level', 'Assessment route', 'Recommended package', 'Assessment taken on',
       'MIRP interest', 'Plant experience', 'Job interest', 'Practical days', 'Can start', 'MIRP enrolled', 'MIRP progress %', 'MIRP readiness %']].concat(peopleList().filter(function (x) { return pf(x, AS.f); }).map(function (x) {
       var a = x.a || {}, ans = function (k) { var m = (a.mirp || []).filter(function (y) { return y.code == k; })[0]; return m ? m.answer || '' : ''; };
-      return [x.n, x.e, x.o, x.p, x.st, x.pr, x.sc, a.overallPercent != null ? a.overallPercent : '', a.overallLevel || '', x.a ? (a.method == 'mirp' ? 'MIRP' : 'Skills') : '', pkName(a.recommendedPackage) || '', x.a ? dt(a.createdAt) : '',
+      return [x.n, x.e, x.ph || '', x.o, x.city || '', x.p, x.st, x.pr, x.sc, a.overallPercent != null ? a.overallPercent : '', a.overallLevel || '', x.a ? (a.method == 'mirp' ? 'MIRP' : 'Skills') : '', pkName(a.recommendedPackage) || '', x.a ? dt(a.createdAt) : '',
         x.mi].concat(K.map(ans), [x.m ? 'Yes' : 'No', x.m ? x.m.p : '', x.m ? x.m.S.readiness : '']);
     })));
   };

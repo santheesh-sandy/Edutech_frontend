@@ -14,6 +14,16 @@
   function serverUp() {
     return w.fetch('/health', { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.ok; }, function () { return false; });
   }
+  // One slow or failed request (a 502/504 from one API call, a network blip while the page opens) is not "the server is
+  // down": /health must fail twice, 3 s apart, before the screen shows. (It showed by mistake on one slow call before.)
+  var checking = null;
+  function confirmDown(msg) {
+    if (shown || checking) return;
+    checking = serverUp().then(function (up) {
+      if (up) return true;
+      return new Promise(function (ok) { setTimeout(ok, 3000); }).then(serverUp);
+    }).then(function (up) { checking = null; if (!up) show(msg); }, function () { checking = null; });
+  }
   function css() {
     if (d.getElementById('ig-mnt-css')) return;
     var s = d.createElement('style'); s.id = 'ig-mnt-css';
@@ -102,12 +112,12 @@
       var p = real.apply(this, arguments);
       if (!sameSiteApi(url)) return p;
       return p.then(function (r) {
-        if (r.status == 502 || r.status == 504) show();
-        else if (r.status == 503) r.clone().json().then(function (j) { if (j && j.error == 'server_down') show(j.message); }, function () {});
+        if (r.status == 502 || r.status == 504) confirmDown();
+        else if (r.status == 503) r.clone().json().then(function (j) { if (j && j.error == 'server_down') confirmDown(j.message); }, function () {});
         return r;
       }, function (e) {
         // the request was stopped by the page itself: not the server
-        if (!(e && e.name == 'AbortError')) serverUp().then(function (up) { if (!up) show(); });
+        if (!(e && e.name == 'AbortError')) confirmDown();
         throw e;
       });
     };
@@ -116,5 +126,5 @@
 
   var M = w.ingageMaintenance = { show: show, check: serverUp };
   // page opened while the server is down
-  w.fetch('/health', { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (r.status >= 500) show(); }, function () { show(); });
+  w.fetch('/health', { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (r.status >= 500) confirmDown(); }, function () { confirmDown(); });
 })(window, document);
