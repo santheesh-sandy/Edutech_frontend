@@ -23,6 +23,7 @@ export default function PricingCard({
   setCouponCode = () => {},
   handleApplyCoupon = (e) => e?.preventDefault?.(),
   couponMessage = { text: "", isError: false },
+  isFree = false, // a free course has no coupon box
   onEnrollNow,
   enrollment, // { eyebrow, titleLine1, titleLine2, duration }
 }) {
@@ -141,7 +142,7 @@ export default function PricingCard({
         <div className="gc-pricing-block">
           <div className="gc-price-top-row">
             <div className="gc-price-figures">
-              <span className="gc-price-current">₹{currentPrice.toLocaleString("en-IN")}</span>
+              <span className="gc-price-current">{currentPrice === 0 ? "Free" : `₹${currentPrice.toLocaleString("en-IN")}`}</span>
               {saving > 0 && <span className="gc-price-original">₹{originalPrice.toLocaleString("en-IN")}</span>}
             </div>
             {saving > 0 && (
@@ -164,7 +165,7 @@ export default function PricingCard({
 
         {/* 4. Optional Coupon Code Drawer / Toggle */}
         <div className="gc-coupon-section">
-          {!showCouponInput ? (
+          {isFree ? null : !showCouponInput ? (
             <button
               type="button"
               className="gc-coupon-toggle-btn"

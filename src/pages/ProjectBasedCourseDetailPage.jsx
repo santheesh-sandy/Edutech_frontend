@@ -327,6 +327,7 @@ export default function ProjectBasedCourseDetailPage({ course, onNavigate }) {
             <aside className="course-landing-right-col pricing-sidebar">
               <PricingCard
                 {...coupon}
+                isFree={course.price === 0}
                 originalPrice={course.originalPrice}
                 comingSoon={course.comingSoon}
                 onEnrollNow={() => navigateTo(PORTAL_LOGIN_URL)}
@@ -475,7 +476,7 @@ function RelatedTracks({ course, navigateTo }) {
                     <div className="explore-track-footer">
                       <div className="explore-track-footer-pricing">
                         <span className="explore-track-price-text">
-                          ₹{track.price.toLocaleString("en-IN")}{" "}
+                          {track.price === 0 ? "Free" : `₹${track.price.toLocaleString("en-IN")}`}{" "}
                           {track.originalPrice > track.price && (
                             <span className="explore-track-original-price">₹{track.originalPrice.toLocaleString("en-IN")}</span>
                           )}

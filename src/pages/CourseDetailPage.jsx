@@ -223,6 +223,7 @@ export default function CourseDetailPage({ course, onNavigate }) {
             <aside className="course-landing-right-col pricing-sidebar">
               <PricingCard
                 {...coupon}
+                isFree={course.price === 0}
                 originalPrice={course.originalPrice}
                 onEnrollNow={handleLoginRedirect}
                 enrollment={course.enrollment}

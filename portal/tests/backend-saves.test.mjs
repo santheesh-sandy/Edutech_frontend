@@ -62,3 +62,48 @@ test('dashboards have no "View website" link and use the website navy', async ()
   assert.ok(!s.w.document.body.innerHTML.includes('View website'));
   assert.ok(!s.w.document.querySelector('.dtw'));
 });
+
+test('Admin → Courses: a free course (fee 0) can be saved; an empty fee cannot; it shows Free, and joining skips the checkout', async () => {
+  const s = await loadSite(); const w = s.w;
+  w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' };
+  const c = w.cxVis().find((x) => !x.soon && +x.f > 0 && x.i !== 1);
+  w.cxEdit(c.i); await sleep(20);
+  assert.ok(w.$('cx_free') && !w.$('cx_free').checked);
+  w.CED.f = null; assert.match(w.cxCheck(w.CED)[1], /Add the fee/);
+  w.CED.f = -1; assert.match(w.cxCheck(w.CED)[1], /Add the fee/);
+  w.CED.f = 1; assert.doesNotMatch(String((w.cxCheck(w.CED) || [])[1]), /fee/i, 'any fee is allowed');
+  w.$('cx_free').checked = true; w.cxFree(true);
+  assert.deepEqual([w.CED.f, w.$('cx_f').value], [0, '0']);
+  w.cxFree(false); assert.equal(w.CED.f, 1, 'unticked: the fee it had');
+  w.cxFree(true); assert.doesNotMatch(String((w.cxCheck(w.CED) || [])[1]), /fee/i);
+  w.CE = null; w.CED = null; c.f = 0;
+  const box = (h) => { const d = w.document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' '); };
+  assert.match(box(w.card(c)), /Free/); assert.doesNotMatch(box(w.card(c)) + box(w.cvHtml(c.i)), /₹0/);
+  assert.match(box(w.cvHtml(c.i)), /Free course/);
+  // the learner: no payment form, the course is on the account at once, and it is not a payment
+  const EM = 'free@test.in';
+  w.US = { email: EM, name: 'F', role: 's' };
+  w.freeEnrol(c.i); await sleep(30);
+  assert.ok(!w.$('ck').classList.contains('on'), 'no checkout');
+  assert.equal(w.myE()[c.i].pm, 'Free course');
+  assert.equal(w.adPays().filter((p) => p.e === EM).length, 0); assert.equal(w.adEnr().filter((p) => p.e === EM).length, 1);
+});
+
+test('Admin: application status, a reviewed task and a reply count as done only after the server saved them', async () => {
+  const { s } = await site('https://site.test/#admin'); const w = s.w, sent = [], pops = [];
+  let answer = { error: null };
+  w.CLOUD.staff = true; w.CLOUD.uid = 'u1'; w.CLOUD.adT = Date.now() + 1e6; w.adRender = () => {}; w.sw = (o) => { pops.push(o.title); return Promise.resolve({}); };
+  w.sbGet = (cb) => cb({ learnerStatus: (b) => { sent.push(b); return Promise.resolve(answer); },
+    from: () => ({ update: (v) => ({ eq: (k, id) => { sent.push({ id, ...v }); return Promise.resolve(answer); } }) }) });
+  w.sv('sf_lms', { 'a@x.in': { apps: [2], task: { name: 'f', st: 'Submitted' }, doubts: [{ id: 5, q: 'Why?' }] } });
+  const me = () => JSON.parse(JSON.stringify(w.ld('sf_lms', {})['a@x.in']));
+  const box = w.document.createElement('input'); box.id = 'adr_k'; box.value = 'Because'; w.document.body.appendChild(box);
+  answer = { error: { message: 'no' } };
+  w.adAppSt('a@x.in', 2, 'Selected'); w.adReview('a@x.in'); w.adReply('a@x.in', 0, 'k'); await sleep(20);
+  assert.deepEqual([me().appSt, me().task.st, me().doubts[0].a], [undefined, 'Submitted', undefined], 'refused: nothing changes');
+  assert.deepEqual(pops, ['Not saved', 'Not saved', 'Not saved']);
+  answer = { error: null }; sent.length = 0;
+  w.adAppSt('a@x.in', 2, 'Selected'); w.adReview('a@x.in'); w.adReply('a@x.in', 0, 'k'); await sleep(20);
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [{ email: 'a@x.in', jobIndex: 2, status: 'Selected' }, { email: 'a@x.in', taskStatus: 'Reviewed' }, { id: 5, answer: 'Because' }]);
+  assert.deepEqual([me().appSt['2'], me().task.st, me().doubts[0].a], ['Selected', 'Reviewed', 'Because']);
+});

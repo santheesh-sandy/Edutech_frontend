@@ -116,7 +116,7 @@
     var css = '<style>body{font:14px/1.5 Arial,sans-serif;color:#0f1f3d;margin:32px}h1{margin:0 0 4px}.syl-sum span{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border:1px solid #bcd;border-radius:20px;font-size:12px}' +
       '.syl-m{border:1px solid #ccd;border-radius:10px;margin:8px 0;padding:8px 14px;page-break-inside:avoid}summary{font-weight:700;list-style:none}.syl-m ol{margin:6px 0 0}small{display:block;color:#667}.n,.c{display:none}</style>';
     var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(c.t) + ' – Syllabus</title>' + css + '</head><body><h1>' + esc(c.t) + '</h1><p>ingage EduTech · ' +
-      c.h + ' hours · ' + w.fee(c.f) + ' (incl. GST)</p>' + sylSummary(c, D) + sylModsHtml(c, D, false).replace(/<details/g, '<details open') +
+      c.h + ' hours · ' + (w.isFree(c) ? 'Free' : w.fee(c.f) + ' (incl. GST)') + '</p>' + sylSummary(c, D) + sylModsHtml(c, D, false).replace(/<details/g, '<details open') +
       '<p style="margin-top:18px;color:#667">Questions? +91 99416 56492 · sriharsha@myingage.com</p></body></html>';
     var x = w.open && w.open('', '_blank');
     if (!x) return;
@@ -248,7 +248,7 @@
         (biz ? '<div class="cx-biz"><b class="cx-h">💼 How it is used in business</b><p>' + esc(biz) + '</p></div>' : '') +
         '<div class="cx-2"><div class="cx-box"><b class="cx-h">Main topics</b><ul class="ck">' + w.li(topics.slice(0, 6).map(esc)) + (topics.length > 6 ? '<li class="meta">+ ' + (topics.length - 6) + ' more in the syllabus</li>' : '') + '</ul></div>' +
         '<div class="cx-box"><b class="cx-h">You will be able to</b><ul class="ck">' + w.li((c.o || []).slice(0, 3).map(esc)) + '</ul></div></div>' +
-        '<p class="cx-feeline">💰 Course fee <b>' + w.fee(c.f) + '</b> incl. GST · ⏱ ' + c.h + ' hours · ' + (c.soon ? '🔜 Coming soon' : '✅ Open for enrollment') + '</p>') +
+        '<p class="cx-feeline">💰 Course fee <b>' + w.cFee(c) + '</b>' + (w.isFree(c) ? '' : ' incl. GST') + ' · ⏱ ' + c.h + ' hours · ' + (c.soon ? '🔜 Coming soon' : '✅ Open for enrollment') + '</p>') +
       sec('learn', '🎯', 'What You’ll Learn', 'The skills, technologies and topics this course covers.',
         '<ul class="ck">' + w.li(c.l) + '</ul>' +
         '<div class="cx-grid3"><div><b class="cx-h">Skills</b>' + chips(c.k || []) +
@@ -316,7 +316,7 @@
     $('mb').innerHTML = '<div class="syl-gate"><span class="pill">STEP 1 OF 3 · REVIEW SYLLABUS</span><h2 style="margin-top:12px">' + esc(c.t) + '</h2>' +
       '<p class="sub" style="margin:0 0 6px">Please review what you will learn before you enroll.</p>' + sylSummary(c, D) + sylModsHtml(c, D, true) +
       '<div class="syl-go"><button class="btn pb" style="background:var(--br2)" onclick="sylContinue(' + i + ')"><span class="syl-lg">I’ve reviewed the syllabus · </span>Continue to enroll →</button>' +
-      '<button class="syl-btn" type="button" onclick="sylPrint(' + i + ')">⬇ Download</button><span class="meta" style="font-size:12.5px">Next: 2 Sign in / Sign up → 3 Pay</span></div></div>';
+      '<button class="syl-btn" type="button" onclick="sylPrint(' + i + ')">⬇ Download</button><span class="meta" style="font-size:12.5px">Next: 2 Sign in / Sign up → 3 ' + (w.isFree(c) ? 'Start learning' : 'Pay') + '</span></div></div>';
     $('mo').classList.add('on');
   }
   w.sylContinue = function (i) { sylMark(i); w.cl_(); w.enroll(i); };

@@ -645,9 +645,10 @@
     host.insertBefore(s, $('courses').nextSibling);
   }
   // every course a student can pay for: InGage + Google programs and InGage courses
-  function payCourses() {
+  // forPay: the Fee Payment list leaves out free courses (nothing to pay)
+  function payCourses(forPay) {
     var g = courseNames(), c = [];
-    try { c = (w.cxVis ? w.cxVis() : []).filter(function (x) { return !x.soon; }).map(function (x) { return String(x.t); }); } catch (e) { /* not ready */ }
+    try { c = (w.cxVis ? w.cxVis() : []).filter(function (x) { return !x.soon && !(forPay && w.isFree && w.isFree(x)); }).map(function (x) { return String(x.t); }); } catch (e) { /* not ready */ }
     return { g: g, c: c.filter(function (t) { return g.indexOf(t) < 0; }) };
   }
   // the course name a website page sends ("Google Data Analytics", "Google Cloud Computing Foundation (GCCF)") → the fee form's option
@@ -698,7 +699,7 @@
     pre = pre ? decodeURIComponent(String(pre).replace(/\+/g, ' ')) : '';
     var inp = function (id, type, val, ph, extra) { return '<input id="' + id + '" type="' + type + '" value="' + esc(val || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (extra || '') + '>'; };
     var want = pre, opts = function (cur) {
-      var P = payCourses(); pre = cur || pickCourse(P.g.concat(P.c), want);
+      var P = payCourses(true); pre = cur || pickCourse(P.g.concat(P.c), want);
       var opt = function (t) { return '<option' + (t == pre ? ' selected' : '') + '>' + esc(t) + '</option>'; };
       return '<option value="">Select the course…</option>' + (P.g.length ? '<optgroup label="InGage + Google courses">' + P.g.map(opt).join('') + '</optgroup>' : '') + (P.c.length ? '<optgroup label="InGage courses">' + P.c.map(opt).join('') + '</optgroup>' : '');
     };

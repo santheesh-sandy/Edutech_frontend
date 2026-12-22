@@ -508,7 +508,7 @@
         : '<button type="button" class="btn" onclick="cxEdit(' + c.i + ')">✏️ Edit</button><button type="button" class="btn o" onclick="show(' + c.i + ')">View</button><button type="button" class="btn o dg" onclick="cxRemove(' + c.i + ')">Remove</button>';
       return '<div class="cxr' + (s == 'hid' || s == 'rm' ? ' off' : '') + '"><div class="cxr-m">' + (c.img ? '<img src="' + esc(c.img) + '" alt="" loading="lazy">' : esc(c.e || '📘')) + '</div>' +
         '<div class="cxr-i"><b>' + esc(c.t) + (s == 'rm' ? '<span class="cxtag rm">Removed</span>' : '') + (c.cx ? '<span class="cxtag ad">Added by admin</span>' : '') + '</b>' +
-        '<div class="meta">' + esc(c.d) + ' · ' + c.h + ' hrs · ' + (w.fee ? w.fee(c.f) : '₹' + c.f) + '</div><div class="meta">' + curSummary(c) + ' · ' + n + ' enrolled</div></div>' +
+        '<div class="meta">' + esc(c.d) + ' · ' + c.h + ' hrs · ' + (w.cFee ? w.cFee(c) : '₹' + c.f) + '</div><div class="meta">' + curSummary(c) + ' · ' + n + ' enrolled</div></div>' +
         (s == 'rm' ? '<div class="cxr-s meta" style="font-size:13px">Hidden from learners</div>' : '<div class="cxr-s">' + stSel + '</div>') + '<div class="cxr-a">' + acts + '</div></div>';
     });
     return '<div class="card"><div class="jb" style="margin-bottom:12px"><b style="font-size:17px">Courses (' + cnt.all + ')</b><button class="btn" type="button" onclick="cxNew()">➕ Add new course</button></div>' +

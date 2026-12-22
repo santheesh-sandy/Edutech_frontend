@@ -349,6 +349,8 @@
       // Admin → Learners → Delete: the sign-in accounts and everything stored for them → { data: { erased, kept } }
       eraseAccounts: function (emails) { return api('DELETE', '/rest/v1/login-accounts', { emails: emails }); },
       // staff reports (/api/admin/…): { data, error }; e.g. admin('payment-errors', { days: 90 })
+      // Admin → Applications / Practical tasks: { email, jobIndex, status } or { email, taskStatus }
+      learnerStatus: function (body) { return api('PATCH', '/api/admin/learner-status', body); },
       admin: function (what, q) {
         var qs = Object.keys(q || {}).filter(function (k) { return q[k] != null && q[k] !== ''; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
         return api('GET', '/api/admin/' + what + (qs ? '?' + qs : ''));

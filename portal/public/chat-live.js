@@ -115,14 +115,14 @@
       messages: msgs, mode: w.AIM, lang: w.HL, language: AILN[w.HL] || 'English', page: location.hash,
       user: w.US ? { enrolled: ids.map(function (i) { return w.cf(i).t; }), progress: w.learnerSummary ? w.learnerSummary() : [] } : null,
       profile: w.cloudProfile ? w.cloudProfile() : null,
-      course: sc ? { title: sc.t, category: sc.d, hours: sc.h, fee: w.fee(sc.f), status: sc.soon ? 'coming soon' : 'open' } : null,
+      course: sc ? { title: sc.t, category: sc.d, hours: sc.h, fee: w.cFee(sc), status: sc.soon ? 'coming soon' : 'open' } : null,
       context: ctx, predefined: rv ? '' : aiPlain(fallback).slice(0, 600),
       mcqReview: rv || undefined,
       roles: w.rolesFor ? w.rolesFor(q, (sc ? [sc.i] : []).concat(ids)) : [],
       // detailed material exists for courses that have it (today: course 1); others are described by their syllabus
       courseMaterial: w.courseKbFor && focus ? w.courseKbFor(focus, q) : (w.courseKbFor && !sc ? w.courseKbFor(1, q) : null),
       courses: w.cxVis().map(function (c) {
-        return { title: c.t, category: c.d, hours: c.h, fee: w.fee(c.f) + ' (incl. GST)', status: c.soon ? 'coming soon' : 'open', summary: c.s,
+        return { title: c.t, category: c.d, hours: c.h, fee: w.isFree(c) ? 'Free' : w.fee(c.f) + ' (incl. GST)', status: c.soon ? 'coming soon' : 'open', summary: c.s,
           learn: c.l, outcomes: c.o, skills: c.k, jobRoles: c.jr, industries: c.ind, prerequisites: c.pre,
           syllabus: (w.aiMods ? w.aiMods(c) : []).map(function (m) { return m.t; }),
           capstones: w.capList ? w.capList(c.i).map(function (p) { return p.t; }) : [] };

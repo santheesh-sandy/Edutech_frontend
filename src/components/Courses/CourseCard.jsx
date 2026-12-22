@@ -78,7 +78,7 @@ export default function CourseCard({ course, onSelectCourse }) {
               <span>{courseDays}</span>
             </div>
             <div className="course-card-price-cluster">
-              <span className="price-offer">₹{price}</span>
+              <span className="price-offer">{price === 0 ? "Free" : `₹${price}`}</span>
               {originalPrice > price && (
                 <span className="price-original">₹{originalPrice}</span>
               )}

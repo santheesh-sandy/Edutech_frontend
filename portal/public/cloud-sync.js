@@ -365,18 +365,58 @@
       });
     });
   }
+  // Admin's changes to a learner are saved in MongoDB first and shown as done only after the server said yes
+  function staffSave(send, done) {
+    var bad = function (m) { w.sw({ icon: 'error', title: 'Not saved', text: m || 'Could not reach the server. Check your internet connection and try again.', confirmButtonText: 'OK' }); if (location.hash === '#admin') w.adRender(); };
+    cli(function (c) { send(c).then(function (r) { if (r && r.error) bad(r.error.message); else done(); }, function () { bad(); }); });
+  }
   if (w.adReply) {
     var _rep = w.adReply;
     w.adReply = function (e, i, k) {
-      var v = (w.$('adr_' + k) || {}).value;
-      var r = _rep.apply(this, arguments);
-      var d = ((w.ld('sf_lms', {})[e] || {}).doubts || [])[i];
-      if (C.staff && d && d.id && v && v.trim()) cli(function (c) {
-        c.from('doubts').update({ answer: v.trim().slice(0, 4000) }).eq('id', d.id).then(function () {});
+      var v = String((w.$('adr_' + k) || {}).value || '').trim(), d = ((w.ld('sf_lms', {})[e] || {}).doubts || [])[i];
+      if (!C.staff || !d || !d.id || !v) return _rep.apply(this, arguments);
+      staffSave(function (c) { return c.from('doubts').update({ answer: v.slice(0, 4000) }).eq('id', d.id); }, function () {
+        var all = w.ld('sf_lms', {}), x = ((all[e] || {}).doubts || []).filter(function (y) { return y.id === d.id; })[0];
+        if (x) { x.a = v; x.ad = new Date().toLocaleDateString('en-IN'); save('sf_lms', all); }
+        w.ADE = ''; w.adRender(); w.sw({ toast: true, position: 'top-end', icon: 'success', title: 'Reply sent', timer: 1500, showConfirmButton: false });
       });
-      return r;
     };
   }
+  if (w.adAppSt) {
+    var _app = w.adAppSt;
+    w.adAppSt = function (e, j, v) {
+      if (!C.staff) return _app(e, j, v);
+      staffSave(function (c) { return c.learnerStatus({ email: e, jobIndex: +j, status: v }); }, function () { _app(e, j, v); });
+    };
+  }
+  if (w.adReview) {
+    var _rev = w.adReview;
+    w.adReview = function (e) {
+      if (!C.staff) return _rev(e);
+      staffSave(function (c) { return c.learnerStatus({ email: e, taskStatus: 'Reviewed' }); }, function () { _rev(e); });
+    };
+  }
+
+  // A free course (fee 0): the server checks the fee and adds it. Just after signing in the learner's own courses may
+  // still be loading, so it waits for them first. cb() enrolled, cb(message) not.
+  w.cloudFreeEnrol = function (i, cb) {
+    var t0 = Date.now(), lost = 'Could not reach the server. Check your internet connection and try again.';
+    (function go() {
+      if (!C.uid || C.pulling || !C.loaded) return Date.now() - t0 > 15000 ? cb(lost) : setTimeout(go, 150);
+      if (w.myE()[i]) return cb();
+      var one = {}; one[i] = { done: [] };
+      cli(function (c) {
+        c.from('learner_state').upsert({ enrollments: one }).then(function (r) { // the server keeps the other courses as they are
+          if (r && r.error) return cb(r.error.message || lost);
+          w.addEventListener('learner-sync-complete', function done() {
+            w.removeEventListener('learner-sync-complete', done);
+            cb(w.myE()[i] ? undefined : 'This course is not open for free enrollment right now. Please refresh the page.');
+          });
+          pull();
+        }, function () { cb(lost); });
+      });
+    })();
+  };
 
   /* ---------- sign-out also ends the server session ---------- */
   if (w.doLogout) {
