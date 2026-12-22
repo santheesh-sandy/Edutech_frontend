@@ -87,7 +87,7 @@
           p.v.slug = String(p.v.slug || '').trim().toLowerCase();
           if (p.v.slug && !slugOk(p.v.slug)) {
             w.sw({ icon: 'warning', title: 'Check the page address', text: 'Use small letters, numbers and dashes only, for example cloud-computing. Or leave it empty for no public page.', confirmButtonText: 'OK' });
-            var f = $('cx_slug'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); }
+            var f = $('cx_slug'); if (f) { if (w.cxTabFor) w.cxTabFor(f); f.scrollIntoView({ block: 'center' }); f.focus(); }
             return;
           }
         }
@@ -141,7 +141,7 @@
     return '<div class="jb"><b style="font-size:17px">Google &amp; job role pages</b>' + (W.rows ? '<button type="button" class="btn" onclick="cpNew()">➕ Add ' + (W.type == 'google' ? 'Google program' : 'job role') + '</button>' : '') + '</div><p class="meta" style="margin:4px 0 12px">Google programs also show under Explore and in the fee payment form, with the price set here. Job roles are pages of the public website only. Changes show on the website within a minute.</p>' +
       (W.err ? '<p style="color:#b3261e">' + esc(W.err) + ' <button type="button" class="btn o" onclick="cpReload()">Try again</button></p>' : !W.rows ? '<p class="meta">Loading…</p>' :
         '<div class="cxbar2"><div class="cxf" role="group" aria-label="Page type">' + chip('google', 'Google programs') + chip('jobRole', 'Job roles') + '</div></div><div class="cxls">' +
-        W.rows.filter(function (c) { return c.courseType == W.type; }).map(rowHtml).join('') + '</div>');
+        w.adPg('g' + W.type, W.rows.filter(function (c) { return c.courseType == W.type; })).map(rowHtml).join('') + '</div>' + w.adPgBar('g' + W.type, n(W.type)));
   }
   function draw() { var b = $('cp_box'); if (b) b.innerHTML = html(); }
   function changed() { if (w.hubProgramsChanged) w.hubProgramsChanged(); } // Explore and the fee form show the same programs

@@ -228,12 +228,12 @@
     /* ---- data: from('table') ---- */
     var routes = {
       profiles: 'learner-profiles', learner_state: 'learning-progress',
-      doubts: 'mentor-questions', hub_records: 'career-records',
-      payment_requests: 'payment-requests', site_courses: 'course-catalog'
+      doubts: 'mentor-questions', site_courses: 'course-catalog',
+      student_records: 'student-records', college_registrations: 'college-registrations', course_batches: 'course-batches'
     };
     // c.from('table')… → one plain request: GET reads, POST adds, PUT saves, PATCH changes one, DELETE removes.
-    // The body is only the data itself; filters of a read go in the address (?recordType=student&limit=1).
-    var KEY = { doubts: 'id', payment_requests: 'id', hub_records: 'id', site_courses: 'id', profiles: 'id' };
+    // The body is only the data itself; filters of a read go in the address (?status=new&limit=1).
+    var KEY = { doubts: 'id', site_courses: 'id', profiles: 'id', student_records: 'code', college_registrations: 'code', course_batches: 'code' };
     function Query(table) { this.t = table; this.act = 'read'; this.f = []; this.q = {}; }
     Query.prototype = {
       select: function (cols) { if (this.act == 'read' && cols && cols != '*') this.q.fields = cols.split(',').map(this.name, this).join(','); return this; },
@@ -297,25 +297,26 @@
       staffDashboard: function () {
         return api('GET', '/rest/v1/staff-dashboard').then(function (r) {
           var data = r.data && r.data.data;
-          if (r.error || !data || !['questions', 'profiles', 'progress', 'staff', 'payments'].every(function (key) {
+          if (r.error || !data || !['questions', 'profiles', 'progress', 'staff', 'students', 'payments'].every(function (key) {
             return Array.isArray(data[key]);
           })) throw new Error('Could not load the staff dashboard');
           return {
             questions: N.rows('doubts', data.questions), profiles: N.rows('profiles', data.profiles),
             progress: N.rows('learner_state', data.progress), staff: N.rows('staff', data.staff),
-            payments: N.rows('payment_requests', data.payments), avatar: data.avatar
+            students: N.rows('student_records', data.students),
+            payments: data.payments, // paid with the Fee Payment form, no enrolment yet (the learner has not signed up)
+            avatar: data.avatar
           };
         });
       },
       learnerDashboard: function () {
         return api('GET', '/rest/v1/learner-dashboard').then(function (r) {
           var data = r.data && r.data.data;
-          if (r.error || !data || !Array.isArray(data.payments)) throw new Error('Could not load the learner dashboard');
+          if (r.error || !data) throw new Error('Could not load the learner dashboard');
           return {
             profile: N.rows('profiles', data.profile),
             progress: N.rows('learner_state', data.progress),
-            payments: N.rows('payment_requests', data.payments),
-            student: N.rows('hub_records', data.student)
+            student: N.rows('student_records', data.student || null)
           };
         });
       },
@@ -339,13 +340,14 @@
         answer: function (body) { return api('POST', '/api/skills/answer', body); },
         latest: function () { return api('GET', '/api/skills/latest'); }
       },
-      // yearly packages: the list, mine (active / pending / past), pay by Scan QR (UTR), open a course with the package
+      // yearly packages: the list, mine (active / past), open a course with the package
       packages: {
         list: function () { return api('GET', '/api/packages'); },
         mine: function () { return api('GET', '/api/packages/mine'); },
-        qr: function (body) { return api('POST', '/api/packages/qr', body); },
         unlock: function (courseNumber) { return api('POST', '/api/packages/unlock', { courseNumber: courseNumber }); }
       },
+      // Admin → Learners → Delete: the sign-in accounts and everything stored for them → { data: { erased, kept } }
+      eraseAccounts: function (emails) { return api('DELETE', '/rest/v1/login-accounts', { emails: emails }); },
       // staff reports (/api/admin/…): { data, error }; e.g. admin('payment-errors', { days: 90 })
       admin: function (what, q) {
         var qs = Object.keys(q || {}).filter(function (k) { return q[k] != null && q[k] !== ''; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');

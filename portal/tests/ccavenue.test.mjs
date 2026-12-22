@@ -10,31 +10,32 @@ const LEARN = { sf_sess: JSON.stringify({ email: EM, name: 'R Learner', role: 's
 // SweetAlert stub that answers like the learner pressed a button of the dummy checkout
 const answer = (w, how) => { const calls = []; w.Swal.fire = (o) => { calls.push(o); return Promise.resolve(how(o) || {}); }; w.Swal.showLoading = () => {}; return calls; };
 
-test('fee form: Pay online (test mode) saves the registration with a CCAvenue test payment ID, no receipt needed', async () => {
+test('fee form: Pay (test mode) opens the course at once, nobody approves it', async () => {
   const s = await loadSite({ url: 'https://site.test/#register' }); const w = s.w, $ = w.$;
   assert.ok(w.payTest(), 'no backend: test mode');
   const calls = answer(w, (o) => (/Payment success/.test(o.confirmButtonText || '') ? { isConfirmed: true, value: 'upi' } : {}));
   $('rg_c').value = 'Google Generative AI Program'; w.hubFee();
-  $('rg_n').value = 'Asha R'; $('rg_p').value = '9000000001'; $('rg_co').value = 'PSG College'; $('rg_e').value = 'asha@test.in';
-  assert.ok(w.document.querySelector('#rgf .rgman').hidden, 'receipt / UTR questions are hidden for online payment');
-  assert.match($('rg_b').textContent, /Pay ₹499 with CCAvenue/);
+  $('rg_f').value = 'Asha'; $('rg_l').value = 'R'; $('rg_ad').value = '1 Main Street'; w.placeSet('rg_s', 'rg_cy', 'Tamil Nadu', 'Chennai'); $('rg_z').value = '600001'; $('rg_p').value = '9000000001'; $('rg_co').value = 'PSG College'; $('rg_e').value = 'asha@test.in';
+  $('rg_tc').checked = true;
+  assert.match($('rg_b').textContent, /Pay ₹499 securely/);
   w.hubRegister($('rg_b')); await sleep(1500);
   assert.ok(calls.some((o) => /TEST MODE/.test(o.html || '')), 'the dummy CCAvenue checkout opened');
   const rec = JSON.parse(w.localStorage.getItem('hub_records') || w.localStorage.getItem('sf_hub') || '[]');
   const all = Array.isArray(rec) ? rec : Object.values(rec);
   const r = all.find((x) => x && x.data && x.data.email == 'asha@test.in');
-  assert.ok(r, 'the registration is saved');
-  assert.match(r.data.txn, /^CCAV_TEST\w{10}$/);
-  assert.equal(r.data.gateway, 'CCAvenue (test)');
-  assert.equal(r.data.amount, 499);
-  assert.match(text($('rgf')), /Payment received, Asha R/);
+  assert.deepEqual([r.kind, r.status, r.data.courses, r.data.fees], ['student', 'active', ['Google Generative AI Program'], { 'Google Generative AI Program': 499 }], 'a student record with the course open');
+  assert.match(text($('rgf')), /Payment received, Asha R! Google Generative AI Program is open.*Payment ID CCAV_TEST\w{10}/);
+  // paying for a second course adds it to the same record
+  w.hubSaveLocal('student', { email: 'ASHA@test.in', courses: ['IoT'], fees: { IoT: 999 } });
+  const again = JSON.parse(w.localStorage.getItem('sf_hub')).filter((x) => x.kind == 'student');
+  assert.equal(again.length, 1); assert.deepEqual(again[0].data.courses, ['Google Generative AI Program', 'IoT']);
 });
 
 test('fee form: a failed or closed payment saves nothing', async () => {
   const s = await loadSite({ url: 'https://site.test/#register' }); const w = s.w, $ = w.$;
   answer(w, (o) => (/Payment success/.test(o.confirmButtonText || '') ? { isDenied: true } : {}));
   $('rg_c').value = 'Google Generative AI Program'; w.hubFee();
-  $('rg_n').value = 'Bala'; $('rg_p').value = '9000000002'; $('rg_co').value = 'X'; $('rg_e').value = 'bala@test.in';
+  $('rg_tc').checked = true; $('rg_f').value = 'Bala'; $('rg_l').value = 'K'; $('rg_ad').value = '1 Main Street'; w.placeSet('rg_s', 'rg_cy', 'Tamil Nadu', 'Chennai'); $('rg_z').value = '600001'; $('rg_p').value = '9000000002'; $('rg_co').value = 'X'; $('rg_e').value = 'bala@test.in';
   w.hubRegister($('rg_b')); await sleep(1500);
   assert.doesNotMatch(w.localStorage.getItem('hub_records') || w.localStorage.getItem('sf_hub') || '', /bala@test\.in/);
   assert.equal($('rg_b').disabled, false, 'the button works again');
@@ -63,7 +64,7 @@ test('opening the checkout asks the payment API nothing until the learner pays',
   const { s, urls } = await backendSite(LEARN);
   const w = s.w;
   w.CK = w.cxVis().find((x) => !x.soon && x.f > 0).i;
-  for (const m of ['qr', 'upi', 'card', 'nb']) w.pm(m);
+  for (const m of ['upi', 'card', 'nb']) w.pm(m);
   await sleep(20);
   assert.deepEqual(urls.filter((u) => u.includes('/api/payments')), []);
   assert.equal(w.payTest(), false, 'never promises a free test payment when a server is connected');
@@ -73,10 +74,10 @@ test('with the backend, the fee form goes to CCAvenue with an order made by the 
   const { s, orders, posted } = await backendSite({}, 'https://site.test/#register'); const w = s.w, $ = w.$; await sleep(60);
   $('rg_c').value = 'Google Generative AI Program'; w.hubFee();
   assert.equal($('rg_a').value, '599', 'the price of the database, not one written in the page');
-  $('rg_n').value = 'Asha R'; $('rg_p').value = '9000000001'; $('rg_co').value = 'PSG College'; $('rg_e').value = 'asha@test.in';
+  $('rg_f').value = 'Asha'; $('rg_l').value = 'R'; $('rg_ad').value = '1 Main Street'; w.placeSet('rg_s', 'rg_cy', 'Tamil Nadu', 'Chennai'); $('rg_z').value = '600001'; $('rg_p').value = '9000000001'; $('rg_co').value = 'PSG College'; $('rg_e').value = 'asha@test.in'; $('rg_tc').checked = true;
   w.hubRegister($('rg_b')); await sleep(60);
   assert.equal(orders.length, 1);
-  assert.deepEqual(orders[0].body, { registration: { name: 'Asha R', email: 'asha@test.in', phone: '9000000001', college: 'PSG College', course: 'Google Generative AI Program' }, paymentMethod: 'upi' }, 'with the method picked on the form (UPI first)');
+  assert.deepEqual(orders[0].body, { registration: { name: 'Asha R', email: 'asha@test.in', phone: '9000000001', college: 'PSG College', course: 'Google Generative AI Program' }, billing: { name: 'Asha R', phone: '9000000001', address: '1 Main Street', city: 'Chennai', state: 'Tamil Nadu', pinCode: '600001' }, paymentMethod: 'upi' }, 'with the method picked on the form (UPI first)');
   assert.equal(posted.length, 1, 'the form was posted to CCAvenue');
   assert.match(posted[0].action, /^https:\/\/test\.ccavenue\.com\//);
   assert.deepEqual(posted[0].fields, { encRequest: 'abc123', access_code: 'AVTEST' });
@@ -85,7 +86,7 @@ test('with the backend, the fee form goes to CCAvenue with an order made by the 
 
 test('with the backend, the course checkout sends the course, coupon and billing (never the amount) with the sign-in', async () => {
   const { s, orders, posted } = await backendSite(LEARN); const w = s.w;
-  w.SBTOKEN = 'tok123'; w.CFG.upi.id = ''; w.CFG.upi.qr = '';
+  w.SBTOKEN = 'tok123';
   const c = w.cxVis().find((x) => !x.soon && x.f > 0);
   w.sylContinue(c.i); await sleep(20);
   Object.assign(w.CKF, { rf: 'R', rl: 'Learner', rp: '9876543210', rad: '1 Main Street', rs: 'Tamil Nadu', rc: 'Chennai', rz: '600001', rt: true });
@@ -105,7 +106,6 @@ test('with the backend, the course checkout sends the course, coupon and billing
 
 test('course checkout: Pay with CCAvenue (test mode) enrols the learner with a test payment', async () => {
   const s = await loadSite({ storage: LEARN }); const w = s.w;
-  w.CFG.upi.id = ''; w.CFG.upi.qr = '';
   answer(w, (o) => (/Payment success/.test(o.confirmButtonText || '') ? { isConfirmed: true, value: 'card' } : {}));
   const c = w.cxVis().find((x) => !x.soon);
   w.sylContinue(c.i); await sleep(20);

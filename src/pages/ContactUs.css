@@ -69,7 +69,7 @@
 .contact-hero-glow.glow-1 {
   width: 650px;
   height: 650px;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.45) 0%, rgba(29, 78, 216, 0.2) 40%, rgba(6, 17, 34, 0) 70%);
+  background: radial-gradient(circle, rgba(21, 66, 143, 0.45) 0%, rgba(21, 66, 143, 0.2) 40%, rgba(6, 17, 34, 0) 70%);
   top: -150px;
   right: -50px;
 }
@@ -77,7 +77,7 @@
 .contact-hero-glow.glow-2 {
   width: 750px;
   height: 750px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.4) 0%, rgba(30, 64, 175, 0.15) 45%, rgba(6, 17, 34, 0) 70%);
+  background: radial-gradient(circle, rgba(21, 66, 143, 0.4) 0%, rgba(21, 66, 143, 0.15) 45%, rgba(6, 17, 34, 0) 70%);
   bottom: -200px;
   left: -100px;
 }
@@ -142,7 +142,7 @@
 }
 
 .hero-gradient-text {
-  background: linear-gradient(90deg, #76b82a 0%, #8cd635 50%, #38bdf8 80%, #60a5fa 100%);
+  background: linear-gradient(90deg, #76b82a 0%, #8cd635 50%, #b7e384 80%, #8cd635 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   display: inline-block;
@@ -186,7 +186,7 @@
 }
 
 .metric-pill-item:hover {
-  background: rgba(30, 64, 175, 0.4);
+  background: rgba(21, 66, 143, 0.4);
   border-color: rgba(118, 184, 42, 0.6);
   transform: translateY(-3px);
   box-shadow: 0 12px 32px rgba(118, 184, 42, 0.25);
@@ -204,8 +204,8 @@
 }
 
 .metric-dot.blue {
-  background-color: #60a5fa;
-  box-shadow: 0 0 12px #60a5fa;
+  background-color: #8cd635;
+  box-shadow: 0 0 12px #8cd635;
 }
 
 .metric-text strong {
@@ -977,7 +977,7 @@
   transform: translate(-50%, -50%);
   width: 900px;
   height: 450px;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(118, 184, 42, 0.06) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(21, 66, 143, 0.08) 0%, rgba(118, 184, 42, 0.06) 50%, transparent 70%);
   filter: blur(80px);
   pointer-events: none;
   z-index: 1;
@@ -1090,7 +1090,7 @@
 }
 
 .purple-accent {
-  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+  background: linear-gradient(90deg, #76b82a 0%, #76b82a 50%, #8cd635 100%);
 }
 
 .channel-card-item:hover .card-top-accent {
@@ -1105,14 +1105,14 @@
 
 .channel-card-item.card-google:hover {
   transform: translateY(-8px);
-  border-color: #93c5fd;
-  box-shadow: 0 22px 45px -10px rgba(66, 133, 244, 0.22), 0 0 0 1px #93c5fd;
+  border-color: #b9cbe8;
+  box-shadow: 0 22px 45px -10px rgba(66, 133, 244, 0.22), 0 0 0 1px #b9cbe8;
 }
 
 .channel-card-item.card-faculty:hover {
   transform: translateY(-8px);
-  border-color: #c4b5fd;
-  box-shadow: 0 22px 45px -10px rgba(99, 102, 241, 0.22), 0 0 0 1px #c4b5fd;
+  border-color: #cfe6a8;
+  box-shadow: 0 22px 45px -10px rgba(118, 184, 42, 0.22), 0 0 0 1px #cfe6a8;
 }
 
 .channel-card-inner {
@@ -1155,9 +1155,9 @@
 }
 
 .channel-icon-circle.purple {
-  background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
-  color: #7e22ce;
-  border: 1.5px solid #e9d5ff;
+  background: linear-gradient(135deg, #f2f9e6 0%, #f2f9e6 100%);
+  color: #4a7a10;
+  border: 1.5px solid #cfe6a8;
   box-shadow: 0 4px 14px rgba(126, 34, 206, 0.14);
 }
 
@@ -1184,15 +1184,15 @@
 }
 
 .badge-blue {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: #e8eef8;
+  color: #15428f;
+  border: 1px solid #b9cbe8;
 }
 
 .badge-purple {
-  background: #faf5ff;
-  color: #6d28d9;
-  border: 1px solid #e9d5ff;
+  background: #f2f9e6;
+  color: #4a7a10;
+  border: 1px solid #cfe6a8;
 }
 
 .badge-pulse-dot {
@@ -1203,11 +1203,11 @@
 }
 
 .badge-pulse-dot.blue {
-  background-color: #3b82f6;
+  background-color: #15428f;
 }
 
 .badge-pulse-dot.purple {
-  background-color: #8b5cf6;
+  background-color: #76b82a;
 }
 
 .channel-card-title {
@@ -1255,11 +1255,11 @@
 }
 
 .perk-icon.blue {
-  color: #2563eb;
+  color: #15428f;
 }
 
 .perk-icon.purple {
-  color: #7c3aed;
+  color: #4a7a10;
 }
 
 .channel-card-action {
@@ -1296,28 +1296,28 @@
 }
 
 .btn-google {
-  background: #eff6ff;
-  color: #1e40af;
-  border: 1px solid #bfdbfe;
+  background: #e8eef8;
+  color: #15428f;
+  border: 1px solid #b9cbe8;
 }
 
 .btn-google:hover {
-  background: #1e40af;
+  background: #15428f;
   color: #ffffff;
-  border-color: #1e40af;
-  box-shadow: 0 4px 14px rgba(30, 64, 175, 0.25);
+  border-color: #15428f;
+  box-shadow: 0 4px 14px rgba(21, 66, 143, 0.25);
 }
 
 .btn-faculty {
-  background: #faf5ff;
-  color: #6d28d9;
-  border: 1px solid #e9d5ff;
+  background: #f2f9e6;
+  color: #4a7a10;
+  border: 1px solid #cfe6a8;
 }
 
 .btn-faculty:hover {
-  background: #6d28d9;
+  background: #4a7a10;
   color: #ffffff;
-  border-color: #6d28d9;
+  border-color: #4a7a10;
   box-shadow: 0 4px 14px rgba(109, 40, 217, 0.25);
 }
 

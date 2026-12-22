@@ -22,7 +22,8 @@ function readPaymentParams() {
   // a portal course bought online: the learner is already enrolled and can start at once
   const courseBought = params.get("kind") === "course" && /^\d{1,6}$/.test(params.get("course") || "");
   const packageBought = params.get("kind") === "package";
-  return { reference, gatewayStatus, courseBought, packageBought };
+  const feePaid = params.get("kind") === "registration"; // the Fee Payment form: the course is open for that email
+  return { reference, gatewayStatus, courseBought, packageBought, feePaid };
 }
 
 // InGage orders (ING…): ask the server whether the order was really paid, so a typed or shared link cannot show
@@ -46,7 +47,7 @@ function useOrderStatus(reference) {
 }
 
 export default function PaymentStatus({ outcome = "success", onNavigate }) {
-  const { reference, gatewayStatus, courseBought, packageBought } = readPaymentParams();
+  const { reference, gatewayStatus, courseBought, packageBought, feePaid } = readPaymentParams();
   // A gateway may send users to the success URL with a non-paid status (e.g. cancelled)
   const failedStatuses = ["failed", "failure", "cancelled", "canceled", "expired"];
   const server = useOrderStatus(reference);
@@ -93,6 +94,11 @@ export default function PaymentStatus({ outcome = "success", onNavigate }) {
             Thank you! Your payment has been received and you are enrolled. Log in to the learning portal with the same
             account to start your course. Your invoice is in My Learning.
           </p>
+        ) : isSuccess && feePaid ? (
+          <p className="page-status-text">
+            Thank you! Your payment has been received and your course is open. Log in to the learning portal, or sign up,
+            with the same email you entered on the payment form to start learning.
+          </p>
         ) : isSuccess ? (
           <p className="page-status-text">
             Thank you! Your payment has been received. You will get a confirmation on your registered email or WhatsApp
@@ -114,7 +120,7 @@ export default function PaymentStatus({ outcome = "success", onNavigate }) {
         )}
 
         <div className="page-status-actions">
-          {isSuccess && (courseBought || packageBought) ? (
+          {isSuccess && (courseBought || packageBought || feePaid) ? (
             <a href="/courses#learn" className="btn btn-primary">
               Start learning
             </a>

@@ -273,8 +273,8 @@
 
 .cdf-skill-badge-card:hover .cdf-skill-logo-wrap {
   transform: scale(1.1);
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  background: #e8eef8;
+  border-color: #b9cbe8;
 }
 
 .cdf-skill-badge-card .cdf-skill-text {
@@ -347,9 +347,9 @@
 
 .cdf-skill-chip:hover {
   transform: translateY(-2px);
-  border-color: #0284c7;
+  border-color: #15428f;
   background: #ffffff;
-  box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 8px 20px -4px rgba(21, 66, 143, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
 }
 
 .cdf-skill-logo-wrap {
@@ -367,8 +367,8 @@
 
 .cdf-skill-chip:hover .cdf-skill-logo-wrap {
   transform: scale(1.08);
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  background: #e8eef8;
+  border-color: #b9cbe8;
 }
 
 .cdf-skill-text {

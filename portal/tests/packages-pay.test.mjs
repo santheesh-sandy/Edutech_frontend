@@ -1,5 +1,5 @@
-// Packages (skill-plans.js) paid through the Fee Payment form (career-hub.js), the package cards, and the net banking
-// bank list from CCAvenue (ccav-pay.js). No network: the server client and fetch are stubs.
+// Packages (skill-plans.js) paid through the Fee Payment form (career-hub.js) and the package cards. No network: the server
+// client and the payment (payCheckout) are stubs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSite, sleep } from './helpers.mjs';
@@ -18,19 +18,18 @@ const PKGS = [
 
 async function site(o = {}) {
   const s = await loadSite({ storage: LEARN, api: { url: 'https://api.test', key: 'k' }, ...o }); const w = s.w;
-  const db = { qr: [], hub: [], up: [], cp: [] };
+  const db = { paid: [], cp: [] };
+  w.payCheckout = (x, cb) => { db.paid.push(x); cb(null, { id: 'T1' }); };
   const fires = []; w.Swal.fire = (x) => { fires.push(x); return Promise.resolve(x.preConfirm && !x.didOpen ? { isConfirmed: true, value: x.preConfirm() } : {}); };
   w.sbOn = () => true; w.US = { email: EM, name: 'Asha R', role: 's' }; // signed in to the server
   w.sbGet = (cb) => cb({
     skills: { latest: () => Promise.resolve({ data: { report: o.report || { recommendedPackage: 'gold', recommendedCourses: [] } } }) },
-    packages: { mine: () => Promise.resolve({ data: { packages: o.packages || PKGS, credit: { amount: 500, fromPackage: 'Bronze' }, subscriptions: o.subscriptions || [], active: o.active || null } }), qr: (b) => { db.qr.push(b); return Promise.resolve({ data: { ok: true } }); } },
-    from: () => ({ insert: (b) => { db.hub.push(b); return Promise.resolve({ error: null }); } }),
+    packages: { mine: () => Promise.resolve({ data: { packages: o.packages || PKGS, credit: { amount: 500, fromPackage: 'Bronze' }, subscriptions: o.subscriptions || [], active: o.active || null } }) },
     admin: (name) => Promise.resolve(name == 'skills-packages' ? { data: { subscriptions: [], assessments: o.assessments || [] } } : { data: {} }),
     // the coupon check (GET /api/website/coupons/:code): PKG300 ₹300 off, INGAGE10 10% off, ONLY27 only for course 27
     coupon: (k, course, forPackage) => { db.cp.push([k, course, !!forPackage]); const ok = (d) => Promise.resolve({ status: 200, data: { data: d } });
       return k == 'PKG300' ? ok({ couponCode: 'PKG300', discountAmount: 300, minFee: 499 }) : k == 'INGAGE10' ? ok({ couponCode: 'INGAGE10', percentOff: 10, minFee: 499 })
         : k == 'ONLY27' && course != 27 ? Promise.resolve({ status: 400, error: { message: 'no' } }) : Promise.resolve({ status: 404, error: { message: 'no' } }); },
-    storage: { from: () => ({ upload: (p) => { db.up.push(p); return Promise.resolve({ data: { path: p }, error: null }); } }) },
   });
   return Object.assign(s, { db, fires });
 }
@@ -56,7 +55,7 @@ test('package cards: short, no "Recommended for you" box; all features fold out;
 });
 
 test('Choose a package → its courses → the Fee Payment form, with the package and its price fixed', async () => {
-  const s = await site({ onlinePay: false }); const w = s.w;
+  const s = await site(); const w = s.w;
   w.spPlans(); await sleep(30);
   const c = w.cxVis().filter((x) => !x.soon && +x.f > 0)[0];
   // the course picker is a page in Packages (no pop-up): tick one course, then "Continue to payment"
@@ -74,52 +73,17 @@ test('Choose a package → its courses → the Fee Payment form, with the packag
   w.spPickGo(); await sleep(80);
   assert.equal(w.location.hash, '#register');
   const f = w.$('rgf');
-  assert.match(text(f), /Gold package · ₹6,499.*Courses: .*Pay for a course instead/);
-  assert.equal(w.$('rg_a').value, '6499'); assert.ok(w.$('rg_a').readOnly);
-  assert.match(text(w.$('rg_ah')), /Package price ₹6,999 − ₹500 Bronze credit = ₹6,499/);
-  // fill "I already paid" and submit: the package payment goes to Admin → QR payments, then the registration is saved
+  assert.match(text(f), /Pay for a course instead.*Gold package.*Courses: /);
+  assert.equal(w.$('rg_a').value, '6499');
+  assert.match(text(w.$('rg_sum')), /Package price₹6,499\.00.*Due today₹6,499\.00/);
+  // pay: the package and its courses go to CCAvenue; once paid the courses are open
   const set = (id, v) => { w.$(id).value = v; };
-  set('rg_n', 'Asha R'); set('rg_p', '9876543210'); set('rg_co', 'Anna University'); set('rg_pn', 'Asha R'); set('rg_t', 'T123456'); set('rg_u', '123456789012'); set('rg_e', EM);
-  const file = new w.File(['x'], 'receipt.png', { type: 'image/png' });
-  Object.defineProperty(w.$('rg_f'), 'files', { value: [file] });
+  set('rg_f', 'Asha'); set('rg_l', 'R'); set('rg_p', '9876543210'); set('rg_ad', '1 Main Street'); w.placeSet('rg_s', 'rg_cy', 'Tamil Nadu', 'Chennai'); set('rg_z', '600001'); assert.equal(w.$('rg_e').value, EM); w.$('rg_tc').checked = true;
   w.hubRegister(w.$('rg_b')); await sleep(60);
-  assert.equal(s.db.qr.length, 1, JSON.stringify(s.fires.at(-1) && [s.fires.at(-1).title, s.fires.at(-1).text]));
-  assert.deepEqual(plain([s.db.qr[0].packageCode, s.db.qr[0].courses, s.db.qr[0].upiReference]), ['gold', [+c.i], '123456789012']);
-  assert.equal(s.db.hub.length, 1);
-  const d = s.db.hub[0].data;
-  assert.deepEqual(plain([d.course, d.amount, d.package, d.packageCode, d.utr]), ['Gold package', 6499, 'Gold', 'gold', '123456789012']);
-  assert.match(text(w.$('rgf')), /payment details for Gold package are received/);
+  assert.equal(s.db.paid.length, 1, JSON.stringify(s.fires.at(-1) && [s.fires.at(-1).title, s.fires.at(-1).text]));
+  assert.deepEqual(plain([s.db.paid[0].packageCode, s.db.paid[0].courses, s.db.paid[0].amount, s.db.paid[0].method]), ['gold', [+c.i], 6499, 'upi']);
+  assert.match(text(w.$('rgf')), /Payment received for the Gold package\. Your courses are open/);
   assert.equal(w.$('rg_c').tagName, 'SELECT', 'the form is back to choosing a course');
-  assert.deepEqual(s.errors, []);
-});
-
-test('a package UTR must be the 12-digit UPI number', async () => {
-  const s = await site({ onlinePay: false }); const w = s.w;
-  w.hubPayPackage({ code: 'bronze', name: 'Bronze', amount: 1999, courses: [1], titles: ['A course'] }); await sleep(40);
-  const set = (id, v) => { w.$(id).value = v; };
-  set('rg_n', 'Asha R'); set('rg_p', '9876543210'); set('rg_co', 'X'); set('rg_pn', 'Asha R'); set('rg_t', 'T1'); set('rg_u', 'ABC123'); set('rg_e', EM);
-  Object.defineProperty(w.$('rg_f'), 'files', { value: [new w.File(['x'], 'r.png', { type: 'image/png' })] });
-  w.hubRegister(w.$('rg_b')); await sleep(20);
-  assert.equal(s.fires.at(-1).title, 'Please enter the 12-digit UTR number');
-  assert.equal(s.db.qr.length, 0);
-});
-
-test('net banking: banks available now and not available, from the server (CCAvenue), on the Fee Payment form', async () => {
-  const s = await site(); const w = s.w;
-  const asked = [];
-  w.fetch = (u) => { asked.push(String(u)); return Promise.resolve({ ok: true, json: () => Promise.resolve({ live: true, checkedAt: '2026-12-17T05:30:00Z',
-    available: [{ name: 'HDFC Bank' }, { name: 'State Bank of India' }], unavailable: [{ name: 'Axis Bank', status: 'DOWN', message: 'Under maintenance' }], error: null }) }); };
-  w.location.hash = '#register'; await sleep(60);
-  const b = w.$('rg_banks');
-  assert.ok(b && !b.hidden, 'shown with "Pay online now"');
-  assert.deepEqual(asked.filter((u) => /banks/.test(u)), ['https://api.test/api/payments/ccavenue/banks'], 'asked once');
-  assert.match(text(b), /Net banking: which banks work right now\? \(2 available now · 1 not available\)/);
-  assert.match(text(b.querySelector('.bkcols')), /Available now.*HDFC Bank.*State Bank of India.*Not available now.*Axis Bank.*Under maintenance/);
-  // "I already paid" hides it
-  w.document.querySelector('input[name="rg_m"][value="qr"]').checked = true; w.hubPayMode();
-  assert.ok(b.hidden);
-  // the server cannot reach CCAvenue: it says so, and still offers UPI / card
-  assert.match(w.payBanksHtml({ live: false, available: [], unavailable: [], error: 'Could not reach CCAvenue.' }), /Could not reach CCAvenue\. You can still pay by UPI or card/);
   assert.deepEqual(s.errors, []);
 });
 
@@ -171,13 +135,12 @@ test('Choose your courses: search, category, chosen list with ×, and a full pac
   assert.deepEqual(s.errors, []);
 });
 
-test('Fee Payment: a coupon lowers a package price; it is sent with the payment and saved with the record; no "Back to website"', async () => {
-  const s = await site({ onlinePay: false }); const w = s.w;
+test('Fee Payment: a coupon lowers a package price; it is sent with the payment; no "Back to website"', async () => {
+  const s = await site(); const w = s.w;
   w.hubPayPackage({ code: 'gold', name: 'Gold', amount: 6499, price: 6999, credit: 500, creditFrom: 'Bronze', courses: [1], titles: ['A course'] }); await sleep(40);
-  assert.ok(w.document.querySelector('#register .fxbrand .fxlogo'), 'the logo stays');
-  assert.doesNotMatch(text(w.document.querySelector('#register .fxbrand')), /Back to website/);
+  assert.doesNotMatch(text(w.$('register')), /Back to website/);
   assert.equal(w.document.querySelector('.fxhome'), null);
-  assert.match(text(w.$('rgf')), /Coupon code \(optional\).*Apply/);
+  assert.equal(w.$('rg_cp').placeholder, 'Promo code'); assert.equal(text(w.$('rg_cpb')), 'Apply');
   w.$('rg_cp').value = 'nope'; w.hubCoupon(); await sleep(20);
   assert.equal(text(w.$('rg_cpm')), 'Invalid coupon code.');
   assert.equal(w.$('rg_a').value, '6499');
@@ -186,23 +149,19 @@ test('Fee Payment: a coupon lowers a package price; it is sent with the payment 
   assert.deepEqual(plain(s.db.cp.at(-1)), ['ONLY27', null, true], 'checked as a package code');
   w.$('rg_cp').value = ' pkg300 '; w.hubCoupon(); await sleep(20);
   assert.equal(w.$('rg_a').value, '6199');
-  assert.match(text(w.$('rg_ah')), /Package price ₹6,999 − ₹500 Bronze credit = ₹6,499 − ₹300 coupon PKG300 = ₹6,199/);
+  assert.match(text(w.$('rg_sum')), /Package price₹6,499\.00Coupon PKG300− ₹300\.00.*Due today₹6,199\.00/);
   assert.match(text(w.$('rg_cpm')), /✓ Coupon PKG300 applied: ₹300 off\. You pay ₹6,199\./);
   assert.equal(w.$('rg_cpm').className, 'rgcpm cpok', 'not the global .ok class (hidden)');
   assert.ok(w.$('rg_cpb').nextElementSibling && /Remove/.test(w.$('rg_cpb').nextElementSibling.textContent));
   const set = (id, v) => { w.$(id).value = v; };
-  set('rg_n', 'Asha R'); set('rg_p', '9876543210'); set('rg_co', 'Anna University'); set('rg_pn', 'Asha R'); set('rg_t', 'T123456'); set('rg_u', '123456789012'); set('rg_e', EM);
-  Object.defineProperty(w.$('rg_f'), 'files', { value: [new w.File(['x'], 'receipt.png', { type: 'image/png' })] });
+  set('rg_f', 'Asha'); set('rg_l', 'R'); set('rg_p', '9876543210'); set('rg_ad', '1 Main Street'); w.placeSet('rg_s', 'rg_cy', 'Tamil Nadu', 'Chennai'); set('rg_z', '600001'); assert.equal(w.$('rg_e').value, EM); w.$('rg_tc').checked = true;
   w.hubRegister(w.$('rg_b')); await sleep(60);
-  assert.equal(s.db.qr.length, 1);
-  assert.equal(s.db.qr[0].couponCode, 'PKG300', 'the server applies the code again');
-  const d = s.db.hub[0].data;
-  assert.deepEqual(plain([d.amount, d.coupon, d.discount, d.listAmount]), [6199, 'PKG300', 300, 6499]);
+  assert.deepEqual(plain([s.db.paid.length, s.db.paid[0].coupon, s.db.paid[0].amount]), [1, 'PKG300', 6199], 'the server applies the code again');
   assert.deepEqual(s.errors, []);
 });
 
 test('Fee Payment: a % coupon on a course; another course drops it; Remove puts the fee back', async () => {
-  const s = await site({ onlinePay: false }); const w = s.w;
+  const s = await site(); const w = s.w;
   w.location.hash = '#register'; await sleep(60);
   const sel = w.$('rg_c'), opts = [...sel.options].filter((o) => o.value && w.cxVis().some((c) => c.t == o.value && +c.f > 0));
   sel.value = opts[0].value; w.hubFee();
@@ -221,21 +180,21 @@ test('Fee Payment: a % coupon on a course; another course drops it; Remove puts 
   assert.deepEqual(s.errors, []);
 });
 
-test('Admin: the MIRP answer of the skill assessment shows in Skill scores and as a list (with CSV) in Admin → MIRP', async () => {
+test('Admin → Learners: the MIRP answer of the skill assessment, with a filter and in the export', async () => {
   const A = (email, name, mirpInterest, at) => ({ email, createdAt: at, overallPercent: 60, overallLevel: 'Intermediate', personal: { fullName: name, phone: '9876543210', institution: 'Anna University', city: 'Chennai' }, profile: { mirpInterest }, scores: [], recommendedCourses: [] });
   const s = await site({ assessments: [A('a@x.in', 'Arun', 'Interested', '2026-12-10'), A('b@x.in', 'Bala', 'Not interested', '2026-12-09'), A('c@x.in', 'Chitra', null, '2026-12-08'), A('a@x.in', 'Arun', 'Not interested', '2026-11-01')] });
-  const w = s.w;
-  assert.match(w.adMirpLeads(), /Loading/);
-  await sleep(30);
-  const box = w.document.createElement('div'); box.innerHTML = w.adMirpLeads();
-  assert.match(text(box), /Interested in MIRP \(skill assessment\) · 1.*1 interested · 1 not interested · 1 not asked.*Arun.*a@x\.in.*9876543210.*Anna University.*Chennai.*60%/);
-  assert.doesNotMatch(text(box), /Bala|Chitra/);
-  box.innerHTML = w.adSkills();
-  assert.match(text(box.querySelector('tbody')), /Arun.*🏭 MIRP: Interested.*Bala.*🏭 MIRP: Not interested/);
-  let csv; w.csvDl = (name, rows) => { csv = [name, rows]; };
-  w.adMirpLeadsCsv();
-  assert.equal(csv[0], 'mirp-interested.csv');
-  assert.deepEqual(plain(csv[1].map((r) => [r[0], r[7]])), [['Name', 'MIRP interest'], ['Arun', 'Interested'], ['Bala', 'Not interested']]);
+  const w = s.w, box = w.document.createElement('div');
+  w.adPeople(); await sleep(30); box.innerHTML = w.adPeople();
+  const rows = () => [...box.querySelectorAll('tbody tr')].map(text);
+  assert.match(rows().find((r) => /a@x/.test(r)), /Arun.*Anna University.*60%.*Intermediate/);
+  const page = (e) => { w.AT = 'ln'; w.adLearnerOpen(e); w.adLearnerTab('skill'); const b = w.document.createElement('div'); b.innerHTML = w.adPeople(); w.adLearnerOpen(''); return text(b); };
+  assert.match(page('a@x.in'), /9876543210.*MIRP interest ?Interested/);
+  assert.match(page('b@x.in'), /MIRP interest ?Not interested/); assert.doesNotMatch(page('c@x.in'), /MIRP interest/);
+  w.adPeopleF('mirpi'); box.innerHTML = w.adPeople();
+  assert.equal(rows().length, 1); assert.match(rows()[0], /Arun/);
+  let csv; w.csvDl = (name, r) => { csv = r; };
+  w.adPeopleCsv();
+  assert.deepEqual(plain(csv.map((r) => [r[1], r[csv[0].indexOf('MIRP interest')]])), [['Name', 'MIRP interest'], ['Arun', 'Interested']]);
   assert.deepEqual(s.errors, []);
 });
 

@@ -25,22 +25,44 @@ const open = async (s, ci, id) => { s.w.LC = ci; s.w.LS = id; s.w.LTAB = undefin
 function fakeQ(up = []) { const a = new Proxy({}, { get: (t, k) => (k == 'then' ? (ok) => Promise.resolve({ data: [], error: null }).then(ok) : k == 'upsert' ? (rows) => { up.push(...rows); return a; } : () => a) }); return a; }
 const lessons = (s, ci) => s.w.mods(s.w.cf(ci)).flatMap((m) => m.ls);
 
-test('editor: every module card is open, with title, explanation, explanation video title, lessons and MCQ settings', async () => {
+test('editor: header, tabs, the first module open, with title, explanation, explanation video title, lessons and MCQ settings', async () => {
   const s = await admin();
   s.w.cxEdit(2); await sleep(20);
   const adb = s.w.$('adb'), cards = adb.querySelectorAll('details.cxm');
   assert.equal(cards.length, s.w.cf(2).cur.length);
-  assert.ok([...cards].every((d) => d.open), 'open by default');
+  assert.deepEqual([...cards].map((d) => d.open), [...cards].map((d, n) => n === 0), 'the first module is open');
+  assert.match(adb.querySelector('.cxhd').textContent, /Live.*\d+ modules? • \d+ lessons?/s);
+  assert.equal(s.w.$('cx_pane_syl').hidden, true); s.w.cxTabGo('syl'); assert.equal(s.w.$('cx_pane_syl').hidden, false); assert.equal(s.w.$('cx_pane_ov').hidden, true);
   const t = adb.textContent;
-  for (const x of ['Module explanation', 'Video title', 'Lesson type', 'Pass mark (%)', 'Shuffle questions', 'Shuffle options', '+ Add question', '4. Course materials', '5. Jobs & internships', '+ Add a new job or internship'])
+  for (const x of ['Module explanation', 'Video title', 'LessonTypeDurationResourceActions', 'Assessment', 'Pass mark (%)', 'Shuffle questions', 'Shuffle options', '+ Add question', 'Course materials', 'Jobs & internships', '+ Add a new job or internship'])
     assert.ok(t.includes(x), 'shows ' + x);
   const sel = adb.querySelector('details.cxm select');
   assert.deepEqual([...sel.options].map((o) => o.value), ['video', 'doc', 'read']);
   // fold one module, keep it folded across re-renders; "Open all" opens it again
-  cards[1].open = false; s.w.cxFoldOne(s.w.CED.cur[1].u, false); s.w.adRender();
+  s.w.cxFoldAll(0); s.w.cxFoldOne(s.w.CED.cur[1].u, false); s.w.adRender();
   assert.equal(s.w.$('adb').querySelectorAll('details.cxm')[1].open, false);
   s.w.cxFoldAll(0);
   assert.ok([...s.w.$('adb').querySelectorAll('details.cxm')].every((d) => d.open));
+  assert.deepEqual(s.errors, []);
+});
+
+test('editor: a lesson is edited in its row (✓ keeps, ✕ undoes), added, moved; a stopped save opens the place to fix', async () => {
+  const s = await admin(); const w = s.w;
+  w.cxEdit(2); await sleep(20); w.cxTabGo('syl');
+  const m = w.CED.cur[0], was = m.ls[0].t, n = m.ls.length, type = (v) => { const e = w.$('cx_le'); e.value = v; e.dispatchEvent(new w.Event('input', { bubbles: true })); };
+  assert.equal(w.$('cx_le'), null);
+  w.cxLs(0, 0); type('Changed'); assert.equal(m.ls[0].t, 'Changed');
+  assert.equal(w.$('cx_pane_syl').hidden, false, 'the tab stays open');
+  w.cxLsX(0, 0); assert.equal(m.ls[0].t, was, 'undone'); assert.equal(w.$('cx_le'), null);
+  w.cxLs(0, 0); type('Changed'); w.cxLsOk(); assert.equal(m.ls[0].t, 'Changed');
+  w.cxAct2('addl', 0); assert.ok(w.$('cx_le'), 'a new lesson opens for editing'); w.cxLsX(0, n); assert.equal(m.ls.length, n, 'and goes away with ✕');
+  const other = w.CED.cur[1].ls.length; w.cxLsMove(0, 0, 1, 0);
+  assert.equal(w.CED.cur[1].ls[0].t, 'Changed'); assert.deepEqual([m.ls.length, w.CED.cur[1].ls.length], [n - 1, other + 1]);
+  w.CED.cur[1].ls[0].t = ''; w.cxTabGo('ov'); w.cxSave(0); await sleep(10);
+  assert.match(err(s), /Module 2, lesson 1: add a lesson title/);
+  assert.equal(w.$('cx_pane_syl').hidden, false); assert.ok(w.document.querySelectorAll('details.cxm')[1].open); assert.equal(w.$('cx_le').value, '');
+  w.CED.cur[1].ls[0].t = 'Back'; w.CED.t = ''; w.cxSave(0); await sleep(10);
+  assert.equal(w.$('cx_pane_ov').hidden, false, 'the title is on the Overview tab');
   assert.deepEqual(s.errors, []);
 });
 

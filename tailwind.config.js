@@ -13,6 +13,10 @@ const systemSans = [
   "sans-serif",
 ];
 
+// the site's theme (src/index.css): blue and indigo are the brand navy, purple / violet / emerald the brand green
+const navy = { 50: "#f1f5fb", 100: "#e8eef8", 200: "#cbd8ec", 300: "#b9cbe8", 400: "#7f9fd3", 500: "#2f5fb0", 600: "#15428f", 700: "#0f3370", 800: "#0b3272", 900: "#0f274a", 950: "#0a192f" };
+const green = { 50: "#f6fbee", 100: "#f2f9e6", 200: "#dff0c2", 300: "#cfe6a8", 400: "#8cd635", 500: "#76b82a", 600: "#5e9620", 700: "#4a7a10", 800: "#3d6b0e", 900: "#2f520b", 950: "#1c3306" };
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./google-certified-career-programs/index.html", "./src/programs/landing.js"],
@@ -27,6 +31,12 @@ export default {
         sf: systemSans,
       },
       colors: {
+        blue: navy,
+        indigo: navy,
+        sky: navy,
+        purple: green,
+        violet: green,
+        emerald: green,
         google: {
           blue: "#4285F4",
           red: "#EA4335",
@@ -34,8 +44,8 @@ export default {
           green: "#34A853",
         },
         ingage: {
-          green: "#10B981",
-          darkBlue: "#1E3A8A",
+          green: "#76b82a",
+          darkBlue: "#15428f",
           navy: "#0F172A",
         },
       },

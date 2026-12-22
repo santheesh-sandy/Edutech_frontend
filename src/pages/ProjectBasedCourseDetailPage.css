@@ -67,8 +67,8 @@
   width: 78px;
   height: 74px;
   border-radius: 14px;
-  background: #eff6ff;
-  border: 1.5px solid #bfdbfe;
+  background: #e8eef8;
+  border: 1.5px solid #b9cbe8;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -85,7 +85,7 @@
 .module-pillar-label {
   font-size: 0.68rem;
   font-weight: 800;
-  color: #2563eb;
+  color: #15428f;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 1;
@@ -95,7 +95,7 @@
 .module-pillar-num {
   font-size: 1.45rem;
   font-weight: 800;
-  color: #1d4ed8;
+  color: #15428f;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -419,7 +419,7 @@
 }
 
 .track-sparkle-icon {
-  color: #2563eb;
+  color: #15428f;
 }
 
 .explore-track-duration-pill {
@@ -439,7 +439,7 @@
 }
 
 .track-clock-icon {
-  color: #93c5fd;
+  color: #b9cbe8;
 }
 
 .explore-track-active-pill {
@@ -554,9 +554,9 @@
 }
 
 .explore-track-card:hover .explore-track-skill-pill {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #1e40af;
+  background: #e8eef8;
+  border-color: #b9cbe8;
+  color: #15428f;
 }
 
 /* Footer Link / Action */
@@ -606,8 +606,8 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #e8eef8;
+  color: #15428f;
   display: flex;
   align-items: center;
   justify-content: center;

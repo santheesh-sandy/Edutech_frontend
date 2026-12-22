@@ -189,13 +189,13 @@
   color: #d97706;
 }
 .result-cat-icon.icon-internship {
-  color: #2563eb;
+  color: #15428f;
 }
 .result-cat-icon.icon-hackathon {
   color: #dc2626;
 }
 .result-cat-icon.icon-webinar {
-  color: #7c3aed;
+  color: #4a7a10;
 }
 .result-cat-icon.icon-coe {
   color: #0891b2;
@@ -221,9 +221,9 @@
   letter-spacing: 0.04em;
   padding: 1.5px 7px;
   border-radius: 6px;
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #dbeafe;
+  background: #e8eef8;
+  color: #15428f;
+  border: 1px solid #e8eef8;
 }
 
 .result-item-desc {
@@ -333,7 +333,7 @@
   font-weight: 600;
   color: #1e4f9a;
   background: #f0f7ff;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #b9cbe8;
   border-radius: 9999px;
   padding: 4px 12px;
   cursor: pointer;

@@ -97,7 +97,7 @@ test('a course with a generated syllabus can be made editable from the Syllabus 
   assert.ok(auto, 'a course with a generated syllabus');
   const before = w.mods(auto).map((m) => m.t.replace(/^Module \d+:\s*/, ''));
   w.cxEdit(auto.i); await sleep(30);
-  const btn = [...w.document.querySelectorAll('#cxp_syl button')].find((b) => /Make the syllabus editable/.test(b.textContent));
+  const btn = [...w.document.querySelectorAll('#cx_pane_syl button')].find((b) => /Make the syllabus editable/.test(b.textContent));
   assert.ok(btn, 'button shown');
   btn.click(); await sleep(20);
   assert.deepEqual(w.CED.cur.map((m) => m.t), before, 'same modules');

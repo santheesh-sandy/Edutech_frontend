@@ -4,15 +4,12 @@
  *   Sign in → no courses yet: choose a course, confirm enrollment and pay → a confirmed payment unlocks the Student
  *   Dashboard. Already enrolled: Student Dashboard → Explore → pick another course → pay inside the dashboard.
  *   Every course payment that is not confirmed yet is listed on the dashboard (Dashboard, My Courses, Explore):
- *     Pending (QR payment under verification) → "Check status"   Failed (online payment failed / QR rejected) → "Retry payment"
- *   Courses already owned stay available while a new payment is pending or failed.
+ *     Failed (online payment failed) → "Retry payment"
+ *   Courses already owned stay available when a new payment fails. A confirmed payment opens the course at once.
  *
  * Admin
- *   Admin Dashboard opens on Overview. The left menu has two groups:
- *     Admin Dashboard        Overview, Courses, Learners, Payments, QR payments, Doubts, Practical tasks, Jobs &
- *                            internships, Applications, Hackathons, Certificates, MCQ results
- *     LMS · Google Courses   Registrations, College registrations, Students, Users, Batches, Career Readiness
- *   Overview links to every page of both groups.
+ *   Opens on Overview (numbers, charts, latest enrollments). One left menu with every page: Learners, Users,
+ *   College registrations and Batches are separate pages.
  */
 (function (w) {
   'use strict';
@@ -37,12 +34,8 @@
     '.pfs-r{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #eef1f5}' +
     '.pfs-t{min-width:0;flex:1}.pfs-t b{display:block;font-size:15px}.pfs-t span{font-size:13px;color:#55606e}' +
     '.pfs-b{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-right:8px}' +
-    '.pfs-b.pend{background:#fff4d6;color:#8a5a00}.pfs-b.fail{background:#fde3e3;color:#a12626}' +
-    '.pfs .btn{padding:8px 14px!important;font-size:13px!important}' +
-    '.aov{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:0 0 22px}' +
-    '.aov .card{padding:18px 20px}.aov h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}.aov p{margin:0 0 12px;font-size:13px;color:#55606e}' +
-    '.aov-l{display:flex;flex-wrap:wrap;gap:8px}.aov-l button{border:1px solid #dfe6ee;background:#f8fafc;border-radius:999px;padding:7px 13px;font:600 13px Inter,system-ui,sans-serif;color:#0f1f3d;cursor:pointer}' +
-    '.aov-l button:hover{border-color:#8dc63f;background:#f1f6e8}';
+    '.pfs-b.fail{background:#fde3e3;color:#a12626}' +
+    '.pfs .btn{padding:8px 14px!important;font-size:13px!important}';
   (d.head || d.documentElement).appendChild(st);
 
   /* ================= Student: course payment status ================= */
@@ -68,14 +61,9 @@
 
   function statusList() {
     var e = me(); if (!e) return [];
-    var out = [], q = load('sf_qrp')[e] || {}, f = load(FK)[e] || {};
-    Object.keys(q).forEach(function (ci) {
-      var r = q[ci], c = course(ci); if (!c || owned(ci)) return;
-      if (r.st == 'pend') out.push({ ci: ci, st: 'pend', t: c.t, info: 'UPI (QR) · UTR ' + r.utr + ' · under verification' });
-      else if (r.st == 'rej') out.push({ ci: ci, st: 'fail', t: c.t, info: 'UPI (QR) payment not confirmed' + (r.note ? ' · ' + r.note : '') });
-    });
+    var out = [], f = load(FK)[e] || {};
     Object.keys(f).forEach(function (ci) {
-      var c = course(ci); if (!c || owned(ci) || out.some(function (o) { return o.ci == ci; })) return;
+      var c = course(ci); if (!c || owned(ci)) return;
       out.push({ ci: ci, st: 'fail', t: c.t, info: 'Online payment failed' + (f[ci].m ? ' · ' + f[ci].m : '') + ' · no money was taken' });
     });
     return out;
@@ -84,12 +72,10 @@
   function panel() {
     var L = statusList(); if (!L.length) return '';
     return '<div class="pfs" id="pfs"><div class="pfs-h"><b>Course payments</b></div>' +
-      '<p class="pfs-n">Your existing courses stay available while a new payment is pending or failed.</p>' +
+      '<p class="pfs-n">Your existing courses stay available when a new payment fails.</p>' +
       L.map(function (x) {
-        var btn = x.st == 'pend'
-          ? '<button type="button" class="btn o" onclick="pfCheck()">Check status</button>'
-          : '<button type="button" class="btn" onclick="pfRetry(' + JSON.stringify(String(x.ci)).replace(/"/g, '&quot;') + ')">Retry payment →</button>';
-        return '<div class="pfs-r"><div class="pfs-t"><b>' + esc(x.t) + '</b><span><span class="pfs-b ' + x.st + '">' + (x.st == 'pend' ? 'Pending' : 'Failed') + '</span>' + esc(x.info) + '</span></div>' + btn + '</div>';
+        var btn = '<button type="button" class="btn" onclick="pfRetry(' + JSON.stringify(String(x.ci)).replace(/"/g, '&quot;') + ')">Retry payment →</button>';
+        return '<div class="pfs-r"><div class="pfs-t"><b>' + esc(x.t) + '</b><span><span class="pfs-b ' + x.st + '">' + 'Failed' + '</span>' + esc(x.info) + '</span></div>' + btn + '</div>';
       }).join('') + '</div>';
   }
 
@@ -110,22 +96,6 @@
     if (typeof w.enroll == 'function') w.enroll(isNaN(+ci) ? ci : +ci); // checkout opens over the dashboard
   };
 
-  w.pfCheck = function () {
-    var e = me(), before = statusList().filter(function (x) { return x.st == 'pend'; }).length;
-    var after = function () {
-      if (w.renderLearn && (w.location.hash || '') == '#learn') w.renderLearn();
-      inject();
-      var now = statusList().filter(function (x) { return x.st == 'pend'; }).length;
-      if (now < before) toast('success', 'Payment confirmed – your course is in My Courses');
-      else toast('info', 'Still under verification. We will open the course as soon as it is confirmed.');
-    };
-    var C = w.CLOUD || {};
-    if (e && w.qrPull && w.sbGet && C.uid) {
-      try { w.sbGet(function (c) { if (c) w.qrPull(c, C.uid, e); setTimeout(after, 1500); }); return; } catch (x) { /* offline */ }
-    }
-    after();
-  };
-
   function watchDashboard() {
     var lw = $('lw'); if (!lw || lw.__pf) return;
     lw.__pf = 1;
@@ -133,16 +103,7 @@
     inject();
   }
 
-  /* ================= Admin: two groups and an Overview that links them ================= */
-
-  var GROUPS = { learn: 'ADMIN DASHBOARD', hub: 'LMS · GOOGLE COURSES' };
-
-  function chipsOf(g) {
-    return Array.prototype.map.call(d.querySelectorAll('.ads .adgp[data-g="' + g + '"] .chip'), function (c) {
-      var k = (/AT='(\w+)'/.exec(c.getAttribute('onclick') || '') || [])[1];
-      return { k: k, label: String(c.textContent || '').trim() };
-    }).filter(function (x) { return x.k && x.k != 'ov'; });
-  }
+  /* ================= Admin: Overview ================= */
 
   /* ---------- Overview: welcome, KPI cards, analytics, course distribution, recent enrollments & activities ---------- */
   var OV = { r: 30, m: 'enr' }, DAY = 864e5;
@@ -171,10 +132,8 @@
     '.ovemp{padding:28px 10px;text-align:center;color:#6b7686;font-size:14px}' +
     // admin sidebar: dark navy like the reference design
     'body.adm-on .ads{background:linear-gradient(180deg,#0f3370,#0a192f)!important;border:0!important;color:#c9d4ea}' +
-    'body.adm-on .ads .dsb1,body.adm-on .ads .dsb2{color:#fff!important}body.adm-on .ads .dsb1{color:#8dc63f!important}body.adm-on .ads .dsb small,body.adm-on .ads .dsu small{color:#9fb0cf!important}' +
-    'body.adm-on .ads .dsu{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.08)!important}body.adm-on .ads .dsu b{color:#fff!important}' +
-    'body.adm-on .ads .adg{color:#9fb0cf!important;background:none!important}body.adm-on .ads .adg:hover{background:rgba(255,255,255,.06)!important}body.adm-on .ads .adgn{background:rgba(255,255,255,.12)!important;color:#dbe4f5!important}' +
-    'body.adm-on .ads .adgb{border-left-color:rgba(255,255,255,.12)!important}' +
+    'body.adm-on .ads .dsb1,body.adm-on .ads .dsb2{color:#fff!important}body.adm-on .ads .dsb1{color:#8dc63f!important}body.adm-on .ads .dsb small{color:#9fb0cf!important}' +
+    'body.adm-on .ads .sdgh{color:#9fb0cf!important}body.adm-on .ads .chip .dic{color:#b9c8e4!important}body.adm-on .ads .chip.on .dic{color:#fff!important}' +
     'body.adm-on .ads .chip{background:transparent!important;color:#dbe4f5!important;border-color:transparent!important}body.adm-on .ads .chip:hover{background:rgba(255,255,255,.08)!important}' +
     'body.adm-on .ads .chip.on{background:#15428f!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(21,66,143,.6)}' +
     'body.adm-on .ads .dso{background:#15428f!important;color:#fff!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 -14px 18px -6px #0a192f!important}';
@@ -197,7 +156,7 @@
 
   function ovData() {
     var D = w.adData(), now = Date.now(), R = OV.r * DAY;
-    var pays = D.pays.map(function (p) { return { e: p.e, n: p.n, ci: p.ci, amt: +p.x.amt || 0, t: pTime(p.x), inv: p.x.inv, fin: D.fin.indexOf(p) > -1 }; });
+    var pays = D.pays.map(function (p) { return { e: p.e, n: p.n, ci: p.ci, title: p.t, amt: +p.x.amt || 0, t: pTime(p.x), inv: p.x.inv, fin: D.fin.indexOf(p) > -1 }; });
     var inR = function (p, a, b) { return p.t && p.t > now - a && p.t <= now - b; };
     var cur = pays.filter(function (p) { return inR(p, R, 0); }), prev = pays.filter(function (p) { return inR(p, 2 * R, R); });
     var sum = function (L) { return L.reduce(function (a, p) { return a + p.amt; }, 0); };
@@ -217,7 +176,7 @@
     var D = O.D, cards = [
       ['#2f7cf6', ico('users') || '👥', Object.keys(D.us).length, 'Total Students', '<span class="ovd nu">All time</span>', 'ln'],
       ['#16a34a', ico('cap') || ico('book') || '🎓', D.pays.length, 'Total Enrollments', trend(O.cur.length, O.prev.length), 'pay'],
-      ['#7c3aed', '₹', inr(D.rev), 'Total Revenue (Incl. GST)', trend(O.sum(O.cur), O.sum(O.prev)), 'pay'],
+      ['#4a7a10', '₹', inr(D.rev), 'Total Revenue (Incl. GST)', trend(O.sum(O.cur), O.sum(O.prev)), 'pay'],
       ['#f97316', ico('award') || '🏅', D.fin.length, 'Certificates Earned', '<span class="ovd nu">All time</span>', 'cert']];
     return '<div class="ovk">' + cards.map(function (c) {
       return '<div class="ovc" role="button" tabindex="0" onclick="AT=\'' + c[5] + '\';adRender();scrollTo(0,0)"><div class="ovt"><span class="ovi" style="background:' + c[0] + '">' + c[1] + '</span><div><b>' + c[2] + '</b><span class="l">' + c[3] + '</span></div></div>' + c[4] + wave(c[0]) + '</div>';
@@ -239,7 +198,7 @@
     for (var t = 0; t <= 4; t++) { var v = max * t / 4, yy = y(v); g += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + yy + '" y2="' + yy + '" stroke="#eef1f5"/><text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + fmt(Math.round(v)) + '</text>'; }
     var lab = function (k) { return new Date(k.b).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); };
     var every = Math.max(1, Math.ceil(B.length / 6));
-    B.forEach(function (k, i) { if (i % every == 0 || i == B.length - 1) g += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + lab(k) + '</text>'; });
+    B.forEach(function (k, i) { if (i % every == 0 || i == B.length - 1) g += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="' + (i == B.length - 1 ? 'end' : 'middle') + '">' + lab(k) + '</text>'; });
     var pts = B.map(function (k, i) { return x(i).toFixed(1) + ',' + y(k.v).toFixed(1); }).join(' ');
     var col = '#257de0';
     var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (OV.m == 'rev' ? 'Revenue' : 'Enrollments') + ' over the last ' + OV.r + ' days">' + g +
@@ -278,25 +237,22 @@
       '<text x="95" y="92" text-anchor="middle" style="font:800 28px Inter,sans-serif;fill:#0f1f3d">' + tot + '</text><text x="95" y="114" text-anchor="middle" style="font:500 13px Inter,sans-serif;fill:#55606e">Enrollments</text></svg>' +
       '<div class="ovdl">' + S.map(function (s) { return '<div><i style="background:' + s.c + '"></i><span>' + esc(s.k) + '</span><b>' + Math.round(s.v / tot * 100) + '%</b></div>'; }).join('') + '</div></div>';
   }
-  var AVC = [['#e8f0fe', '#1a56c4'], ['#f3e8ff', '#7c3aed'], ['#ffedd5', '#c2410c'], ['#dcfce7', '#15803d']];
+  var AVC = [['#eaf0fa', '#0b3272'], ['#eff7e1', '#4a7a10'], ['#ffedd5', '#c2410c'], ['#dcfce7', '#15803d']];
   function recent(O) {
     var L = O.pays.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 5);
     if (!L.length) return '<div class="ovemp">No enrollments yet.</div>';
     return '<div class="tw"><table class="ovtb"><thead><tr><th>#</th><th>Student name</th><th>Course</th><th>Enroll date</th><th>Status</th></tr></thead><tbody>' + L.map(function (p, i) {
-      var c = course(p.ci) || {}, av = AVC[i % AVC.length];
-      return '<tr><td>' + (i + 1) + '</td><td><span class="ovav" style="background:' + av[0] + ';color:' + av[1] + '">' + esc(String(p.n || '?').charAt(0).toUpperCase()) + '</span>' + esc(p.n) + '</td><td>' + esc(c.t || '') + '</td><td>' + (p.t ? new Date(p.t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—') + '</td><td>' + (p.fin ? '<span class="ovst c">Completed</span>' : '<span class="ovst a">Active</span>') + '</td></tr>';
+      var av = AVC[i % AVC.length];
+      return '<tr><td>' + (i + 1) + '</td><td><span class="ovav" style="background:' + av[0] + ';color:' + av[1] + '">' + esc(String(p.n || '?').charAt(0).toUpperCase()) + '</span>' + esc(p.n) + '</td><td>' + esc(p.title || '') + '</td><td>' + (p.t ? new Date(p.t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—') + '</td><td>' + (p.fin ? '<span class="ovst c">Completed</span>' : '<span class="ovst a">Active</span>') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   function activity(O) {
     var A = [];
     O.pays.forEach(function (p) {
-      var c = course(p.ci) || {};
       if (p.amt) A.push({ t: p.t, c: '#16a34a', b: 'Payment received – ' + inr(p.amt), s: (p.inv ? 'Invoice ' + p.inv + ' · ' : '') + p.n });
-      A.push({ t: p.t, c: '#15428f', b: 'New enrollment', s: p.n + ' – ' + (c.t || '') });
-      if (p.fin) A.push({ t: p.t, c: '#7c3aed', b: 'Course completed', s: p.n + ' – ' + (c.t || '') });
+      A.push({ t: p.t, c: '#15428f', b: 'New enrollment', s: p.n + ' – ' + (p.title || '') });
+      if (p.fin) A.push({ t: p.t, c: '#4a7a10', b: 'Course completed', s: p.n + ' – ' + (p.title || '') });
     });
-    var q = load('sf_qrp');
-    Object.keys(q).forEach(function (e) { Object.keys(q[e] || {}).forEach(function (ci) { var r = q[e][ci]; if (r.st == 'pend') A.push({ t: +r.ts || pTime(r), c: '#f59e0b', b: 'QR payment to verify – ' + inr(r.amt), s: ((r.bill && r.bill.name) || e) + ' – ' + ((course(ci) || {}).t || '') }); }); });
     A = A.filter(function (a) { return a.t; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 5);
     if (!A.length) return '<div class="ovemp">Payments, enrollments and completions will show here.</div>';
     return '<div class="ovac">' + A.map(function (a) { return '<div><i style="background:' + a.c + '"></i><span><b>' + esc(a.b) + '</b><small>' + esc(a.s) + '</small></span><em>' + ago(a.t) + '</em></div>'; }).join('') + '</div>';
@@ -307,9 +263,8 @@
     var main = d.querySelector('#adb .adm'); if (!main) return;
     main.classList.toggle('aov-on', w.AT == 'ov');
     if (w.AT != 'ov' || $('aov') || typeof w.adData != 'function') return;
-    var a = chipsOf('learn'), b = chipsOf('hub'); if (!a.length && !b.length) return;
-    var O = ovData(), C = chart(O, 640), nm = String((w.US && w.US.name) || 'Admin').split(' ')[0];
-    var list = function (L) { return '<div class="aov-l">' + L.map(function (x) { return '<button type="button" onclick="AT=\'' + x.k + '\';' + (/^h/.test(x.k) && w.hubResetView ? 'hubResetView();' : '') + 'adRender();scrollTo(0,0)">' + esc(x.label) + '</button>'; }).join('') + '</div>'; };
+    if (!d.querySelector('.ads .chip')) return;
+    var O = ovData(), C = chart(O, 640), nm = String((w.US && w.US.name) || 'Admin').trim();
     var rng = '<div class="ovr" role="group" aria-label="Time range">' + [7, 30, 90].map(function (r) { return '<button type="button" class="' + (OV.r == r ? 'on' : '') + '" aria-pressed="' + (OV.r == r) + '" onclick="ovSet(\'r\',' + r + ')">' + r + 'D</button>'; }).join('') + '</div>';
     var met = '<div class="ovr" role="group" aria-label="Measure">' + [['enr', 'Enrollments'], ['rev', 'Revenue']].map(function (m) { return '<button type="button" class="' + (OV.m == m[0] ? 'on' : '') + '" aria-pressed="' + (OV.m == m[0]) + '" onclick="ovSet(\'m\',\'' + m[0] + '\')">' + m[1] + '</button>'; }).join('') + '</div>';
     main.insertAdjacentHTML('afterbegin', '<div id="aov">' +
@@ -320,44 +275,35 @@
       '<div class="ovp"><div class="ovph"><h3>' + ico('book') + 'Course Distribution</h3></div>' + donut(O) + '</div></div>' +
       '<div class="ovg"><div class="ovp"><div class="ovph"><h3>' + ico('list') + 'Recent Enrollments</h3><button type="button" class="va" onclick="AT=\'pay\';adRender();scrollTo(0,0)">View all →</button></div>' + recent(O) + '</div>' +
       '<div class="ovp"><div class="ovph"><h3>' + ico('chat') + 'Recent Activities</h3><button type="button" class="va" onclick="AT=\'pay\';adRender();scrollTo(0,0)">View all →</button></div>' + activity(O) + '</div></div>' +
-      '<div class="aov">' +
-      '<div class="card"><h3>' + ico('chart') + 'Admin Dashboard</h3><p>Courses, learners, payments, doubts, tasks, jobs, hackathons and certificates.</p>' + list(a) + '</div>' +
-      '<div class="card"><h3>' + ico('book') + 'LMS · Google Courses</h3><p>Registrations, college registrations, students, users, InGage + Google courses, batches and career readiness.</p>' + list(b) + '</div>' +
-      '</div></div>');
+      '</div>');
     // draw the chart at the panel's real width, so its labels keep their size on every screen
     var bx = $('ovch'); if (bx && bx.clientWidth) { C = chart(O, bx.clientWidth); bx.outerHTML = C.html; }
     bindChart(C);
   }
 
-  function relabel() {
-    Object.keys(GROUPS).forEach(function (g) {
-      var l = d.querySelector('.ads .adgp[data-g="' + g + '"] .adgl'); if (l && l.textContent != GROUPS[g]) l.textContent = GROUPS[g];
-    });
-  }
-
   function hookAdmin() {
     var ar = w.adRender;
     if (typeof ar != 'function' || ar.__flow) return;
-    var n = function () { var r = ar.apply(this, arguments); try { relabel(); overview(); editorExtras(); } catch (e) { /* layout not ready */ } return r; };
+    var n = function () { var r = ar.apply(this, arguments); try { overview(); editorExtras(); } catch (e) { /* layout not ready */ } return r; };
     n.__flow = 1; n.__hub = ar.__hub; w.adRender = n;
     // Career Hub pages load their data later and redraw the page: keep the labels / overview in place
     var b = $('adb');
     if (b && !b.__flow && w.MutationObserver) {
       b.__flow = 1;
-      new w.MutationObserver(function () { relabel(); overview(); editorExtras(); }).observe(b, { childList: true, subtree: true });
+      new w.MutationObserver(function () { overview(); editorExtras(); }).observe(b, { childList: true, subtree: true });
     }
-    if ((w.location.hash || '') == '#admin' && w.US && w.US.role == 'a') { relabel(); overview(); }
+    if ((w.location.hash || '') == '#admin' && w.US && w.US.role == 'a') { overview(); }
   }
 
   /* ================= Profile photo (students and admins) ================= */
-  // Saved in MongoDB (profiles.avatar, a 192×192 JPEG) and cached in this browser (sf_pic). Shown in the sidebar, the top bar and Profile.
+  // Saved in MongoDB (profiles.avatar, a 192×192 JPEG) and cached in this browser (sf_pic). Shown in the top bar and on Profile.
   var PK = 'sf_pic', picCss = d.createElement('style');
   (d.head || d.documentElement).appendChild(picCss);
   function photo() { var e = me(); return e ? load(PK)[e] || '' : ''; }
   function applyPhoto() {
     var p = photo();
-    var css = '.dsav,.sdav,.dtu i{cursor:pointer}';
-    if (p) css += '.dsav,.sdav,.dtu i{background:url("' + p + '") center/cover no-repeat!important;color:transparent!important;font-size:0!important}';
+    var css = '.sdav,.dtu i{cursor:pointer}';
+    if (p) css += '.sdav,.dtu i{background:url("' + p + '") center/cover no-repeat!important;color:transparent!important;font-size:0!important}';
     if (picCss.textContent != css) picCss.textContent = css;
   }
   w.pfPhoto = function () {
@@ -413,9 +359,9 @@
   }
   setInterval(pullPhoto, 3000);
   w.pfPhotoDel = function () { var a = load(PK); delete a[me()]; save(PK, a); applyPhoto(); inject(); pushPhoto(null); toast('success', 'Profile photo removed'); };
-  // the avatar in the sidebar, the top bar and on Profile opens the picture picker
+  // the avatar in the top bar and on Profile opens the picture picker
   d.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest && e.target.closest('.dsav,.sdav,.dtu i');
+    var t = e.target && e.target.closest && e.target.closest('.sdav,.dtu i');
     if (t && w.US) { e.preventDefault(); w.pfPhoto(); }
   });
   // Profile page: upload / remove buttons under the name
@@ -499,13 +445,8 @@
     '@container (max-width:860px){.cxr{grid-template-columns:60px minmax(0,1fr) 180px}.cxr-m{width:60px;height:42px}.cxr-a{grid-column:2/-1;justify-content:flex-start}}' +
     '@container (max-width:560px){.cxr{grid-template-columns:52px minmax(0,1fr)}.cxr-m{width:52px;height:38px}.cxr-s,.cxr-a{grid-column:1/-1}.cxr-a .btn{flex:1}}' +
     '@media(max-width:560px){.cxbar2 input{max-width:none}}' +
-    // editor: Save always in reach, and room for the fields on phones
-    '.cxbar{position:sticky;bottom:0;z-index:5;background:#fff;margin:24px -20px -20px!important;padding:14px 20px!important;border-top:1px solid #e3e8ef!important;box-shadow:0 -10px 20px -14px rgba(15,31,61,.3);border-radius:0 0 16px 16px}' +
-    '.cxol{margin:0 0 12px;background:#f3f7fd;border:1px solid #d6e3f7;border-radius:14px;padding:14px 16px}.cxol ol{margin:8px 0 10px;padding-left:20px;font-size:14px}' +
-    '@media(max-width:700px){#cx_top{padding:14px!important}.cxbar{margin:18px -14px -14px!important;padding:12px 14px!important}.cxbar .btn{flex:1}' +
-    '.cxm{padding:10px!important}.cxm-b{padding:0!important}.cxl{padding:10px!important}' +
-    '.cxlr{grid-template-columns:minmax(0,1fr) 92px!important}.cxlr>div:nth-child(2){grid-column:1/-1;order:-1}.cxlr>div:last-child{grid-column:1/-1}' +
-    '.cxlr input,.cxlr select,.cxrow input{min-width:0;width:100%}.cxrow{flex-wrap:wrap}#cx_top .two{grid-template-columns:1fr!important}}';
+    // course materials on phones
+    '@media(max-width:700px){.cxlr{grid-template-columns:minmax(0,1fr)!important}.cxlr input,.cxrow input{min-width:0;width:100%}.cxrow{flex-wrap:wrap}#cx_top .two{grid-template-columns:1fr!important}}';
 
   function cStore() { return (w.cxStore && w.cxStore()) || { list: [] }; }
   function flags(i, patch) {
@@ -558,7 +499,7 @@
       return !q || (c.t + ' ' + c.d + ' ' + (w.catOf ? w.catOf(c) : '')).toLowerCase().indexOf(q) > -1;
     });
     var chip = function (k, l) { return '<button type="button" class="' + (LV.st == k ? 'on' : '') + '" aria-pressed="' + (LV.st == k) + '" onclick="cxLv(\'st\',\'' + k + '\')">' + l + '<span>' + cnt[k] + '</span></button>'; };
-    var rows = L.map(function (c) {
+    var pk = 'c' + LV.st, rows = (w.adPg ? w.adPg(pk, L) : L).map(function (c) {
       var s = stOf(c), n = enrolledN(c.i);
       var stSel = '<select aria-label="Status of ' + esc(c.t) + '" onchange="cxStatus(' + c.i + ',this.value)">' +
         [['live', '✅ Live'], ['soon', '🔜 Coming soon'], ['hid', '🚫 Hidden']].map(function (o) { return '<option value="' + o[0] + '"' + ((s == o[0] || (s == 'rm' && o[0] == 'hid')) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
@@ -573,11 +514,11 @@
     return '<div class="card"><div class="jb" style="margin-bottom:12px"><b style="font-size:17px">Courses (' + cnt.all + ')</b><button class="btn" type="button" onclick="cxNew()">➕ Add new course</button></div>' +
       '<div class="cxbar2"><input id="cxq" type="search" placeholder="Search by course or category…" value="' + esc(LV.q) + '" oninput="cxLv(\'q\',this.value)" aria-label="Search courses">' +
       '<div class="cxf" role="group" aria-label="Filter by status">' + chip('all', 'All') + chip('live', 'Live') + chip('soon', 'Coming soon') + chip('hid', 'Hidden') + chip('rm', 'Removed') + '</div></div>' +
-      '<div class="cxls">' + (rows.length ? rows.join('') : '<div class="ovemp">' + (q ? 'No course matches “' + esc(LV.q) + '”.' : LV.st == 'rm' ? 'No removed courses.' : 'No courses here.') + '</div>') + '</div></div>';
+      '<div class="cxls">' + (rows.length ? rows.join('') : '<div class="ovemp">' + (q ? 'No course matches “' + esc(LV.q) + '”.' : LV.st == 'rm' ? 'No removed courses.' : 'No courses here.') + '</div>') + '</div>' + (w.adPgBar ? w.adPgBar(pk, L.length) : '') + '</div>';
   }
   var lvT = 0;
   w.cxLv = function (k, v) {
-    LV[k] = v;
+    LV[k] = v; if (w.PGS) w.PGS['c' + LV.st] = 0;
     var redraw = function () { w.adRender(); if (k == 'q') { var e = $('cxq'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } } };
     clearTimeout(lvT); if (k == 'q') lvT = setTimeout(redraw, 200); else redraw();
   };
@@ -590,7 +531,7 @@
     n.__flow = 1; w.cxList = n;
   }
 
-  /* ---------- editor: existing outline lessons, unsaved changes, safer remove ---------- */
+  /* ---------- editor: unsaved changes, safer remove ---------- */
   var SNAP = null; // the course as it was when the editor opened
   function hookEditor() {
     ['cxEdit', 'cxNew'].forEach(function (k) {
@@ -626,35 +567,12 @@
     });
   }, true);
 
-  // built-in courses whose lessons come from the outline: load those lessons into the editor to change them
-  var GEN = [['Concept walkthrough', '20 min', ['Watch the walkthrough', 'Note the key terms', 'Take the quick knowledge check']],
-    ['Guided lab', '45 min', ['Open the guided lab workspace', 'Follow each step and capture your output', 'Save results for your capstone']],
-    ['Practice task', '30 min', ['Complete the task on your own', 'Submit it for mentor review', 'Apply the feedback']]];
-  w.cxLoadOutline = function () {
-    var c = w.CED; if (!c) return;
-    c.cur = (c.l || []).map(function (x, n) {
-      return { u: w.cxUid(), t: String(x).replace(/\.$/, ''), qs: [], ls: GEN.map(function (g, j) { return { u: w.cxUid(), id: 'm' + n + j, ty: 'read', t: g[0], du: g[1], url: '', tx: g[2].join('\n\n') }; }) };
-    });
-    if (!c.cur.length) c.cur = [{ u: w.cxUid(), t: '', ls: [{ u: w.cxUid(), ty: 'video', t: '', du: '', url: '', tx: '' }], qs: [] }];
-    w.adRender();
-    var e = $('cx_cur'); if (e) e.scrollIntoView({ block: 'start' });
-    toast('success', 'Lessons loaded – edit them, then save');
-  };
   function editorExtras() {
     var top = $('cx_top'); if (!top || !w.CED) return;
-    // Save always in reach
-    var sv0 = top.querySelector('button[onclick="cxSave(0)"]'); if (sv0 && sv0.parentNode && !sv0.parentNode.classList.contains('cxbar')) sv0.parentNode.classList.add('cxbar');
-    var c = w.CED, orig = course(c.i), cur = $('cx_cur');
-    if (cur && !$('cxol') && w.CE != 'new' && c.i != 1 && orig && !(orig.cur && orig.cur.length) && !(c.cur && c.cur.length)) {
-      cur.insertAdjacentHTML('afterend', '<div class="cxol" id="cxol"><b>This course’s lessons come from its outline</b>' +
-        '<p class="meta" style="margin:4px 0 0">Learners now see these modules (each with a walkthrough, a guided lab and a practice task):</p><ol>' +
-        (c.l || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
-        '<button type="button" class="btn" onclick="cxLoadOutline()">✏️ Edit these lessons</button> <span class="meta" style="font-size:13px">Loads them below so you can change, reorder, remove or add videos, slides and MCQs. Learners keep their progress.</span></div>');
-    }
     resetOpen(); pageSections();
   }
 
-  /* ---------- "2. Course page": one card per section, View ↔ Edit, real add / remove for every list ---------- */
+  /* ---------- the tabs of the course editor: one card per section, View ↔ Edit, real add / remove for every list ---------- */
   // The panels were long forms where every list was a text box ("one per line", "a | b | c") and every capstone
   // project was always open. Each section now opens as a read-only view of what learners see, with an Edit button;
   // lists get one row per item (+ Add, ↑ ↓, ✕), comma fields become tags, and projects fold to a one-line row.
@@ -832,19 +750,6 @@
       if (id == 'caps') projects(sec);
     });
   }
-  // the tab buttons above the sections open the section they jump to
-  d.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('#cx_top .cxtabs button'); if (!b) return;
-    var m = /cxTabGo\('(\w+)'\)/.exec(b.getAttribute('onclick') || ''); if (!m) return;
-    if (!OPEN[m[1]]) w.fxSec(m[1], true);
-    // land the section title just under the sticky tab row (it wraps to two rows on phones)
-    e.stopPropagation(); e.preventDefault();
-    var sec = $('cxp_' + m[1]), tabs = b.closest('.cxtabs'); if (!sec) return;
-    var ts = tabs && w.getComputedStyle(tabs), off = ts ? (parseFloat(ts.top) || 0) + (ts.position == 'sticky' ? tabs.offsetHeight : 0) : 0; // phones: the tab row is not sticky, only the top bar
-    var y = sec.getBoundingClientRect().top - off - 10;
-    for (var p = sec.parentElement; p && p != d.body; p = p.parentElement) { var o = w.getComputedStyle(p).overflowY; if (/(auto|scroll)/.test(o) && p.scrollHeight > p.clientHeight + 1) { p.scrollBy({ top: y, behavior: 'smooth' }); return; } }
-    w.scrollBy({ top: y, behavior: 'smooth' });
-  }, true);
   function hookCaps() {
     var ca = w.cxCapAct; if (typeof ca != 'function' || ca.__flow) return;
     var n = function (a, k) {

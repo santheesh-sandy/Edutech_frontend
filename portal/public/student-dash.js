@@ -24,9 +24,9 @@
   function inDash() { return (location.hash || '') == '#learn'; }
   var lc = function (v) { return String(v || '').trim().toLowerCase(); };
 
-  /* ---------- courses from the student record (Admin → Career Hub → Students) ----------
-   * A fee payment verified in Admin (Registrations → Verify payment) adds its course to the student record, also for a
-   * student who already has an account (career-hub.js). Every course on the record shows in My Courses:
+  /* ---------- courses from the student record (Admin → Learners) ----------
+   * A paid Fee Payment form adds its course to the student record at once (server: registration-access.js), and staff can
+   * add one in Admin → Learners → Edit. Every course on the record shows in My Courses:
    *  - an InGage course opens its lessons (the enrolment is added once and saved to the account like a checkout payment)
    *  - an InGage + Google program shows as a program card */
   function stuTitles(s) {
@@ -40,7 +40,7 @@
     var em = w.US.email, all = w.enr(), u = all[em] = all[em] || {}, added = false, fees = s.fees || {};
     stuTitles(s).forEach(function (t) {
       var c = ingageByTitle(t); if (!c || u[c.i]) return;
-      u[c.i] = { txn: 'REG' + (s.code ? '-' + s.code : ''), inv: '', date: new Date().toLocaleDateString('en-IN'), amt: +fees[t] || 0, list: c.f, cp: '', pm: 'Fee payment · verified by InGage', done: [], reg: 1 };
+      u[c.i] = { txn: 'REG' + (s.code ? '-' + s.code : ''), inv: '', date: new Date().toLocaleDateString('en-IN'), amt: +fees[t] || 0, list: c.f, cp: '', pm: 'Fee payment', done: [], reg: 1 };
       added = true;
     });
     if (added) w.sv('sf_enr', all);
@@ -164,9 +164,9 @@
     if (!ids.length && !gps.length) return empty;
     var prog = ids.filter(function (k) { var q = pct(k); return q > 0 && q < 100; }).length, done = ids.filter(function (k) { return pct(k) >= 100; }).length;
     var head = '<div class="sdsh sdmh"><div><h3>My courses</h3><p class="meta">' + (ids.length + gps.length) + ' enrolled · ' + prog + ' in progress · ' + done + ' completed</p></div><button type="button" class="lk" onclick="sdTab(\'explore\')">Explore more →</button></div>';
-    // the InGage + Google programs from the student record (Admin → Career Hub → Students)
+    // the InGage + Google programs from the student record (Admin → Learners)
     var g = gps.map(function (t) {
-      return '<div class="sdcm sdgpc"><div class="im">' + ic('globe') + gpImg(t) + '<span class="sdst en">' + esc(stu.status || 'Enrolled') + '</span></div><div class="sdcb"><small>InGage + Google program</small><h4>' + esc(t) + '</h4>' +
+      return '<div class="sdcm sdgpc"><div class="im">' + ic('globe') + gpImg(t) + '<span class="sdst en">' + 'Enrolled' + '</span></div><div class="sdcb"><small>InGage + Google program</small><h4>' + esc(t) + '</h4>' +
         '<p class="sdnl">' + (stu.batch ? 'Batch · <b>' + esc(stu.batch) + '</b>' : 'Your trainer shares the class schedule by email and WhatsApp.') + '</p>' +
         '<div class="sdcf"><span class="meta">' + (stu.code ? 'ID · ' + esc(stu.code) : 'Live classes') + '</span><span class="sdbtn sdbs" onclick="event.stopPropagation();sdTab(\'profile\')">' + ic('user') + 'Details</span></div></div></div>';
     }).join('');
@@ -395,7 +395,7 @@
     if (SD.tab == 'explore' || (SD.tab == 'cert' && !SD.cert)) programs();
     loadStudent();
   }
-  // the student record: once per sign-in. Courses verified in Admin are added to My Courses, then the page redraws.
+  // the student record: once per sign-in. Its courses are added to My Courses, then the page redraws.
   function loadStudent() {
     if (SD.stu !== undefined || SD.stuBusy || !w.hubMyStudent || !w.US) return;
     // The initial dashboard response includes the student record. Its completion redraws this page.

@@ -3,7 +3,7 @@
  * 1. Learners: course changes saved in Admin appear on pages that are already open, without a reload. The page listens
  *    for changes to site_courses (live updates) and also re-reads the course list every 60 seconds while it
  *    is visible and whenever the learner comes back to the tab, so it works even where Realtime is not switched on.
- * 2. Admin: a form sent on the site (College registration, Career Readiness, Fee payment, QR payment, mentor doubt)
+ * 2. Admin: a form sent on the site (College registration, mentor doubt)
  *    shows up in Admin at once: a notice "New … from …" with View, and the open list refreshes itself (Realtime, plus
  *    a check every 15 seconds while Admin is open). A page is never redrawn while the admin is typing in it.
  * 3. Each course can have its own intro video: Admin → Courses → Edit course → "Course intro video link" (YouTube,
@@ -70,23 +70,18 @@
   d.addEventListener('visibilitychange', function () { if (visible() && !recent()) pullCourses(); });
 
   /* ---------- 2. Admin: new form submissions at once ---------- */
-  var KIND = { college: 'College registration', readiness: 'Career Readiness', registration: 'Fee payment', student: 'Student', batch: 'Batch', user: 'User' };
   var SRC = [
-    { t: 'hub_records', cols: 'id,kind,data,created_at', label: function (r) { return (KIND[r.kind] || 'Form') + (who(r.data) ? ' from ' + who(r.data) : ''); }, open: hubOpen(function (r) { return r.kind; }) },
-    { t: 'payment_requests', cols: 'id,email,course_title,created_at', label: function (r) { return 'QR payment' + (r.email ? ' from ' + r.email : '') + (r.course_title ? ' · ' + r.course_title : ''); }, open: function () { w.AT = 'qr'; } },
+    { t: 'college_registrations', cols: 'code,college,created_at', label: function (r) { return 'College registration' + (r.college ? ' from ' + String(r.college).slice(0, 60) : ''); }, open: function () { w.AT = 'hcol'; } },
     { t: 'doubts', cols: 'id,question,created_at', label: function (r) { return 'Mentor doubt: ' + String(r.question || '').slice(0, 60); }, open: function () { w.AT = 'dbt'; } },
   ];
-  function who(x) { x = x || {}; return String(x.name || x.college || x.full_name || x.email || '').slice(0, 60); }
-  var HUBTAB = { college: 'hcol', readiness: 'hcr', registration: 'hreg' };
-  function hubOpen(kindOf) { return function (r) { var k = kindOf(r); w.AT = HUBTAB[k] || w.AT; }; }
   var since = {}, ticking = false, pendingRedraw = false, startedAt = new Date().toISOString();
   function redraw() {
     if (!inAdmin() || !w.adRender) return;
     if (busyUser()) { pendingRedraw = true; return; }
     pendingRedraw = false;
     try {
-      if (w.CLOUD) w.CLOUD.adT = 0;     // doubts + QR payments: reload them on this draw
-      if (w.hubReload) w.hubReload();   // Career Hub lists: reload (it redraws Admin)
+      if (w.CLOUD) w.CLOUD.adT = 0;     // learners, payments and doubts: reload them on this draw
+      if (w.hubReload) w.hubReload();   // Users, College registrations, Batches: reload (it redraws Admin)
       else w.adRender();
     } catch (e) { /* not ready */ }
   }
@@ -134,7 +129,7 @@
       try {
         live = c.channel('ingage-live');
         live.on('postgres_changes', { event: '*', schema: 'public', table: 'site_courses' }, function () { pullCourses(true); });
-        ['hub_records', 'payment_requests', 'doubts'].forEach(function (t) {
+        ['college_registrations', 'doubts'].forEach(function (t) {
           live.on('postgres_changes', { event: 'INSERT', schema: 'public', table: t }, function () { if (isStaff()) setTimeout(check, 300); });
         });
         live.subscribe();
@@ -201,7 +196,7 @@
         var u = w.CED && String(w.CED.iv || '').trim();
         if (u && !isVideo(u)) {
           w.sw({ icon: 'warning', title: 'Check the intro video link', text: 'Use a YouTube, Vimeo or Google Drive link, or a link ending in .mp4. Or leave it empty.', confirmButtonText: 'OK' });
-          var f = d.getElementById('cx_iv'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); }
+          var f = d.getElementById('cx_iv'); if (f) { if (w.cxTabFor) w.cxTabFor(f); f.scrollIntoView({ block: 'center' }); f.focus(); }
           return;
         }
         return s.apply(this, arguments);

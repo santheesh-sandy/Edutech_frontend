@@ -47,11 +47,15 @@
   /* ---------- courses ---------- */
   var QUESTION = map('q:question o:options a:correctOption locked:isLocked');
   var LESSON = map('u:lessonCode ty:type t:title du:duration url:fileUrl tx:text alt:alternateUrl');
-  var MODULE = map('u:moduleCode t:title ls:lessons qs:quiz ex:exercise pr:isPractical', { ls: each(LESSON), qs: each(QUESTION) });
+  // (a name given twice: the first is the old one, still read; the last is the one saved)
+  var MODULE = map('u:moduleCode t:title ls:lessons qs:quiz ex:exercise ex:explanation ev:explanationVideoUrl evt:explanationVideoTitle evd:explanationVideoDuration ' +
+    'evid:explanationVideoCode qid:quizCode pmk:passMarkPercent shq:shuffleQuestions sho:shuffleOptions pr:isPractical', { ls: each(LESSON), qs: each(QUESTION) });
   var CAPSTONE = map('id:capstoneCode e:icon t:title mods:moduleNumbers out:outcomes');
   var COURSE = map('t:title d:category e:icon img:coverImage s:summary h:durationHours f:fee mode:deliveryMode soon:comingSoon hid:isHidden ' +
     'k:skills l:learningOutcomes o:projectOutcomes jr:jobRoles ind:industries pre:prerequisites sal:salaryRanges jobs:jobIndexes ' +
-    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin pk:packageCodes nocap:noCapstones',
+    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin pk:packageCodes nocap:noCapstones ' +
+    'iv:introVideoUrl mat:courseMaterials mv:moduleExplanationVideos ov:introduction biz:businessUse tech:toolsCovered why:industryRelevance apps:applicationAreas ' +
+    'plc:placementSupport rm:isRemoved rmHid:wasHiddenBeforeRemoval',
     { cur: each(MODULE), caps: each(CAPSTONE), sal: each(tuple(['jobRole', 'minLakhs', 'maxLakhs'])) });
   // two rows of the course list are not courses: the job listings and the hackathons
   var JOBS = map('kind:listType jobs:jobs jr:jobIndexesByCourse', { jobs: each(tuple(['title', 'jobType', 'description'])) });
@@ -102,6 +106,12 @@
   /* ---------- sign-in account ---------- */
   var DETAILS = map('full_name:fullName situation:currentSituation goal:careerGoal hours_per_week:hoursPerWeek');
 
+  // what a student paid for each course: { 'Course name': 4999 } ↔ [{ courseTitle, amount }]
+  var FEES = {
+    to: function (o) { return isObj(o) ? Object.keys(o).map(function (t) { return { courseTitle: t, amount: +o[t] || 0 }; }) : o; },
+    from: function (l) { if (!Array.isArray(l)) return l; var o = {}; l.forEach(function (p) { o[p.courseTitle] = p.amount; }); return o; },
+  };
+
   /* ---------- tables of the data API ---------- */
   var TABLES = {
     profiles: PROFILE,
@@ -109,12 +119,11 @@
     staff: map('user_id:userId created_at:createdAt'),
     doubts: map('id:questionNumber user_id:userId course:courseName source:askedFrom created_at:askedAt answer:answerText answered_by:answeredBy answered_at:answeredAt'),
     site_courses: map('id:courseNumber data:content deleted:isDeleted builtin:isBuiltIn updated_at:updatedAt updated_by:updatedBy', { data: CONTENT }),
-    payment_requests: map('user_id:userId course:courseNumber course_title:courseTitle utr:upiReference bill:billing created_at:submittedAt note:decisionNote ' +
-      'decided_at:decidedAt decided_by:decidedBy', { bill: BILLING }),
-    hub_records: map('id:recordId kind:recordType deleted:isDeleted data:details created_at:createdAt updated_at:updatedAt', {
-      data: map('txn:transactionId utr:upiReference paid:paidOn payee:payeeName comp:complimentaryCourse gateway:paymentGateway method:paymentMethod test:isTestPayment ' +
-        'order:orderId rep:representative tz:timeZone starts:startsOn login:loginMethod fees:feesByCourse total:totalMarks'),
-    }),
+    // Admin lists: student records (Admin → Learners), college registrations and batches
+    student_records: map('code:studentCode name:fullName batch:batchName login:loginMethod note:notes fees:coursePayments created_at:createdAt updated_at:updatedAt', { fees: FEES }),
+    college_registrations: map('code:registrationNumber college:collegeName rep:contactPersonName email:collegeEmail phone:mobileNumber students:studentCount interest:trainingInterest ' +
+      'year:studyYear webinar:webinarDate note:notes created_at:createdAt updated_at:updatedAt'),
+    course_batches: map('code:batchCode batch:batchName course:courseTitle trainer:trainerName starts:startsOn tz:timeZone note:notes created_at:createdAt updated_at:updatedAt'),
   };
   var FUNCTIONS = {
     hub_accounts: map('full_name:fullName provider:signInMethod created_at:createdAt last_sign_in_at:lastSignInAt confirmed_at:emailConfirmedAt staff_role:staffRole'),

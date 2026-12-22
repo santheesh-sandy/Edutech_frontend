@@ -15,9 +15,9 @@ async function page(hash, storage = {}) {
       const data = {
         'courses': { data: [] },
         user: { ...user, isStaff: hash === 'admin', role: hash === 'admin' ? 'admin' : 'student' },
-        'staff-dashboard': { data: { questions: [], profiles: [], progress: [], staff: [], payments: [], avatar: null } },
+        'staff-dashboard': { data: { questions: [], profiles: [], progress: [], staff: [], students: [], payments: [], avatar: null } },
         'learner-dashboard': { data: { profile: { fullName: 'Learner' }, progress: { enrollments: {}, lmsData: {} },
-          student: { details: { code: 'ING-012345', email: user.email } }, payments: [] } },
+          student: { studentCode: 'ING-012345', email: user.email } } },
         'course-catalog': [], 'login-options': { googleClientId: 'g1' },
         login: { ...session, user: { ...user, isStaff: hash === 'admin', role: hash === 'admin' ? 'admin' : 'student' } }, 'learner-profiles': { data: hash === 'admin' ? [] : { fullName: 'Learner' } },
         'learning-progress': { data: hash === 'admin' ? [] : { enrollments: {}, lms: {} } },
@@ -66,15 +66,16 @@ test('embedded staff sign-in uses the login response without a second role check
   assert.equal(w.location.hash, '#admin');
   assert.equal(w.COURSE_CLOUD.state, 'ok');
   assert.equal(requests.filter((n) => n === 'staff-dashboard').length, 1);
-  assert.deepEqual(requests.filter((n) => ['learner-profiles', 'learning-progress', 'payment-requests', 'mentor-questions', 'staff'].includes(n)), []);
+  assert.deepEqual(requests.filter((n) => ['learner-profiles', 'learning-progress', 'student-records', 'mentor-questions', 'staff'].includes(n)), []);
   assert.equal(requests.filter((n) => ['check-staff-access', 'is_staff', 'user'].includes(n)).length, 0);
   assert.deepEqual(requests.filter((n) => ['login-accounts', 'hub_accounts', 'courses'].includes(n)), []);
   requests.length = 0;
   w.AT = 'husr'; w.adRender(); await sleep(40);
-  w.AT = 'hstu'; w.adRender(); await sleep(40);
   assert.deepEqual(requests, ['login-accounts']);
-  w.AT = 'hreg'; w.adRender(); await sleep(40);
-  assert.deepEqual(requests, ['login-accounts', 'courses']);
+  w.AT = 'hcol'; w.adRender(); await sleep(40);
+  assert.deepEqual(requests, ['login-accounts', 'college-registrations']);
+  w.AT = 'hbat'; w.adRender(); await sleep(40);
+  assert.deepEqual(requests, ['login-accounts', 'college-registrations', 'course-batches']);
   assert.deepEqual(errors, []);
 });
 
@@ -168,7 +169,7 @@ test('public forms skip catalog and learner sync even with a saved session', asy
     await sleep(50);
     w.courseSyncLoad();
     // Password setup checks whether an invited student already has a login. College Registration reads its choices once.
-    assert.deepEqual(requests.filter((n) => n !== 'options'), hash === 'set-password' ? ['career-records'] : [], hash);
+    assert.deepEqual(requests.filter((n) => n !== 'options'), hash === 'set-password' ? ['student-records'] : [], hash);
     assert.equal(requests.filter((n) => n === 'options').length, 1, 'the College Registration choices are read once');
   }
 });

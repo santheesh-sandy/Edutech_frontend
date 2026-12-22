@@ -1,8 +1,6 @@
-/* ingage EduTech – student invites.
- * After Admin verifies a fee payment (Admin → Registrations → Verify payment), the student gets an email with a one-time
- * link (server sign-in). The link opens "Create your password" (#set-password; on the website /set-password). Saving the
- * password signs the student in, marks the registration "Password created" (server function hub_password_set)
- * and opens the student dashboard (#learn).
+/* ingage EduTech – "Create your password" (#set-password; on the website /set-password).
+ * A student whose record InGage added opens it from a one-time email link (server sign-in). Saving the password signs the
+ * student in, marks the student record (server function hub_password_set) and opens the student dashboard (#learn).
  * The backend only sends the email link back to sites listed in its ALLOWED_ORIGINS setting.
  */
 (function (w) {
@@ -61,8 +59,6 @@
       }, function () { cb('No connection. Please try again.'); });
     });
   }
-  // Admin: email the invite to a verified registration
-  w.hubInvite = function (reg, cb) { sendLink(reg && reg.email, { full_name: String(reg.name || '').slice(0, 120), phone: String(reg.phone || '').slice(0, 20) }, true, cb); };
 
   /* 3. the student's page: Create your password */
   function section() {
@@ -70,7 +66,7 @@
     var host = $('courses') && $('courses').parentNode; if (!host) return;
     var s = d.createElement('section'); s.className = 'v'; s.id = 'set-password';
     s.innerHTML = '<div class="w fxw" style="max-width:560px"><p class="fxo">Student account</p><h2>Create your <em>password</em></h2>' +
-      '<p class="sub">Your course payment is verified. Set a password once, then log in any time with your email and this password.</p><div class="card fxcard" id="spw"></div></div>';
+      '<p class="sub">Set a password once, then log in any time with your email and this password.</p><div class="card fxcard" id="spw"></div></div>';
     host.appendChild(s);
   }
   function box(h) { var b = $('spw'); if (b) b.innerHTML = h; }
@@ -100,7 +96,7 @@
       '<button class="btn fxsub" id="spw_b" type="button" onclick="spwSave()">Save password and open my dashboard →</button>');
   }
   /* A student who already has an account (signed up before, uses Google, or created a password for an earlier course)
-   * also gets this email when Admin verifies a new course payment. They are not asked to make a new password: the
+   * can open the same email link. They are not asked to make a new password: the
    * new course is already in their dashboard, and the login they use today stays the same. */
   function hasLogin(u, cb) {
     var m = (u && u.user_metadata) || {}, ids = (u && u.identities) || [];
@@ -109,8 +105,8 @@
     var em = String((u && u.email) || '').toLowerCase(), no = function () { cb(false); };
     if (!em || !sbOn()) return no();
     w.sbGet(function (c) {
-      c.from('hub_records').select('data').eq('kind', 'student').eq('email', em).limit(1).then(function (r) {
-        var st = r && r.data && r.data[0] && r.data[0].data; cb(!!(st && st.login == 'password'));
+      c.from('student_records').select('login').eq('email', em).limit(1).then(function (r) {
+        var st = r && r.data && r.data[0]; cb(!!(st && st.login == 'password'));
       }, no);
     });
   }

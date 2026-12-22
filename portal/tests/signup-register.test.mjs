@@ -31,7 +31,7 @@ test('Sign Up to Continue: the sign-up opens on Registration & payment, and afte
   assert.ok(sel, 'the fee form');
   assert.equal(sel.value, 'Google Generative AI Program', 'the course is picked');
   assert.equal(w.$('rg_a').value, '499', 'and its fee filled in');
-  assert.equal(w.$('rg_n').value, 'Priya Raman', 'name from the new account');
+  assert.equal(w.$('rg_f').value + '|' + w.$('rg_l').value + '|' + w.$('rg_p').value + '|' + w.$('rg_e').value, 'Priya|Raman|9876543210|priya@test.in', 'name, phone and email from the new account');
   assert.equal(w.sessionStorage.getItem('sf_regn'), null, 'nothing left waiting');
 });
 
@@ -54,15 +54,10 @@ test('course names from the website match the fee form options', async () => {
   assert.equal(pick(list, ''), '');
 });
 
-test('the login dialog links to "Admin login"; the payment picture is the QR only', async () => {
+test('the login dialog links to "Admin login"', async () => {
   const s = await loadSite(); const w = s.w;
   assert.equal(text(w.$('austaff')), 'Admin login');
   assert.doesNotMatch(w.document.body.innerHTML, /Staff sign-in<\/a>/);
-  const jpg = readFileSync(new URL('../public/img/pay-qr.jpg', import.meta.url));
-  // JPEG size from the SOF0 marker: the QR-only picture is (about) square
-  let i = 2, wd = 0, ht = 0;
-  while (i < jpg.length) { const m = jpg[i + 1], len = jpg.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc3) { ht = jpg.readUInt16BE(i + 5); wd = jpg.readUInt16BE(i + 7); break; } i += 2 + len; }
-  assert.ok(wd > 300 && Math.abs(wd - ht) < 10, 'square QR picture, got ' + wd + 'x' + ht);
 });
 
 test('dashboards show their cards at once (no scroll-reveal) and use the site blue', async () => {
@@ -92,7 +87,7 @@ test('My courses: full cards with category, status, next lesson, progress and a 
 });
 
 test('My courses also shows the InGage + Google program from the student record', async () => {
-  const hub = [{ id: 'st1', kind: 'student', deleted: false, status: 'active', data: { email: EMAIL, name: 'Test Learner', course: 'Google Generative AI Program', code: 'ING-0007', status: 'Payment verified' } }];
+  const hub = [{ id: 'st1', kind: 'student', status: 'active', data: { email: EMAIL, name: 'Test Learner', courses: ['Google Generative AI Program'], code: 'ING-0007' } }];
   const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_hub: JSON.stringify(hub) } }); const w = s.w;
   w.US = { email: EMAIL, name: 'Test Learner', role: 's' }; w.upd();
   w.location.hash = '#learn'; await sleep(80);
@@ -111,7 +106,7 @@ test('Admin: a reload keeps the open Career Hub page, with the sidebar, and noth
   assert.ok(w.document.querySelector('#adb > .adl .ads'), 'sidebar');
   assert.deepEqual([...w.document.querySelectorAll('.ads .chip.on')].map(text), ['Users']);
   assert.equal(w.sessionStorage.getItem('sf_at'), 'husr');
-  const learn = [...w.document.querySelectorAll('#adg_learn .chip')];
-  assert.ok(learn.length >= 10 && learn.every((c) => c.querySelector('svg.dic')), 'Learning items use the same line icons as Career Hub');
+  const learn = [...w.document.querySelectorAll('.ads .chip')];
+  assert.ok(learn.length >= 10 && learn.every((c) => c.querySelector('svg.dic')), 'every menu item has a line icon');
   assert.equal(text(learn[0]), 'Overview', 'no emoji in the label');
 });

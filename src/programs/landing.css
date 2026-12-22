@@ -56,7 +56,7 @@
 /* Stamp border */
 .stamp-border {
   border: 2px dashed #1dd858;
-  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.1);
+  box-shadow: 0 0 0 4px rgba(21, 66, 143, 0.1);
 }
 
 /* Primary Animated Button */
@@ -94,7 +94,7 @@
 
 .btn-hero-primary:hover {
   transform: translateY(-2.5px) scale(1.02);
-  box-shadow: 0 14px 28px -6px rgba(37, 99, 235, 0.45), 0 0 0 3px rgba(59, 130, 246, 0.25);
+  box-shadow: 0 14px 28px -6px rgba(21, 66, 143, 0.45), 0 0 0 3px rgba(21, 66, 143, 0.25);
 }
 
 .btn-hero-primary:active {
@@ -109,7 +109,7 @@
 
 .btn-hero-secondary:hover {
   transform: translateY(-2.5px) scale(1.02);
-  border-color: #93c5fd;
+  border-color: #b9cbe8;
   box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 3px rgba(219, 234, 254, 0.7);
   background-color: #f8fafc;
 }
@@ -129,7 +129,7 @@
 }
 
 .program-card-blue:hover {
-  box-shadow: 0 16px 32px -8px rgba(59, 130, 246, 0.22), 0 0 0 1.5px rgba(59, 130, 246, 0.4);
+  box-shadow: 0 16px 32px -8px rgba(21, 66, 143, 0.22), 0 0 0 1.5px rgba(21, 66, 143, 0.4);
 }
 
 .program-card-purple:hover {
@@ -380,7 +380,7 @@ img, svg, video, canvas, audio, iframe, embed, object {
 /* 3D Realistic Desk Calendar Styles */
 .calendar-desk-sheet {
   position: relative;
-  box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.15), 0 2px 6px -1px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 4px 12px -2px rgba(21, 66, 143, 0.15), 0 2px 6px -1px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(118, 184, 42, 0.2);
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
 }
 
@@ -399,7 +399,7 @@ img, svg, video, canvas, audio, iframe, embed, object {
 
 .group\/cal:hover .calendar-desk-sheet {
   transform: translateY(-3px) scale(1.04) rotate(-1deg);
-  box-shadow: 0 12px 22px -4px rgba(79, 70, 229, 0.25), 0 4px 8px -2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 12px 22px -4px rgba(21, 66, 143, 0.25), 0 4px 8px -2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(118, 184, 42, 0.35);
 }
 
 /* Modern Course Card Styles */
@@ -1164,6 +1164,6 @@ table {
 /* ---- keyboard focus ---- */
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #15428f;
   outline-offset: 2px;
 }

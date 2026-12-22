@@ -42,7 +42,7 @@ for (const [tag, file] of styles) {
 }
 // Inline local images (img/...) as data URIs so dist/index.html stays a single file.
 const IMG_TYPES = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', svg: 'image/svg+xml' };
-// <img src="img/..."> and quoted script strings such as CFG.upi.qr:'img/pay-qr.jpg'
+// <img src="img/..."> and quoted script strings
 if (backendUrl && process.env.KEEP_COURSE_FILES !== '1') out = out.replace(/(\bs3: )'https:\/\/[^']*amazonaws\.com\/[^']*'/, "$1''");
 const imgs = [...new Set([...out.matchAll(/(?:src="|')(img\/[\w.-]+\.(webp|png|jpe?g|svg))["']/g)].map((m) => m[1]))];
 for (const file of imgs) {

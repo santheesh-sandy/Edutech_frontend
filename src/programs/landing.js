@@ -4,12 +4,12 @@
 // Hero diagram: SVG connector lines between the central hub and course cards (md+ only)
 // ---------------------------------------------------------------------------
 const CONNECTIONS = [
-  { cardId: "card-cloud", color: "#10b981", side: "left" },
-  { cardId: "card-genai", color: "#9333ea", side: "left" },
+  { cardId: "card-cloud", color: "#5e9620", side: "left" },
+  { cardId: "card-genai", color: "#5e9620", side: "left" },
   { cardId: "card-software", color: "#f59e0b", side: "left" },
   { cardId: "card-data", color: "#16a34a", side: "right" },
-  { cardId: "card-cyber", color: "#2563eb", side: "right" },
-  { cardId: "card-badge", color: "#6366f1", side: "right" },
+  { cardId: "card-cyber", color: "#7f9fd3", side: "right" },
+  { cardId: "card-badge", color: "#7f9fd3", side: "right" },
 ];
 
 const SVG_NS = "http://www.w3.org/2000/svg";

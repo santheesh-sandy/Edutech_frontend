@@ -322,7 +322,7 @@
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #38bdf8;
+  color: #b7e384;
   text-transform: uppercase;
 }
 
@@ -393,8 +393,8 @@
 
 .timeline-step-pill:hover,
 .timeline-step-pill.step-active {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
+  background: rgba(21, 66, 143, 0.15);
+  border-color: #b7e384;
   color: #ffffff;
 }
 
@@ -1310,7 +1310,7 @@
 }
 
 .comm-brand-gradient {
-  background: linear-gradient(90deg, #76b82a 0%, #8cd635 35%, #38bdf8 70%, #60a5fa 100%);
+  background: linear-gradient(90deg, #76b82a 0%, #8cd635 35%, #b7e384 70%, #8cd635 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   display: inline-block;

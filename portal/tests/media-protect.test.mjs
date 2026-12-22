@@ -85,7 +85,8 @@ test('admin can set a module explanation video for any course and it is saved', 
   s.w.cxEdit(2); await sleep(20);
   const adb = s.w.$('adb');
   assert.match(adb.textContent, /Module explanation video/);
-  assert.ok(adb.querySelectorAll('.cxup input[type=file]').length > 5, 'upload buttons on modules and lessons');
+  s.w.cxLs(0, 0);
+  assert.equal(adb.querySelectorAll('.cxup input[type=file]').length, s.w.CED.cur.length + 1, 'upload buttons on every module and on the lesson being edited');
   s.w.cxSet('cur.0.ev', 'not a link'); s.w.cxSave(0); await sleep(20);
   assert.match(s.w.$('cx_err').textContent, /explanation video needs a full link/);
   s.w.cxSet('cur.0.ev', ' ' + EV + ' '); s.w.cxSave(0); await sleep(20);

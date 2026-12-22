@@ -101,49 +101,62 @@ test('student dashboard: learning, career tools and profile; a course opens its 
   assert.deepEqual(s.errors, []);
 });
 
-test('registration form → queue → verify payment creates the student account', async () => {
-  const s = await loadSite({ url: 'https://site.test/#register' }); const w = s.w;
-  assert.ok(w.$('register').classList.contains('on'), 'the form page opens');
-  w.$('rg_n').value = 'Asha R'; w.$('rg_e').value = 'asha@test.in'; w.$('rg_p').value = '9000000001';
-  w.$('rg_c').value = 'Google Generative AI Program'; w.$('rg_t').value = 'TXN1';
-  w.hubFee();
-  assert.ok(w.$('rg_a').readOnly, 'Paid Amount cannot be edited'); assert.equal(w.$('rg_a').value, '499', 'it is the course fee');
-  w.$('rg_co').value = 'PSG College'; w.$('rg_a').value = '1'; w.$('rg_pn').value = 'R Kumar'; /* rg_a changed by hand (devtools): not used */ w.$('rg_u').value = '412345678901';
-  w.document.querySelector('input[name="rg_m"][value="qr"]').checked = true; w.hubPayMode(); // "I already paid" (QR / bank)
-  const btn = w.document.querySelector('#rgf .fxsub');
-  w.hubRegister(btn); await sleep(10);
-  assert.equal(hub(w).length, 0, 'the receipt screenshot is required');
-  Object.defineProperty(w.$('rg_f'), 'files', { value: [new w.File(['x'], 'receipt.png', { type: 'image/png' })] });
-  w.hubRegister(btn); await sleep(60);
-  assert.match(text(w.$('rgf')), /Thank you, Asha R/);
-  assert.equal(hub(w).length, 1); assert.equal(hub(w)[0].status, 'pending');
-  const r = hub(w)[0].data;
-  assert.equal(r.college, 'PSG College'); assert.equal(r.amount, 499, 'the course fee is saved, not what was typed'); assert.equal(r.payee, 'R Kumar'); assert.equal(r.utr, '412345678901');
-  assert.equal(r.receiptName, 'receipt.png'); assert.match(r.receipt, /^data:image\/png;base64,/, 'without Google Sheet the small receipt is kept with the record');
+test('Admin: Learners, Users, College registrations and Batches are separate pages; no Fee payments page and nothing to approve', async () => {
+  const row = (id, kind, data, status) => ({ id, kind, status, data, created_at: '2026-12-01T00:00:00Z' });
+  const s = await loadSite({ url: 'https://site.test/#home', storage: {
+    sf_users: JSON.stringify({ 'asha@test.in': { n: 'Asha R', h: '', p: 'email', ph: '9000000001' }, 'admin@ingage.in': { n: 'Admin', h: '', p: 'email' } }),
+    sf_hub: JSON.stringify([row('s1', 'student', { code: 'ING-000001', name: 'Asha R', email: 'Asha@Test.in', courses: ['Google Generative AI Program'] }, 'active'),
+      row('s2', 'student', { code: 'ING-000002', name: 'Paid Only', email: 'paid@test.in', courses: ['IoT'] }, 'active')]) } });
+  const w = s.w, doc = w.document;
+  await asAdmin(w, 'hreg');
+  assert.equal(w.AT, 'ln', 'the old Fee payments page opens Learners');
+  const side = [...doc.querySelectorAll('.ads .chip')].map(text);
+  assert.deepEqual(side.slice(0, 7), ['Overview', 'Courses', 'Learners', 'Users', 'College registrations', 'Batches', 'Payments']);
+  assert.ok(!side.some((t) => /Fee payment|Students|QR|Skill scores|^Registrations|Career Readiness/.test(t)), side.join());
+  assert.deepEqual([...doc.querySelectorAll('.ads .sdgh')].map(text), ['MAIN', 'LEARNING', 'CAREERS']);
+  // Learners: nobody of the staff, each learner once, the paid course listed
+  const rows = () => [...doc.querySelectorAll('#adlt tr')].map(text);
+  assert.equal(rows().length, 2, rows().join(' | ')); assert.ok(!rows().some((r) => /admin@/.test(r)), 'no admin in Learners');
+  assert.match(rows().find((r) => /asha@/.test(r)), /Asha R.*Google Generative AI Program.*Learning/);
+  assert.match(rows().find((r) => /paid@/.test(r)), /IoT.*Not signed in yet/);
+  assert.doesNotMatch(text(doc.querySelector('.adm')), /Verify|Approve|Reject|Pending/i);
+  // who is signed in shows once: photo, name and role in the top bar
+  assert.equal(doc.querySelectorAll('.ads .dsu, .dsav').length, 0); assert.equal(doc.querySelectorAll('.dtop .dtu').length, 1);
+  // another script redraws Admin with an older renderer: the sidebar and page come back
+  w.AT = 'husr'; w.adRender(); await sleep(20);
+  w.$('adb').innerHTML = '<div class="xo"><span class="chip">📊 Overview</span></div>';
+  for (let i = 0; i < 50 && !doc.querySelector('#adb > .adl .ads'); i++) await sleep(20);
+  assert.ok(doc.querySelector('#adb > .adl .ads'), 'sidebar restored');
+  assert.match(text(doc.querySelector('.adm')), /Users.*Admin & staff.*Learner logins \(2\)/);
+  assert.deepEqual(s.errors, []);
+});
 
-  w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd();
-  w.AT = 'hreg'; w.location.hash = '#admin'; await sleep(80);
-  assert.match(text(w.$('adb')), /LEARNING.*Overview.*Courses.*Learners.*Payments.*CAREER HUB.*Registrations \(1\).*College registrations.*Students.*Users.*Batches/);
-  assert.doesNotMatch(text(w.$('adb')), /Career Readiness|Skill scores|🏭 MIRP/, 'Career Readiness is removed; Skill scores and MIRP are part of Learners');
-  assert.match(text(w.document.querySelector('.hbtbl tbody')), /Asha R.*Google Generative AI Program.*Pending/);
-  const grp = (k) => w.document.querySelector('.ads .adgp[data-g="' + k + '"]');
-  assert.ok(!grp('hub').classList.contains('shut'), 'the group of the open page is open');
-  assert.ok(grp('learn').classList.contains('shut'), 'other groups start closed');
-  w.hubGrp('learn'); assert.ok(!grp('learn').classList.contains('shut'), 'clicking LEARNING shows its options');
-  w.hubGrp('hub'); assert.ok(grp('hub').classList.contains('shut'), 'clicking CAREER HUB hides its options');
-  w.hubGrp('hub');
-  // another script redraws Admin with an older renderer (staff sign-in data load): the sidebar and page come back
-  w.AT = 'husr'; w.adRender(); await sleep(10);
-  w.$('adb').innerHTML = '<div class="xo"><span class="chip">📊 Overview</span></div>'; await sleep(30);
-  assert.ok(w.document.querySelector('#adb > .adl .ads'), 'sidebar restored');
-  assert.match(text(w.document.querySelector('.adm')), /Users/);
-  w.AT = 'hreg'; w.adRender(); await sleep(10);
-  w.hubSet(hub(w)[0].id, 'verified'); await sleep(10);
-  const st = hub(w).filter((r) => r.kind == 'student');
-  assert.equal(st.length, 1); assert.equal(st[0].data.code, 'ING-000001'); assert.equal(st[0].data.email, 'asha@test.in');
-  w.AT = 'hstu'; w.adRender();
-  assert.match(text(w.document.querySelector('.hbtbl tbody')), /ING-000001\s*Asha R/);
-  assert.ok(![...w.document.querySelectorAll('.hbrow .chip, .ads .chip')].some((c) => /'hcrs'/.test(c.getAttribute('onclick'))), 'Google programs are edited in Admin → Courses only');
+test('Admin: batches are added, changed, found and deleted; Edit on a learner opens a course and keeps what was paid', async () => {
+  const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_users: JSON.stringify({ 'asha@test.in': { n: 'Asha R', h: '', p: 'email', ph: '9000000001' } }) } });
+  const w = s.w, doc = w.document; let fill = () => {};
+  w.Swal.showValidationMessage = (m) => { s.msg = m; };
+  w.Swal.fire = (o) => { if (!o.preConfirm) return Promise.resolve({ isConfirmed: true }); s.title = o.title; const b = doc.createElement('div'); b.innerHTML = o.html; doc.body.appendChild(b); fill(b); const v = o.preConfirm(); b.remove(); return Promise.resolve({ isConfirmed: !!v, value: v }); };
+  await asAdmin(w, 'hbat');
+  assert.match(text(doc.querySelector('.adm')), /No batches yet/);
+  w.hubEdit('batch'); await sleep(30);
+  assert.equal(s.msg, 'Please fill Batch', 'a required box'); assert.equal(hub(w).length, 0);
+  fill = (b) => { b.querySelector('#hf_batch').value = 'Jan A'; const c = b.querySelector('#hf_course'); c.selectedIndex = 1; b.querySelector('#hf_trainer').value = 'Kumar'; };
+  w.hubEdit('batch'); await sleep(30);
+  assert.match(text(doc.querySelector('.hbtbl tbody')), /Jan A.*Kumar.*0 \/ 50.*Open for enrollment/);
+  const id = hub(w)[0].id;
+  fill = (b) => { b.querySelector('#hf_trainer').value = 'Meena'; b.querySelector('#hf__st').value = 'running'; };
+  w.hubEdit('batch', id); await sleep(30);
+  assert.match(text(doc.querySelector('.hbtbl tbody')), /Jan A.*Meena.*In progress/); assert.equal(hub(w).length, 1);
+  w.hubV('st', 'closed'); assert.match(text(doc.querySelector('.hbtbl tbody')), /No batch matches/);
+  w.hubDel('batch', id); await sleep(30); assert.equal(hub(w).length, 0);
+  // a learner with an account and no record yet
+  w.AT = 'ln'; w.adRender();
+  let course = '';
+  fill = (b) => { assert.equal(b.querySelector('#hf_email').value, 'asha@test.in'); const c = b.querySelector('#hf_courses input'); course = c.value; c.checked = true; };
+  w.adPeopleEdit('asha@test.in'); await sleep(30);
+  assert.equal(s.title, 'Edit learner');
+  assert.deepEqual([hub(w)[0].kind, hub(w)[0].data.code, hub(w)[0].data.courses, hub(w)[0].data.origin], ['student', 'ING-000001', [course], 'Added by admin']);
+  assert.ok(text(doc.querySelector('#adlt')).includes(course));
   assert.deepEqual(s.errors, []);
 });
 
@@ -169,10 +182,8 @@ test('college registration: the design (one card, no banner or step bar, 7 field
   assert.equal(doc.querySelector('.crx-hero, .crx-steps'), null, 'no page banner or step bar');
   assert.equal(text(doc.querySelector('#crf .crx-main h2')), 'College Registration');
   assert.match(text(doc.querySelector('#crf .crx-side')), /Let’s Get Started!/);
-  // Fee Payment uses the same card (the Career Readiness page is removed)
+  // the Career Readiness page is removed
   assert.equal(w.$('career-readiness'), null);
-  assert.match(text(doc.querySelector('#register .crx-card .crx-main h2')), /Fee Payment/);
-  assert.ok(doc.querySelector('#register .crx-side') && doc.querySelector('#register #rgf'), 'Fee Payment gets its panel too');
   assert.deepEqual([...doc.querySelectorAll('#crf .crx-f>label:not(.crx-chk)')].map((l) => text(l).replace(/\s*\*$/, '')),
     ['College Name', 'College Email', 'Contact Person Name', 'Mobile Number', 'Institution Type', 'Number of Students', 'Course / Training Interest']);
   assert.equal(doc.querySelectorAll('#cr_t option').length, 9); assert.equal(doc.querySelectorAll('#cr_n option').length, 6); assert.equal(doc.querySelectorAll('#cr_i option').length, 11);
@@ -203,7 +214,7 @@ test('college registration: the design (one card, no banner or step bar, 7 field
   w.crToPayment(); await sleep(150);
   assert.equal(w.location.hash, '#register'); assert.equal(w.$('rg_co').value, 'PSG College of Technology');
   await asAdmin(w, 'hcol');
-  assert.match(text(doc.querySelector('.hbtbl tbody')), /PSG College of Technology.*Dr\. Meena.*placement@psg\.test.*Internship Programme 2026–27.*Engineering College.*251 – 500/);
+  assert.match(text(doc.querySelector('.hbtbl tbody')), /PSG College of Technology.*Engineering College.*Dr\. Meena.*placement@psg\.test.*Internship Programme 2026–27.*251 – 500.*New/);
   assert.equal(doc.querySelector('.hblu').getAttribute('href'), 'https://site.test/#college-registration');
   assert.deepEqual(s.errors, []);
 });
@@ -249,19 +260,19 @@ test('college registration: if the server cannot be reached the visitor is told 
   assert.match(text(w.$('crf')), /CR-2026-00008/);
 });
 
-test('the two form links: shown in Admin, copyable, and website links when inside /lms/', async () => {
+test('the College Registration link: shown in Admin, copyable, and a website link when inside /lms/', async () => {
   const s = await loadSite({ url: 'https://site.test/#home' }); const w = s.w, doc = w.document;
-  await asAdmin(w, 'hreg');
-  assert.equal(doc.querySelector('.hblu').getAttribute('href'), 'https://site.test/#register');
+  await asAdmin(w, 'hcol');
+  assert.equal(doc.querySelector('.hblu').getAttribute('href'), 'https://site.test/#college-registration');
   assert.match(text(doc.querySelector('.hblink')), /Share this form.*Copy link.*WhatsApp.*Open/);
-  assert.match(doc.querySelector('.hblink a[href^="https://wa.me/"]').getAttribute('href'), /Fee%20payment/);
+  assert.match(doc.querySelector('.hblink a[href^="https://wa.me/"]').getAttribute('href'), /College%20registration/);
   let copied = '';
   Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: (t) => { copied = t; return Promise.resolve(); } }, configurable: true });
   const b = [...doc.querySelectorAll('.hblink button')][0]; b.click(); await sleep(10);
-  assert.equal(copied, 'https://site.test/#register'); assert.match(text(b), /Copied/);
-  // inside the website (served at /lms/) the links are the website's own pages
+  assert.equal(copied, 'https://site.test/#college-registration'); assert.match(text(b), /Copied/);
+  // inside the website (served at /lms/) the link is the website's own page
   const l = await loadSite({ url: 'https://www.ingage.test/lms/index.html#home' });
-  assert.deepEqual(['college-registration', 'register'].map(l.w.hubFormLink), ['https://www.ingage.test/college-registration', 'https://www.ingage.test/fee-payment']);
+  assert.equal(l.w.hubFormLink(), 'https://www.ingage.test/college-registration');
   // menu, footer and chatbot point at the forms on this site, never at another portal
   assert.equal(doc.getElementById('nlc'), null, 'no Career Readiness link in the menu');
   assert.deepEqual([...doc.querySelectorAll('footer a')].map((a) => a.getAttribute('href')).filter((h) => h.startsWith('#')).slice(-2), ['#college-registration', '#register']);
@@ -283,19 +294,22 @@ test('admin username Ingage is linked to its staff email (no connect button); da
   assert.deepEqual(s.errors, []);
 });
 
-test('Admin delete erases rows (no Deleted bin); a student delete warns that the account and data go and removes its user row too', async () => {
-  const row = (id, kind, email, status) => ({ id, kind, status, deleted: false, data: { email, name: id }, created_at: '2026-12-01T00:00:00Z' });
-  const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_hub: JSON.stringify([
-    row('r1', 'registration', 'reg@test.in', 'pending'), row('s1', 'student', 'Stu@Test.in', 'active'), row('u1', 'user', 'stu@test.in', 'active'), row('u2', 'user', 'other@test.in', 'active'),
-  ]) } });
-  const w = s.w; const asked = [];
-  w.sw = (o) => { asked.push(o); return Promise.resolve({ isConfirmed: true }); };
-  await asAdmin(w, 'hreg');
-  w.hubDel(['r1']); await sleep(20);
-  assert.match(asked[0].title, /permanently/); assert.doesNotMatch(asked[0].text, /restore|login account/);
-  assert.deepEqual(hub(w).map((r) => r.id), ['s1', 'u1', 'u2'], 'the registration is gone, not moved to a bin');
-  w.hubDel(['s1']); await sleep(20);
-  assert.match(asked[1].text, /login account and all their data .* are erased too\. Payment records are kept/);
-  assert.deepEqual(hub(w).map((r) => r.id), ['u2'], 'the user row of the same email goes with the student');
+test('Admin delete: a college is erased; deleting a learner warns that the account and data go, and removes everything of that email', async () => {
+  const row = (id, kind, email) => ({ id, kind, status: 'new', data: { email, name: id, college: id }, created_at: '2026-12-01T00:00:00Z' });
+  const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_users: JSON.stringify({ 'stu@test.in': { n: 'S', h: '' }, 'other@test.in': { n: 'O', h: '' } }),
+    sf_hub: JSON.stringify([row('c1', 'college', 'col@test.in'), row('s1', 'student', 'Stu@Test.in'), row('s2', 'student', 'other@test.in')]) } });
+  const w = s.w; const asked = []; let yes = true;
+  w.sw = (o) => { asked.push(o); return Promise.resolve({ isConfirmed: yes }); };
+  await asAdmin(w, 'hcol');
+  w.hubDel('college', 'c1'); await sleep(20);
+  assert.match(asked[0].title, /Delete this college permanently/);
+  assert.deepEqual(hub(w).map((r) => r.id), ['s1', 's2']);
+  w.AT = 'ln'; w.adRender(); yes = false;
+  w.hubDelLearner('stu@test.in'); await sleep(20);
+  assert.deepEqual(hub(w).map((r) => r.id), ['s1', 's2'], 'Cancel keeps the learner'); yes = true;
+  w.hubDelLearner('stu@test.in'); await sleep(20);
+  assert.match(asked[2].html, /login account and all their data .* are erased\. Payment records are kept/);
+  assert.deepEqual(hub(w).map((r) => r.id), ['s2']);
+  assert.deepEqual(Object.keys(JSON.parse(w.localStorage.getItem('sf_users'))), ['other@test.in'], 'the account goes too');
   assert.deepEqual(s.errors, []);
 });

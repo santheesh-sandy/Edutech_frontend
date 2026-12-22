@@ -286,11 +286,11 @@ export function PillarSkillsLogo({ size = 56, className = "", standalone = false
     >
       <defs>
         <linearGradient id="skillsRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#6b21a8" />
-          <stop offset="100%" stopColor="#a855f7" />
+          <stop offset="0%" stopColor="#4a7a10" />
+          <stop offset="100%" stopColor="#8cd635" />
         </linearGradient>
         <filter id="skillsGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#7c3aed" floodOpacity="0.25" />
+          <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#4a7a10" floodOpacity="0.25" />
         </filter>
       </defs>
 
@@ -311,7 +311,7 @@ export function PillarSkillsLogo({ size = 56, className = "", standalone = false
       {/* Human Head Silhouette (Facing Right) */}
       <path
         d="M32 86 C32 86 36 78 40 76 C40 72 38 68 37 60 C36 50 38 30 58 26 C76 22 88 34 88 48 C88 56 84 62 84 65 C85 68 88 71 88 75 C85 76 83 78 81 80 C81 83 83 86 84 87 L68 87 C68 82 66 78 62 76 C55 76 48 82 48 87 L32 86 Z"
-        fill="#3b1b68"
+        fill="#2f520b"
       />
 
       {/* Glowing Lightbulb in the Mind */}
@@ -337,11 +337,11 @@ export function PillarSkillsLogo({ size = 56, className = "", standalone = false
       {/* Skill Cogwheel at Base / Neck */}
       <g transform="translate(74, 76)">
         <circle cx="0" cy="0" r="12" fill="#ffffff" />
-        <circle cx="0" cy="0" r="10" fill="#a855f7" />
-        <rect x="-2" y="-14" width="4" height="28" rx="1" fill="#a855f7" />
-        <rect x="-14" y="-2" width="28" height="4" rx="1" fill="#a855f7" />
-        <rect x="-2" y="-14" width="4" height="28" rx="1" transform="rotate(45)" fill="#a855f7" />
-        <rect x="-2" y="-14" width="4" height="28" rx="1" transform="rotate(-45)" fill="#a855f7" />
+        <circle cx="0" cy="0" r="10" fill="#76b82a" />
+        <rect x="-2" y="-14" width="4" height="28" rx="1" fill="#76b82a" />
+        <rect x="-14" y="-2" width="28" height="4" rx="1" fill="#76b82a" />
+        <rect x="-2" y="-14" width="4" height="28" rx="1" transform="rotate(45)" fill="#76b82a" />
+        <rect x="-2" y="-14" width="4" height="28" rx="1" transform="rotate(-45)" fill="#76b82a" />
         <circle cx="0" cy="0" r="4" fill="#ffffff" />
       </g>
     </svg>
@@ -432,7 +432,7 @@ export function PillarsConnectedChainIllustration({ className = "" }) {
     { id: "edu", name: "Education", color: "#0066cc", Logo: PillarEducationLogo },
     { id: "tech", name: "Technology", color: "#00a3e0", Logo: PillarTechnologyLogo },
     { id: "ind", name: "Industry", color: "#f59e0b", Logo: PillarIndustryLogo },
-    { id: "skills", name: "Skills", color: "#7c3aed", Logo: PillarSkillsLogo },
+    { id: "skills", name: "Skills", color: "#4a7a10", Logo: PillarSkillsLogo },
     { id: "careers", name: "Careers", color: "#16a34a", Logo: PillarCareersLogo },
   ];
 

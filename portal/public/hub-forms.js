@@ -1,12 +1,11 @@
 /* ingage EduTech – public Career Hub forms
  *   #college-registration  College Registration: step 1 of College Registration → Fee Payment;
  *                          saved by the server in MongoDB collegeRegistrations (POST /api/college-registrations)
- *   #register              Course fee payment details + receipt (career-hub.js)
+ *   #register              Fee Payment: pays with CCAvenue, the course opens at once (career-hub.js)
  *   #contact               Contact: saved by the server in MongoDB websiteFormSubmissions (POST /api/forms)
- * Answers are saved on this website only (no other portal): Admin → College registrations /
- * Registrations shows them, and Admin → Form links gives the three links to share with students and colleges.
+ * Answers are saved on this website only (no other portal): Admin → College registrations shows them, with the link to share.
  * With CFG.sheet.url set (a Google Apps Script web app, see google-apps-script/Code.gs) each answer is also added to a
- * Google Sheet, and payment receipts are stored in Google Drive.
+ * Google Sheet.
  */
 (function (w) {
   'use strict';
@@ -65,8 +64,8 @@
     readFile(file, function (e, f) { if (e) cb(e); else go(f); });
   };
   /* ---------- saving ----------
-   * Every answer is saved on this website only: server collection hub_records (Admin → College registrations /
-   * Career Readiness / Registrations), plus a row in the Google Sheet when CFG.sheet.url is set.
+   * The demo without the backend (with it: POST /api/college-registrations): the answer is kept in this browser for
+   * Admin → College registrations, plus a row in the Google Sheet when CFG.sheet.url is set.
    * The answer counts as received when either of them accepted it. */
   function submit(kind, data, btn, label, done) {
     var reset = function () { btn.disabled = false; btn.textContent = label; };
@@ -75,11 +74,8 @@
     data.submittedAt = new Date().toISOString();
     w.sheetSend(kind, data, null, function (e1) {
       var inSheet = !e1 && w.sheetOn();
-      if (!w.hubSave) { if (e1) return fail(e1); reset(); return done(); }
-      w.hubSave(kind, data, function (e2) {
-        if (e2 && !inSheet) return fail(e2 === 'No connection. Please try again.' ? 'No connection. Please check your internet and try again.' : 'Your answers could not be saved. ' + (/\.$/.test(e2) ? e2 : e2 + '.'));
-        reset(); done();
-      });
+      if (w.hubSaveLocal) w.hubSaveLocal(kind, data); else if (!inSheet) return fail(e1);
+      reset(); done();
     });
   }
 
@@ -99,7 +95,7 @@
   var txt = function (id) { return String(($(id) || {}).value || '').trim(); };
 
   /* ===== College registration =====
-   * Step 1 of College Registration → Fee Payment → Career Readiness. The server checks every field and saves it in
+   * Step 1 of College Registration → Fee Payment. The server checks every field and saves it in
    * MongoDB "collegeRegistrations" (POST /api/college-registrations); Admin → College registrations lists it. The
    * choices are the server's (GET /api/college-registrations/options); these copies show until they arrive. */
   var CRO = {
@@ -125,7 +121,7 @@
     arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   var CRS = { a: {}, bad: {}, done: null, step: 0 };
-  /* The look of the three public form pages (College Registration, Fee Payment, Career Readiness): one card with an
+  /* The look of the public form pages (College Registration, Contact): one card with an
    * info panel on the left and the form on the right. crxSide(icon, title, text, [[icon, point] …]) is the panel;
    * crxPage(id, side, title, sub, bodyId) makes the page and leaves #bodyId for the form. */
   function crxSide(ico, title, text, points) {
@@ -137,9 +133,6 @@
       '<div class="crx-body" id="' + bodyId + '"></div></div></div></div></div>');
   }
   w.crxSide = crxSide; w.crxPage = crxPage;
-  // Fee Payment (#register) is made by career-hub.js, which loads first: give it the same panel
-  w.feeSide = function () { return crxSide('receipt', 'Pay Your Course Fee', 'Paid the course fee? Send the payment details and receipt. Our team verifies it, then you log in with the same email.', [['shield', 'Secure payment'], ['clock', 'Quick verification'], ['mail', 'Log in with your email']]); };
-  (function () { var c = d.querySelector('#register .crx-card'); if (c && !c.querySelector('.crx-side')) c.insertAdjacentHTML('afterbegin', w.feeSide()); })();
   var COLLEGE_SIDE = function () { return crxSide('bank', 'Let’s Get Started!', 'Register your college and explore the best learning opportunities with InGage EduTech.', [['rocket', 'Skill Development'], ['case', 'Career Support'], ['hands', 'Industry Partnerships']]); };
   function collegePage() {
     section('college-registration', '<div class="crx"><div class="crx-w"><div class="crx-card" id="crf"></div></div></div>');

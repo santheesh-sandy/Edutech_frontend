@@ -47,23 +47,23 @@
 }
 
 .visual-icon-root.variant-blue {
-  color: #0284c7;
+  color: #15428f;
 }
 
 .visual-icon-root.has-halo.variant-blue {
-  background: rgba(2, 132, 199, 0.06);
-  border-color: rgba(2, 132, 199, 0.18);
-  color: #0284c7;
+  background: rgba(21, 66, 143, 0.06);
+  border-color: rgba(21, 66, 143, 0.18);
+  color: #15428f;
 }
 
 .visual-icon-root.variant-purple {
-  color: #7c3aed;
+  color: #4a7a10;
 }
 
 .visual-icon-root.has-halo.variant-purple {
-  background: rgba(124, 58, 237, 0.06);
-  border-color: rgba(124, 58, 237, 0.18);
-  color: #7c3aed;
+  background: rgba(118, 184, 42, 0.06);
+  border-color: rgba(118, 184, 42, 0.18);
+  color: #4a7a10;
 }
 
 .visual-icon-root.variant-gold {

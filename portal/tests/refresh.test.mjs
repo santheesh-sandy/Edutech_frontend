@@ -63,7 +63,7 @@ test('refresh in the dashboard on a course that is not bought keeps its details 
   assert.ok(b.w.document.querySelector('.sdview').textContent.includes(c.t));
 });
 
-for (const at of ['crs', 'dbt', 'pay', 'hreg', 'ov']) {
+for (const at of ['crs', 'dbt', 'pay', 'hcol', 'ln', 'ov']) {
   test('refresh on the Admin page "' + at + '" stays there', async () => {
     const a = await open('admin', admin);
     a.w.AT = at; a.w.adRender(); await sleep(20);

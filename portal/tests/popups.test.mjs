@@ -36,7 +36,7 @@ test('the code that builds the forms shows a success popup after each submit', (
   const reg = readFileSync(new URL('../public/career-hub.js', import.meta.url), 'utf8');
   assert.match(hub, /Registration submitted/);
   assert.doesNotMatch(hub, /crNext|Career Readiness Challenge/, 'the Career Readiness Challenge is removed');
-  assert.match(reg, /Payment details submitted/);
+  assert.match(reg, /Payment successful/);
 });
 
 test('My courses: the InGage + Google program card shows the program picture', async () => {

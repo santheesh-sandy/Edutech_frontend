@@ -4,8 +4,8 @@
  *                     sends one question at a time, harder after a right answer and easier after a wrong one (the right
  *                     answers never reach this page). It keeps everything in MongoDB (skillAssessments …); the skill-gap
  *                     report, courses and suggested package show here and on the dashboard home.
- *   Packages          Bronze, Silver, Gold, Platinum for one year, each with a skill credit (subscriptionPackages). Paid by Scan QR (Admin → QR payments
- *                     approves it) or CCAvenue. With an active package the learner opens courses one by one, up to the
+ *   Packages          Bronze, Silver, Gold, Platinum for one year, each with a skill credit (subscriptionPackages). Paid with
+ *                     CCAvenue. With an active package the learner opens courses one by one, up to the
  *                     package's course count (learnerSubscriptions; each course becomes an enrolment).
  * Package dates (valid till, payments) and the report date are marked data-keep, so the website shows them.
  * student-dash.js calls w.spAssess(), w.spPlans() and w.spHomeCard() for the panels; w.sdDraw() redraws the dashboard.
@@ -138,7 +138,7 @@
     '.spmeter{height:12px;border-radius:99px;background:#eef2f7;margin:20px 0 0;overflow:hidden}.spmeter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f4b740,#8cc63f,#0b3272);transition:width .5s cubic-bezier(.2,.8,.2,1)}' +
     '.spgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}' +
     '.spgrid .sp3d{min-height:100px;padding:18px;border-radius:20px;color:#fff;font-weight:650;font-size:15px;line-height:1.45;display:flex;gap:12px;align-items:flex-start;box-shadow:0 7px 0 rgba(0,0,0,.18)}' +
-    '.spgrid .sp3d:nth-child(1){background:linear-gradient(135deg,#3d7be0,#2556b0)}.spgrid .sp3d:nth-child(2){background:linear-gradient(135deg,#8b5cf6,#6438c9)}' +
+    '.spgrid .sp3d:nth-child(1){background:linear-gradient(135deg,#1e4f9a,#0b3272)}.spgrid .sp3d:nth-child(2){background:linear-gradient(135deg,#76b82a,#4a7a10)}' +
     '.spgrid .sp3d:nth-child(3){background:linear-gradient(135deg,#0ea5a4,#0b7f7e)}.spgrid .sp3d:nth-child(4){background:linear-gradient(135deg,#f08c2e,#cf6a10)}' +
     '.spgrid .k{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:800}' +
     '.spgrid.has .sp3d:not(.on){opacity:.5}.spgrid .sp3d:hover{box-shadow:0 10px 0 rgba(0,0,0,.18)}' +
@@ -834,7 +834,7 @@
     if (M === undefined) return '<p class="meta">Loading packages…</p>';
     if (!M || !M.packages) return '<div class="spw"><div class="spq spoff"><span class="ic">🛠️</span><h2>Packages unavailable</h2><p class="meta">' + esc(SP.mineStatus == 404 ? 'Packages are not available yet. Why: the InGage server has not been updated with them. Please try again later.' : offWhy(SP.mineStatus).replace('The skill assessment', 'Packages').replace('could not open', 'could not load')) + '</p></div></div>';
     if (SP.pick && pkOf(SP.pick.code)) return pickPage(pkOf(SP.pick.code));
-    var rec = SP.report && SP.report.recommendedPackage, A = M.active, pend = (M.subscriptions || []).filter(function (s) { return s.status == 'pending'; })[0];
+    var rec = SP.report && SP.report.recommendedPackage, A = M.active;
     var cards = M.packages.map(function (p) {
       var isRec = p.packageCode == rec, n = p.courseLimit == null ? 'All courses (unlimited)' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's');
       // a short card: price, what it opens and 3 highlights; everything else folds out (See all features)
@@ -847,15 +847,14 @@
         (F.length ? '<ul class="spfeat">' + key.map(li).join('') + '</ul><details class="pkmore"><summary>See all features</summary><ul class="spfeat">' + more.map(li).join('') + '</ul>' +
           (p.note ? '<p class="spnote" style="margin:6px 0 0">' + esc(p.note) + '</p>' : '') + '</details>'
           : '<ul><li>Certificates &amp; projects</li></ul>') +
-        '<button type="button" class="btn' + (isRec ? '' : ' o') + '" onclick="spBuy(\'' + esc(p.packageCode) + '\')"' + (pend ? ' disabled' : '') + '>Choose ' + esc(p.name) + ' →</button></div>';
+        '<button type="button" class="btn' + (isRec ? '' : ' o') + '" onclick="spBuy(\'' + esc(p.packageCode) + '\')">Choose ' + esc(p.name) + ' →</button></div>';
     }).join('');
     var hist = (M.subscriptions || []).map(function (s) {
-      var st = { active: '<span class="qst ok">Active</span>', pending: '<span class="qst pend">Under verification</span>', rejected: '<span class="qst rej">Rejected</span>', expired: '<span class="qst">Expired</span>' }[s.status] || esc(s.status);
+      var st = { active: '<span class="qst ok">Active</span>', expired: '<span class="qst">Expired</span>' }[s.status] || esc(s.status);
       return '<div class="spcl"><div><b>' + esc(s.packageName) + '</b> · ' + rs(s.amountPaid || s.price) + (s.creditApplied ? ' <span class="meta">(' + rs(s.price) + ' − ' + rs(s.creditApplied) + ' credit)</span>' : '') + (s.creditAvailable ? ' <span class="qst ok">🎁 ' + rs(s.skillCredit) + ' credit earned</span>' : '') + '<div class="meta">' + dt(s.createdAt) + ' · ' + esc(s.paymentMethod || '') + (s.paymentReference ? ' · ' + esc(s.paymentReference) : '') + '</div></div>' + st + '</div>';
     }).join('');
     return (A ? activeView(A) : '<div class="sdsh"><div><h3 style="margin:0">Yearly packages</h3><p class="meta" style="margin:4px 0 0">One payment, many courses: open the courses you choose, any time during the year.</p></div>' +
         (SP.report || !SP.reportOk ? '' : '<button type="button" class="lk" onclick="spStart()">Not sure? Take the skill assessment →</button>') + '</div>') +
-      (pend ? '<div class="card" style="margin:0 0 16px;border-color:#f3d48b;background:#fffaf0"><b>⏳ ' + esc(pend.packageName) + ' package: payment under verification</b><p class="meta" style="margin:6px 0 0">UTR ' + esc(pend.paymentReference || '') + '. Your package starts as soon as our team confirms the payment, usually within a few working hours.</p></div>' : '') +
       (A ? '<h3 class="sds">Upgrade or renew</h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁</span><div><b>' + rs(M.credit.amount) + ' credit</b> from your ' + esc(M.credit.fromPackage || '') + ' package. It comes off a higher package (shown on its card).</div></div>' : '') + (A ? '' : recBanner()) + '<div class="sppk">' + cards + '</div>' + CREDIT_NOTE +
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments</h3><div class="card" style="margin:0" data-keep>' + hist + '</div>' : '');
   };
@@ -918,9 +917,8 @@
     var P = SP.pick, p = P && pkOf(P.code); if (!p) return;
     if (!P.sel.length) { P.err = 'Choose at least one course.'; return pickSync(p, pickData(p).max); }
     var courses = P.sel.slice(); SP.pick = null; redraw();
-    // payment goes through the Fee Payment form ("I already paid" with the receipt, or online when it is on)
-    if (w.hubPayPackage) return w.hubPayPackage({ code: p.packageCode, name: p.name, amount: effective(p), price: p.price, credit: creditOf(p), creditFrom: p.pay && p.pay.creditFrom, courses: courses, titles: courses.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; }) });
-    payFor(p, courses);
+    // payment goes through the Fee Payment form (career-hub.js)
+    w.hubPayPackage({ code: p.packageCode, name: p.name, amount: effective(p), price: p.price, credit: creditOf(p), creditFrom: p.pay && p.pay.creditFrom, courses: courses, titles: courses.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; }) });
   };
   function pickPage(p) {
     var P = SP.pick, D = pickData(p), max = D.max, k = P.sel.length, full = p.courseLimit != null && k >= max;
@@ -949,72 +947,8 @@
       '<button type="button" class="btn" id="sppickgo" style="width:100%"' + (k ? '' : ' disabled') + ' onclick="spPickGo()">Continue to payment →</button>' +
       '<button type="button" class="btn o" style="width:100%;margin-top:8px" onclick="spPickX()">Cancel</button></aside></div></div>';
   }
-  // after a package payment on the Fee Payment form: the dashboard shows it as under verification
+  // after a package payment on the Fee Payment form: the dashboard shows it at once
   w.spRefresh = function () { loadMine(true); };
-  // step 2 (only when the Fee Payment form is not on the page): pay for the package here, by Scan QR or CCAvenue
-  function payFor(p, courses) {
-    var names = courses.map(function (n) { var c = w.cf ? w.cf(n) : null; return c ? c.t : 'Course ' + n; });
-    var list = '<div style="text-align:left;font-size:13.5px;margin:10px 0 0"><b>Courses:</b> ' + names.map(esc).join(', ') + '</div>';
-    var useQr = w.qrOn && w.qrOn();
-    // online: CCAvenue (UPI, cards, net banking); when it cannot start, the learner is told why
-    // online: the learner picks UPI, card (debit/credit) or net banking; CCAvenue's page opens on that tab
-    var pick = function () { return w.payPickHtml ? '<div style="margin-top:14px;text-align:left"><b style="font-size:14px">Pay with</b>' + w.payPickHtml('sp_pm') + '</div>' : ''; };
-    var picked = function () { return w.payPickVal ? w.payPickVal('sp_pm') : undefined; };
-    var online = function (method) {
-      if (method === undefined && w.payPickHtml) {
-        return w.Swal.fire({ title: 'Pay online · ' + rs(effective(p)), html: pick(), showCancelButton: true, confirmButtonText: 'Continue to pay →', preConfirm: picked })
-          .then(function (r) { if (r.isConfirmed) online(r.value || ''); });
-      }
-      if (!w.payCheckout) return w.Swal.fire({ icon: 'error', title: 'Online payment unavailable', text: 'Online payment could not start. Why: the payment page did not load. Please refresh the page and try again.' });
-      w.payCheckout({ method: method || undefined, amount: effective(p), title: p.name + ' package', packageCode: p.packageCode, courses: courses, email: w.US && w.US.email }, function (err) {
-        if (err && err != 'cancelled') w.Swal.fire({ icon: 'error', title: /not available|could not start/.test(String(err)) ? 'Online payment unavailable' : 'Payment could not start', text: String(err), confirmButtonText: 'OK' });
-      });
-    };
-    var onlineOn = !w.onlinePayOn || w.onlinePayOn();
-    if (!useQr && !onlineOn) return w.Swal.fire({ icon: 'info', title: 'Payment by QR is not set up yet', html: 'Please WhatsApp <b>99416 56492</b> and we will help you buy the ' + esc(p.name) + ' package.' });
-    if (!useQr) {
-      return w.Swal.fire({ title: p.name + ' package', html: 'Pay <b>' + rs(effective(p)) + '</b> (' + nCourses(p.courseLimit) + ').' + list +
-        '<div style="max-width:300px;margin:12px auto 0;text-align:left">' + priceBox(p) + '</div>' + CREDIT_NOTE + pick(), showCancelButton: true, confirmButtonText: 'Pay online →', preConfirm: picked }).then(function (r) {
-        if (r.isConfirmed) online(r.value || '');
-      });
-    }
-    var u = (w.CFG && w.CFG.upi) || {}, pic = w.qrPic ? w.qrPic() : '', id = String(u.id || '').trim();
-    var link = id ? 'upi://pay?pa=' + id + '&pn=' + encodeURIComponent(u.name || 'ingage EduTech') + '&am=' + Number(effective(p)).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(('ingage ' + p.name + ' package').slice(0, 50)) : '';
-    w.Swal.fire({
-      title: p.name + ' package · ' + rs(effective(p)),
-      html: '<div class="spqr"><div class="qrc" id="spqrbox">' + (pic ? '<img src="' + esc(pic) + '" alt="UPI QR code">' : 'Loading QR…') + '</div><div style="flex:1;min-width:200px;font-size:14px">' +
-        '<ol style="margin:0 0 10px;padding-left:18px;line-height:1.6"><li>Open GPay, PhonePe, Paytm or any UPI app.</li><li>Scan the QR' + (pic ? ' and enter <b>' + rs(effective(p)) + '</b>' : '') + '.</li><li>Copy the 12-digit UTR and paste it below.</li></ol>' +
-        (id ? '<div class="meta">UPI ID: <b>' + esc(id) + '</b></div>' : '') + '</div></div>' +
-        '<label for="sputr" style="display:block;text-align:left;margin:14px 0 4px;font-weight:600">UPI transaction ID (UTR)</label><input id="sputr" class="swal2-input" style="margin:0;width:100%" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="12-digit UTR">' +
-        list + '<p class="meta" style="font-size:12.5px;text-align:left;margin:8px 0 0">Your package and these courses start after our team confirms the payment.</p>',
-      width: 'min(620px,96vw)', showCancelButton: true, confirmButtonText: 'Submit for verification', focusConfirm: false,
-      showDenyButton: onlineOn, denyButtonText: '💳 Pay online instead', denyButtonColor: '#0b3272', // UPI / card / net banking on CCAvenue
-      didOpen: function () {
-        if (pic || !link) return;
-        var draw = function () { var b = $('spqrbox'); if (!b || !w.QRCode) return; b.innerHTML = ''; try { new w.QRCode(b, { text: link, width: 186, height: 186, correctLevel: w.QRCode.CorrectLevel.M }); } catch (e) { b.textContent = 'Pay to the UPI ID shown here.'; } };
-        if (w.QRCode) draw(); else if (w.lsd) w.lsd('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', draw, function () { var b = $('spqrbox'); if (b) b.textContent = 'Pay to the UPI ID shown here.'; });
-      },
-      preConfirm: function () {
-        var utr = String(($('sputr') || {}).value || '').replace(/\s/g, '');
-        if (!/^\d{12}$/.test(utr)) { w.Swal.showValidationMessage('Enter the 12-digit UPI transaction ID (UTR) from your payment app.'); return false; }
-        return new Promise(function (ok) {
-          client(function (c) {
-            c.packages.qr({ packageCode: p.packageCode, courses: courses, upiReference: utr, billing: { name: (w.US && w.US.name) || '' } }).then(function (r) {
-              if (r.error) { w.Swal.showValidationMessage(r.error.message || 'Could not submit. Please try again.'); return ok(false); }
-              ok(r.data);
-            }, function () { w.Swal.showValidationMessage('No connection. Please try again.'); ok(false); });
-          });
-        });
-      }
-    }).then(function (r) {
-      if (r.isDenied) return online();
-      if (!r.isConfirmed) return;
-      loadMine(true);
-      w.Swal.fire({ icon: 'info', title: 'Payment under verification ⏳', html: 'We received your UTR for the <b>' + esc(p.name) + '</b> package.<br>It starts, with your chosen courses, as soon as our team confirms the payment.' });
-    });
-  }
-
-  // open a course with the active package
   w.spUnlock = function (n) {
     var c = w.cf ? w.cf(n) : null, A = SP.mine && SP.mine.active; if (!c || !A || !w.Swal) return;
     var left = A.courseLimit == null ? '' : ' You will have ' + (A.courseLimit - (A.coursesUnlocked || []).length - 1) + ' left.';
@@ -1035,8 +969,11 @@
     });
   };
 
-  /* ---------- Admin → Skill scores: every learner's skill assessment (GET /api/admin/skills-packages) ---------- */
-  var AS = { rows: null, subs: [], busy: false, err: '', q: '' };
+  /* ---------- Admin → Learners: a short list, one line per learner; a click opens the learner's own page (admin-reports.js) ----------
+   * Learners only: staff accounts are on Admin → Users. A row joins the learner's account (courses, progress), their student
+   * record (career-hub.js: courses opened by a payment or by staff) and their latest skill assessment
+   * (GET /api/admin/skills-packages). */
+  var AS = { rows: null, busy: false, err: '', f: 'all', lv: '', mi: '', col: '', open: false, sort: '', dir: 1, pg: 0, sel: {} }, PER = 10; // f: status, lv/mi/col: the Filters panel, sel: ticked emails
   function adSkillsLoad() {
     if (AS.busy) return; AS.busy = true; AS.err = '';
     client(function (c) {
@@ -1044,153 +981,167 @@
       c.admin('skills-packages', { limit: 500 }).then(function (r) {
         AS.busy = false;
         if (r.error) AS.err = r.status == 401 || r.status == 403 ? 'Only staff can see the skill scores. Please log in again as staff.' : (r.error.message || 'Could not load the skill scores (error ' + (r.status || '?') + ').');
-        else { AS.rows = (r.data && r.data.assessments) || []; AS.subs = (r.data && r.data.subscriptions) || []; }
-        try { if (w.location.hash == '#admin' && (w.AT == 'ln' || w.AT == 'sk' || w.AT == 'mirp') && w.adRender) w.adRender(); } catch (e) { /* the page has closed */ }
+        else AS.rows = (r.data && r.data.assessments) || [];
+        try { if (w.location.hash == '#admin' && w.AT == 'ln' && w.adRender) w.adRender(); } catch (e) { /* the page has closed */ }
       }, function () { AS.busy = false; AS.err = 'No connection to the InGage server.'; try { if (w.adRender) w.adRender(); } catch (e) { /* the page has closed */ } });
     });
   }
-  var lvlColor = function (l) { return /advanced|expert/i.test(l) ? '#15803d' : /intermediate/i.test(l) ? '#b45309' : '#b91c1c'; };
-  w.adSkillsQ = function (v) { AS.q = v; var b = $('adskt'); if (b) b.innerHTML = adSkillsRows(); };
-  w.adSkillsReload = function () { AS.rows = null; adSkillsLoad(); if (w.adRender) w.adRender(); };
-  function adSkillsRows() {
-    var q = String(AS.q || '').trim().toLowerCase();
-    // only the newest assessment of each learner (the list comes newest first)
-    var seen = {}, list = (AS.rows || []).filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
-    var pkg = {}; AS.subs.forEach(function (x) { var k = String(x.email || '').toLowerCase(); if (!pkg[k] && (x.status == 'active' || x.status == 'pending')) pkg[k] = x; });
-    list = list.filter(function (a) { var p = a.personal || {}; return !q || [p.fullName, a.email, p.institution, p.city].join(' ').toLowerCase().indexOf(q) > -1; });
-    if (!list.length) return '<tr><td colspan="7" class="meta" style="padding:14px 8px">' + (q ? 'No learner matches “' + esc(AS.q) + '”.' : 'No learner has taken the skill assessment yet.') + '</td></tr>';
-    return list.map(function (a) {
-      var p = a.personal || {}, k = String(a.email || '').toLowerCase(), sub = pkg[k], mi = (a.profile || {}).mirpInterest;
-      var areas = (a.scores || []).map(function (x) { return '<div style="margin:0 0 3px">' + esc(x.title || x.area) + ': <b>' + (x.percent != null ? x.percent : '—') + '%</b> <span class="meta" style="font-size:12px">(' + (x.correct || 0) + '/' + (x.total || 0) + ' right' + (x.selfRating ? ', self ' + x.selfRating + '/5' : '') + ')</span></div>'; }).join('');
-      var recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
-      return '<tr><td><b>' + esc(p.fullName || '—') + '</b><div class="meta" style="font-size:12px">' + esc(a.email || '') + (p.phone ? '<br>' + esc(p.phone) : '') + '</div>' + (mi ? '<span class="admi ' + (mi == 'Interested' ? 'y' : 'n') + '">🏭 MIRP: ' + esc(mi) + '</span>' : '') + '</td>' +
-        '<td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '<div class="meta" style="font-size:12px">' + esc([p.city, p.state].filter(Boolean).join(', ')) + '</div></td>' +
-        '<td><b style="font-size:18px">' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '</b><div style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '</div>' +
-        (a.careerRole ? '<div class="meta" style="font-size:12px">' + esc(a.careerRole.title) + (a.roleReadiness != null ? ' · ' + a.roleReadiness + '% ready' : '') + '</div>' : '') + '</td>' +
-        '<td style="font-size:13px">' + (areas || '—') + '</td>' +
-        '<td style="font-size:13px">' + (recs.length ? esc(recs.join(', ')) : '—') + '</td>' +
-        '<td>' + esc(pkName(a.recommendedPackage) || '—') + (sub ? '<div class="meta" style="font-size:12px">Bought: ' + esc(sub.packageName) + (sub.status == 'pending' ? ' (verifying)' : '') + '</div>' : '') + '</td>' +
-        '<td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '</td></tr>';
-    }).join('');
-  }
-  // the MIRP answers of a learner who chose MIRP in the assessment; others: their overall score
-  function mirpAns(a) {
-    if (a.method == 'mirp') return (a.mirp || []).map(function (x) { return esc(x.answer || '—'); }).join('<br>');
-    return a.overallPercent != null ? 'Overall ' + a.overallPercent + '%' : '—';
-  }
-  // Admin → MIRP: the learners who said in the skill assessment they are interested (the newest assessment of each)
-  w.adMirpLeads = function () {
-    // the answers are on the InGage server (no server: this browser has no skill assessments)
-    if (!(w.sbOn && w.sbOn())) return '<div class="card" style="margin-top:14px"><b>Interested in MIRP</b><p class="meta">The skill assessment answers come from the InGage server.</p></div>';
-    if (AS.rows === null && !AS.err) adSkillsLoad();
-    if (AS.err) return '<div class="card" style="margin-top:14px"><b>Interested in MIRP</b><p class="meta" style="color:#b91c1c">' + esc(AS.err) + '</p></div>';
-    if (AS.rows === null) return '<div class="card" style="margin-top:14px"><b>Interested in MIRP</b><p class="meta">Loading…</p></div>';
-    var seen = {}, all = AS.rows.filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
-    var yes = all.filter(function (a) { return (a.profile || {}).mirpInterest == 'Interested'; }), no = all.filter(function (a) { return (a.profile || {}).mirpInterest == 'Not interested'; }).length;
-    return '<div class="card" style="margin-top:14px"><div class="jb"><b>Interested in MIRP (skill assessment) · ' + yes.length + '</b><button class="btn o" type="button" onclick="adMirpLeadsCsv()">⬇ Download CSV</button></div>' +
-      '<p class="meta" style="margin:6px 0 10px">' + yes.length + ' interested · ' + no + ' not interested · ' + (all.length - yes.length - no) + ' not asked (assessment taken before the question was added).</p>' +
-      (yes.length ? '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner</th><th align="left">Phone</th><th align="left">College / qualification</th><th align="left">City</th><th align="left">MIRP answers</th><th align="left">Taken on</th></tr></thead><tbody>' +
-        yes.map(function (a) { var p = a.personal || {}; return '<tr><td><b>' + esc(p.fullName || '—') + '</b><div class="meta" style="font-size:12px">' + esc(a.email || '') + '</div></td><td>' + esc(p.phone || '—') + '</td><td>' + esc([p.institution, p.qualification].filter(Boolean).join(' · ') || '—') + '</td><td>' + esc([p.city, p.state].filter(Boolean).join(', ') || '—') + '</td><td style="font-size:12.5px">' + mirpAns(a) + '</td><td style="white-space:nowrap">' + esc(dt(a.createdAt)) + '</td></tr>'; }).join('') +
-        '</tbody></table></div>' : '<p class="meta">No learner has said they are interested yet.</p>') + '</div>';
-  };
-  w.adMirpLeadsCsv = function () {
-    var seen = {}, all = (AS.rows || []).filter(function (a) { var k = String(a.email || a.id).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
-    w.csvDl('mirp-interested.csv', [['Name', 'Email', 'Phone', 'College', 'Qualification', 'City', 'State', 'MIRP interest', 'Plant experience', 'Job interest', 'Practical days', 'Can start', 'Overall %', 'Taken on']].concat(all.filter(function (a) { return (a.profile || {}).mirpInterest; }).map(function (a) {
-      var p = a.personal || {}; return [p.fullName || '', a.email || '', p.phone || '', p.institution || '', p.qualification || '', p.city || '', p.state || '', a.profile.mirpInterest].concat(['mirpExperience', 'mirpRole', 'mirpPractical', 'mirpStart'].map(function (k) { var x = (a.mirp || []).filter(function (m) { return m.code == k; })[0]; return x ? x.answer || '' : ''; })).concat([a.overallPercent != null ? a.overallPercent : '', dt(a.createdAt)]);
-    })));
-  };
-
-  /* ---------- Admin → Learners: one page, one row per learner ----------
-   * The learner list (sign-in, courses, progress, MCQ), their latest skill assessment (GET /api/admin/skills-packages)
-   * and MIRP (interest from the assessment, progress and readiness when enrolled), with filters and CSV downloads.
-   * (It replaces the separate Skill scores and MIRP pages, which listed the same learners again.) */
-  AS.f = 'all';
+  w.adSkillsReload = function () { AS.rows = null; AS.err = ''; if (w.CLOUD) w.CLOUD.adT = 0; adSkillsLoad(); if (w.adRender) w.adRender(); };
+  w.adSkillsForget = function (email) { if (AS.rows) AS.rows = AS.rows.filter(function (a) { return String(a.email || '').toLowerCase() != email; }); if (w.adLearnerOpen && w.adLearnerOpen() == email) w.adLearnerOpen(''); }; // a deleted learner
   function latestByEmail() {
-    var m = {}; (AS.rows || []).forEach(function (a) { var k = String(a.email || '').toLowerCase(); if (k && !m[k]) m[k] = a; }); return m;
+    var m = {}; (AS.rows || []).forEach(function (a) { var k = String(a.email || '').toLowerCase(); if (k && !m[k]) m[k] = a; }); return m; // newest first
   }
-  function peopleList() {
-    var q = String(w.AQ || '').trim().toLowerCase(), sk = latestByEmail(), mi = w.adMirpMap ? w.adMirpMap() : {};
-    var base = (w.adLearnRows ? w.adLearnRows() : []).map(function (x) { return Object.assign({}, x); }), have = {};
-    base.forEach(function (x) { have[String(x.e).toLowerCase()] = 1; });
-    // learners who took the assessment but are not in the list above (no courses saved in this browser yet)
-    Object.keys(sk).forEach(function (k) {
-      if (have[k]) return; var a = sk[k], p = a.personal || {};
-      if (q && [p.fullName, k, p.institution, p.city].join(' ').toLowerCase().indexOf(q) < 0) return;
-      base.push({ n: p.fullName || k.split('@')[0], e: k, o: p.institution || '', p: '—', st: 'Not enrolled', pr: '—', sc: '—' });
+  function staffMails() {
+    var m = Object.assign({}, (w.CLOUD && w.CLOUD.staffMails) || {}), C = w.CFG || {};
+    [C.admin].concat(C.admins || []).forEach(function (a) { if (a && a.email) m[String(a.email).toLowerCase()] = 1; });
+    if (w.US && w.US.role == 'a' && w.US.email) m[String(w.US.email).toLowerCase()] = 1;
+    return m;
+  }
+  // every learner, before the search and the filter
+  function peopleAll() {
+    var sk = latestByEmail(), mi = w.adMirpMap ? w.adMirpMap() : {}, staff = staffMails(), q = w.AQ, base, by = {}, us = (w.ld && w.ld('sf_users', {})) || {};
+    w.AQ = ''; try { base = w.adLearnRows ? w.adLearnRows() : []; } finally { w.AQ = q; } // the search is done below, on the whole row
+    base = base.map(function (x) { return Object.assign({ on: 1, ph: (us[x.e] || {}).ph || '', city: (us[x.e] || {}).city || '' }, x); });
+    base.forEach(function (x) { by[String(x.e).toLowerCase()] = x; });
+    (w.hubStudents ? w.hubStudents() : []).forEach(function (r) {
+      var s = r.data, k = String(s.email || '').toLowerCase(), x = by[k]; if (!k) return;
+      if (!x) base.push(x = by[k] = { n: s.name || k.split('@')[0], e: k, o: '', p: '—', st: '', pr: '', sc: '—', cs: [], on: 0 });
+      x.rec = r; x.n = s.name || x.n; x.o = s.college || x.o || ''; x.ph = s.phone || x.ph || ''; x.city = s.city || x.city || ''; // what staff saved shows first
+      x.cs = x.cs || [];
+      (s.courses || []).forEach(function (t) { if (!x.cs.some(function (c) { return String(c.t).toLowerCase() == String(t).toLowerCase(); })) x.cs.push({ t: t, d: 0, n: 0 }); });
     });
-    base.forEach(function (x) {
+    Object.keys(sk).forEach(function (k) { var p = sk[k].personal || {}; if (!by[k]) base.push(by[k] = { n: p.fullName || k.split('@')[0], e: k, o: '', p: '—', st: '', pr: '', sc: '—', cs: [], on: 1 }); });
+    return base.filter(function (x) { return !staff[String(x.e).toLowerCase()]; }).map(function (x) {
       var k = String(x.e).toLowerCase(), pe; x.a = sk[k] || null; x.m = mi[k] || null; x.mi = x.a ? (x.a.profile || {}).mirpInterest || '' : '';
-      pe = (x.a && x.a.personal) || {}; x.o = x.o || pe.institution || ''; x.ph = pe.phone || ''; x.city = pe.city || ''; // college, phone and city from the skill assessment
+      pe = (x.a && x.a.personal) || {}; x.o = x.o || pe.institution || ''; x.ph = x.ph || pe.phone || ''; x.city = x.city || pe.city || ''; x.state = pe.state || '';
+      x.s = !x.on ? 'wait' : x.st == 'Completed' ? 'done' : (x.cs || []).length ? 'learn' : 'none';
+      return x;
     });
-    return base;
   }
-  var PF = [['all', 'All'], ['skill', 'Took the skill assessment'], ['mirpi', 'Interested in MIRP'], ['mirpe', 'Enrolled in MIRP']];
-  function pf(x, f) { return f == 'skill' ? !!x.a : f == 'mirpi' ? x.mi == 'Interested' : f == 'mirpe' ? !!x.m : true; }
-  function skillCell(a) {
-    if (!a) return '<span class="meta">Not taken</span>';
-    var pk = pkName(a.recommendedPackage), recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
-    var head = a.method == 'mirp' ? '<b>🏭 MIRP route</b>' : '<b>' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '</b> <span style="font-size:12px;font-weight:700;color:' + lvlColor(a.overallLevel) + '">' + esc(a.overallLevel || '') + '</span>';
-    var areas = (a.scores || []).map(function (x) { return '<div>' + esc(x.title || x.area) + ': <b>' + (x.percent != null ? x.percent : '—') + '%</b></div>'; }).join('');
-    var more = areas + (a.careerRole ? '<div>Role: ' + esc(a.careerRole.title) + (a.roleReadiness != null ? ' · ' + a.roleReadiness + '% ready' : '') + '</div>' : '') +
-      (recs.length ? '<div>Courses: ' + esc(recs.join(', ')) + '</div>' : '') + '<div class="meta">Taken ' + esc(dt(a.createdAt)) + '</div>';
-    return head + (pk ? '<div class="meta" style="font-size:12px">Package: ' + esc(pk) + '</div>' : '') + '<details class="adpd"><summary>Details</summary>' + more + '</details>';
+  var STS = { learn: 'Learning', done: 'Completed', none: 'No course yet', wait: 'Not signed in yet' };
+  function pf(x) {
+    var lv = x.a ? x.a.overallLevel || '' : 'none';
+    return (AS.f == 'all' || x.s == AS.f) && (!AS.mi || x.mi == AS.mi) && (!AS.lv || lv == AS.lv) && (!AS.col || x.o == AS.col);
   }
-  function mirpCell(x) {
-    var h = '';
-    if (x.m) h += '<b>✅ Enrolled</b><div class="meta" style="font-size:12px">' + x.m.p + '% done · readiness ' + x.m.S.readiness + '% (' + esc(x.m.S.band) + ')</div>';
-    if (x.mi) h += '<span class="admi ' + (x.mi == 'Interested' ? 'y' : 'n') + '">' + esc(x.mi) + '</span>';
-    if (x.a && x.a.method == 'mirp') h += '<details class="adpd"><summary>MIRP answers</summary>' + (x.a.mirp || []).map(function (m) { return '<div>' + esc(m.text) + ' <b>' + esc(m.answer || '—') + '</b></div>'; }).join('') + '</details>';
-    return h || '<span class="meta">—</span>';
+  function peopleList(all) {
+    var q = String(w.AQ || '').trim().toLowerCase(), k = AS.sort, l = (all || peopleAll()).filter(function (x) {
+      return pf(x) && (!q || [x.n, x.e, x.ph, x.o, x.city].concat((x.cs || []).map(function (c) { return c.t; })).join(' ').toLowerCase().indexOf(q) > -1);
+    });
+    if (k) l.sort(function (a, b) { var p = String(a[k] || ''), r = String(b[k] || ''); return !p || !r ? (p ? -1 : r ? 1 : 0) : AS.dir * p.localeCompare(r, 'en', { sensitivity: 'base' }); }); // empty ones stay last
+    return l;
   }
-  // the courses cell: "5 courses · 2% done", each course with its progress folded under it (the full list is in the CSV)
+  var IC = { up: '<path d="M12 16V4M7 9l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', down: '<path d="M12 4v12M7 11l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', plus: '<path d="M12 5v14M5 12h14"/>', users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    play: '<path d="M7 4.5v15l12-7.5z"/>', check: '<circle cx="12" cy="12" r="10"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', cap: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/>', book: '<path d="M12 6v14M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', filter: '<path d="M3 6h9M18 6h3M3 12h3M12 12h9M3 18h9M18 18h3"/><circle cx="15" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="15" cy="18" r="2.5"/>', again: '<path d="M20 11a8 8 0 1 0-.8 5M20 4v7h-7"/>', sort: '<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>', prev: '<path d="m15 18-6-6 6-6"/>', next: '<path d="m9 18 6-6-6-6"/>', dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>' };
+  function ic(n) { return '<svg class="adic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[n] + '</svg>'; }
+  // one line: "IoT" or "5 courses", with the progress
   function courseCell(x) {
-    var cs = x.cs || [], pc = function (d, n) { return n ? Math.min(100, Math.round(d * 100 / n)) : 0; };
-    var head = (x.st == 'Completed' ? '🎓 ' : x.st == 'Enrolled' ? '✅ ' : '') + esc(x.st);
-    if (!cs.length) return head;
-    var d = cs.reduce(function (a, c) { return a + c.d; }, 0), n = cs.reduce(function (a, c) { return a + c.n; }, 0);
-    return head + '<div class="meta" style="font-size:12px">' + cs.length + ' course' + (cs.length > 1 ? 's' : '') + ' · ' + pc(d, n) + '% done</div>' +
-      '<details class="adpd"><summary>Courses</summary>' + cs.map(function (c) { return '<div title="' + c.d + ' of ' + c.n + ' lessons">' + esc(c.t) + ' <b>' + pc(c.d, c.n) + '%</b></div>'; }).join('') + '</details>';
+    var cs = x.cs || []; if (!cs.length) return '<span class="meta">—</span>';
+    var d = 0, n = 0; cs.forEach(function (c) { d += c.d; n += c.n; }); var p = n ? Math.min(100, Math.round(d * 100 / n)) : 0;
+    return '<div class="adc1" title="' + esc(cs.map(function (c) { return c.t; }).join(', ')) + '">' + (cs.length == 1 ? esc(cs[0].t) : cs.length + ' courses') + '</div>' + (n ? '<div class="adpr"><span>' + p + '%</span><div class="adbar' + (p < 100 ? ' go' : '') + '"><i style="width:' + p + '%"></i></div></div>' : '');
   }
-  w.adPeopleRows = function () {
-    var dt0 = w.adLearnerDetail && w.sbOn && w.sbOn(), list = peopleList().filter(function (x) { return pf(x, AS.f); });
-    if (!list.length) return '<tr><td colspan="6" class="meta">No learners found.</td></tr>';
-    return list.map(function (x) {
-      var nm = dt0 ? '<a class="lk" title="Progress, MCQ answers and certificates" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">' + esc(x.n) + '</a>' : esc(x.n);
-      return '<tr><td>' + nm + '<div class="meta" style="font-size:12px">' + esc(x.e) + (x.ph ? '<br>📞 ' + esc(x.ph) : '') + (x.o ? '<br>🏫 ' + esc(x.o) + (x.city ? ', ' + esc(x.city) : '') : '') + (x.p && x.p != '—' ? '<br>Signed in with ' + esc(x.p) : '') + '</div></td>' +
-        '<td style="font-size:13px;min-width:150px">' + courseCell(x) + '</td><td class="meta" style="font-size:12px">' + esc(x.sc) + '</td>' +
-        '<td style="font-size:13px">' + skillCell(x.a) + '</td><td style="font-size:13px">' + mirpCell(x) + '</td><td>' + (dt0 ? '<button class="btn o" onclick="adLearnerDetail(\'' + esc(x.e) + '\')">Details</button>' : '') + '</td></tr>';
-    }).join('');
+  function level(l) { return l ? '<span class="adlv ' + (/advanced|expert/i.test(l) ? 'hi' : /intermediate/i.test(l) ? 'mid' : 'lo') + '">' + esc(l) + '</span>' : ''; }
+  function score(a) { return a.method == 'mirp' ? '<b>MIRP route</b>' : '<b>' + (a.overallPercent != null ? a.overallPercent + '%' : '—') + '</b> ' + level(a.overallLevel); }
+  // the Skill assessment tab of a learner's page
+  function skillBox(x) {
+    var a = x.a, row = function (k, v) { return v ? '<tr><th>' + k + '</th><td>' + v + '</td></tr>' : ''; }; if (!a) return '<p class="meta">This learner has not taken the skill assessment yet.</p>';
+    var recs = (a.recommendedCourses || []).map(function (c) { var f = w.cf && w.cf(c.courseNumber); return f ? f.t : c.title || ('Course ' + c.courseNumber); });
+    return '<table class="lrptb"><tbody>' + row('Result', score(a)) + row('Taken on', esc(dt(a.createdAt))) + row('Career role', a.careerRole ? esc(a.careerRole.title) + (a.roleReadiness != null ? ' · ' + a.roleReadiness + '% ready' : '') : '') +
+      row('Recommended package', esc(pkName(a.recommendedPackage) || '')) + row('Recommended courses', esc(recs.join(', '))) + row('MIRP interest', esc(x.mi)) +
+      row('MIRP readiness', x.m ? x.m.S.readiness + '% (' + esc(x.m.S.band) + ')' : '') + (a.method == 'mirp' ? (a.mirp || []).map(function (m) { return row(esc(m.text), esc(m.answer || '—')); }).join('') : '') + '</tbody></table>' +
+      ((a.scores || []).length ? '<h4>Score by area</h4>' + a.scores.map(function (s) { var p = s.percent != null ? s.percent : 0; return '<div class="lrpsc"><span>' + esc(s.title || s.area) + '</span><div class="adbar"><i style="width:' + Math.max(0, Math.min(100, +p || 0)) + '%"></i></div><b>' + (s.percent != null ? s.percent + '%' : '—') + '</b></div>'; }).join('') : '');
+  }
+  function pages(n) { // ‹ 1 2 3 … 9 ›
+    var last = Math.ceil(n / PER), at = AS.pg + 1, nums = [], i, b = function (p, t, c, off, l) { return '<button type="button" class="adpb' + c + '"' + (off ? ' disabled' : '') + ' aria-label="' + l + '"' + (c ? ' aria-current="page"' : '') + ' onclick="adPeoplePg(' + (p - 1) + ')">' + t + '</button>'; };
+    for (i = 1; i <= last; i++) if (last <= 7 || i == 1 || i == last || Math.abs(i - at) < 2) nums.push(i); else if (nums[nums.length - 1] !== 0) nums.push(0);
+    return '<div class="adpg"><span>Showing ' + (AS.pg * PER + 1) + '–' + Math.min(n, AS.pg * PER + PER) + ' of ' + n + '</span>' + (last > 1 ? '<div>' + b(at - 1, ic('prev'), '', at == 1, 'Previous page') +
+      nums.map(function (p) { return p ? b(p, p, p == at ? ' on' : '', false, 'Page ' + p) : '<span>…</span>'; }).join('') + b(at + 1, ic('next'), '', at == last, 'Next page') + '</div>' : '') + '</div>';
+  }
+  function peopleTable(all) {
+    var list = peopleList(all), dash = '<span class="meta">—</span>', page, ticked;
+    AS.pg = Math.max(0, Math.min(AS.pg, Math.ceil(list.length / PER) - 1)); page = list.slice(AS.pg * PER, AS.pg * PER + PER);
+    ticked = all.filter(function (x) { return AS.sel[x.e]; }).length;
+    var th = function (t, k) { return '<th' + (AS.sort == k ? ' aria-sort="' + (AS.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button type="button" class="adso' + (AS.sort == k ? ' on' : '') + '" onclick="adPeopleSort(\'' + k + '\')">' + t + ic('sort') + '</button></th>'; };
+    return (ticked ? '<div class="adsel"><b>' + ticked + ' selected</b><button type="button" class="lk" onclick="adPeopleCsv(true)">Export selected</button><button type="button" class="lk" onclick="adPeopleTick()">Clear</button></div>' : '') +
+      '<div class="tw"><table class="adpt"><thead><tr><th><input type="checkbox" aria-label="Select everyone on this page" onclick="adPeopleTick(this.checked)"' + (page.length && page.every(function (x) { return AS.sel[x.e]; }) ? ' checked' : '') + '></th>' + th('Learner', 'n') + th('College', 'o') +
+      '<th>Course progress</th><th>Status</th><th>Skill assessment</th><th>MIRP</th><th><span class="adsr">Actions</span></th></tr></thead><tbody id="adlt">' + (page.length ? page.map(function (x) {
+      var place = [x.city, x.state].filter(Boolean).join(', ');
+      return '<tr data-e="' + esc(x.e) + '" onclick="adLearnerDetail(this.dataset.e)"><td onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ' + esc(x.n) + '" onclick="adPeopleTick(this.checked,this.closest(\'tr\').dataset.e)"' + (AS.sel[x.e] ? ' checked' : '') + '></td>' +
+        '<td><div class="adwho">' + w.adInitials(x.n) + '<div><button type="button" class="adnm">' + esc(x.n) + '</button><div class="meta" title="' + esc(x.e) + '">' + esc(x.e) + '</div></div></div></td><td>' + (x.o ? '<div class="adcol" title="' + esc(x.o) + '">' + esc(x.o) + '</div>' : place ? '' : dash) + (place ? '<div class="meta">' + esc(place) + '</div>' : '') + '</td>' +
+        '<td>' + courseCell(x) + '</td><td><span class="adst ' + x.s + '">' + STS[x.s] + '</span></td><td>' + (x.a ? score(x.a) : dash) + '</td><td>' + (x.mi == 'Interested' ? '<span class="admi y">' + ic('book') + 'Interested</span>' : x.mi ? '<span class="admi n">' + esc(x.mi) + '</span>' : dash) + '</td>' +
+        '<td><button type="button" class="addt" aria-label="Actions for ' + esc(x.n) + '" aria-haspopup="menu" onclick="event.stopPropagation();adPeopleMenu(this)">' + ic('dots') + '</button></td></tr>';
+    }).join('') : '<tr class="none"><td colspan="8" class="meta" style="padding:22px">' + (all.length ? 'No learner matches.' : 'No learners yet. They appear here when they sign up or pay for a course.') + '</td></tr>') + '</tbody></table></div>' + (list.length ? pages(list.length) : '');
+  }
+  function drawTable() { var b = $('adpl'); if (b) b.innerHTML = peopleTable(peopleAll()); }
+  // the ⋯ of a row: View, Edit, Delete
+  function menuOff() { var m = $('admenu'); if (m) m.remove(); d.removeEventListener('click', menuOff); d.removeEventListener('keydown', menuKey); w.removeEventListener('resize', menuOff); }
+  function menuKey(e) { if (e.key == 'Escape') menuOff(); }
+  w.adPeopleMenu = function (b) {
+    var e = b.closest('tr').dataset.e, had = $('admenu') && $('admenu').dataset.e == e, r = b.getBoundingClientRect(), m = d.createElement('div'); menuOff(); if (had) return;
+    m.id = 'admenu'; m.dataset.e = e; m.setAttribute('role', 'menu');
+    [['View details', w.adLearnerDetail]].concat(w.hubEdit ? [['Edit', w.adPeopleEdit], ['Delete', w.hubDelLearner, 'bad']] : []).forEach(function (x) {
+      var i = d.createElement('button'); i.type = 'button'; i.setAttribute('role', 'menuitem'); i.textContent = x[0]; i.className = x[2] || ''; i.onclick = function () { menuOff(); x[1](e); }; m.appendChild(i);
+    });
+    d.body.appendChild(m);
+    m.style.left = Math.max(8, Math.min(r.right, d.documentElement.clientWidth - 8) + w.pageXOffset - 160) + 'px'; m.style.top = (r.bottom + w.pageYOffset + (r.bottom + 140 > w.innerHeight ? -r.height - m.offsetHeight - 6 : 6)) + 'px';
+    m.firstChild.focus({ preventScroll: true }); setTimeout(function () { d.addEventListener('click', menuOff); d.addEventListener('keydown', menuKey); w.addEventListener('resize', menuOff); }, 0);
   };
-  w.adPeopleF = function (f) { AS.f = f; if (w.adRender) w.adRender(); };
+  w.adPeoplePg = function (n) { AS.pg = n; drawTable(); };
+  w.adPeopleSort = function (k) { AS.dir = AS.sort == k ? -AS.dir : 1; AS.sort = k; AS.pg = 0; drawTable(); };
+  // one learner (e), everyone on this page (no e), or clear (no arguments)
+  w.adPeopleTick = function (on, e) {
+    if (on === undefined) AS.sel = {}; else if (e) AS.sel[e] = on; else peopleList().slice(AS.pg * PER, AS.pg * PER + PER).forEach(function (x) { AS.sel[x.e] = on; });
+    drawTable();
+  };
+  // the student record of the learner; without one, a new record starts from what the account says
+  w.adPeopleEdit = function (email) {
+    var x = peopleAll().filter(function (y) { return y.e == email; })[0]; if (!x) return;
+    w.hubEdit('student', x.rec ? x.rec.id : '', x.rec ? null : { name: x.n, email: x.e, phone: x.ph, college: x.o, city: x.city });
+  };
+  // a number card: only that group, every other filter off
+  w.adPeopleF = function (f) { var m = f == 'mirpi'; AS.f = m ? 'all' : f; AS.mi = m ? 'Interested' : ''; AS.lv = AS.col = ''; AS.pg = 0; if (w.adRender) w.adRender(); };
+  w.adPeopleSet = function (k, v) { AS[k] = v; if (k != 'open') AS.pg = 0; w.adRender(); };
+  w.adSearch = function (v) { w.AQ = v; AS.pg = 0; drawTable(); };
   w.adPeople = function () {
     var on = w.sbOn && w.sbOn();
     if (on && AS.rows === null && !AS.err && !AS.busy) adSkillsLoad();
-    var all = peopleList(), n = function (f) { return all.filter(function (x) { return pf(x, f); }).length; };
-    return '<div class="card"><div class="jb"><b>Learners (' + all.length + ')</b><div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '<input id="adq" placeholder="Search name, email, organisation…" value="' + esc(w.AQ || '') + '" oninput="adSearch(this.value)" style="max-width:280px">' +
-      (on ? '<button class="btn o" type="button" onclick="adSkillsReload()">↻ Refresh</button>' : '') + '<button class="btn o" type="button" onclick="adPeopleCsv()">⬇ Export CSV</button>' +
-      (w.adMirpCsv ? '<button class="btn o" type="button" onclick="adMirpCsv()">⬇ MIRP scorecards</button>' : '') + '</div></div>' +
-      '<div class="xo" style="margin:10px 0 4px;display:flex;flex-wrap:wrap;gap:6px">' + PF.map(function (f) { return '<span class="chip' + (AS.f == f[0] ? ' on' : '') + '" onclick="adPeopleF(\'' + f[0] + '\')">' + f[1] + ' (' + n(f[0]) + ')</span>'; }).join('') + '</div>' +
-      (AS.err ? '<p class="meta" style="color:#b91c1c">' + esc(AS.err) + '</p>' : on && AS.rows === null ? '<p class="meta">Loading the skill assessments…</p>' : '') +
-      '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner</th><th align="left">Courses</th><th align="left">MCQ scores</th><th align="left">Skill assessment</th><th align="left">MIRP</th><th></th></tr></thead><tbody id="adlt">' + w.adPeopleRows() + '</tbody></table></div></div>';
+    var all = peopleAll(), open = w.adLearnerOpen(), one = open && all.filter(function (x) { return String(x.e).toLowerCase() == open; })[0];
+    if (one) return w.adLearnerPage(one, STS[one.s], skillBox(one)); // one learner, on a page of their own
+    var cnt = function (f) { return all.filter(function (x) { return f == 'mirpi' ? x.mi == 'Interested' : f == 'all' || x.s == f; }).length; }, more = [AS.lv, AS.mi, AS.col].filter(Boolean).length;
+    var sel = function (k, l, o) { return '<select aria-label="' + l + '" onchange="adPeopleSet(\'' + k + '\',this.value)">' + o.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (AS[k] == x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>'; };
+    var cols = all.map(function (x) { return x.o; }).filter(function (c, i, a) { return c && a.indexOf(c) == i; }).sort().map(function (c) { return [c, c]; });
+    return '<div class="adtop"><p class="meta">Click a learner to see everything about them.</p><div>' + (w.hubEdit ? '<label class="adbt">' + ic('up') + 'Import<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="hubImport(\'student\',this)"></label>' : '') + '<button class="adbt" type="button" onclick="adPeopleCsv()">' + ic('down') + 'Export</button>' +
+      (w.hubEdit ? '<button class="adbt main" type="button" onclick="hubEdit(\'student\')">' + ic('plus') + 'Add learner</button>' : '') + '</div></div>' +
+      '<div class="adnums">' + [['all', 'Total learners', 'users'], ['learn', STS.learn, 'play'], ['done', STS.done, 'check'], ['none', STS.none, 'cap'], ['mirpi', 'MIRP interested', 'book']].map(function (c) {
+        var on = more ? c[0] == 'mirpi' && more == 1 && AS.mi == 'Interested' && AS.f == 'all' : AS.f == c[0];
+        return '<button type="button" class="adnum ' + c[0] + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="adPeopleF(\'' + c[0] + '\')"><i>' + ic(c[2]) + '</i><span>' + c[1] + '<b>' + cnt(c[0]) + '</b></span></button>';
+      }).join('') + '</div><div class="card adbox"><div class="adtl"><div class="adfind">' + ic('search') + '<input id="adq" type="search" placeholder="Search by name, email or college" aria-label="Search learners" value="' + esc(w.AQ || '') + '" oninput="adSearch(this.value)"></div>' +
+      sel('f', 'Status', [['all', 'All statuses']].concat(Object.keys(STS).map(function (k) { return [k, STS[k] + ' (' + cnt(k) + ')']; }))) +
+      '<button type="button" class="adbt" aria-expanded="' + AS.open + '" onclick="adPeopleSet(\'open\',' + !AS.open + ')">' + ic('filter') + 'Filters' + (more ? ' (' + more + ')' : '') + '</button>' + (on ? '<button type="button" class="adbt sq" aria-label="Refresh" onclick="adSkillsReload()">' + ic('again') + '</button>' : '') + '</div>' +
+      (AS.open ? '<div class="adflt">' + sel('lv', 'Skill assessment', [['', 'Any assessment'], ['Advanced', 'Advanced'], ['Intermediate', 'Intermediate'], ['Beginner', 'Beginner'], ['none', 'Not taken']]) + sel('mi', 'MIRP', [['', 'Any MIRP answer'], ['Interested', 'Interested in MIRP'], ['Not interested', 'Not interested in MIRP']]) +
+        sel('col', 'College', [['', 'Any college']].concat(cols)) + '<button type="button" class="lk" onclick="adPeopleF(\'all\')">Clear filters</button></div>' : '') +
+      (AS.err ? '<p class="meta" style="color:#b91c1c">' + esc(AS.err) + '</p>' : '') + '<div id="adpl">' + peopleTable(all) + '</div>' +
+      (w.adMirpCsv && all.some(function (x) { return x.m; }) ? '<p style="margin:12px 0 0"><a class="lk" onclick="adMirpCsv()">Download MIRP scorecards (CSV)</a></p>' : '') + '</div>';
   };
-  w.adPeopleCsv = function () {
-    var K = ['mirpExperience', 'mirpRole', 'mirpPractical', 'mirpStart'];
-    w.csvDl('learners.csv', [['Name', 'Email', 'Phone', 'College / organisation', 'City', 'Signed in with', 'Status', 'Progress', 'MCQ scores', 'Skill overall %', 'Skill level', 'Assessment route', 'Recommended package', 'Assessment taken on',
-      'MIRP interest', 'Plant experience', 'Job interest', 'Practical days', 'Can start', 'MIRP enrolled', 'MIRP progress %', 'MIRP readiness %']].concat(peopleList().filter(function (x) { return pf(x, AS.f); }).map(function (x) {
+  // the list as filtered; ticked: only the ticked learners
+  w.adPeopleCsv = function (ticked) {
+    var Q = ['mirpExperience', 'mirpRole', 'mirpPractical', 'mirpStart'];
+    w.csvDl('learners.csv', [['Student ID', 'Name', 'Email', 'Phone', 'College', 'City', 'Signed in with', 'Status', 'Courses', 'Progress', 'MCQ scores', 'Skill overall %', 'Skill level', 'Assessment route', 'Recommended package', 'Assessment taken on',
+      'MIRP interest', 'Plant experience', 'Job interest', 'Practical days', 'Can start', 'MIRP enrolled', 'MIRP progress %', 'MIRP readiness %']].concat((ticked ? peopleAll().filter(function (x) { return AS.sel[x.e]; }) : peopleList()).map(function (x) {
       var a = x.a || {}, ans = function (k) { var m = (a.mirp || []).filter(function (y) { return y.code == k; })[0]; return m ? m.answer || '' : ''; };
-      return [x.n, x.e, x.ph || '', x.o, x.city || '', x.p, x.st, x.pr, x.sc, a.overallPercent != null ? a.overallPercent : '', a.overallLevel || '', x.a ? (a.method == 'mirp' ? 'MIRP' : 'Skills') : '', pkName(a.recommendedPackage) || '', x.a ? dt(a.createdAt) : '',
-        x.mi].concat(K.map(ans), [x.m ? 'Yes' : 'No', x.m ? x.m.p : '', x.m ? x.m.S.readiness : '']);
+      return [x.rec ? x.rec.data.code || '' : '', x.n, x.e, x.ph, x.o, x.city, x.p, STS[x.s], (x.cs || []).map(function (c) { return c.t; }).join(', '), x.pr, x.sc, a.overallPercent != null ? a.overallPercent : '', a.overallLevel || '', x.a ? (a.method == 'mirp' ? 'MIRP' : 'Skills') : '', pkName(a.recommendedPackage) || '', x.a ? dt(a.createdAt) : '',
+        x.mi].concat(Q.map(ans), [x.m ? 'Yes' : 'No', x.m ? x.m.p : '', x.m ? x.m.S.readiness : '']);
     })));
   };
-  try { var pcs = d.createElement('style'); pcs.textContent = '.admi{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}.admi.y{background:#dcfce7;color:#166534}.admi.n{background:#f1f5f9;color:#475569}.adpd{margin-top:4px;font-size:12px}.adpd summary{cursor:pointer;color:#2563eb;font-weight:600}.adpd>div{margin:2px 0}'; d.head.appendChild(pcs); } catch (e) { /* no head */ }
-  w.adSkills = function () {
-    if (AS.rows === null && !AS.err) adSkillsLoad();
-    var n = AS.rows ? Object.keys(AS.rows.reduce(function (m, a) { m[String(a.email || a.id).toLowerCase()] = 1; return m; }, {})).length : 0;
-    return '<div class="card"><div class="jb"><b>Skill assessment scores' + (AS.rows ? ' (' + n + ' learner' + (n == 1 ? '' : 's') + ')' : '') + '</b><div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '<input placeholder="Search name, email, college…" value="' + esc(AS.q) + '" oninput="adSkillsQ(this.value)" style="max-width:280px"><button class="btn o" type="button" onclick="adSkillsReload()">↻ Refresh</button></div></div>' +
-      '<p class="meta" style="margin:6px 0 10px">Each learner’s latest skill assessment: overall score and level, career role and readiness, the score in every area assessed, the courses and package recommended to them.</p>' +
-      (AS.err ? '<p style="color:#b91c1c">' + esc(AS.err) + '</p>' : AS.rows === null ? '<p class="meta">Loading…</p>' :
-        '<div class="tw"><table style="width:100%"><thead><tr><th align="left">Learner</th><th align="left">College / qualification</th><th align="left">Overall</th><th align="left">Score by area</th><th align="left">Recommended courses</th><th align="left">Package</th><th align="left">Taken on</th></tr></thead><tbody id="adskt">' + adSkillsRows() + '</tbody></table></div>') + '</div>';
-  };
+  try { var pcs = d.createElement('style'); pcs.textContent = '.adic{width:20px;height:20px;flex:none}.adsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' +
+    '.adtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}.adtop p{margin:0}.adtop>div{display:flex;gap:12px;flex-wrap:wrap}.adbt{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;margin:0;padding:0 18px;border:1px solid #cfd8e6;border-radius:10px;background:#fff;color:#0f1b33;font:600 15px/1 Inter,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer;white-space:nowrap}body.dash-on .adm label.adbt{color:#0f1b33;font-size:15px;font-weight:600;letter-spacing:0;margin:0}.adbt:hover{background:#f3f7ff}.adbt.main{background:#0b3fb0;border-color:#0b3fb0;color:#fff}.adbt.main:hover{background:#0a358f}.adbt.sq{width:44px;padding:0}' +
+    '.adnums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 20px}.adnum{display:flex;align-items:center;gap:14px;text-align:left;padding:15px;border:1px solid #dde5f0;border-radius:12px;background:#fff;color:#0f1b33;font:500 14.5px/1.3 Inter,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(15,35,64,.06)}.adnum b{display:block;font-size:28px;line-height:1.15;font-weight:800}.adnum i{flex:none;width:50px;height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#d9f7ea;color:#0e9f6e}.adnum i .adic{width:26px;height:26px}.adnum.learn i{background:#dbe9ff;color:#1d5fe0}.adnum.done i{background:#dcf8dc;color:#1f9d3a}.adnum.none i{background:#fff0c9;color:#9a6200}.adnum.mirpi i{background:#e5defc;color:#4a25b8}.adnum:hover{border-color:#a9bfe6}.adnum.on{border-color:#0b3fb0;box-shadow:0 0 0 1px #0b3fb0}' +
+    '.card.adbox{padding:14px;margin-bottom:84px}.adtl,.adflt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.adfind{position:relative;flex:1 1 260px;max-width:520px;margin-right:auto}.adfind .adic{position:absolute;left:13px;top:12px;color:#33415c;pointer-events:none}.adfind input#adq{box-sizing:border-box;width:100%;max-width:none;height:44px;margin:0;padding:0 14px 0 44px;border:1px solid #cfd8e6;border-radius:10px;font-size:15px}.adtl select,.adflt select{box-sizing:border-box;width:auto;min-width:180px;max-width:260px;height:44px;margin:0;padding:0 12px;border:1px solid #cfd8e6;border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230f1b33%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") no-repeat right 12px center/18px;padding-right:38px;text-overflow:ellipsis;font:500 15px Inter,sans-serif;color:#0f1b33}.adflt{padding:12px;border-radius:10px;background:#f4f7fc}.adbox button.lk{border:0;background:none;padding:4px;font:600 14px Inter,sans-serif;color:#1d4fa3;cursor:pointer}.adsel{display:flex;gap:14px;align-items:center;padding:8px 14px;margin:0 0 10px;border-radius:10px;background:#eaf1ff;font-size:14px}' +
+    '.adpt{width:100%;border-collapse:collapse}body.dash-on #admin .adpt th,.adpt th{background:#e8f0fb;color:#0f1b33;font:600 14px Inter,sans-serif;text-transform:none;letter-spacing:0;padding:11px 7px;border:0;white-space:nowrap}.adpt th:first-child{border-radius:8px 0 0 8px}.adpt th:last-child{border-radius:0 8px 8px 0}.adpt td{padding:11px 7px;font-size:14px;vertical-align:middle;border-bottom:1px solid #e6ecf4;white-space:nowrap}.adpt .meta{font-size:13px}.adwho .meta,.adnm{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adnm{display:block}.adpt tr[data-e]{cursor:pointer}.adpt tr[data-e]:hover td{background:#f6f9ff}.adpt th:first-child,.adpt td:first-child{width:38px;padding-left:14px}.adpt td:last-child{width:44px;text-align:right}.adpt input[type=checkbox]{display:block;width:18px;height:18px;margin:0;accent-color:#0b3fb0;cursor:pointer}' +
+    '.adso{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.adso .adic{width:15px;height:15px;color:#6b7a93}.adso.on .adic{color:#0b3fb0}.adwho{display:flex;gap:12px;align-items:center}.adnm{border:0;background:none;padding:0;font:700 14.5px Inter,sans-serif;color:#0f1b33;cursor:pointer;text-align:left}.adav{flex:none;width:38px;height:38px;border-radius:50%;background:#d5f8ea;color:#0b7a55;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}.adav.t1{background:#ffdce3;color:#b3123c}.adav.t2{background:#d8e6ff;color:#0b3fa8}.adav.t3{background:#dcf9d3;color:#2c7a12}.adav.t4{background:#e4ddfc;color:#4a1fb0}.adav.t5{background:#ffe3cc;color:#a34508}' +
+    '.adcol,.adc1{max-width:165px;overflow:hidden;text-overflow:ellipsis}.adcol{white-space:normal;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.adc1{font-weight:500}.adpr{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:13.5px}.adpr span{min-width:34px}.adbar{width:104px;height:8px;border-radius:9px;background:#e3e8f0;overflow:hidden}.adbar i{display:block;height:100%;background:#56b82a;border-radius:9px}.adbar.go i{background:#2f78f5}' +
+    '.adst,.adlv,.admi{display:inline-flex;align-items:center;gap:7px;border-radius:9px;padding:5px 9px;font-size:12.5px;font-weight:600;white-space:nowrap;background:#e9ecf1;color:#3c4759}.adst{border-radius:999px}.adst:before{content:"";width:8px;height:8px;border-radius:50%;background:#626d7e}.adst.learn{background:#dfeaff;color:#0f3f9c}.adst.learn:before{background:#1d6bf0}.adst.done{background:#def7dc;color:#176b1c}.adst.done:before{background:#1f9d3a}.adst.wait{background:#fff0c9;color:#7a5200}.adst.wait:before{background:#d99a00}.adlv{margin-left:4px}.adlv.hi{background:#def7dc;color:#176b1c}.adlv.mid{background:#fff0c9;color:#7a4d00}.adlv.lo{background:#ffdfe1;color:#a3142a}.admi.y{background:#ebe5fd;color:#4320a8}.admi .adic{width:16px;height:16px}' +
+    '.addt{border:0;background:none;width:36px;height:32px;border-radius:8px;padding:0;color:#0f1b33;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.addt:hover{background:#e3ebf8}#admenu{position:absolute;z-index:60;width:160px;padding:6px;border:1px solid #dde5f0;border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(15,35,64,.18)}#admenu button{display:block;width:100%;border:0;border-radius:8px;background:none;padding:10px 12px;text-align:left;font:600 14.5px Inter,sans-serif;color:#0f1b33;cursor:pointer}#admenu button:hover,#admenu button:focus-visible{background:#eef4ff}#admenu .bad{color:#c11d2e}' +
+    '.adpg{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 6px 4px;font-size:14.5px}.adpg>div{display:flex;gap:8px;align-items:center}.adpb{min-width:36px;height:36px;border:1px solid #cfd8e6;border-radius:8px;background:#fff;padding:0 6px;font:600 14.5px Inter,sans-serif;color:#0f1b33;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.adpb .adic{width:18px;height:18px}.adpb.on{background:#0b3fb0;border-color:#0b3fb0;color:#fff}.adpb[disabled]{opacity:.4;cursor:default}' +
+    '@media(min-width:1750px){.adwho .meta,.adnm,.adcol,.adc1{max-width:280px}}@media(max-width:1500px){.adwho .meta,.adnm{max-width:155px}.adcol,.adc1{max-width:140px}}@media(max-width:1180px){.adnums{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.adnums{grid-template-columns:1fr 1fr;gap:10px}.adnum{padding:11px;gap:10px;font-size:13px}.adnum b{font-size:22px}.adnum i{width:38px;height:38px}.adtop>div{width:100%}.adtop .adbt{flex:1;padding:0 10px}.adfind{flex-basis:100%}.adtl select{flex:1;min-width:0}.adflt select{width:100%;max-width:none}.adpt th:nth-child(3),.adpt td:nth-child(3),.adpt th:nth-child(4),.adpt td:nth-child(4),.adpt th:nth-child(6),.adpt td:nth-child(6),.adpt th:nth-child(7),.adpt td:nth-child(7),.adpt th:first-child,.adpt td:first-child,.adpt .adav{display:none}.adpt tr.none td{display:table-cell}.adpt td{white-space:normal;overflow-wrap:anywhere}.adwho .meta,.adnm{max-width:none;white-space:normal}.adpb{min-width:32px;height:34px}}'; d.head.appendChild(pcs); } catch (e) { /* no head */ }
 })(window);

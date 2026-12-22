@@ -1,5 +1,5 @@
-// Registrations (career-hub.js): Verify payment saves the student + user accounts (no invite step), and the
-// "Create your password" page (student-invite.js, also for password links) → dashboard. Admin lists show 20 rows a page with Previous / Next.
+// Admin lists with the backend (career-hub.js: Users, College registrations, Learners) and the "Create your password" page
+// (student-invite.js, also for password links) → dashboard. Lists show 20 rows a page with Previous / Next.
 // the backend is a fake in this file: nothing reaches the real project.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,24 +9,23 @@ const SB = { url: 'https://sb.test', key: 'anon-test' };
 const plain = (o) => JSON.parse(JSON.stringify(o)); // objects made inside the page
 const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
 const iso = (n) => new Date(Date.UTC(2026, 11, 1, 0, n)).toISOString();
-const reg = (i, o = {}) => ({ id: 'r' + i, kind: 'registration', status: 'pending', deleted: false, created_at: iso(i), updated_at: iso(i),
-  data: Object.assign({ name: 'Student ' + i, email: 's' + i + '@test.in', phone: '90000000' + String(i).padStart(2, '0'), course: 'Google Generative AI Program' }, o) });
+const col = (i, o = {}) => ({ code: 'CR-2026-' + String(i).padStart(5, '0'), status: 'new', college: 'College ' + i, rep: 'Dr. ' + i, email: 'c' + i + '@test.in', created_at: iso(i), ...o });
 
-// a tiny in-memory the backend: hub_records, profiles, staff, auth and the invite emails sent
-function fakeApi({ hub = [], profiles = [], staff = [], accounts = null } = {}) {
-  const db = { hub, profiles, staff, otp: [], opts: [], rpc: [], updates: [], session: null, on: [], otpError: '', up: [], signed: [], upError: '' };
-  const tables = { hub_records: () => db.hub, profiles: () => db.profiles, staff: () => db.staff };
+// a tiny in-memory backend: the admin lists, profiles, staff, auth and the emails sent
+function fakeApi({ students = [], colleges = [], profiles = [], staff = [], accounts = null } = {}) {
+  const db = { students, colleges, erased: [], profiles, staff, otp: [], opts: [], rpc: [], updates: [], session: null, on: [], otpError: '', up: [], signed: [], upError: '' };
+  const tables = { student_records: () => db.students, college_registrations: () => db.colleges, course_batches: () => [], profiles: () => db.profiles, staff: () => db.staff };
   const from = (t) => {
-    const filt = []; let rng = null;
+    const filt = []; let rng = null; const all = (tables[t] || (() => []))();
     const o = {
-      select: () => o, order: () => o, limit: () => o, in: () => o, delete: () => o,
+      select: () => o, order: () => o, limit: () => o, delete: () => o,
+      in: (k, ids) => { for (const id of ids) { const i = all.findIndex((x) => x[k] == id); if (i > -1) all.splice(i, 1); } return o; },
       eq: (k, v) => { filt.push([k, v]); return o; }, range: (a, b) => { rng = [a, b]; return o; },
       maybeSingle: () => Promise.resolve({ data: null, error: null }),
-      upsert: (body) => { [].concat(body).forEach((b) => { const i = db.hub.findIndex((x) => x.id == b.id); if (i > -1) db.hub[i] = Object.assign({}, db.hub[i], b); else db.hub.push(b); }); return Promise.resolve({ error: null }); },
-      insert: (b) => { db.hub.push({ id: 'h' + db.hub.length, status: 'pending', deleted: false, created_at: new Date().toISOString(), ...b }); // as the server does
-         return Promise.resolve({ error: null }); },
+      upsert: (body) => { [].concat(body).forEach((b) => Object.assign(all.find((x) => x.code == b.code), b)); return Promise.resolve({ error: null }); },
+      insert: (body) => { [].concat(body).forEach((b) => all.unshift({ code: 'NEW-' + (all.length + 1), created_at: new Date().toISOString(), ...b })); return Promise.resolve({ error: null }); }, // the server gives the code
       then: (f, r) => {
-        let d = (tables[t] || (() => []))().filter((x) => filt.every(([k, v]) => (k == 'email' ? String((x.data || {}).email || '').toLowerCase() : x[k]) == v));
+        let d = all.filter((x) => filt.every(([k, v]) => String(x[k] || '').toLowerCase() == v));
         if (rng) d = d.slice(rng[0], rng[1] + 1);
         return Promise.resolve({ data: d, error: null }).then(f, r);
       },
@@ -40,6 +39,7 @@ function fakeApi({ hub = [], profiles = [], staff = [], accounts = null } = {}) 
   }) };
   const main = {
     from, storage,
+    eraseAccounts: (l) => { db.erased.push(...l); return Promise.resolve({ data: { data: { erased: l.filter((e) => !/boss/.test(e)), kept: l.filter((e) => /boss/.test(e)) } } }); },
     rpc: (n) => { db.rpc.push(n); if (n == 'hub_accounts') return Promise.resolve({ data: accounts || db.profiles.map((p) => ({ ...p, created_at: p.updated_at, provider: 'email', staff_role: (db.staff.find((x) => x.user_id == p.id) || {}).role || null })), error: null }); return Promise.resolve({ data: n == 'is_staff' ? true : 1, error: null }); },
     auth: {
       getSession: () => Promise.resolve({ data: { session: db.session } }),
@@ -69,63 +69,45 @@ async function admin(db, tab, url = 'https://site.test/#home') {
   return Object.assign(s, { fires });
 }
 
-test('Verify payment: student + user accounts are saved in the database, no invite email; status Verified', async () => {
-  const db = fakeApi({ hub: [reg(1, { name: 'Asha R', email: 'Asha@Test.in', phone: '9000000001' })] });
-  const s = await admin(db, 'hreg'); const w = s.w;
-  assert.match(text(w.document.querySelector('.hbtbl tbody')), /Asha R.*Pending/);
-  w.hubSet('r1', 'verified'); await sleep(80);
-  assert.equal(db.otp.length, 0, 'no invite email');
-  const r = db.hub.find((x) => x.id == 'r1');
-  assert.equal(r.status, 'verified'); assert.ok(r.data.verifiedAt); assert.equal(r.data.invitedAt, undefined);
-  const st = db.hub.filter((x) => x.kind == 'student'), us = db.hub.filter((x) => x.kind == 'user');
-  assert.equal(st.length, 1); assert.equal(st[0].data.code, 'ING-000001');
-  assert.deepEqual(plain([st[0].data.email, st[0].data.course, st[0].data.courses]), ['Asha@Test.in', 'Google Generative AI Program', ['Google Generative AI Program']]);
-  assert.equal(us.length, 1); assert.deepEqual([us[0].data.role, us[0].data.origin, us[0].data.email], ['student', 'Registration', 'Asha@Test.in']);
-  assert.match(String(s.fires.at(-1).title), /1 updated · 1 student account created · the student logs in with their email/);
-  // Registrations: only Pending / Verified / Rejected; no invite or password buttons
-  assert.deepEqual([...w.document.querySelectorAll('.hbf')].map(text).find((t) => /^STATUS/.test(t)).match(/[A-Z][a-z]+(?= \()/g), ['Pending', 'Verified', 'Rejected']);
-  w.hubV('st', 'verified'); await sleep(10);
-  const acts = text(w.document.querySelector('.hbtbl tbody'));
-  assert.match(acts, /Asha R.*Verified/); assert.doesNotMatch(acts, /invite|Invited|Password created/i);
-  // Students: the Login column says the student has not logged in yet
-  w.AT = 'hstu'; w.hubResetView(); w.adRender(); await sleep(10);
-  assert.match(text(w.document.querySelector('.hbtbl thead')), /Login/);
-  assert.match(text(w.document.querySelector('.hbtbl tbody')), /ING-000001.*Asha R.*Not logged in yet/);
-  assert.deepEqual(s.errors, []);
-});
-
-test('old "Invited" / "Password created" registrations show as Verified and are saved so', async () => {
-  const db = fakeApi({ hub: [reg(2, { passwordAt: iso(9) }), reg(3), reg(4)] });
-  db.hub[0].status = 'password'; db.hub[1].status = 'invited';
-  const s = await admin(db, 'hreg'); const w = s.w; await sleep(40);
-  assert.deepEqual(db.hub.map((x) => x.status), ['verified', 'verified', 'pending'], 'saved back to the database');
-  const body = text(w.document.querySelector('.hbtbl tbody'));
-  assert.doesNotMatch(body + [...w.document.querySelectorAll('.hbf')].map(text).join(' '), /Invited|Password created/);
-  assert.match([...w.document.querySelectorAll('.hbf')].map(text).join(' '), /Verified \(2\)/);
-  assert.deepEqual(s.errors, []);
-});
-
-test('lists show 20 rows a page with Previous / Next; Users also lists sign-in accounts', async () => {
-  const hub = []; for (let i = 1; i <= 45; i++) hub.push(reg(i));
-  const db = fakeApi({ hub, profiles: [{ id: 'p1', email: 'Self@Test.in', full_name: 'Self Learner', updated_at: iso(1) }, { id: 'p0', email: 'santheeshthor@gmail.com', full_name: 'Sandy', updated_at: iso(0) }], staff: [{ user_id: 'p0', role: 'admin' }] });
-  const s = await admin(db, 'hreg'); const w = s.w;
-  const rows = () => w.document.querySelectorAll('.hbtbl tbody tr').length, pg = () => text(w.document.querySelector('.hbpg'));
-  assert.equal(rows(), 20); assert.match(pg(), /Showing 1–20 of 45.*Previous.*Page 1 of 3.*Next/);
+test('College registrations: 10 rows a page with Previous / Next, search, edit and delete on the server', async () => {
+  const db = fakeApi({ colleges: Array.from({ length: 45 }, (_, i) => col(i + 1)) });
+  const s = await admin(db, 'hcol'); const w = s.w;
+  const rows = () => [...w.document.querySelectorAll('.hbtbl tbody tr')].map(text), pg = () => text(w.document.querySelector('.hbpg'));
+  assert.equal(rows().length, 10); assert.match(pg(), /Showing 1–10 of 45.*Previous.*Page 1 of 5.*Next/);
+  assert.match(rows()[0], /College 45/, 'the newest first');
   assert.ok(w.document.querySelector('.hbpg button').disabled, 'Previous is off on page 1');
-  w.hubPg(1); await sleep(10); assert.match(pg(), /Showing 21–40 of 45/); assert.equal(rows(), 20);
-  w.hubPg(1); await sleep(10); assert.match(pg(), /Showing 41–45 of 45/); assert.equal(rows(), 5);
+  w.hubPg(1); await sleep(10); assert.match(pg(), /Showing 11–20 of 45/); assert.equal(rows().length, 10);
+  w.hubPg(3); await sleep(10); assert.match(pg(), /Showing 41–45 of 45/); assert.equal(rows().length, 5);
   assert.ok([...w.document.querySelectorAll('.hbpg button')].pop().disabled, 'Next is off on the last page');
-  // select all = the rows on this page
-  w.document.querySelector('.hbtbl thead input').click(); await sleep(10);
-  assert.match(text(w.document.querySelector('.hbbulk')), /5 selected/);
-  w.hubQ('Student 4'); await sleep(400);
+  w.hubQ('College 4'); await sleep(400);
   assert.equal(w.document.querySelector('.hbpg'), null, 'a search starts again on page 1 (7 matches: no pager)');
-  assert.equal(rows(), 7);
-  // Users: the sign-in accounts from the backend (staff marked), with their login
-  w.AT = 'husr'; w.hubResetView(); w.adRender(); await sleep(10);
-  const u = text(w.document.querySelector('.hbtbl tbody'));
-  assert.match(u, /Self Learner.*self@test\.in.*Self sign-up.*STUDENT.*Email \+ password/, 'a learner account');
-  assert.match(u, /Sandy.*santheeshthor@gmail\.com.*Staff.*ADMIN/);
+  assert.equal(rows().length, 7);
+  // edit and delete reach the server; the list is read again
+  w.Swal.fire = (o) => { if (!o.preConfirm) return Promise.resolve({ isConfirmed: true }); const b = w.document.createElement('div'); b.innerHTML = o.html; w.document.body.appendChild(b); w.$('hf__st').value = 'contacted'; w.$('hf_note').value = 'Called'; const v = o.preConfirm(); b.remove(); return Promise.resolve({ isConfirmed: true, value: v }); };
+  w.hubEdit('college', 'CR-2026-00045'); await sleep(60);
+  assert.deepEqual([db.colleges.find((x) => x.college == 'College 45').status, db.colleges.find((x) => x.college == 'College 45').note], ['contacted', 'Called']);
+  assert.match(rows().find((r) => /College 45/.test(r)), /Contacted/);
+  w.hubDel('college', 'CR-2026-00045'); await sleep(60);
+  assert.equal(db.colleges.length, 44); assert.equal(rows().length, 6);
+  assert.deepEqual(s.errors, []);
+});
+
+test('Learners with the backend: a new learner is saved on the server; delete erases the account and the record; a staff account is kept', async () => {
+  const db = fakeApi({ students: [{ code: 'ING-000001', status: 'active', name: 'Asha R', email: 'asha@test.in', courses: ['IoT'], fees: { IoT: 499 }, created_at: iso(1) }, { code: 'ING-000002', status: 'active', name: 'Boss', email: 'boss@test.in', courses: [], created_at: iso(2) }] });
+  const s = await admin(db, 'ln'); const w = s.w;
+  w.hubStudentsIn(db.students.slice()); w.adRender();
+  const rows = () => [...w.document.querySelectorAll('#adlt tr')].map(text);
+  assert.match(rows().find((r) => /asha@/.test(r)), /Asha R.*IoT/);
+  const fires = []; w.Swal.fire = (o) => { fires.push(o); if (!o.preConfirm) return Promise.resolve({ isConfirmed: true }); const b = w.document.createElement('div'); b.innerHTML = o.html; w.document.body.appendChild(b); w.$('hf_name').value = 'New One'; w.$('hf_email').value = 'new@test.in'; const v = o.preConfirm(); b.remove(); return Promise.resolve({ isConfirmed: true, value: v }); };
+  w.hubEdit('student'); await sleep(80);
+  const n = db.students.find((x) => x.email == 'new@test.in');
+  assert.deepEqual([n.name, n.status, n.origin, n.code], ['New One', 'active', 'Added by admin', 'NEW-3']);
+  assert.ok(rows().some((r) => /New One/.test(r)), rows().join(' | '));
+  w.hubDelLearner('asha@test.in'); await sleep(60);
+  assert.deepEqual(db.erased, ['asha@test.in']); assert.ok(!db.students.some((x) => x.email == 'asha@test.in'));
+  assert.ok(!rows().some((r) => /asha@/.test(r)));
+  w.hubDelLearner('boss@test.in'); await sleep(60);
+  assert.match(fires.at(-1).text, /staff account/); assert.ok(db.students.some((x) => x.email == 'boss@test.in'), 'nothing is deleted');
   assert.deepEqual(s.errors, []);
 });
 
@@ -183,76 +165,32 @@ test('an expired link offers a new one (only to existing accounts)', async () =>
   assert.deepEqual(s.errors, []);
 });
 
-test('without the backend the page explains, and verifying still works in this browser', async () => {
+test('without the backend the page explains', async () => {
   const s = await loadSite({ url: 'https://site.test/#set-password' }); const w = s.w;
   assert.match(text(w.$('spw')), /needs the site to be online/);
-  let got = ''; w.hubInvite({ email: 'a@test.in' }, (e) => { got = e; });
-  assert.match(got, /need the site to be connected to the InGage backend/);
   assert.deepEqual(s.errors, []);
 });
 
-test('fee payment form: the Axis Bank QR, the course fee filled in, and the receipt kept in server file storage', async () => {
+test('fee payment form: the course fee is filled in, from the prices set in Admin', async () => {
   const db = fakeApi();
-  const programs = [['Google Generative AI Program', 499], ['Google Cyber Security Program', 499], ['Google Data Analytics Program', 650], ['Google Cloud Engineering Program', 499]].map(([programTitle, price]) => ({ title: programTitle, programTitle, price, slug: 'x' }));
+  const programs = [['Google Generative AI Program', 499], ['Google Data Analytics Program', 650]].map(([programTitle, price]) => ({ title: programTitle, programTitle, price, slug: 'x' }));
   let asked = 0;
   const net = async (u) => (u.includes('/api/website/courses?type=google') ? (asked++, { ok: true, status: 200, json: async () => ({ data: programs }) }) : null);
   const s = await loadSite({ url: 'https://site.test/#register', api: SB, createClient: db.createClient, net });
-  const w = s.w, $ = w.$, fires = []; w.Swal.fire = (o) => { fires.push(o); return Promise.resolve({}); };
-  await sleep(60);
+  const w = s.w, $ = w.$; await sleep(60);
   assert.equal(asked, 1, 'the programs are read once');
-  const img = w.document.querySelector('#rgf .rgqr img');
-  assert.equal(img && img.getAttribute('src'), 'img/pay-qr.jpg', 'the bank QR picture');
-  assert.match(text(w.document.querySelector('#rgf .rgqr')), /INGAGE TECHNOLOGIES/);
   const pick = async (t) => { $('rg_c').value = t; $('rg_c').dispatchEvent(new w.Event('change')); await sleep(20); };
-  assert.equal($('rg_a').value, ''); assert.equal($('rg_a').placeholder, 'Select the course first');
+  assert.equal($('rg_a').value, ''); assert.match(text($('rg_ot')), /Select the course/);
   await pick('Google Generative AI Program');
-  assert.equal($('rg_a').value, '499'); assert.ok($('rg_a').readOnly, 'the fee is filled in, not typed');
-  assert.match(text($('rg_ah')), /Course fee for Google Generative AI Program: ₹499/); assert.equal(text($('rg_qa')), 'Pay ₹499');
+  assert.equal($('rg_a').value, '499'); assert.match(text($('rg_sum')), /Course fee₹499\.00.*Due today₹499\.00/); assert.match(text($('rg_b')), /Pay ₹499 securely/);
   await pick('IT Network System Administrator');
   assert.equal($('rg_a').value, '4999');
-  await pick('Google Cyber Security Program');
-  assert.equal($('rg_a').value, '499'); assert.ok($('rg_a').readOnly);
   await pick('Google Data Analytics Program');
   assert.equal($('rg_a').value, '650', 'the price set in Admin');
-  // submit: the receipt goes to the private bucket, the record keeps its path
-  await pick('Google Cloud Engineering Program');
-  $('rg_n').value = 'Ravi K'; $('rg_p').value = '9000000002'; $('rg_co').value = 'PSG'; $('rg_pn').value = 'Ravi K'; $('rg_t').value = 'T123'; $('rg_u').value = '412345678901'; $('rg_e').value = 'ravi@test.in';
-  Object.defineProperty($('rg_f'), 'files', { value: [new w.File(['x'], 'pay.PNG', { type: 'image/png' })] });
-  w.document.querySelector('input[name="rg_m"][value="qr"]').checked = true; w.hubPayMode(); // "I already paid" (QR / bank)
-  w.hubRegister(w.document.querySelector('#rgf .fxsub')); await sleep(60);
-  assert.match(text($('rgf')), /Thank you, Ravi K/);
-  assert.equal(db.up.length, 1);
-  assert.deepEqual(plain({ ...db.up[0], path: '' }), { bucket: 'receipts', path: '', name: 'pay.PNG', contentType: 'image/png', upsert: false });
-  assert.match(db.up[0].path, /^registration\/[\w-]+\.png$/);
-  const r = db.hub.find((x) => x.kind == 'registration');
-  assert.equal(r.data.amount, 499); assert.equal(r.data.receiptPath, db.up[0].path); assert.equal(r.data.receipt, undefined);
-  // Admin opens the receipt with a short-lived link
-  w.CLOUD.staff = true; w.US = { email: 'santheeshthor@gmail.com', name: 'Admin', role: 'a' }; w.upd();
-  w.AT = 'hreg'; w.location.hash = '#admin'; await sleep(120);
-  const a = [...w.document.querySelectorAll('.hbtbl a')].find((x) => /Receipt/.test(x.textContent)); assert.ok(a, 'Receipt link in Admin');
-  let opened = ''; w.open = () => ({ location: { set href(u) { opened = u; } }, close() {} });
-  a.click(); await sleep(20);
-  assert.deepEqual(plain(db.signed), [['receipts', r.data.receiptPath, 600]]);
-  assert.equal(opened, 'https://sb.test/sign/' + r.data.receiptPath);
   assert.deepEqual(s.errors, []);
 });
 
-test('if the receipt upload fails the payment details are still saved', async () => {
-  const db = fakeApi(); db.upError = 'Bucket not found';
-  const s = await loadSite({ url: 'https://site.test/#register', api: SB, createClient: db.createClient });
-  const w = s.w, $ = w.$; await sleep(30);
-  $('rg_c').value = 'IT Network System Administrator'; w.hubFee();
-  $('rg_n').value = 'Mani'; $('rg_p').value = '9000000003'; $('rg_co').value = 'X'; $('rg_pn').value = 'Mani'; $('rg_t').value = 'T9'; $('rg_u').value = '412345678909'; $('rg_e').value = 'mani@test.in';
-  Object.defineProperty($('rg_f'), 'files', { value: [new w.File(['x'], 'r.jpg', { type: 'image/jpeg' })] });
-  w.document.querySelector('input[name="rg_m"][value="qr"]').checked = true; w.hubPayMode(); // "I already paid" (QR / bank)
-  w.hubRegister(w.document.querySelector('#rgf .fxsub')); await sleep(60);
-  const r = db.hub.find((x) => x.kind == 'registration');
-  assert.ok(r, 'saved'); assert.equal(r.data.amount, 4999); assert.equal(r.data.receiptError, 'Bucket not found'); assert.equal(r.data.receiptName, 'r.jpg');
-  assert.match(text($('rgf')), /Thank you, Mani/);
-  assert.deepEqual(s.errors, []);
-});
-
-test('Admin → Users shows every account with its login details (sign-in method, joined, last login)', async () => {
+test('Admin → Users: the staff first, learner logins one click away, with how and when they sign in', async () => {
   const db = fakeApi({ accounts: [
     { id: 'a1', email: 'Priya@Test.in', full_name: 'Priya S', phone: '9000000009', provider: 'google', created_at: iso(5), last_sign_in_at: '2026-12-05T10:30:00Z', confirmed_at: iso(5), staff_role: null },
     { id: 'a2', email: 'new@test.in', full_name: '', phone: '', provider: 'email', created_at: iso(6), last_sign_in_at: null, confirmed_at: null, staff_role: null },
@@ -260,12 +198,13 @@ test('Admin → Users shows every account with its login details (sign-in method
   ] });
   const s = await admin(db, 'husr'); const w = s.w;
   assert.ok(db.rpc.includes('hub_accounts'));
-  assert.deepEqual([...w.document.querySelectorAll('.hbtbl thead th')].map(text), ['Name', 'Email', 'Role', 'Sign-in', 'Joined', 'Last login', 'Status', 'Actions']);
-  const rows = [...w.document.querySelectorAll('.hbtbl tbody tr')].map(text);
-  assert.equal(rows.length, 3);
-  assert.ok(rows.some((r) => /Priya S.*9000000009.*priya@test\.in.*STUDENT.*Google.*5 Dec 2026/.test(r)), rows.join(' | '));
-  assert.ok(rows.some((r) => /new.*new@test\.in.*Email \+ password.*Email not confirmed.*Never/.test(r)), 'never logged in');
-  assert.ok(rows.some((r) => /InGage Admin.*ADMIN.*6 Dec 2026/.test(r)));
+  assert.deepEqual([...w.document.querySelectorAll('.hbtbl thead th')].map(text), ['Name', 'Role', 'Signs in with', 'Joined', 'Last login']);
+  const rows = () => [...w.document.querySelectorAll('.hbtbl tbody tr')].map(text);
+  assert.equal(rows().length, 1, rows().join(' | ')); assert.match(rows()[0], /InGage Admin.*admin@ingageedutech\.com.*ADMIN.*Email \+ password.*6 Dec 2026/);
+  w.hubV('who', 'learner');
+  assert.equal(rows().length, 2);
+  assert.ok(rows().some((r) => /Priya S.*priya@test\.in.*9000000009.*LEARNER.*Google.*5 Dec 2026/.test(r)), rows().join(' | '));
+  assert.ok(rows().some((r) => /new.*new@test\.in.*Email \+ password.*Never/.test(r)), 'never logged in');
   assert.deepEqual(s.errors, []);
 });
 

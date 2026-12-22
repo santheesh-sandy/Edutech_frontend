@@ -159,7 +159,7 @@
 }
 
 .value-card-premium.theme-navy:hover {
-  border-color: #93c5fd;
+  border-color: #b9cbe8;
 }
 
 /* Card Top Row */
@@ -189,7 +189,7 @@
 }
 
 .value-icon-halo.navy {
-  background: linear-gradient(135deg, #e8eef8 0%, #dbeafe 100%);
+  background: linear-gradient(135deg, #e8eef8 0%, #e8eef8 100%);
   border: 1.5px solid rgba(21, 66, 143, 0.3);
   color: #15428f;
   box-shadow: 0 4px 14px rgba(21, 66, 143, 0.16);
@@ -223,7 +223,7 @@
 .value-num-badge.navy {
   background: #e8eef8;
   color: #15428f;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #b9cbe8;
 }
 
 /* Card Content */
@@ -295,9 +295,9 @@
 }
 
 .value-tag-pill.navy {
-  background: #eff6ff;
-  color: #1e40af;
-  border: 1px solid #bfdbfe;
+  background: #e8eef8;
+  color: #15428f;
+  border: 1px solid #b9cbe8;
 }
 
 .value-card-premium:hover .value-tag-pill.green {

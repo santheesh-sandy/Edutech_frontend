@@ -67,7 +67,7 @@
   function loadLearner() {
     if (!C.uid || C.staffing || C.loaded || C.pulling || !w.US || w.US.role !== 's') return;
     if (!email() || !C.user || (C.user.email && C.user.email.toLowerCase() !== email().toLowerCase())) return;
-    if (/^#(learn|portal|next|course|courses|internships?)$/.test(location.hash) || document.querySelector('#ck.on')) pull();
+    if (/^#(learn|portal|next|course|courses|internships?)$/.test(location.hash) || document.querySelector('#ck.on') || (/^#register/.test(location.hash) && document.getElementById('rg_f'))) pull();
   }
   w.addEventListener('hashchange', loadLearner);
   w.loadLearner = loadLearner;
@@ -88,7 +88,7 @@
         if (uid !== C.uid) return;
         if (e !== email()) { C.pulling = 0; return; }
         var prof = data.profile, st = data.progress;
-        if (dashboard) C.student = data.student && data.student.data || null;
+        if (dashboard) C.student = data.student || null;
         w.CLOUD_AVATAR = { id: C.uid, url: (prof && prof.avatar) || null }; // flow.js uses it instead of asking again
         // enrollments: the server copy only. An enrolment saved earlier in this browser (an old account with the same
         // email, a deleted test account, an unpaid try) is not shown: the server only keeps paid / approved ones.
@@ -109,7 +109,7 @@
           if (prof.full_name) u.n = prof.full_name; if (prof.phone) u.ph = prof.phone; if (prof.college) u.org = prof.college; if (prof.city) u.city = prof.city;
           u.addr = prof.addr || ''; u.state = prof.state || ''; u.pin = prof.pin || '';
           save('sf_users', us);
-          if (w.ckFill) w.ckFill(); // an open checkout gets the saved address
+          if (w.ckFill) w.ckFill(); if (w.hubRgFill) w.hubRgFill(); // an open checkout gets the saved address
           if (w.US && w.US.email == e && prof.full_name && w.US.name != prof.full_name) { w.US.name = prof.full_name; save('sf_sess', w.US); }
         }
         if (Object.keys(want).length > Object.keys(serverP).length) c.from('profiles').upsert(want).then(function () {});
@@ -118,8 +118,6 @@
         C.sent = C.uid + stable({ e: srvE, l: sl }); // the server copy: nothing to upload unless this browser had more
         C.srvCourses = {}; Object.keys(srv).forEach(function (k) { C.srvCourses[k] = 1; });
         push(true); // upload anything that only existed in this browser (and doubts without an id)
-        if (dashboard && w.qrApply) w.qrApply(e, data.payments);
-        else if (w.qrPull) w.qrPull(c, uid, e);
         if (w.cvSync) w.cvSync(c, C.uid); // resume chosen at sign-up → private "resumes" bucket
         if (w.upd) w.upd();
         if (location.hash == '#learn' && w.renderLearn) w.renderLearn();
@@ -253,7 +251,7 @@
         }
         C.uid = user.id; C.staff = true; w.EM = v;
         C.verifiedLogin = user.id;
-        try { w.go({ email: v, name: user.role === 'mentor' ? 'Mentor' : 'Admin', role: 'a' }); }
+        try { var um = user.user_metadata || {}, mentor = user.role === 'mentor'; w.go({ email: v, name: um.full_name || um.name || (mentor ? 'Mentor' : 'Admin'), role: 'a', ttl: mentor ? 'Mentor' : 'Administrator' }); }
         finally { C.verifiedLogin = null; }
       }).catch(function () { C.staffing = 0; w.authBusy(btn, 0); w.err('Could not reach the sign-in service. Check your internet connection.'); });
     });
@@ -316,9 +314,10 @@
         c.from('profiles').select('id,email,full_name,phone,college,city'),
         c.from('learner_state').select('user_id,enrollments,lms').limit(5000),
         c.from('staff').select('user_id'),
+        c.from('student_records').select(),
       ]).then(function (rows) {
         if (rows.some(function (r) { return r.error; })) throw new Error('Staff data unavailable');
-        return { questions: rows[0].data || [], profiles: rows[1].data || [], progress: rows[2].data || [], staff: rows[3].data || [] };
+        return { questions: rows[0].data || [], profiles: rows[1].data || [], progress: rows[2].data || [], staff: rows[3].data || [], students: rows[4].data || [], payments: [] };
       });
       read.then(function (data) {
         if (!C.staff || uid !== C.uid) return;
@@ -326,6 +325,12 @@
         var ds = data.questions, ps = {}; data.profiles.forEach(function (p) { ps[p.id] = p; });
         var lms = w.ld('sf_lms', {}), us = w.ld('sf_users', {}), en = w.enr(), staffIds = {};
         data.staff.forEach(function (s) { staffIds[s.user_id] = 1; });
+        // staff are not learners: they are on Admin → Users only
+        C.staffMails = {}; data.staff.forEach(function (s) { if (s.email) C.staffMails[String(s.email).toLowerCase()] = 1; });
+        data.profiles.forEach(function (p) { if (staffIds[p.id] && p.email) C.staffMails[String(p.email).toLowerCase()] = 1; });
+        if (email()) C.staffMails[String(email()).toLowerCase()] = 1;
+        C.feePays = data.payments || []; // paid with the Fee Payment form before signing up (Admin → Payments)
+        if (w.hubStudentsIn) w.hubStudentsIn(data.students);
         // every learner account, enrolment and progress from the server, so Admin's totals are the same in any browser
         // (only this browser's copy for display: push() uploads the signed-in account's own data only)
         data.profiles.forEach(function (p) {
@@ -344,18 +349,16 @@
         // enrolments of accounts the server no longer has (deleted test accounts) are dropped from this browser too
         var onServer = {}; data.profiles.forEach(function (p) { onServer[String(p.email || '').toLowerCase()] = 1; });
         // the same for their progress / job applications and the learner list
-        [en, lms, us].forEach(function (o) { Object.keys(o).forEach(function (e) { if (!onServer[e] && e != email()) delete o[e]; }); });
+        [en, lms, us].forEach(function (o) { Object.keys(o).forEach(function (e) { if (!onServer[e] || C.staffMails[e]) delete o[e]; }); });
         save('sf_enr', en);
         Object.keys(lms).forEach(function (e) { if (lms[e]) lms[e].doubts = (lms[e].doubts || []).filter(function (d) { return !d.id; }); });
         ds.forEach(function (d) {
           var p = ps[d.user_id] || {}, e = (p.email || d.user_id).toLowerCase();
-          if (!us[e]) us[e] = { n: p.full_name || e, h: '', p: 'email' };
+          if (!us[e] && !staffIds[d.user_id]) us[e] = { n: p.full_name || e, h: '', p: 'email' };
           lms[e] = lms[e] || {}; (lms[e].doubts = lms[e].doubts || []).push(mapDoubt(d));
         });
         save('sf_lms', lms); save('sf_users', us);
         // redraw with the current admin renderer (it includes the Career Hub pages and the sidebar), not the one saved above
-        if (data.payments && w.qrApplyStaff) w.qrApplyStaff(data.payments);
-        else if (w.qrStaff) w.qrStaff(c);
         if (location.hash === '#admin') w.adRender();
       }).catch(function () {
         if (uid === C.uid && w.sw) w.sw({ icon: 'warning', title: 'Could not refresh the staff dashboard', text: 'Showing saved data. Please try again.' });

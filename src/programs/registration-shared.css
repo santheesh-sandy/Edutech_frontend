@@ -57,7 +57,7 @@
 }
 
 .program-breadcrumb a {
-  color: #1d4ed8;
+  color: #15428f;
   text-decoration: none;
   padding: 6px 0;
 }
@@ -138,7 +138,7 @@ html body .reg-consent-note {
 }
 
 html body .reg-consent-note a {
-  color: #1d4ed8;
+  color: #15428f;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -220,7 +220,7 @@ html body button:focus-visible,
 html body [role="button"]:focus-visible,
 html body select:focus-visible,
 html body input:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #15428f;
   outline-offset: 2px;
 }
 

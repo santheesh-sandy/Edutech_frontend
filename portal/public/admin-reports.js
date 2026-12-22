@@ -1,6 +1,6 @@
 /* ingage EduTech – Admin reports read from MongoDB through the backend (staff only, /api/admin/…):
  *   Admin → ⚠️ Payment errors     what went wrong in a payment (server checks and what learners' browsers met)
- *   Admin → Learners → Details     one learner's enrolments, module-by-module progress, MCQ answers and certificates
+ *   Admin → Learners → a learner   their own page: details, courses with module progress, skill assessment, payments, tests
  * Without the backend (demo mode) both say that they need it. Loaded after index.html's own scripts.
  */
 (function (w) {
@@ -26,76 +26,102 @@
     var chip = function (k, v, l) { return '<span class="chip' + (PE[k] === v ? ' on' : '') + '" onclick="adPerrSet(\'' + k + '\',' + JSON.stringify(v).replace(/"/g, '&quot;') + ')">' + l + '</span>'; };
     setTimeout(load, 0);
     return '<div class="card"><div class="jb"><b>Payment errors</b><button class="btn o" onclick="adPerrSet()">↻ Refresh</button></div>' +
-      '<p class="meta" style="margin:6px 0 10px">Problems with online payments, kept in MongoDB (<code>paymentErrors</code>) for a year. <b>after-payment</b> means a learner paid but the course could not be added: enrol them by hand.</p>' +
+      '<p class="meta" style="margin:6px 0 10px">Problems with online payments, kept in MongoDB (<code>paymentErrors</code>) for a year. <b>after-payment</b> means a learner paid but the course could not be added: open it for them in Learners → Edit.</p>' +
       '<div class="xo" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">' + chip('src', '', 'All') + chip('src', 'server', 'Server checks') + chip('src', 'browser', 'Learners\' browsers') +
       '<span style="width:12px"></span>' + chip('days', 7, '7 days') + chip('days', 30, '30 days') + chip('days', 90, '90 days') + chip('days', 365, '1 year') + '</div>' +
       '<div id="adperr"><p class="meta">Loading…</p></div></div>';
   };
-  w.adPerrSet = function (k, v) { if (k) PE[k] = v; if (w.adRender) w.adRender(); };
+  w.adPerrSet = function (k, v) { if (k) PE[k] = v; if (w.PGS) w.PGS.perr = 0; if (w.adRender) w.adRender(); };
   function load() {
     var n = ++PE.seq;
     call('payment-errors', { days: PE.days, source: PE.src, limit: 300 }, function (err, d) {
       var box = w.document.getElementById('adperr');
       if (!box || n !== PE.seq) return;
       if (err) { box.innerHTML = '<p class="meta">' + esc(err.message) + '</p>'; return; }
-      var rows = (d && d.data) || [];
+      PE.rows = (d && d.data) || []; PE.total = (d && d.total) || 0;
+      drawErrors();
+    });
+  }
+  // one page of what was read (the pager changes the page without asking the server again)
+  function drawErrors() {
+      var box = w.document.getElementById('adperr'), rows = PE.rows; if (!box) return;
       if (!rows.length) { box.innerHTML = '<p class="meta">✅ No payment problems in this period.</p>'; return; }
-      box.innerHTML = '<p class="meta" style="margin:0 0 8px">' + rows.length + (d.total > rows.length ? ' of ' + d.total : '') + ' shown, newest first.</p><div class="tw"><table style="width:100%"><thead><tr><th align="left">When</th><th align="left">Where</th><th align="left">Problem</th><th align="left">Order · course · amount</th><th align="left">Learner</th></tr></thead><tbody>' +
-        rows.map(function (r) {
+      box.innerHTML = '<p class="meta" style="margin:0 0 8px">' + (PE.total > rows.length ? 'The newest ' + rows.length + ' of ' + PE.total : rows.length + (rows.length == 1 ? ' problem' : ' problems')) + ', newest first.</p><div class="tw"><table style="width:100%"><thead><tr><th align="left">When</th><th align="left">Where</th><th align="left">Problem</th><th align="left">Order · course · amount</th><th align="left">Learner</th></tr></thead><tbody>' +
+        w.adPg('perr', rows).map(function (r) {
           var urgent = r.stage === 'after-payment';
           return '<tr' + (urgent ? ' style="background:#fdecea"' : '') + '><td style="white-space:nowrap">' + when(r.createdAt) + '</td><td>' + (r.source === 'browser' ? '🖥️ Browser' : '🛠️ Server') + '<div class="meta" style="font-size:12px">' + esc(r.stage || '') + '</div></td>' +
             '<td>' + (urgent ? '⚠️ ' : '') + esc(r.message || '') + (r.status ? ' <span class="meta">(' + esc(r.status) + ')</span>' : '') + (r.page ? '<div class="meta" style="font-size:12px">Page: ' + esc(r.page) + '</div>' : '') + '</td>' +
             '<td>' + esc(r.orderNumber || '—') + '<div class="meta" style="font-size:12px">' + (r.courseNumber != null ? course(r.courseNumber) + ' · ' : '') + inr(r.amount) + '</div></td>' +
             '<td>' + esc(r.email || '—') + '</td></tr>';
-        }).join('') + '</tbody></table></div>';
-    });
+        }).join('') + '</tbody></table></div>' + w.adPgBar('perr', rows.length);
   }
+  w.PGF.perr = drawErrors;
 
-  /* ---------- Admin → Learners → Details ---------- */
-  w.adLearnerDetail = function (email) {
-    if (!w.sw) return;
-    w.sw({ title: esc(email), html: '<p class="meta">Loading…</p>', width: 900, showConfirmButton: true, confirmButtonText: 'Close' });
-    call('learner-detail', { email: email }, function (err, d) {
-      var box = w.document.querySelector('.swal2-html-container');
-      if (!box) return;
-      box.style.textAlign = 'left';
-      box.innerHTML = err ? '<p class="meta">' + esc(err.message) + '</p>' : detail(d);
-    });
+  /* ---------- Admin → Learners → one learner, on a page with tabs ---------- */
+  var LP = { e: '', tab: 'about', key: '', d: null, err: '' };
+  var TABS = [['about', 'Details'], ['courses', 'Courses'], ['skill', 'Skill assessment'], ['pay', 'Payments'], ['tests', 'Tests & certificates']];
+  // the open learner's email; with a value: opens (or with '' closes) one
+  w.adLearnerOpen = function (v) { if (v !== undefined) { LP.e = String(v || '').toLowerCase(); LP.tab = 'about'; LP.key = ''; } return LP.e; };
+  w.adLearnerDetail = function (email) { w.adLearnerOpen(email); w.AT = 'ln'; w.adRender(); w.scrollTo(0, 0); };
+  w.adLearnerTab = function (t) { LP.tab = t; w.adRender(); };
+  w.adInitials = function (n) { var s = String(n || '').trim() || '?', t = 0, i; for (i = 0; i < s.length; i++) t += s.charCodeAt(i); return '<span class="adav t' + t % 6 + '" aria-hidden="true">' + esc(s.charAt(0).toUpperCase()) + '</span>'; };
+  // x: the learner's row of the list, status: its label, skill: the Skill assessment tab (skill-plans.js)
+  w.adLearnerPage = function (x, status, skill) {
+    var key = LP.e + '|' + (x.rec ? x.rec.data.updated_at || '' : ''); // read again after an edit
+    if (on() && LP.key != key) {
+      LP.key = key; LP.d = null; LP.err = '';
+      call('learner-detail', { email: LP.e }, function (err, d) {
+        if (LP.key != key) return; // another learner is open now
+        LP.d = d; LP.err = err ? err.message || 'Could not load this learner.' : '';
+        setTimeout(function () { if (LP.key == key && w.AT == 'ln' && w.location.hash == '#admin') w.adRender(); }, 0);
+      });
+    }
+    var d = LP.key == key && LP.d || {}, wait = on() && !LP.d && !LP.err, bt = function (t, fn, c) { return '<button type="button" class="btn ' + c + '" onclick="' + fn + '(adLearnerOpen())">' + t + '</button>'; };
+    var body = LP.tab == 'skill' ? skill : LP.tab == 'about' ? about(d, x) : wait ? '<p class="meta">Loading…</p>' : { courses: courses, pay: pays, tests: tests }[LP.tab](d, x);
+    return '<button type="button" class="lk lrpbk" onclick="adLearnerOpen(\'\');adRender()">← All learners</button><div class="card lrp"><div class="lrph">' + w.adInitials(x.n) + '<div class="lrpn"><h3>' + esc(x.n) + ' <span class="adst ' + x.s + '">' + status + '</span></h3><div class="meta">' + [x.e, x.ph, x.o].filter(Boolean).map(esc).join(' · ') + '</div></div><div class="hba">' +
+      (w.hubEdit ? bt('Edit', 'adPeopleEdit', 'o') + bt('Delete', 'hubDelLearner', 'hbdel') : '') + '</div><button type="button" class="lrpx" aria-label="Close" title="Close" onclick="adLearnerOpen(\'\');adRender()"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+      '<div class="hbf lrpt">' + TABS.map(function (t) { return '<span class="chip' + (LP.tab == t[0] ? ' on' : '') + '" onclick="adLearnerTab(\'' + t[0] + '\')">' + t[1] + '</span>'; }).join('') + '</div>' +
+      (LP.err ? '<p class="meta" style="color:#b91c1c">' + esc(LP.err) + '</p>' : '') + body + '</div>';
   };
-  // contact, college, education, package and the registration / Fee Payment forms the learner sent
-  function profileHtml(d) {
-    var P = d.profile || {}, row = function (k, v) { return v == null || String(v).trim() === '' ? '' : '<tr><th align="left" style="width:34%;font-weight:600;padding:4px 8px 4px 0">' + k + '</th><td style="padding:4px 0">' + esc(v) + '</td></tr>'; };
-    var place = [P.address, P.city, P.state, P.pinCode].filter(function (x) { return x; }).join(', ');
-    var rows = row('Name', P.fullName) + row('Email', (d.learner || {}).email) + row('Phone', P.phone) + row('🏫 College', P.college) +
-      row('Qualification', [P.qualification, P.passingYear ? '(' + P.passingYear + ')' : ''].join(' ').trim()) + row('Stage', P.stage) + row('Career goal', P.goal) +
-      row('Gender', P.gender) + row('Address', place) + row('MIRP interest', P.mirpInterest) + row('Signed in with', P.signInMethod) +
-      row('Joined', P.joinedOn ? day(P.joinedOn) : '') + row('Last sign-in', P.lastSignInAt ? day(P.lastSignInAt) : '');
-    var h = '<h4 style="margin:4px 0 6px">👤 Details</h4>' + (rows ? '<table style="width:100%;font-size:13.5px;border-collapse:collapse">' + rows + '</table>' : '<p class="meta">No details given yet.</p>');
-    var pk = d.packages || [];
-    if (pk.length) h += '<h4 style="margin:16px 0 6px">📦 Packages (' + pk.length + ')</h4>' + pk.map(function (s) {
-      return '<div class="meta" style="font-size:13px;margin:3px 0"><b style="color:inherit">' + esc(s.packageName || s.packageCode) + '</b> · ' + esc(s.status || '') + ' · ' + inr(s.amountPaid) + (s.paymentMethod ? ' · ' + esc(s.paymentMethod) : '') + ' · ' + day(s.startsOn || s.createdAt) + '</div>';
-    }).join('');
-    var fm = d.forms || [], L = { name: 'Name', phone: 'Phone', college: 'College', course: 'Course', comp: 'Complimentary course', package: 'Package', amount: 'Amount (₹)', paid: 'Paid on', txn: 'Transaction ID', utr: 'UTR', gateway: 'Paid by', method: 'Method', coupon: 'Coupon', city: 'City', origin: 'Origin', code: 'Code' };
-    if (fm.length) h += '<h4 style="margin:16px 0 6px">🧾 Forms sent (' + fm.length + ')</h4>' + fm.map(function (f, i) {
-      var dt = f.details || {};
-      return '<details style="margin:6px 0;border:1px solid var(--ln);border-radius:8px;padding:8px 10px"' + (i === 0 ? ' open' : '') + '><summary style="cursor:pointer"><b>' + esc(f.type == 'registration' ? 'Fee Payment / registration' : f.type == 'student' ? 'Student record' : 'User record') + '</b> <span class="meta">· ' + esc(f.status) + ' · ' + day(f.createdAt) + '</span></summary>' +
-        '<table style="width:100%;font-size:13px;margin-top:6px">' + Object.keys(L).map(function (k) { return row(L[k], dt[k]); }).join('') + '</table></details>';
-    }).join('');
-    return h;
+  var row = function (k, v) { return v == null || String(v).trim() === '' ? '' : '<tr><th>' + k + '</th><td>' + esc(v) + '</td></tr>'; };
+  function about(d, x) {
+    var P = d.profile || {}, R = (x.rec && x.rec.data) || {};
+    return '<table class="lrptb"><tbody>' + row('Name', x.n) + row('Student ID', R.code || (d.learner || {}).studentCode) + row('Email', x.e) + row('Phone', x.ph || P.phone) + row('College', x.o || P.college) +
+      row('Qualification', [P.qualification, P.passingYear ? '(' + P.passingYear + ')' : ''].join(' ').trim()) + row('Stage', P.stage) + row('Career goal', P.goal) + row('Gender', P.gender) +
+      row('Address', [P.address, x.city || P.city, P.state, P.pinCode].filter(Boolean).join(', ')) + row('MIRP interest', P.mirpInterest || x.mi) + row('Batch', R.batch) + row('Notes', R.note) +
+      row('Signs in with', P.signInMethod) + row('Joined', P.joinedOn ? day(P.joinedOn) : '') + row('Last sign-in', P.lastSignInAt ? day(P.lastSignInAt) : '') + '</tbody></table>';
   }
-  function detail(d) {
-    var L = d.learner || {}, h = '<p style="margin:0 0 12px"><b>' + esc(L.fullName || L.email) + '</b> <span class="meta">· ' + esc(L.email) + '</span></p>';
-    h += profileHtml(d);
+  function pays(d) {
+    var h = '', en = (d.enrollments || []).filter(function (e) { return +e.amountPaid > 0; }), pk = d.packages || [];
+    if (en.length) h += '<h4>Courses paid (' + en.length + ')</h4>' + en.map(function (e) {
+      return '<div class="lrpi"><b>' + course(e.courseNumber, e.courseTitle) + '</b><span>' + inr(e.amountPaid) + '</span><div class="meta">' + [e.paymentMethod, e.invoiceNumber, day(e.enrolledOn || e.startedAt)].filter(Boolean).map(esc).join(' · ') + '</div></div>';
+    }).join('');
+    if (pk.length) h += '<h4>Packages (' + pk.length + ')</h4>' + pk.map(function (s) {
+      return '<div class="lrpi"><b>' + esc(s.packageName || s.packageCode) + '</b><span>' + inr(s.amountPaid) + '</span><div class="meta">' + [s.status, s.paymentMethod, day(s.startsOn || s.createdAt)].filter(Boolean).map(esc).join(' · ') + '</div></div>';
+    }).join('');
+    var fm = d.forms || [], L = { name: 'Name', phone: 'Phone', college: 'College', course: 'Course', amount: 'Amount (₹)', coupon: 'Coupon', paymentMethod: 'Paid by', transactionId: 'Transaction ID', orderNumber: 'Order number' };
+    if (fm.length) h += '<h4>Fee Payment form (' + fm.length + ')</h4>' + fm.map(function (f) {
+      var dt = f.details || {};
+      return '<div class="lrpi"><b>' + esc(dt.course || 'Course fee') + '</b><span>' + (f.isOpened ? 'Course opened' : 'Opens when they sign up with this email') + '</span><table class="lrptb"><tbody>' + Object.keys(L).map(function (k) { return row(L[k], dt[k]); }).join('') + row('Date', day(f.createdAt)) + '</tbody></table></div>';
+    }).join('');
+    return h || '<p class="meta">No payments yet.</p>';
+  }
+  function courses(d, x) {
+    var have = {}, h = ''; (d.enrollments || []).forEach(function (e) { var c = w.cf && w.cf(+e.courseNumber); have[String(e.courseTitle || '').toLowerCase()] = have[String((c && c.t) || '').toLowerCase()] = 1; });
     if (!d.isLinked && (d.enrollments || []).length) h += '<p class="meta">Module progress and MCQ answers appear after <code>npm run setup</code> has run on the server.</p>';
-    h += '<h4 style="margin:14px 0 6px">📚 Enrolments (' + (d.enrollments || []).length + ')</h4>';
     h += (d.enrollments || []).map(function (e) {
       return '<div class="card" style="padding:12px;margin:8px 0"><div class="jb"><b>' + course(e.courseNumber, e.courseTitle) + '</b><span>' + (e.status === 'completed' ? '🎓 Completed' : '✅ Active') + '</span></div>' +
         '<div class="meta" style="font-size:13px;margin:4px 0 8px">Started ' + day(e.startedAt || e.enrolledOn) + (e.completedAt ? ' · Completed ' + day(e.completedAt) : '') + ' · ' + esc(e.invoiceNumber || 'no invoice') + ' · ' + inr(e.amountPaid) + ' ' + esc(e.paymentMethod || '') + ' · ' + (e.lessonsCompleted || 0) + ' lessons done</div>' +
         (e.progressPercent != null ? bar(e.progressPercent) : '') +
         ((e.modules || []).length ? '<div class="tw" style="margin-top:8px"><table style="width:100%;font-size:13px"><thead><tr><th align="left">Module</th><th align="left">Lessons</th><th align="left">Test</th><th align="left" style="width:34%">Progress</th></tr></thead><tbody>' +
           e.modules.map(function (m) { return '<tr><td>' + m.moduleNumber + '. ' + esc(m.moduleTitle || '') + '</td><td>' + (m.lessonsDone || 0) + ' / ' + (m.lessonsTotal || 0) + '</td><td>' + (!m.hasQuiz ? '—' : m.quizPassed ? '✅ Passed' : 'Not yet') + '</td><td>' + bar(m.progressPercent) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>';
-    }).join('') || '<p class="meta">Not enrolled in any course.</p>';
-    h += '<h4 style="margin:18px 0 6px">📝 MCQ tests (' + (d.quizzes || []).length + ')</h4>';
+    }).join('');
+    // on the student record only: a Google program, or a course that opens when they sign up
+    h += (x.cs || []).filter(function (c) { return !have[String(c.t).toLowerCase()]; }).map(function (c) { return '<div class="lrpi"><b>' + esc(c.t) + '</b><span>' + (c.n ? c.d + ' of ' + c.n + ' lessons' : x.on ? 'Opened' : 'Opens when they sign up') + '</span></div>'; }).join('');
+    return h || '<p class="meta">No course yet. Use Edit to open one.</p>';
+  }
+  function tests(d) {
+    var h = '<h4>MCQ tests (' + (d.quizzes || []).length + ')</h4>';
     h += (d.quizzes || []).map(function (q, i) {
       var qs = q.questions || [], right = qs.filter(function (x) { return x.isCorrect; }).length;
       return '<details style="margin:6px 0;border:1px solid var(--ln);border-radius:8px;padding:8px 10px"' + (i === 0 ? ' open' : '') + '><summary style="cursor:pointer"><b>' + course(q.courseNumber) + ' · Module ' + esc(q.moduleNumber) + (q.moduleTitle ? ': ' + esc(q.moduleTitle) : '') + '</b> — ' +
@@ -105,9 +131,16 @@
             (!x.isCorrect && x.correctAnswer != null ? ' <span class="meta">· right answer: <b>' + esc(x.correctAnswer) + '</b></span>' : '') + '</div></li>';
         }).join('') + '</ol><p class="meta" style="margin:6px 0 0;font-size:12px">' + right + ' of ' + qs.length + ' right</p>' : '<p class="meta" style="margin:6px 0 0">The questions of this test are not in MongoDB.</p>') + '</details>';
     }).join('') || '<p class="meta">No MCQ tests taken.</p>';
-    h += '<h4 style="margin:18px 0 6px">🎓 Certificates (' + (d.certificates || []).length + ')</h4>';
+    h += '<h4>Certificates (' + (d.certificates || []).length + ')</h4>';
     h += (d.certificates || []).length ? '<div class="tw"><table style="width:100%;font-size:13px"><thead><tr><th align="left">Course</th><th align="left">Started</th><th align="left">Completed</th></tr></thead><tbody>' +
       d.certificates.map(function (c) { return '<tr><td>' + course(c.courseNumber, c.courseTitle) + '</td><td>' + day(c.startedAt) + '</td><td>' + day(c.completedAt || c.issuedOn) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="meta">No certificates yet.</p>';
     return h;
   }
+  try {
+    var st = w.document.createElement('style');
+    st.textContent = '.lrpbk{display:inline-block;margin:0 0 12px;background:none;border:0;padding:0;font:600 14.5px Inter,sans-serif;color:#1d4fa3;cursor:pointer}.lrp{padding:22px}.lrph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.lrph .adav{width:54px;height:54px;font-size:19px}.lrpn{flex:1 1 240px;min-width:0}.lrpn h3{margin:0 0 4px;font-size:21px}.lrpn .adst{vertical-align:middle;margin-left:6px}' +
+      '.lrpt{margin:20px 0 18px!important;padding:0 0 16px;border-bottom:1px solid #e3e8ef}.lrp h4{margin:20px 0 8px;font-size:15px}.lrptb{width:100%;max-width:760px;border-collapse:collapse;font-size:14.5px}.lrptb th{white-space:normal;text-align:left;width:190px;font-weight:600;color:#55606e;padding:9px 12px 9px 0;vertical-align:top;text-transform:none;letter-spacing:0;background:none}.lrptb td{padding:9px 0;white-space:normal;overflow-wrap:anywhere}.lrptb tr+tr{border-top:1px solid #eef1f5}' +
+      '.lrpi{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font-size:14.5px}.lrpi>.meta,.lrpi>table{flex:1 0 100%}.lrpsc{display:flex;align-items:center;gap:14px;max-width:560px;margin:10px 0;font-size:14.5px}.lrpsc span{flex:0 0 190px}.lrpsc .adbar{flex:1}.lrp{position:relative}.lrph{padding-right:56px}.lrpx{position:absolute;top:18px;right:18px;width:42px;height:42px;border:1px solid #cfd8e6;border-radius:50%;background:#fff;color:#0f1b33;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.lrpx:hover{background:#eef4ff}@media(max-width:560px){.lrptb th{width:120px}.lrpsc span{flex-basis:120px}}';
+    w.document.head.appendChild(st);
+  } catch (e) { /* no head */ }
 })(window);

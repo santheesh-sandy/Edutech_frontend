@@ -18,8 +18,9 @@ const ROWS = {
   site_courses: { id: 101, deleted: false, builtin: false, updated_at: 't', updated_by: 'u2', data: { t: 'Cloud', d: 'IT', e: '☁️', img: 'x', s: 'Sum', h: 30, f: 999, mode: 'Online', soon: 0, hid: 0, k: ['AWS'], l: ['a'], o: ['b'], jr: ['Dev'], ind: ['IT'], pre: 'None', jobs: [1], cx: 1, mediaBase: 'm/', slug: 'cloud',
     sal: [['Dev', 3, 6]], caps: [{ id: 'k1', e: '🛠', t: 'Cap', mods: [0], out: ['o'], brief: 'b', tools: ['t'], steps: ['s'] }],
     cur: [{ u: 'm1', t: 'Start', ls: [{ u: 'l1', ty: 'video', t: 'Intro', du: '5 min', url: 'v.mp4', tx: '', alt: 'w' }], qs: [{ q: 'Q?', o: ['a', 'b'], a: 1, locked: true }] }] } },
-  payment_requests: { id: 'p1', user_id: 'u1', email: 'a@b.c', course: 3, course_title: 'IoT', amount: 499, utr: '123456789012', bill: { name: 'A', addr: 'St', pin: '6' }, status: 'pending', created_at: 't', note: null, decided_at: null, decided_by: null },
-  hub_records: { id: 'h1', kind: 'registration', status: 'pending', deleted: false, email: 'a@b.c', created_at: 't', updated_at: 't', data: { name: 'A', txn: 'T', utr: 'U', paid: 'd', payee: 'P', gateway: 'CC', test: true, method: 'UPI', order: 'O', tz: 'IST', login: 'email', course: 'IoT' } },
+  student_records: { code: 'ING-000001', status: 'active', name: 'A', email: 'a@b.c', phone: '9', college: 'PSG', city: 'Salem', batch: 'B1', login: 'email', origin: 'Fee payment', note: 'n', courses: ['IoT'], fees: { IoT: 499 }, created_at: 't', updated_at: 't' },
+  college_registrations: { code: 'CR-2026-00001', status: 'new', college: 'PSG', rep: 'Dr. M', email: 'c@b.c', phone: '9', institutionType: 'University', students: '251 – 500', interest: 'IoT', location: 'Salem', designation: 'HoD', departments: 'CSE', year: '3', webinar: 't', note: 'n', created_at: 't', updated_at: 't' },
+  course_batches: { code: 'BAT-0001', status: 'open', batch: 'B1', course: 'IoT', trainer: 'T', starts: 't', tz: 'IST', capacity: 50, note: 'n', created_at: 't', updated_at: 't' },
 };
 const SHORT = /"([a-z]{1,3}|[a-z]+(_[a-z]+)+)":/g;
 const CLEAR = new Set(['id', 'fee']);
@@ -44,7 +45,7 @@ test('the jobs and hackathons rows are translated too', () => {
 
 test('one field is translated; empty billing boxes are left out; a missing row stays missing', () => {
   assert.deepEqual(['id', 'answer', 'created_at', 'question'].map((x) => N.field('doubts', x)), ['questionNumber', 'answerText', 'askedAt', 'question']);
-  assert.deepEqual(plain(N.toApi('payment_requests', { course: 3, bill: { name: 'A', city: 'Salem', co: '', gstin: '' } })), { courseNumber: 3, billing: { name: 'A', city: 'Salem' } });
+  assert.deepEqual(plain(N.billing({ name: 'A', city: 'Salem', co: '', gstin: '' })), { name: 'A', city: 'Salem' });
   assert.equal(N.rows('profiles', null), null);
   assert.deepEqual(plain(N.rows('learner_state', { enrollments: [] })), { enrollments: {} });
 });
@@ -84,20 +85,24 @@ test('api-client: a signed-in account and its rows reach the pages with the port
 
   // every change sends only the data itself
   asked.length = 0;
-  await c.from('payment_requests').insert({ course: 26, amount: 1, utr: '123451265478', bill: { name: 'Asha', co: '', gstin: '' } }).single();
-  await c.from('payment_requests').update({ status: 'approved' }).eq('id', 'p1');
+  await c.from('student_records').insert([{ name: 'Asha', email: 'a@b.c', courses: ['IoT'], fees: { IoT: 499 } }]);
+  await c.from('college_registrations').upsert([{ code: 'CR-1', status: 'done', rep: 'Dr. M' }]);
+  await c.from('course_batches').delete().in('code', ['BAT-1']);
   await c.from('learner_state').upsert({ enrollments: {}, lms: {} });
-  await c.from('hub_records').select().eq('kind', 'student').eq('email', 'A@b.c').limit(1);
-  await c.from('hub_records').select().order('created_at', { ascending: false }).range(1000, 1999);
+  await c.from('student_records').select().eq('email', 'A@b.c').limit(1);
+  await c.from('college_registrations').select().order('created_at', { ascending: false }).range(1000, 1999);
+  await c.eraseAccounts(['x@b.c']);
   await c.from('site_courses').select().in('id', [2, 7]);
   await c.from('doubts').delete().in('id', [3, 4]);
   await c.rpc('hub_accounts'); await c.rpc('hub_password_set');
   assert.deepEqual(plain(asked.map((x) => x.filter((y) => y !== undefined))), [
-    ['POST', '/rest/v1/payment-requests', { courseNumber: 26, amount: 1, upiReference: '123451265478', billing: { name: 'Asha' } }],
-    ['PATCH', '/rest/v1/payment-requests/p1', { status: 'approved' }],
+    ['POST', '/rest/v1/student-records', [{ fullName: 'Asha', email: 'a@b.c', courses: ['IoT'], coursePayments: [{ courseTitle: 'IoT', amount: 499 }] }]],
+    ['PUT', '/rest/v1/college-registrations', [{ registrationNumber: 'CR-1', status: 'done', contactPersonName: 'Dr. M' }]],
+    ['DELETE', '/rest/v1/course-batches', { ids: ['BAT-1'] }],
     ['PUT', '/rest/v1/learning-progress', { enrollments: [], lmsData: {} }],
-    ['GET', '/rest/v1/career-records?recordType=student&mine=true&limit=1'],
-    ['GET', '/rest/v1/career-records?sort=-createdAt&offset=1000&limit=1000'],
+    ['GET', '/rest/v1/student-records?mine=true&limit=1'],
+    ['GET', '/rest/v1/college-registrations?sort=-createdAt&offset=1000&limit=1000'],
+    ['DELETE', '/rest/v1/login-accounts', { emails: ['x@b.c'] }],
     ['GET', '/rest/v1/course-catalog?courseNumber=2,7'],
     ['DELETE', '/rest/v1/mentor-questions', { ids: [3, 4] }],
     ['GET', '/rest/v1/login-accounts'],

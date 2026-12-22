@@ -1,5 +1,5 @@
 // Online payment (CCAvenue) switched off (CFG.onlinePay = false), "Payment failed" after coming back from CCAvenue,
-// Admin → Skill scores, and a .zip course material the learner downloads. No network: all stubs.
+// Admin → Learners and Payments, and a .zip course material the learner downloads. No network: all stubs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,20 +9,22 @@ const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
 const EM = 'r@test.in';
 const LEARN = { sf_sess: JSON.stringify({ email: EM, name: 'R Learner', role: 's' }), sf_users: JSON.stringify({ [EM]: { n: 'R Learner', h: '', p: 'email', ph: '9876543210' } }) };
 
-test('online payment off: checkout offers only Scan QR, the fee form only "I already paid"', async () => {
+test('online payment off: the checkout and the fee form say so with the WhatsApp number, no QR', async () => {
   const s = await loadSite({ storage: LEARN, onlinePay: false }); const w = s.w;
   assert.equal(w.onlinePayOn(), false);
   delete w.CFG.onlinePay; assert.equal(w.onlinePayOn(), false, 'CCAvenue is hidden unless CFG.onlinePay = true');
   assert.match(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /var CFG=\{api:[^\n]*,onlinePay:true\//, 'the live site switches CCAvenue on');
-  w.CFG.upi.id = 'ingage@axis';
   const c = w.cxVis().find((x) => !x.soon);
   w.sylContinue(c.i); await sleep(20);
-  assert.deepEqual([...w.document.querySelectorAll('#ckb .pmt button')].map(text), ['🔳Scan QR']);
-  assert.doesNotMatch(text(w.$('ckb')), /CCAvenue/);
+  assert.match(text(w.$('ckb')), /Online payment is not available right now.*WhatsApp 99416 56492/);
+  assert.doesNotMatch(text(w.$('ckb')), /Scan QR/);
 
   w.location.hash = '#register'; await sleep(60);
-  assert.equal(w.document.querySelectorAll('#rgf input[name="rg_m"]').length, 0, 'no "Pay online now" choice');
-  assert.match(text(w.$('rg_b')), /Submit payment details/);
+  let said = ''; w.sw = (o) => { said = o.title + ' ' + o.text; };
+  const sel = w.$('rg_c'); sel.value = c.t; w.hubFee();
+  Object.entries({ rg_f: 'Mira', rg_l: 'K', rg_p: '9876543210', rg_e: 'mira@x.in', rg_ad: '1 Main Street', rg_z: '600001' }).forEach(([k, v]) => { if (!w.$(k).readOnly) w.$(k).value = v; }); w.placeSet('rg_s', 'rg_cy', 'Tamil Nadu', 'Chennai');
+  w.hubRegister(w.$('rg_b'));
+  assert.match(said, /not available right now.*99416 56492/);
   assert.deepEqual(s.errors, []);
 });
 
@@ -40,25 +42,6 @@ test('coming back from CCAvenue without paying says "Payment failed"; a paid ord
   await run('pending');
   assert.equal(shown.length, 1);
   assert.equal(shown[0].title, 'Payment failed');
-});
-
-test('Admin → Skill scores lists each learner\'s latest assessment with the score by area', async () => {
-  const s = await loadSite({ storage: LEARN }); const w = s.w;
-  const A = (email, pct, at) => ({ email, createdAt: at, overallPercent: pct, overallLevel: pct > 70 ? 'Advanced' : 'Beginner', recommendedPackage: 'silver',
-    personal: { fullName: email.split('@')[0], institution: 'Anna University', city: 'Chennai' }, recommendedCourses: [{ courseNumber: 1 }],
-    scores: [{ area: 'networking', title: 'Networking', percent: pct, correct: 4, total: 5, selfRating: 3 }] });
-  w.sbGet = (cb) => cb({ admin: (what) => { assert.equal(what, 'skills-packages'); return Promise.resolve({ data: { assessments: [A('ram@x.in', 82, '2026-12-10'), A('ram@x.in', 40, '2026-12-01'), A('priya@x.in', 35, '2026-12-05')],
-    subscriptions: [{ email: 'ram@x.in', status: 'active', packageName: 'Silver' }] } }); } });
-  w.location.hash = '#admin'; w.AT = 'sk';
-  assert.match(w.adSkills(), /Loading/);
-  await sleep(20);
-  const box = w.document.createElement('div'); box.innerHTML = w.adSkills();
-  const rows = [...box.querySelectorAll('#adskt tr')].map(text);
-  assert.equal(rows.length, 2, 'one row per learner (the newest assessment)');
-  assert.match(rows[0], /ram.*82%.*Advanced.*Networking: 82%.*4\/5 right.*Silver.*Bought: Silver/);
-  w.adSkillsQ('priya');
-  assert.match(text(box.querySelector('#adskt')) || w.adSkills(), /priya/);
-  assert.deepEqual(s.errors, []);
 });
 
 test('a .zip course material is downloaded, not opened in the page', async () => {
@@ -89,24 +72,57 @@ test('Admin → Learners is one page: each learner once, with the skill assessme
   const rows = () => [...doc.querySelectorAll('#adlt tr')].map(text);
   assert.equal(rows().filter((r) => r.includes(EM)).length, 1, 'one row per learner, the newest assessment');
   assert.match(rows().find((r) => r.includes(EM)), /82%.*Advanced/);
-  assert.match(rows().find((r) => r.includes('mira@x.in')), /MIRP route.*Interested.*Maintenance/, 'a learner who only took the assessment is listed too');
-  assert.match(rows().find((r) => r.includes('mira@x.in')), /📞 9876543210.*🏫 PSG College, Coimbatore/, 'phone and college in the table');
-  assert.match(text(doc.querySelector('#adb')), /Took the skill assessment \(2\).*Interested in MIRP \(1\).*Enrolled in MIRP \(0\)/);
+  assert.match(rows().find((r) => r.includes('mira@x.in')), /PSG College.*Coimbatore.*No course yet.*MIRP route.*Interested/, 'a learner who only took the assessment is listed too');
+  assert.equal(doc.querySelectorAll('#adlt details, #adlt .hbdel').length, 0, 'the list is one short line per learner');
+  // a click opens the learner on a page of their own
+  [...doc.querySelectorAll('#adlt tr')].find((r) => r.dataset.e == 'mira@x.in').click(); await sleep(20);
+  assert.equal(doc.querySelector('#adlt'), null, 'the list makes room for the learner');
+  assert.match(text(doc.querySelector('.lrp')), /mira.*9876543210.*PSG College.*Edit.*Delete.*Details.*Courses.*Skill assessment.*Payments/);
+  w.adLearnerTab('skill'); await sleep(10);
+  assert.match(text(doc.querySelector('.lrp')), /MIRP route.*MIRP interest ?Interested.*Which job\? ?Maintenance/);
+  assert.equal(doc.querySelector('.lrpx').getAttribute('aria-label'), 'Close');
+  doc.querySelector('.lrpx').click(); await sleep(10);
+  assert.equal(rows().length, 2, 'back to all learners');
+  assert.match(text(doc.querySelector('.adnums')), /Total learners ?2.*Learning ?0.*Completed ?0.*No course yet ?2.*MIRP interested ?1/);
+  // status and the Filters panel
+  w.adPeopleSet('f', 'learn'); assert.match(rows().join(), /No learner matches/); w.adPeopleSet('f', 'all');
+  w.adPeopleSet('open', true); assert.equal(doc.querySelectorAll('.adflt select').length, 3);
+  w.adPeopleSet('lv', 'Advanced'); assert.deepEqual(rows().map((r) => r.includes(EM)), [true]);
+  w.adPeopleSet('col', 'PSG College'); assert.match(rows().join(), /No learner matches/);
+  [...doc.querySelectorAll('.adflt button')].find((b) => /Clear/.test(b.textContent)).click(); assert.equal(rows().length, 2);
+  // sort by name, both ways
+  const first = () => doc.querySelector('#adlt tr').dataset.e;
+  w.adPeopleSort('n'); const a1 = first(); w.adPeopleSort('n'); assert.notEqual(first(), a1);
+  // the ⋯ menu of a row does not open the learner; View details does
+  doc.querySelector('#adlt tr .addt').click(); assert.ok(doc.querySelector('#adlt'));
+  assert.deepEqual([...doc.querySelectorAll('#admenu button')].map(text), ['View details', 'Edit', 'Delete']);
+  doc.querySelector('#admenu button').click(); assert.ok(doc.querySelector('.lrp')); assert.equal(doc.querySelector('#admenu'), null);
+  doc.querySelector('.lrpx').click();
+  // ticked learners: exported on their own
+  let picked; w.csvDl = (n, r) => { picked = r; };
+  doc.querySelector('#adlt tr[data-e="mira@x.in"] input').click();
+  assert.match(text(doc.querySelector('.adsel')), /1 selected/); assert.ok(doc.querySelector('#adlt'), 'a tick does not open the learner');
+  w.adPeopleCsv(true); assert.deepEqual([picked.length, picked[1][2]], [2, 'mira@x.in']);
+  w.adPeopleTick(); assert.equal(doc.querySelector('.adsel'), null);
   w.adPeopleF('mirpi'); await sleep(10);
   assert.deepEqual(rows().map((r) => r.includes('mira@x.in')), [true]);
   let csv; w.csvDl = (name, r) => { csv = [name, r]; };
   w.adPeopleCsv();
   assert.equal(csv[0], 'learners.csv');
-  assert.deepEqual(JSON.parse(JSON.stringify([csv[1][1][1], csv[1][1][2], csv[1][1][3], csv[1][1][11], csv[1][1][14], csv[1][1][16]])), ['mira@x.in', '9876543210', 'PSG College', 'MIRP', 'Interested', 'Maintenance']);
-  // the courses cell is short: a count and % done; each course is folded under "Courses"
+  assert.deepEqual(JSON.parse(JSON.stringify(['Email', 'Phone', 'College', 'Assessment route', 'MIRP interest', 'Job interest'].map((h) => csv[1][1][csv[1][0].indexOf(h)]))), ['mira@x.in', '9876543210', 'PSG College', 'MIRP', 'Interested', 'Maintenance']);
+  // the courses cell is short: a count and % done
   const lines = [['Course A', 8, 149], ['Course B', 0, 120], ['Course C', 1, 160], ['Course D', 0, 37], ['Course E', 0, 2]].map(([t, d, n]) => ({ t, d, n }));
   const orig = w.adLearnRows; w.adLearnRows = () => [{ n: 'Long', e: 'long@x.in', o: '', p: 'Email', st: 'Enrolled', pr: 'x', cs: lines, sc: '—' }];
   w.adPeopleF('all'); await sleep(10);
-  const cell = w.$('adlt').querySelector('tr td:nth-child(2)');
-  assert.match(text(cell), /^✅ Enrolled\s*5 courses · 2% done\s*Courses\s*Course A 5%\s*Course B 0%/);
-  assert.equal(cell.querySelector('details').open, false, 'the list is folded');
+  const cell = w.$('adlt').querySelector('tr[data-e="long@x.in"] td:nth-child(4)');
+  assert.match(text(cell), /^5 courses\s*2%$/);
+  // 10 on a page, numbered pages
+  w.adLearnRows = () => Array.from({ length: 95 }, (_, i) => ({ n: 'P' + i, e: 'p' + i + '@x.in', o: '', p: 'Email', st: '', pr: '', cs: [], sc: '—' }));
+  w.adPeopleF('all'); await sleep(10);
+  assert.equal(rows().length, 10); assert.match(text(doc.querySelector('.adpg')), /Showing 1–10 of 97.*1 ?2 ?… ?10/);
+  w.adPeoplePg(9); assert.match(text(doc.querySelector('.adpg')), /Showing 91–97 of 97/); assert.equal(rows().length, 7);
   w.adLearnRows = orig;
-  w.adSearch('nobody'); assert.match(text(w.$('adlt')), /No learners found/);
+  w.adSearch('nobody'); assert.match(text(w.$('adlt')), /No learner matches/);
   assert.deepEqual(s.errors, []);
 });
 
@@ -144,42 +160,33 @@ test('Contact: the message is sent to the server (saved in MongoDB), checked fir
   assert.deepEqual(s.errors, []);
 });
 
-test('online payment on: course checkout, Fee Payment and packages offer UPI, Card (debit/credit) and Net banking, sent to the server', async () => {
-  const s = await loadSite({ storage: LEARN, onlinePay: true }); const w = s.w, sent = [];
-  w.payCheckout = (o, cb) => { sent.push(o.method); cb('cancelled'); };
+test('online payment on: the course checkout offers UPI, Card (debit/credit) and Net banking', async () => {
+  const s = await loadSite({ storage: LEARN, onlinePay: true }); const w = s.w;
   // course checkout
   const c = w.cxVis().find((x) => !x.soon && +x.f > 0);
   w.sylContinue(c.i); await sleep(20);
-  assert.deepEqual([...w.document.querySelectorAll('#ckb .pmt button')].map(text).filter((t) => !/QR/.test(t)), ['📱UPI', '💳Card', '🏦Net banking']);
+  assert.deepEqual([...w.document.querySelectorAll('#ckb .pmt button')].map(text), ['📱UPI', '💳Card', '🏦Net banking']);
   w.pm('card'); await sleep(10);
   assert.match(text(w.$('ckb')), /Debit card.*Credit card.*never see or store your card/);
-  // the picker shared by Fee Payment and packages
-  const box = w.document.createElement('div'); box.innerHTML = w.payPickHtml('tp'); w.document.body.appendChild(box);
-  assert.deepEqual([...box.querySelectorAll('.ppo b')].map(text), ['UPI', 'Card', 'Net banking']);
-  assert.equal(w.payPickVal('tp'), 'upi');
-  assert.equal(box.querySelector('#tp_ct').hidden, true, 'debit/credit only under Card');
-  box.querySelector('input[value="card"]').checked = true; w.payPickCard('tp');
-  assert.equal(box.querySelector('#tp_ct').hidden, false); assert.equal(w.payPickVal('tp'), 'debit');
-  box.querySelector('input[name="tp_c"][value="credit"]').checked = true; assert.equal(w.payPickVal('tp'), 'credit');
-  box.querySelector('input[value="netbanking"]').checked = true; assert.equal(w.payPickVal('tp'), 'netbanking');
   assert.deepEqual(s.errors, []);
 });
 
 test('Admin → a learner\'s Details: contact, college, education, packages and the forms they sent', async () => {
   const s = await loadSite({ storage: LEARN }); const w = s.w;
-  let html = '';
-  w.sw = (o) => { html = o.html; const c = w.document.createElement('div'); c.className = 'swal2-html-container'; w.document.body.appendChild(c); return Promise.resolve({}); };
+  w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd(); w.location.hash = '#admin'; await sleep(60);
   w.sbOn = () => true;
   w.sbGet = (cb) => cb({ admin: (what, q, done) => Promise.resolve({ data: { learner: { email: 'enr@x.in', fullName: 'Enr' }, isLinked: true, enrollments: [], quizzes: [], certificates: [],
     profile: { fullName: 'Enr K', phone: '9876500000', college: 'PSG College', qualification: 'B.E.', passingYear: '2026', city: 'Coimbatore', signInMethod: 'google' },
     packages: [{ packageName: 'Silver', status: 'active', amountPaid: 4999, paymentMethod: 'UPI', createdAt: '2026-12-01' }],
-    forms: [{ type: 'registration', status: 'verified', createdAt: '2026-12-02', details: { college: 'PSG College of Tech', course: 'IoT', amount: 499, txn: 'T1' } }] } }) });
-  w.adLearnerDetail('enr@x.in'); await sleep(30);
-  const box = w.document.querySelector('.swal2-html-container');
-  const t = box.textContent.replace(/\s+/g, ' ');
-  assert.match(t, /Details.*Phone ?9876500000.*College ?PSG College.*Qualification ?B\.E\. \(2026\).*Signed in with ?google/);
-  assert.match(t, /Packages \(1\).*Silver.*active.*₹4,999.*UPI/);
-  assert.match(t, /Forms sent \(1\).*Fee Payment \/ registration.*College ?PSG College of Tech.*Transaction ID ?T1/);
+    forms: [{ type: 'fee-payment', isOpened: true, createdAt: '2026-12-02', details: { college: 'PSG College of Tech', course: 'IoT', amount: 499, transactionId: 'T1' } }] } }) });
+  const row = { n: 'Enr', e: 'enr@x.in', s: 'learn', cs: [] };
+  const show = async (tab) => { w.adLearnerTab(tab); w.adLearnerPage(row, 'Learning', ''); await sleep(20); const b = w.document.createElement('div'); b.innerHTML = w.adLearnerPage(row, 'Learning', ''); return b.textContent.replace(/\s+/g, ' '); };
+  w.AT = 'ln'; w.adLearnerOpen('enr@x.in');
+  let t = await show('about');
+  assert.match(t, /Details.*Phone ?9876500000.*College ?PSG College.*Qualification ?B\.E\. \(2026\).*Signs in with ?google/);
+  t = await show('pay');
+  assert.match(t, /Packages \(1\).*Silver.*₹4,999.*active.*UPI/);
+  assert.match(t, /Fee Payment form \(1\).*IoT.*Course opened.*College ?PSG College of Tech.*Transaction ID ?T1/);
   assert.deepEqual(s.errors, []);
 });
 
@@ -199,10 +206,8 @@ test('a staff account signed in with Google (isStaff from the server) opens Admi
 
 
 test('live site: no Scan QR anywhere; checkout and Fee Payment pay on CCAvenue (UPI, card, net banking)', async () => {
-  assert.doesNotMatch(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /qrPay\s*:\s*true/, 'the live index does not switch Scan QR on');
-  const s = await loadSite({ storage: LEARN, qrPay: false }); const w = s.w;
-  w.CFG.upi.id = 'ingage@axis'; // even with a UPI ID set
-  assert.equal(w.qrOn(), false); assert.equal(w.qrPic(), '');
+  assert.doesNotMatch(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /Scan QR|qr-pay|qrPay/);
+  const s = await loadSite({ storage: LEARN }); const w = s.w;
   const c = w.cxVis().find((x) => !x.soon);
   w.sylContinue(c.i); await sleep(20);
   assert.deepEqual([...w.document.querySelectorAll('#ckb .pmt button')].map(text), ['📱UPI', '💳Card', '🏦Net banking']);
@@ -222,11 +227,55 @@ test('live site: no Scan QR anywhere; checkout and Fee Payment pay on CCAvenue (
   assert.match(text(w.$('rg_b')), /^Pay ₹[\d,]+ securely →$/);
   // Pay without the terms ticked: asked to agree first, nothing sent
   let asked = ''; w.sw = (o) => { asked = o.title; }; let sent = 0; w.payCheckout = () => { sent++; };
-  ['rg_n', 'rg_p', 'rg_co', 'rg_e'].forEach((id, i) => { d.getElementById(id).value = ['Mira K', '9876543210', 'PSG College', 'mira@x.in'][i]; });
+  assert.equal(w.$('rg_co'), null, 'the college of a signed-in learner is in their profile'); assert.ok(w.$('rg_e').readOnly && w.$('rg_e').closest('[data-keep]'), 'the site keeps the e-mail visible here');
+  ['rg_f', 'rg_l', 'rg_p'].forEach((id, i) => { d.getElementById(id).value = ['Mira', 'K', '9876543210'][i]; });
+  w.sw = (o) => { asked = o.title + ' ' + (o.text || ''); };
+  w.hubRegister(w.$('rg_b')); assert.match(asked, /complete your address, state and city/, 'the billing address is needed, like in the course checkout');
+  w.$('rg_ad').value = '1 Main Street'; w.placeSet('rg_s', 'rg_cy', 'Tamil Nadu', 'Chennai'); w.$('rg_z').value = '600001';
+  w.$('rg_g').click(); assert.ok(w.$('rg_gn'), 'company and GSTIN boxes');
+  w.hubRegister(w.$('rg_b')); assert.match(asked, /company or college name/);
+  w.$('rg_gc').value = 'ABC Pvt Ltd'; w.$('rg_gn').value = '33abcde1234f1z5';
   w.hubRegister(w.$('rg_b'));
   assert.match(asked, /Terms/); assert.equal(sent, 0);
   let body = null; w.payCheckout = (o) => { body = o; };
   d.getElementById('rg_tc').checked = true; w.hubPm('nb'); w.hubRegister(w.$('rg_b'));
-  assert.equal(body.method, 'netbanking'); assert.equal(body.registration.college, 'PSG College');
+  assert.equal(body.method, 'netbanking'); assert.equal(body.registration.name, 'Mira K');
+  assert.deepEqual([body.billing.city, body.billing.pin, body.billing.co, body.billing.gstin], ['Chennai', '600001', 'ABC Pvt Ltd', '33ABCDE1234F1Z5']);
+  assert.deepEqual(s.errors, []);
+});
+
+test('Admin lists show 10 rows a page: MCQ results, doubts and payment errors', async () => {
+  const s = await loadSite({}); const w = s.w, d = w.document;
+  w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd();
+  w.localStorage.setItem('sf_lms', JSON.stringify({ 'a@x.in': { doubts: Array.from({ length: 23 }, (_, i) => ({ q: 'Question no ' + (i + 1), d: '1/1/2026' })) } }));
+  w.AT = 'mcq'; w.location.hash = '#admin'; await sleep(80);
+  const pg = () => text(d.querySelector('.hbpg')), rows = () => d.querySelectorAll('#adb .tw tbody tr').length;
+  assert.equal(rows(), 10); assert.match(pg(), /Showing 1–10 of \d+← PreviousPage 1 of \d+Next →/);
+  const first = text(d.querySelector('#adb .tw tbody tr'));
+  w.adPgGo('t', 1); assert.match(pg(), /Page 2 of/); assert.notEqual(text(d.querySelector('#adb .tw tbody tr')), first);
+  w.adPgGo('t', 99); assert.ok([...d.querySelectorAll('.hbpg button')].pop().disabled, 'Next is off on the last page');
+  w.AT = 'dbt'; w.adRender(); assert.match(pg(), /1–10 of 23.*Page 1 of 3/); assert.equal((text(d.querySelector('#adb')).match(/Question no/g) || []).length, 10);
+  // payment errors: the pages of what was read, without asking the server again
+  let asked = 0; w.sbOn = () => true;
+  w.sbGet = (cb) => cb({ admin: () => { asked++; return Promise.resolve({ error: null, data: { total: 25, data: Array.from({ length: 25 }, (_, i) => ({ createdAt: '2026-12-20T10:00:00Z', stage: 'checkout', message: 'Problem ' + (i + 1) + '.' })) } }); } });
+  w.AT = 'perr'; w.adRender(); await sleep(60);
+  assert.equal(rows(), 10); assert.match(pg(), /1–10 of 25.*Page 1 of 3/); const n = asked;
+  w.adPgGo('perr', 2); assert.equal(rows(), 5); assert.match(text(d.querySelector('#adperr')), /Problem 25\./); assert.equal(asked, n);
+  assert.deepEqual(s.errors, []);
+});
+
+test('Admin: Overview has no course table or link cards; Payments lists a fee paid before signing up, nothing to approve', async () => {
+  const s = await loadSite({}); const w = s.w;
+  w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd(); w.AT = 'ov'; w.location.hash = '#admin'; await sleep(80);
+  w.eval(fs.readFileSync(new URL('../../public/lms/flow.js', import.meta.url), 'utf8')); await sleep(80); w.adRender(); await sleep(30);
+  const main = w.document.querySelector('.adm').textContent;
+  assert.match(main, /Welcome, Admin!/); assert.match(main, /Recent Enrollments/);
+  assert.doesNotMatch(main, /Manage courses|LMS · Google Courses|QR payments/);
+  w.CLOUD.feePays = [{ orderNumber: 'INGX1', email: 'Mira@x.in', fullName: 'Mira K', courseTitle: 'Google Generative AI Program', amount: 499, trackingId: 'TRK77', paymentMode: 'UPI', paidAt: '2026-12-20T10:00:00Z', isWaiting: true }];
+  w.AT = 'pay'; w.adRender(); await sleep(30);
+  const pay = text(w.document.querySelector('.adm'));
+  assert.match(pay, /Mira K.*Google Generative AI Program.*499/); assert.doesNotMatch(pay, /Approve|Reject|to check/);
+  let csv; w.csvDl = (n, r) => { csv = r; }; w.adExport();
+  assert.ok(csv[1].includes('TRK77') && csv[1].includes('Mira K'));
   assert.deepEqual(s.errors, []);
 });

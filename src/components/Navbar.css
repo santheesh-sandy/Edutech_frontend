@@ -238,7 +238,7 @@
 
 .nav-dropdown-item.item-active {
   background-color: #f0f6ff;
-  border-color: #bfdbfe;
+  border-color: #b9cbe8;
 }
 
 /* Icon Containers with domain-tailored color accents */
@@ -289,7 +289,7 @@
 
 .nav-dropdown-item:hover .icon-box-google {
   background: #ffffff;
-  border-color: #93c5fd;
+  border-color: #b9cbe8;
   box-shadow: 0 4px 12px rgba(66, 133, 244, 0.22);
   transform: scale(1.08);
 }
@@ -360,9 +360,9 @@
 .badge-subtle-blue,
 .badge-internships,
 .badge-internship {
-  background-color: #eff6ff;
-  color: #1e40af;
-  border: 1px solid #bfdbfe;
+  background-color: #e8eef8;
+  color: #15428f;
+  border: 1px solid #b9cbe8;
 }
 
 .badge-subtle-amber,
@@ -375,9 +375,9 @@
 
 .badge-subtle-purple,
 .badge-webinar {
-  background-color: #faf5ff;
-  color: #6d28d9;
-  border: 1px solid #e9d5ff;
+  background-color: #f2f9e6;
+  color: #4a7a10;
+  border: 1px solid #cfe6a8;
 }
 
 /* Pulsing Status Dots */
@@ -396,8 +396,8 @@
 }
 
 .pulse-dot.purple {
-  background-color: #8b5cf6;
-  box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7);
+  background-color: #76b82a;
+  box-shadow: 0 0 0 0 rgba(118, 184, 42, 0.7);
   animation: pulsePurple 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
 }
 
@@ -415,13 +415,13 @@
 
 @keyframes pulsePurple {
   0% {
-    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7);
+    box-shadow: 0 0 0 0 rgba(118, 184, 42, 0.7);
   }
   70% {
-    box-shadow: 0 0 0 5px rgba(139, 92, 246, 0);
+    box-shadow: 0 0 0 5px rgba(118, 184, 42, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0);
+    box-shadow: 0 0 0 0 rgba(118, 184, 42, 0);
   }
 }
 
@@ -459,7 +459,7 @@
 }
 
 .nav-dropdown-item:hover .nav-dropdown-arrow-wrap {
-  background-color: #eff6ff;
+  background-color: #e8eef8;
 }
 
 /* Dropdown Interactive Placement Footer */
@@ -480,7 +480,7 @@
 
 .nav-dropdown-footer-interactive:hover {
   background: linear-gradient(135deg, #f0f6ff 0%, #e0edff 100%);
-  border-color: #bfdbfe;
+  border-color: #b9cbe8;
   transform: translateY(-1px);
   box-shadow: 0 3px 8px rgba(11, 50, 114, 0.08);
 }
@@ -922,9 +922,9 @@
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 9999px;
-  background: #eff6ff;
+  background: #e8eef8;
   color: #1E4F9A;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #b9cbe8;
 }
 
 .mobile-cat-cta-link {

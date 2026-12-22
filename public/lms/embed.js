@@ -159,7 +159,7 @@
     list.forEach(function (t) { if (!skip(t)) { var v = clean(t.nodeValue); if (v !== t.nodeValue) t.nodeValue = v; } });
     // read-only fields that only repeat the learner's email (e.g. the profile form)
     Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('input[readonly]') : [], function (i) {
-      if (i.closest('#admin,.rsf') || !EMAIL.test(i.value)) { EMAIL.lastIndex = 0; return; }
+      if (i.closest('#admin,.rsf,[data-keep]') || !EMAIL.test(i.value)) { EMAIL.lastIndex = 0; return; }
       EMAIL.lastIndex = 0; i.style.display = 'none';
       var l = i.previousElementSibling; if (l && l.tagName == 'LABEL') l.style.display = 'none';
     });
