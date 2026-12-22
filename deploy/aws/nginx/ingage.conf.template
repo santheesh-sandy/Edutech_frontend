@@ -5,6 +5,13 @@
 limit_req_zone $binary_remote_addr zone=ingage_auth___PORT__:10m rate=10r/m;
 limit_req_zone $binary_remote_addr zone=ingage_api___PORT__:10m rate=20r/s;
 
+# the website's pages (ROUTE_KEYS in src/App.jsx; same list in ingage-backend/deploy/nginx-update.sh); any other address is a 404
+map $uri $ingage_page___PORT__ {
+  default /__not_found;
+  "~*^/(login|center-of-excellence|careers|internships?|hackathons?|webinars?|workshop|mirp|manufacturing-industry-readiness-program|courses?|google-courses|college-registration|fee-payment|set-password|admin|about(-us)?|contact(-us)?|apply|privacy(-policy)?|terms(-conditions|-and-conditions)?|(cancellation-and-refund|refund|cancellation|shipping-and-delivery|shipping|delivery)-policy|refunds|payment-(success|failed))/?$" /index.html;
+  "~*^/courses/." /index.html;
+}
+
 server {
   listen 80;
   listen [::]:80;
@@ -107,13 +114,16 @@ server {
     try_files $uri =404;
   }
 
-  # Website pages (/courses, /about-us, …) are React routes: unknown paths get index.html
+  # an address that does not exist: 404, with the site page that says so
+  location = /__not_found { internal; error_page 404 /index.html; return 404; }
+
+  # Website pages (/courses, /about-us, …) are React routes: they get index.html
   location / {
     error_page 503 @maintenance;
     if (-f $document_root/maintenance.on) { return 503; }
     include snippets/ingage-common-headers.conf;
     add_header Content-Security-Policy "__CSP_SITE__" always;
     add_header Cache-Control "no-cache" always;
-    try_files $uri $uri/ /index.html;
+    try_files $uri $uri/ $ingage_page___PORT__;
   }
 }

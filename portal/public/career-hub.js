@@ -16,11 +16,11 @@
 
   /* ---------- Google programs for the demo without the backend (with it, they come from the database: hubPrograms) ---------- */
   var SEED = [
-    { title: 'Google Cloud Engineering Program', code: 'CLD-ENG-201', price: 499, category: 'Cloud Computing', desc: 'Designing, deploying, and operating cloud infrastructure.', image: '/assets/courses/gcp-gce.jpg', slug: 'google-cloud-engineering' },
-    { title: 'Google Data Analytics Program', code: 'DATA-AN-101', price: 499, category: 'Data & Analytics', desc: 'Turning data into decisions.', image: '/assets/courses/gcp-data.jpg', slug: 'google-data-analytics' },
-    { title: 'Google Generative AI Program', code: 'GEN-AI-101', price: 499, category: 'Artificial Intelligence', desc: 'Build and apply generative AI systems.', image: '/assets/courses/gcp-genai.jpg', slug: 'generative-ai' },
-    { title: 'Google Cloud Computing Foundations (GCCF) Program', code: '', price: 499, category: 'Cloud Computing', desc: 'Cloud fundamentals on Google Cloud.', image: '/assets/courses/gcp-gccf.jpg', slug: 'google-cloud-computing-foundation' },
-    { title: 'Google Cyber Security Program', code: '', price: 499, category: 'Cyber Security', desc: 'Protect systems, networks and data.', image: '/assets/courses/gcp-cyber.jpg', slug: 'google-cyber-security' }
+    { title: 'Google Cloud Engineering Program', code: 'CLD-ENG-201', price: 2499, category: 'Cloud Computing', desc: 'Designing, deploying, and operating cloud infrastructure.', image: '/assets/courses/gcp-gce.jpg', slug: 'google-cloud-engineering' },
+    { title: 'Google Data Analytics Program', code: 'DATA-AN-101', price: 2499, category: 'Data & Analytics', desc: 'Turning data into decisions.', image: '/assets/courses/gcp-data.jpg', slug: 'google-data-analytics' },
+    { title: 'Google Generative AI Program', code: 'GEN-AI-101', price: 2499, category: 'Artificial Intelligence', desc: 'Build and apply generative AI systems.', image: '/assets/courses/gcp-genai.jpg', slug: 'generative-ai' },
+    { title: 'Google Cloud Computing Foundations (GCCF) Program', code: '', price: 2499, category: 'Cloud Computing', desc: 'Cloud fundamentals on Google Cloud.', image: '/assets/courses/gcp-gccf.jpg', slug: 'google-cloud-computing-foundation' },
+    { title: 'Google Cyber Security Program', code: '', price: 2499, category: 'Cyber Security', desc: 'Protect systems, networks and data.', image: '/assets/courses/gcp-cyber.jpg', slug: 'google-cyber-security' }
   ];
 
   /* ---------- the lists ---------- */

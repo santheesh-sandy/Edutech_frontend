@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Public pages of ingageedutech.com for search engines. Add new pages here; keep payment, login and admin pages out. -->
+<!-- Public pages of ingageedutech.com for search engines. Made by scripts/make-sitemap.mjs (npm run sitemap): do not edit by hand. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ingageedutech.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://ingageedutech.com/courses</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://ingageedutech.com/mirp</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://ingageedutech.com/google-certified-career-programs/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://ingageedutech.com/google-certified-career-programs/cloud-computing-foundations/</loc><priority>0.8</priority></url>
   <url><loc>https://ingageedutech.com/google-certified-career-programs/cloud-engineering/</loc><priority>0.8</priority></url>
@@ -21,4 +22,43 @@
   <url><loc>https://ingageedutech.com/terms-and-conditions</loc><priority>0.3</priority></url>
   <url><loc>https://ingageedutech.com/cancellation-and-refund-policy</loc><priority>0.3</priority></url>
   <url><loc>https://ingageedutech.com/shipping-and-delivery-policy</loc><priority>0.3</priority></url>
+  <url><loc>https://ingageedutech.com/courses/google-cloud-engineering</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/google-cloud-computing-foundation</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/generative-ai</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/google-cyber-security</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/google-data-analytics</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/network-engineer</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/game-development</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/devops-engineer</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/data-scientist</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/software-testing-engineer</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/ai-application-developer</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/master-drive</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/data-analyst</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/db-administrator</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/full-stack-developer</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/iot-embedded-system-developer</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/pcb-design</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/industrial-robot-programming</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/embedded-systems</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/network-essentials</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/network-cabling</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/ev-technology</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/it-network-administration</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/3d-modelling-lidar</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/digital-marketing</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/computer-networking</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/mobile-app-development</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/digital-twin</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/industry-5</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/industrial-metaverse</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/data-warehousing</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/ui-ux-design</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/graphic-design</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/architectural-visualization</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/augmented-virtual-reality</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/overview-of-industry-4-0</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/data-engineering-and-pipeline-automation</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/robotics-and-cobotics</loc><priority>0.8</priority></url>
+  <url><loc>https://ingageedutech.com/courses/project-based/generative-ai-agentic-ai-and-intelligent-automation</loc><priority>0.8</priority></url>
 </urlset>

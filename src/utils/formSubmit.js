@@ -43,7 +43,7 @@ async function submitToApi({ type, subject, fields, file }) {
     err.status = res.status;
     throw err;
   }
-  return { via: "endpoint", id: json.id, payUrl: json.payment?.payUrl || "" };
+  return { via: "endpoint", id: json.id, payUrl: json.payment?.payUrl || "", amount: json.payment?.amount };
 }
 
 export { CONTACT_EMAIL };
@@ -107,7 +107,7 @@ function buildMailto(subject, fields, file) {
  * @param {Record<string, string>} opts.fields  Human-readable label -> value
  * @param {File|null} [opts.file]  Optional attachment
  * @param {string} [opts.honeypot]  Value of the hidden anti-spam field
- * @returns {Promise<{ via: "endpoint" | "email", payUrl?: string }>}
+ * @returns {Promise<{ via: "endpoint" | "email", payUrl?: string, amount?: number }>}
  */
 export async function submitForm({ type = "other", subject, fields, file = null, honeypot = "" }) {
   // Bots fill every field, including the hidden one. Pretend success and drop it.

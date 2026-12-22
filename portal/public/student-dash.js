@@ -311,7 +311,7 @@
       '<br><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" onclick="sdSave()">Save profile</button><button class="btn o" type="button" onclick="sdPw()">Change password</button></div></div>' +
       '<div class="card"><h3 style="margin-top:0">My enrolments</h3>' + (ids.length ? ids.map(function (k) {
         var c = w.cf(k), e = en[k] || {};
-        return '<div class="sdenr"><div><b>' + esc(c.t) + '</b><div class="meta">' + pct(k) + '% complete' + (e.amt ? ' · Paid ' + w.fee(e.amt) : '') + (e.inv ? ' · Invoice ' + esc(e.inv) : '') + '</div></div>' + (e.amt ? '<button class="btn o hbsm" type="button" onclick="rcpt(null,' + k + ')">🧾 Receipt</button>' : '') + '</div>';
+        return '<div class="sdenr"><div><b>' + esc(c.t) + '</b><div class="meta">' + pct(k) + '% complete' + (w.pkEnr(e) ? ' · ' + esc(e.packageName || 'Package') + ' package' : e.amt ? ' · Paid ' + w.fee(e.amt) : '') + (e.inv ? ' · Invoice ' + esc(e.inv) : '') + '</div></div>' + (e.amt ? '<button class="btn o hbsm" type="button" onclick="rcpt(null,' + k + ')">🧾 Receipt</button>' : '') + '</div>';
       }).join('') : '<p class="meta">No enrolments yet.</p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →</button>') + '</div></div>';
   }
   // Change password: a secure reset link is emailed to the account address

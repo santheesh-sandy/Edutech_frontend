@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mxyfwzmz"></script>
+<script src="embed-early.js?v=mxyjccq3"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1545,7 +1545,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mxyfwzmz">
+<link rel="stylesheet" href="embed.css?v=mxyjccq3">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1757,7 +1757,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=mxyfwzmz"></script>
+<script src="content.js?v=mxyjccq3"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -1827,7 +1827,8 @@ var D=["All"].concat(C.filter(function(c){return !c.hid}).map(function(c){return
 function fee(n){return "₹"+(+n||0).toLocaleString("en-IN")}
 var LXI={clk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><\/svg>',lap:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/><\/svg>',awd:'<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/><\/svg>',cap:'<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><\/svg>',brf:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/><\/svg>',usr:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.7 4.5 4.5"/><\/svg>',lay:'<svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5M2 17.5l10 5 10-5"/><\/svg>',rkt:'<svg viewBox="0 0 24 24"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3c1-4 4.5-8 12-9-1 7.5-5 11-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/><\/svg>',chk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" class="f"/><path d="m7.5 12.5 3 3 6-6.5" class="w"/><\/svg>',trd:'<svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/><\/svg>',bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" class="y"/><\/svg>'};
 /* the price on a course for the signed-in learner: a course given to them free shows Free, one unlocked by a package "Included" */
-function myFree(c){var e=myE()[c.i];return e&&String(e.amt)!==''&&e.amt!=null&&+e.amt===0?(/^Package/.test(e.pm||'')?'Included in your package':'Free'):''}
+function pkEnr(e){return !!e&&(!!e.packageCode||/^Package/.test(e.pm||''))} /* opened with a package: amt, list and inv are the package's */
+function myFree(c){var e=myE()[c.i];if(pkEnr(e))return 'Included in your package';return e&&String(e.amt)!==''&&e.amt!=null&&+e.amt===0?'Free':''}
 function feeTag(c){var z=myFree(c);return z?'<span class="cfee cfree"><b>'+z+'<\/b> <span><s>'+fee(c.f)+'<\/s> · yours<\/span><\/span>':'<span class="cfee"><b>'+fee(c.f)+'<\/b> <span>incl. GST<\/span><\/span>'}
 function card(c){var cst=cardSt(c),I=LXI;return '<div class="card cc lxc" onclick="show('+c.i+')"><div class="top lxm">'+(c.img?'<img src="'+c.img+'" alt="'+c.t+'" loading="lazy">':'<span class="lxe">'+c.e+'<\/span>')+(c.soon?'<span class="lxb soon">Coming soon<\/span>':+c.h>=60?'<span class="lxb">'+I.trd+' High demand<\/span>':'')+'<\/div><div class="ctag lxt"><span class="pill">'+c.d+'<\/span>'+cst.b+'<span class="lxlv">'+I.cap+' Beginner Friendly<\/span><\/div><h3 title="'+String(c.t).replace(/"/g,'&quot;')+'">'+c.t+'<\/h3><p class="lxs">'+c.s+'<\/p><div class="lxf"><span>'+I.clk+'<b>'+c.h+' Hours<\/b><\/span><span>'+I.lap+'<b>Hands-on Labs<\/b><\/span><span>'+I.awd+'<b>Certificate<\/b><\/span><\/div><div class="lxg"><span>'+I.brf+'<b>Assured Internship<\/b><\/span><span>'+I.usr+'<b>Placement Assistance<\/b><\/span>'+(c.nocap?'<span>'+I.lay+'<b>Practical Training<\/b><\/span>':'<span>'+I.lay+'<b>Capstone Project<\/b><\/span>')+'<span>'+I.rkt+'<b>Job-Ready Skills<\/b><\/span><\/div><div class="lxp">'+feeTag(c)+'<ul><li>'+I.chk+'Industry-demand skills<\/li><li>'+I.chk+'Industry-oriented use cases<\/li><li>'+I.chk+'Employable from day 1<\/li><\/ul><\/div><div class="price'+(cst.k?' '+cst.k:'')+'">'+cst.a+'<\/div><\/div>'}
 /* course list order for a signed-in learner: Completed, In progress (Continue learning), Enrolled, other open courses, Coming soon */
@@ -1956,15 +1957,16 @@ sw({icon:'success',title:'Payment successful 🎉',text:'Your invoice will be re
 function rcpt(em,ci){var ci_=ci||LC,e=((em?enr()[em]:myE())||{})[ci_],c=cf(ci_);
 if(!e||!c){sw({icon:'info',title:'Invoice not available',text:'There is no payment on record for this course.'});return}
 if(!e.inv){sw({icon:'info',title:'Invoice is being issued',text:'Your invoice number is being issued. Please try again in a minute.'});return}
-var b=e.bill||{},B=CFG.biz,r2=function(x){return Math.round(x*100)/100},T=r2(+e.amt||0),tx=r2(T/1.18),g=r2(T-tx),st=String(b.state||'').trim(),intra=st.toLowerCase()==String(B.state).toLowerCase(),cg=r2(g/2),sg=r2(g-cg);
+var b=e.bill||{},B=CFG.biz,r2=function(x){return Math.round(x*100)/100},T=r2(+e.amt||0),tx=r2(T/1.18),g=r2(T-tx),st=String(b.state||'').trim(),intra=!st||st.toLowerCase()==String(B.state).toLowerCase(),pk=pkEnr(e),mine=(em?enr()[em]:myE())||{},cr=+e.creditApplied||0,
+ what=pk?(e.packageName||String(e.pm||'').replace(/^Package · /,'')||'Course')+' package: '+Object.keys(mine).filter(function(k){return pkEnr(mine[k])&&mine[k].inv==e.inv&&cf(+k)}).map(function(k){return cf(+k).t}).join(', ')+' (online courses)':c.t+(c.h?' ('+c.h+' hours, online course)':' (online course)'),cg=r2(g/2),sg=r2(g-cg);
 var w=window.open('','_blank');if(!w){sw({icon:'warning',title:'Pop-up blocked',text:'Allow pop-ups for this page to download your invoice.'});return}
-var tr=function(a,v){return '<tr><td style="padding:4px 0">'+a+'<\/td><td style="text-align:right;padding:4px 0">'+v+'<\/td><\/tr>'},buyer=b.co||b.name||(em?'':US.name)||'';
+var tr=function(a,v){return '<tr><td style="padding:4px 0">'+a+'<\/td><td style="text-align:right;padding:4px 0">'+v+'<\/td><\/tr>'},buyer=b.co||b.name||(em?(ld('sf_users',{})[em]||{}).n:US.name)||'';
 w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice '+esc(e.inv)+'<\/title><style>@media print{@page{margin:14mm}}<\/style><\/head><body style="font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 16px;color:#111;font-size:14px;line-height:1.45">'
 +'<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid #6fa12e;padding-bottom:14px"><div style="max-width:420px"><h2 style="margin:0;color:#4d7a14">'+esc(B.legal||B.name)+'<\/h2>'+(B.legal&&B.name?'<div style="font-weight:700">'+esc(B.name)+'<\/div>':'')+'<div>'+esc(B.addr)+'<\/div><div>'+(B.gstin?'GSTIN: '+esc(B.gstin)+' · ':'')+esc(B.phone)+(B.email?' · '+esc(B.email):'')+'<\/div><\/div>'
 +'<div style="text-align:right"><h2 style="margin:0">'+(B.gstin?'TAX INVOICE':'INVOICE')+'<\/h2><div>Invoice no: <b>'+esc(e.inv)+'<\/b><\/div><div>Date: '+esc(e.date||'')+'<\/div>'+(e.txn?'<div>Txn ID: '+esc(e.txn)+'<\/div>':'')+'<\/div><\/div>'
 +'<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0"><div><b>Billed to<\/b><br>'+esc(buyer)+(b.co&&b.name?'<br>Attn: '+esc(b.name):'')+'<br>'+esc(em||US.email)+(b.phone?' · '+esc(b.phone):'')+(b.addr||b.city||st||b.pin?'<br>'+esc([b.addr,b.city,st,b.pin].filter(Boolean).join(', ')):'')+(b.gstin?'<br>GSTIN: <b>'+esc(b.gstin)+'<\/b>':'')+'<\/div><div style="text-align:right"><b>Place of supply<\/b><br>'+esc(st||B.state)+'<\/div><\/div>'
-+'<table style="width:100%;border-collapse:collapse" border="1" cellpadding="8"><tr style="background:#eef3e4"><th align="left">Description<\/th><th>SAC<\/th><th align="right">Taxable value<\/th><\/tr><tr><td>'+esc(c.t)+(c.h?' ('+esc(c.h)+' hours, online course)':' (online course)')+'<\/td><td align="center">999293<\/td><td align="right">'+inr(tx)+'<\/td><\/tr><\/table>'
-+'<table style="width:320px;max-width:100%;margin:14px 0 0 auto;border-collapse:collapse">'+(e.list&&+e.list>T?tr('List price',inr(+e.list))+tr('Discount'+(e.cp?' ('+esc(e.cp)+')':''),'− '+inr(r2(+e.list-T))):'')+tr('Taxable value',inr(tx))+(intra?tr('CGST @ 9%',inr(cg))+tr('SGST @ 9%',inr(sg)):tr('IGST @ 18%',inr(g)))+'<tr style="font-weight:700;font-size:16px;border-top:2px solid #111"><td style="padding:6px 0">Total paid<\/td><td style="text-align:right;padding:6px 0">'+inr(T)+'<\/td><\/tr><\/table>'
++'<table style="width:100%;border-collapse:collapse" border="1" cellpadding="8"><tr style="background:#eef3e4"><th align="left">Description<\/th><th>SAC<\/th><th align="right">Taxable value<\/th><\/tr><tr><td>'+esc(what)+'<\/td><td align="center">999293<\/td><td align="right">'+inr(tx)+'<\/td><\/tr><\/table>'
++'<table style="width:320px;max-width:100%;margin:14px 0 0 auto;border-collapse:collapse">'+(e.list&&+e.list>T?tr('List price',inr(+e.list))+(cr?tr('Package credit','− '+inr(cr)):'')+(+e.list-T-cr>0?tr('Discount'+(e.cp?' ('+esc(e.cp)+')':''),'− '+inr(r2(+e.list-T-cr))):''):'')+tr('Taxable value',inr(tx))+(intra?tr('CGST @ 9%',inr(cg))+tr('SGST @ 9%',inr(sg)):tr('IGST @ 18%',inr(g)))+'<tr style="font-weight:700;font-size:16px;border-top:2px solid #111"><td style="padding:6px 0">Total paid<\/td><td style="text-align:right;padding:6px 0">'+inr(T)+'<\/td><\/tr><\/table>'
 +'<p style="margin-top:30px;font-size:12px;color:#555">Payment mode: '+esc(e.pm||'Online')+'. Prices include GST. This is a computer-generated invoice and does not need a signature.<\/p><\/body><\/html>');w.document.close();w.focus();w.print()}
 function mods(c){function L(id,t,m,p){return{id:id,t:t,m:m,p:p}}var T=['Concept walkthrough','Guided lab','Practice task'],M=['Video · 20 min','Lab · 45 min','Practice · 30 min'],P=[['Watch the walkthrough','Note the key terms','Take the quick knowledge check'],['Open the guided lab workspace','Follow each step and capture your output','Save results for your capstone'],['Complete the task on your own','Submit it for mentor review','Apply the feedback']];
 if(c.cur&&c.cur.length)return cxMods(c);
@@ -1995,7 +1997,7 @@ var nav_='<div class="un">'+(si>0?'<button class="btn o" onclick="pick(\''+f[si-
 var tb={ov:'Overview',jobs:'💼 Jobs & internships',res:'Resources'},tc;
 if(LTAB=='jobs')tc=careerAside(c,l)||'<p class="meta">Job openings for this course will appear here.<\/p>';
 else if(LTAB=='res'){tc='<h4 style="margin:0 0 8px">Resources<\/h4><p class="meta" style="margin:0 0 8px">Slides and videos are view-only: watch and read them here in the lesson.<\/p>'+(e.amt?'<div class="jr"><b>🧾 Payment receipt<\/b><button class="btn o" style="margin-top:8px" onclick="rcpt()">Download receipt<\/button><\/div>':'<p class="meta">No payment receipt for this enrolment.<\/p>')+(window.matHtml?matHtml(cf(LC)):'')}
-else tc='<h4 style="margin:0 0 8px">In this step<\/h4><ul class="ck">'+li(l.p)+'<\/ul><p class="meta">'+esc(m[l.n].t)+(e.amt?' · Paid '+fee(e.amt):'')+(e.txn?' · Txn '+e.txn:'')+(e.date?' · '+e.date:'')+'<\/p>';
+else tc='<h4 style="margin:0 0 8px">In this step<\/h4><ul class="ck">'+li(l.p)+'<\/ul><p class="meta">'+esc(m[l.n].t)+(pkEnr(e)?' · '+esc(e.packageName||'Package')+' package':e.amt?' · Paid '+fee(e.amt):'')+(e.txn?' · Txn '+e.txn:'')+(e.date?' · '+e.date:'')+'<\/p>';
 var secs=m.map(function(x,n){var dn=x.ls.filter(isD).length,op=(n==l.n)||MO[n];return '<details class="ud"'+(op?' open':'')+' ontoggle="MO['+n+']=this.open"><summary><div><b>'+esc(x.t)+'<\/b><small>'+dn+' / '+x.ls.length+' completed<\/small><\/div><\/summary>'+x.ls.map(function(y){var i=f.indexOf(y),dd=isD(y),lk=i>fu,ic=y.cx?'':y.sy?'📘':y.pp?'📑':y.v?'🎬':y.qz?'📝':'▶️';return '<div class="ur'+(y.id==LS?' on':'')+(lk?' lkd':'')+'" '+(lk?'onclick="lockedMsg()"':'onclick="pick(\''+y.id+'\')"')+'><span class="uc'+(dd?' d':'')+'">'+(dd?'✓':lk?'🔒':'')+'<\/span><div>'+esc(y.t)+'<small>'+ic+' '+esc(y.m)+'<\/small><\/div><\/div>'}).join('')+'<\/details>'}).join('');
 w.innerHTML='<div class="ut"><div><b>'+esc(c.t)+'<\/b><div class="meta">Welcome, '+esc(US.name.split(' ')[0])+(US.org?' · '+esc(US.org):'')+'<\/div><\/div><div class="up"><div class="prog"><i style="width:'+pct+'%"><\/i><\/div><span class="meta">'+d+' of '+fr.length+' complete · '+pct+'%<\/span><\/div><\/div>'+(ids.length>1?'<div class="cpk" role="tablist" aria-label="Your courses">'+ids.filter(function(k){return cf(k)}).map(function(k){var ck=cf(k);return '<button type="button" role="tab" aria-selected="'+(k==LC)+'" class="cpk-i'+(k==LC?' on':'')+'" onclick="LC='+k+';LS=null;renderLearn()" title="'+esc(ck.t)+'"><span class="cpk-e" aria-hidden="true">'+ck.e+'<\/span><span class="cpk-t">'+esc(ck.t)+'<\/span><\/button>'}).join('')+'<\/div>':'')+
 '<div class="ug"><div class="um">'+pl+'<h2 class="ult">'+esc(l.t)+'<\/h2><div class="meta">'+esc(m[l.n].t)+'<\/div>'+nav_+(fin?'<div class="ok" style="display:block">🎓 Course complete! <a class="lk" onclick="NT=\'jobs\';nav(\'next\')">See jobs &amp; internships →<\/a><\/div>':'')+'<div class="utb">'+Object.keys(tb).map(function(k){return '<button class="'+(LTAB==k?'on':'')+'" onclick="setTab(\''+k+'\')">'+tb[k]+'<\/button>'}).join('')+'<\/div><div class="card utc">'+tc+'<\/div><\/div><aside class="us"><div class="ush"><b>Course content<\/b><div class="meta">'+m.length+' sections · '+f.length+' lessons<\/div><\/div>'+secs+'<\/aside><\/div>'}
@@ -2184,14 +2186,17 @@ function adLearnRows(){var us=ld('sf_users',{}),en=enr(),lm=ld('sf_lms',{}),q=AQ
  return Object.keys(us).filter(function(e){var u=us[e];return !q||(u.n+' '+e+' '+(u.org||'')).toLowerCase().indexOf(q)>-1}).map(function(e){var u=us[e],ks=Object.keys(en[e]||{}).filter(function(ci){return cf(+ci)}),lq=(lm[e]||{}).lq||{},sc=Object.keys(lq).sort().map(function(k){return qLabel(k)+' '+lq[k].s+'/'+(QSET[k]?QSET[k].length:'?')}).join(' · '),
   cs=ks.map(function(ci){return {t:cf(+ci).t,d:dnCnt(en[e][ci],+ci),n:nTot(+ci)}}),pr=cs.map(function(c){return c.t+': '+c.d+'/'+c.n}),dn=ks.filter(function(ci){return dnCnt(en[e][ci],+ci)>=nTot(+ci)}).length;
   return {n:u.n,e:e,o:u.org||'',p:u.p||'Email',st:!ks.length?'Not enrolled':dn==ks.length?'Completed':'Enrolled',pr:pr.join(' · ')||'—',cs:cs,sc:sc||'—'}})}
-function adPays(){var en=enr(),us=ld('sf_users',{}),o=[];Object.keys(en).forEach(function(e){Object.keys(en[e]).forEach(function(ci){var x=en[e][ci];if(x&&cf(+ci))o.push({e:e,ci:+ci,t:cf(+ci).t,n:(x.bill&&x.bill.name)||(us[e]&&us[e].n)||e,x:x})})});
- /* paid with the Fee Payment form, no enrolment yet: ci is null, t is the course name */((window.CLOUD||{}).feePays||[]).forEach(function(p){o.push({e:String(p.email||'').toLowerCase(),ci:null,t:p.courseTitle,n:p.fullName||p.email,x:{amt:p.amount,date:p.paidAt?new Date(p.paidAt).toLocaleDateString('en-IN'):'',ts:p.paidAt?+new Date(p.paidAt):0,txn:p.trackingId||p.orderNumber||'',pm:'CCAvenue'+(p.paymentMode?' · '+p.paymentMode:''),done:[]}})});return o}
+/* every course on an account, one row each */
+function adEnr(){var en=enr(),us=ld('sf_users',{}),o=[];Object.keys(en).forEach(function(e){Object.keys(en[e]).forEach(function(ci){var x=en[e][ci];if(x&&cf(+ci))o.push({e:e,ci:+ci,t:cf(+ci).t,n:(x.bill&&x.bill.name)||(us[e]&&us[e].n)||e,x:x})})});
+ /* paid with the Fee Payment form, no enrolment yet: ci is null, t is the course name */((window.CLOUD||{}).feePays||[]).forEach(function(p){o.push({e:String(p.email||'').toLowerCase(),ci:null,t:p.courseTitle,n:p.fullName||p.email,x:{amt:p.amount,date:p.paidAt?new Date(p.paidAt).toLocaleDateString('en-IN'):'',ts:p.paidAt?+new Date(p.paidAt):0,txn:p.trackingId||p.orderNumber||'',pm:p.paymentMethod||'CCAvenue'+(p.paymentMode?' · '+p.paymentMode:''),inv:p.invoiceNumber||'',pkg:!!p.isPackage,done:[]}})});return o}
+/* every payment, one row each: the courses of one package share its invoice, so they are one payment */
+function adPays(){var by={},o=[];adEnr().forEach(function(p){var k=pkEnr(p.x)&&p.x.inv?p.e+'|'+p.x.inv:'';if(k&&by[k]){by[k].t+=', '+p.t;return}var r=Object.assign({},p);if(k){by[k]=r;r.t=(p.x.packageName||String(p.x.pm||'').replace(/^Package · /,''))+' package: '+p.t}o.push(r)});return o}
 function adExport(){csvDl('payments.csv',[['Invoice','Name','Email','Course','Company','GSTIN','Mode','Amount (incl. GST)','Date','Transaction ID']].concat(adPays().map(function(p){var b=p.x.bill||{};return [p.x.inv||'',p.n,p.e,p.t,b.co||'',b.gstin||'',p.x.pm||'',p.x.amt,p.x.date,p.x.txn]})));sw({toast:true,position:'top-end',icon:'success',title:'CSV downloaded',timer:1600,showConfirmButton:false})}
 var AT='ov',ADF='open',JE=-1,HE=-1,CVQ='';
 function hackAll(){return ld('sf_hack',[])}
 function hackUp(){var t=new Date().toISOString().slice(0,10);return hackAll().filter(function(x){return !x.d||x.d>=t}).sort(function(a,b){return (a.d||'').localeCompare(b.d||'')})}
-function adData(){var us=ld('sf_users',{}),en=enr(),lm=ld('sf_lms',{}),tot=adTot(),pays=adPays(),D={us:us,en:en,lm:lm,tot:tot,pays:pays,rev:0,fin:[],ts:[],ds:[],apps:[]};
- pays.forEach(function(p){D.rev+=+p.x.amt||0;if(p.ci!=null&&dnCnt(p.x,p.ci)>=nTot(p.ci))D.fin.push(p)});
+function adData(){var us=ld('sf_users',{}),en=enr(),lm=ld('sf_lms',{}),tot=adTot(),pays=adPays(),all=adEnr(),D={us:us,en:en,lm:lm,tot:tot,pays:pays,all:all,rev:0,fin:[],ts:[],ds:[],apps:[]};
+ pays.forEach(function(p){D.rev+=+p.x.amt||0});all.forEach(function(p){if(p.ci!=null&&dnCnt(p.x,p.ci)>=nTot(p.ci))D.fin.push(p)});
  Object.keys(lm).forEach(function(e){var u=lm[e],nm=(us[e]&&us[e].n)||e;if(u.task)D.ts.push([e,nm,u.task]);(u.doubts||[]).forEach(function(d,i){D.ds.push([e,nm,d,i])});(u.apps||[]).forEach(function(j){D.apps.push({e:e,n:nm,j:j,st:(u.appSt||{})[j]||'Applied'})})});
  D.openD=D.ds.filter(function(x){return !x[2].a}).length;D.openT=D.ts.filter(function(x){return x[2].st!='Reviewed'}).length;D.newA=D.apps.filter(function(x){return x.st=='Applied'}).length;return D}
 /* Page numbers under every Admin list (10 a page). k: name of the list; a list drawn by another script gives its own redraw in PGF[k] */
@@ -2205,10 +2210,10 @@ function adRender(){if(PGT!==AT){PGT=AT;PGS={}}var D=adData(),h='';
  h+='<div class="xo" style="margin:6px 0 20px;display:flex;flex-wrap:wrap;gap:8px">'+T.map(function(x){return '<span style="flex:0 0 auto" class="chip'+(AT==x[0]?' on':'')+'" onclick="AT=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div>';
  var st=function(n,l,t){return '<div class="card"'+(t?' style="cursor:pointer" onclick="AT=\''+t+'\';adRender()"':'')+'><div class="stat">'+n+'<\/div>'+l+'<\/div>'};
  var tbl=function(hd,rows,empty){var all=rows.length;rows=adPg('t',rows);return '<div class="tw"><table style="width:100%"><thead><tr>'+hd.map(function(x){return '<th align="left">'+x+'<\/th>'}).join('')+'<\/tr><\/thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+hd.length+'" class="meta">'+empty+'<\/td><\/tr>')+'<\/tbody><\/table><\/div>'+adPgBar('t',all)};
- if(AT=='ov'){h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:22px">'+st(Object.keys(D.us).length,'Students','ln')+st(D.pays.length,'Enrollments','pay')+st(fee(D.rev),'Revenue (incl. GST)','pay')+st(D.fin.length,'Certificates earned','cert')+st(D.openD,'Open doubts','dbt')+st(D.openT,'Tasks to review','task')+st(D.newA,'New applications','apps')+st(hackUp().length,'Upcoming hackathons','hack')+'<\/div>';}
+ if(AT=='ov'){h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:22px">'+st(Object.keys(D.us).length,'Students','ln')+st(D.all.length,'Enrollments','pay')+st(fee(D.rev),'Revenue (incl. GST)','pay')+st(D.fin.length,'Certificates earned','cert')+st(D.openD,'Open doubts','dbt')+st(D.openT,'Tasks to review','task')+st(D.newA,'New applications','apps')+st(hackUp().length,'Upcoming hackathons','hack')+'<\/div>';}
  else if(AT=='crs'){h+=CE?cxEditor():cxList()}
  else if(AT=='ln'&&window.adPeople){h+=adPeople()}
- else if(AT=='pay'){h+='<div class="card"><div class="jb"><b>Payments &amp; invoices<\/b><button class="btn o" onclick="adExport()">⬇ Export CSV<\/button><\/div>'+tbl(['Invoice','Learner','Company / GSTIN','Mode','Amount','Date',''],D.pays.map(function(p){var b=p.x.bill||{};return '<tr><td>'+esc(p.x.inv||'—')+'<\/td><td>'+esc(p.n)+'<div class="meta" style="font-size:12px">'+esc(p.e)+'<br>📚 '+esc(p.t)+'<\/div><\/td><td>'+(b.co?esc(b.co)+'<div class="meta" style="font-size:12px">'+esc(b.gstin||'')+'<\/div>':'—')+'<\/td><td>'+esc(p.x.pm||'—')+'<\/td><td>'+fee(p.x.amt)+'<\/td><td>'+esc(p.x.date)+'<\/td><td>'+(p.ci==null?'<span class="meta">Invoice after first login<\/span>':'<button class="btn o" onclick="rcpt(\''+esc(p.e)+'\','+p.ci+')">Invoice<\/button>')+'<\/td><\/tr>'}),'No payments yet.')+'<\/div>'}
+ else if(AT=='pay'){h+='<div class="card"><div class="jb"><b>Payments &amp; invoices<\/b><button class="btn o" onclick="adExport()">⬇ Export CSV<\/button><\/div>'+tbl(['Invoice','Learner','Company / GSTIN','Mode','Amount','Date',''],D.pays.map(function(p){var b=p.x.bill||{};return '<tr><td>'+esc(p.x.inv||'—')+'<\/td><td>'+esc(p.n)+'<div class="meta" style="font-size:12px">'+esc(p.e)+'<br>📚 '+esc(p.t)+'<\/div><\/td><td>'+(b.co?esc(b.co)+'<div class="meta" style="font-size:12px">'+esc(b.gstin||'')+'<\/div>':'—')+'<\/td><td>'+esc(p.x.pm||'—')+'<\/td><td>'+fee(p.x.amt)+'<\/td><td>'+esc(p.x.date)+'<\/td><td>'+(p.ci==null?'<span class="meta">'+(p.x.pkg?'Invoice when a course is opened':'Invoice after first login')+'<\/span>':'<button class="btn o" onclick="rcpt(\''+esc(p.e)+'\','+p.ci+')">Invoice<\/button>')+'<\/td><\/tr>'}),'No payments yet.')+'<\/div>'}
  else if(AT=='perr'){h+=window.adPerr?adPerr():''}
  else if(AT=='dbt'){var ds=D.ds.filter(function(x){return ADF=='all'||(ADF=='open'?!x[2].a:!!x[2].a)});
   h+='<div class="card"><div class="jb"><b>Student doubts<\/b><div class="xo">'+[['open','Open ('+D.openD+')'],['ans','Answered ('+(D.ds.length-D.openD)+')'],['all','All ('+D.ds.length+')']].map(function(x){return '<span class="chip'+(ADF==x[0]?' on':'')+'" onclick="ADF=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div><\/div><p class="meta" style="margin-top:6px">Doubts come from the chat assistant and the LMS. Learners see your reply under <b>My doubts<\/b> in the chat.<\/p>'+
@@ -3865,26 +3870,28 @@ window.INDIA_PLACES={
     }
     var d = LP.key == key && LP.d || {}, wait = on() && !LP.d && !LP.err, bt = function (t, fn, c) { return '<button type="button" class="btn ' + c + '" onclick="' + fn + '(adLearnerOpen())">' + t + '<\/button>'; };
     var body = LP.tab == 'skill' ? skill : LP.tab == 'about' ? about(d, x) : wait ? '<p class="meta">Loading…<\/p>' : { courses: courses, pay: pays, tests: tests }[LP.tab](d, x);
-    return '<button type="button" class="lk lrpbk" onclick="adLearnerOpen(\'\');adRender()">← All learners<\/button><div class="card lrp"><div class="lrph">' + w.adInitials(x.n) + '<div class="lrpn"><h3>' + esc(x.n) + ' <span class="adst ' + x.s + '">' + status + '<\/span><\/h3><div class="meta">' + [x.e, x.ph, x.o].filter(Boolean).map(esc).join(' · ') + '<\/div><\/div><div class="hba">' +
+    return '<button type="button" class="lk lrpbk" onclick="adLearnerOpen(\'\');adRender()">← All learners<\/button><div class="card lrp"><div class="lrph">' + (safePhoto((d.profile || {}).photo) ? '<img class="lrpav" src="' + d.profile.photo + '" alt="Profile photo of ' + esc(x.n) + '">' : w.adInitials(x.n)) + '<div class="lrpn"><h3>' + esc(x.n) + ' <span class="adst ' + x.s + '">' + status + '<\/span><\/h3><div class="meta">' + [x.e, x.ph, x.o].filter(Boolean).map(esc).join(' · ') + '<\/div><\/div><div class="hba">' +
       (w.hubEdit ? bt('Edit', 'adPeopleEdit', 'o') + bt('Delete', 'hubDelLearner', 'hbdel') : '') + '<\/div><button type="button" class="lrpx" aria-label="Close" title="Close" onclick="adLearnerOpen(\'\');adRender()"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/><\/svg><\/button><\/div>' +
       '<div class="hbf lrpt">' + TABS.map(function (t) { return '<span class="chip' + (LP.tab == t[0] ? ' on' : '') + '" onclick="adLearnerTab(\'' + t[0] + '\')">' + t[1] + '<\/span>'; }).join('') + '<\/div>' +
       (LP.err ? '<p class="meta" style="color:#b91c1c">' + esc(LP.err) + '<\/p>' : '') + body + '<\/div>';
   };
+  function safePhoto(p) { return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p || ''); }
+  var SITU = { school: 'At school', college: 'At college', graduate: 'Graduate', working: 'Working', career_break: 'Career break', other: 'Other' };
   var row = function (k, v) { return v == null || String(v).trim() === '' ? '' : '<tr><th>' + k + '<\/th><td>' + esc(v) + '<\/td><\/tr>'; };
   function about(d, x) {
     var P = d.profile || {}, R = (x.rec && x.rec.data) || {};
-    return '<table class="lrptb"><tbody>' + row('Name', x.n) + row('Student ID', R.code || (d.learner || {}).studentCode) + row('Email', x.e) + row('Phone', x.ph || P.phone) + row('College', x.o || P.college) +
-      row('Qualification', [P.qualification, P.passingYear ? '(' + P.passingYear + ')' : ''].join(' ').trim()) + row('Stage', P.stage) + row('Career goal', P.goal) + row('Gender', P.gender) +
-      row('Address', [P.address, x.city || P.city, P.state, P.pinCode].filter(Boolean).join(', ')) + row('MIRP interest', P.mirpInterest || x.mi) + row('Batch', R.batch) + row('Notes', R.note) +
-      row('Signs in with', P.signInMethod) + row('Joined', P.joinedOn ? day(P.joinedOn) : '') + row('Last sign-in', P.lastSignInAt ? day(P.lastSignInAt) : '') + '<\/tbody><\/table>';
+    return '<table class="lrptb"><tbody>' + row('Name', P.fullName || x.n) + row('Student ID', R.code || (d.learner || {}).studentCode) + row('Email', x.e) + row('Phone', P.phone || x.ph) + row('College', P.college || x.o) +
+      row('Qualification', [P.qualification, P.passingYear ? '(' + P.passingYear + ')' : ''].join(' ').trim()) + row('Stage', P.stage) + row('Career goal', P.goal) + row('Current situation', P.currentSituation && P.currentSituation !== P.stage ? SITU[P.currentSituation] || P.currentSituation : '') + (P.education !== P.qualification ? row('Education', P.education) : '') + row('Hours per week', P.hoursPerWeek) + row('Resume', P.resumeFileName) + row('Gender', P.gender) +
+      row('Address', [P.address, P.city || x.city, P.state, P.pinCode].filter(Boolean).join(', ')) + row('MIRP interest', P.mirpInterest || x.mi) + row('Batch', R.batch) + row('Notes', R.note) +
+      row('Signs in with', P.signInMethod) + row('Joined', P.joinedOn ? day(P.joinedOn) : '') + row('Last sign-in', P.lastSignInAt ? day(P.lastSignInAt) : '') + row('Profile updated', P.updatedAt ? day(P.updatedAt) : '') + '<\/tbody><\/table>';
   }
   function pays(d) {
-    var h = '', en = (d.enrollments || []).filter(function (e) { return +e.amountPaid > 0; }), pk = d.packages || [];
+    var h = '', en = (d.enrollments || []).filter(function (e) { return +e.amountPaid > 0 && !e.packageCode; }), pk = d.packages || [];
     if (en.length) h += '<h4>Courses paid (' + en.length + ')<\/h4>' + en.map(function (e) {
       return '<div class="lrpi"><b>' + course(e.courseNumber, e.courseTitle) + '<\/b><span>' + inr(e.amountPaid) + '<\/span><div class="meta">' + [e.paymentMethod, e.invoiceNumber, day(e.enrolledOn || e.startedAt)].filter(Boolean).map(esc).join(' · ') + '<\/div><\/div>';
     }).join('');
     if (pk.length) h += '<h4>Packages (' + pk.length + ')<\/h4>' + pk.map(function (s) {
-      return '<div class="lrpi"><b>' + esc(s.packageName || s.packageCode) + '<\/b><span>' + inr(s.amountPaid) + '<\/span><div class="meta">' + [s.status, s.paymentMethod, day(s.startsOn || s.createdAt)].filter(Boolean).map(esc).join(' · ') + '<\/div><\/div>';
+      return '<div class="lrpi"><b>' + esc(s.packageName || s.packageCode) + '<\/b><span>' + inr(s.amountPaid) + '<\/span><div class="meta">' + [s.status, s.paymentMethod, s.invoiceNumber, day(s.startsOn || s.createdAt)].filter(Boolean).map(esc).join(' · ') + '<\/div>' + (s.price > s.amountPaid || s.paymentReference ? '<div class="meta">' + [s.price > s.amountPaid ? 'List price ' + inr(s.price) : '', s.creditApplied ? 'Credit − ' + inr(s.creditApplied) : '', s.couponCode ? 'Coupon ' + esc(s.couponCode) + (s.couponDiscount ? ' − ' + inr(s.couponDiscount) : '') : '', s.paymentReference ? 'Transaction ' + esc(s.paymentReference) : ''].filter(Boolean).join(' · ') + '<\/div>' : '') + '<\/div>';
     }).join('');
     var fm = d.forms || [], L = { name: 'Name', phone: 'Phone', college: 'College', course: 'Course', amount: 'Amount (₹)', coupon: 'Coupon', paymentMethod: 'Paid by', transactionId: 'Transaction ID', orderNumber: 'Order number' };
     if (fm.length) h += '<h4>Fee Payment form (' + fm.length + ')<\/h4>' + fm.map(function (f) {
@@ -3898,7 +3905,7 @@ window.INDIA_PLACES={
     if (!d.isLinked && (d.enrollments || []).length) h += '<p class="meta">Module progress and MCQ answers appear after <code>npm run setup<\/code> has run on the server.<\/p>';
     h += (d.enrollments || []).map(function (e) {
       return '<div class="card" style="padding:12px;margin:8px 0"><div class="jb"><b>' + course(e.courseNumber, e.courseTitle) + '<\/b><span>' + (e.status === 'completed' ? '🎓 Completed' : '✅ Active') + '<\/span><\/div>' +
-        '<div class="meta" style="font-size:13px;margin:4px 0 8px">Started ' + day(e.startedAt || e.enrolledOn) + (e.completedAt ? ' · Completed ' + day(e.completedAt) : '') + ' · ' + esc(e.invoiceNumber || 'no invoice') + ' · ' + inr(e.amountPaid) + ' ' + esc(e.paymentMethod || '') + ' · ' + (e.lessonsCompleted || 0) + ' lessons done<\/div>' +
+        '<div class="meta" style="font-size:13px;margin:4px 0 8px">Started ' + day(e.startedAt || e.enrolledOn) + (e.completedAt ? ' · Completed ' + day(e.completedAt) : '') + ' · ' + esc(e.invoiceNumber || 'no invoice') + ' · ' + (e.packageCode ? 'Included in ' + esc(e.packageName || e.packageCode) + ' package' : inr(e.amountPaid) + ' ' + esc(e.paymentMethod || '')) + ' · ' + (e.lessonsCompleted || 0) + ' lessons done<\/div>' +
         (e.progressPercent != null ? bar(e.progressPercent) : '') +
         ((e.modules || []).length ? '<div class="tw" style="margin-top:8px"><table style="width:100%;font-size:13px"><thead><tr><th align="left">Module<\/th><th align="left">Lessons<\/th><th align="left">Test<\/th><th align="left" style="width:34%">Progress<\/th><\/tr><\/thead><tbody>' +
           e.modules.map(function (m) { return '<tr><td>' + m.moduleNumber + '. ' + esc(m.moduleTitle || '') + '<\/td><td>' + (m.lessonsDone || 0) + ' / ' + (m.lessonsTotal || 0) + '<\/td><td>' + (!m.hasQuiz ? '—' : m.quizPassed ? '✅ Passed' : 'Not yet') + '<\/td><td>' + bar(m.progressPercent) + '<\/td><\/tr>'; }).join('') + '<\/tbody><\/table><\/div>' : '') + '<\/div>';
@@ -3925,7 +3932,7 @@ window.INDIA_PLACES={
   }
   try {
     var st = w.document.createElement('style');
-    st.textContent = '.lrpbk{display:inline-block;margin:0 0 12px;background:none;border:0;padding:0;font:600 14.5px Inter,sans-serif;color:#1d4fa3;cursor:pointer}.lrp{padding:22px}.lrph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.lrph .adav{width:54px;height:54px;font-size:19px}.lrpn{flex:1 1 240px;min-width:0}.lrpn h3{margin:0 0 4px;font-size:21px}.lrpn .adst{vertical-align:middle;margin-left:6px}' +
+    st.textContent = '.lrpbk{display:inline-block;margin:0 0 12px;background:none;border:0;padding:0;font:600 14.5px Inter,sans-serif;color:#1d4fa3;cursor:pointer}.lrp{padding:22px}.lrph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.lrph .adav{width:54px;height:54px;font-size:19px}.lrpav{width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid #e3e8ef}.lrpn{flex:1 1 240px;min-width:0}.lrpn h3{margin:0 0 4px;font-size:21px}.lrpn .adst{vertical-align:middle;margin-left:6px}' +
       '.lrpt{margin:20px 0 18px!important;padding:0 0 16px;border-bottom:1px solid #e3e8ef}.lrp h4{margin:20px 0 8px;font-size:15px}.lrptb{width:100%;max-width:760px;border-collapse:collapse;font-size:14.5px}.lrptb th{white-space:normal;text-align:left;width:190px;font-weight:600;color:#55606e;padding:9px 12px 9px 0;vertical-align:top;text-transform:none;letter-spacing:0;background:none}.lrptb td{padding:9px 0;white-space:normal;overflow-wrap:anywhere}.lrptb tr+tr{border-top:1px solid #eef1f5}' +
       '.lrpi{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font-size:14.5px}.lrpi>.meta,.lrpi>table{flex:1 0 100%}.lrpsc{display:flex;align-items:center;gap:14px;max-width:560px;margin:10px 0;font-size:14.5px}.lrpsc span{flex:0 0 190px}.lrpsc .adbar{flex:1}.lrp{position:relative}.lrph{padding-right:56px}.lrpx{position:absolute;top:18px;right:18px;width:42px;height:42px;border:1px solid #cfd8e6;border-radius:50%;background:#fff;color:#0f1b33;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.lrpx:hover{background:#eef4ff}@media(max-width:560px){.lrptb th{width:120px}.lrpsc span{flex-basis:120px}}';
     w.document.head.appendChild(st);
@@ -7791,11 +7798,11 @@ window.INDIA_PLACES={
 
   /* ---------- Google programs for the demo without the backend (with it, they come from the database: hubPrograms) ---------- */
   var SEED = [
-    { title: 'Google Cloud Engineering Program', code: 'CLD-ENG-201', price: 499, category: 'Cloud Computing', desc: 'Designing, deploying, and operating cloud infrastructure.', image: '/assets/courses/gcp-gce.jpg', slug: 'google-cloud-engineering' },
-    { title: 'Google Data Analytics Program', code: 'DATA-AN-101', price: 499, category: 'Data & Analytics', desc: 'Turning data into decisions.', image: '/assets/courses/gcp-data.jpg', slug: 'google-data-analytics' },
-    { title: 'Google Generative AI Program', code: 'GEN-AI-101', price: 499, category: 'Artificial Intelligence', desc: 'Build and apply generative AI systems.', image: '/assets/courses/gcp-genai.jpg', slug: 'generative-ai' },
-    { title: 'Google Cloud Computing Foundations (GCCF) Program', code: '', price: 499, category: 'Cloud Computing', desc: 'Cloud fundamentals on Google Cloud.', image: '/assets/courses/gcp-gccf.jpg', slug: 'google-cloud-computing-foundation' },
-    { title: 'Google Cyber Security Program', code: '', price: 499, category: 'Cyber Security', desc: 'Protect systems, networks and data.', image: '/assets/courses/gcp-cyber.jpg', slug: 'google-cyber-security' }
+    { title: 'Google Cloud Engineering Program', code: 'CLD-ENG-201', price: 2499, category: 'Cloud Computing', desc: 'Designing, deploying, and operating cloud infrastructure.', image: '/assets/courses/gcp-gce.jpg', slug: 'google-cloud-engineering' },
+    { title: 'Google Data Analytics Program', code: 'DATA-AN-101', price: 2499, category: 'Data & Analytics', desc: 'Turning data into decisions.', image: '/assets/courses/gcp-data.jpg', slug: 'google-data-analytics' },
+    { title: 'Google Generative AI Program', code: 'GEN-AI-101', price: 2499, category: 'Artificial Intelligence', desc: 'Build and apply generative AI systems.', image: '/assets/courses/gcp-genai.jpg', slug: 'generative-ai' },
+    { title: 'Google Cloud Computing Foundations (GCCF) Program', code: '', price: 2499, category: 'Cloud Computing', desc: 'Cloud fundamentals on Google Cloud.', image: '/assets/courses/gcp-gccf.jpg', slug: 'google-cloud-computing-foundation' },
+    { title: 'Google Cyber Security Program', code: '', price: 2499, category: 'Cyber Security', desc: 'Protect systems, networks and data.', image: '/assets/courses/gcp-cyber.jpg', slug: 'google-cyber-security' }
   ];
 
   /* ---------- the lists ---------- */
@@ -10324,7 +10331,7 @@ window.INDIA_PLACES={
           if (r.error) return w.Swal.fire({ icon: 'error', title: 'Could not open the course', text: r.error.message || 'Please try again.' });
           // the enrolment is on the server already; show it here at once (as a verified payment does)
           var em = w.US.email, all = w.enr ? w.enr() : {}, me = all[em] = all[em] || {};
-          me[n] = { txn: A.paymentReference || A.id, inv: A.invoiceNumber || '', date: new Date().toLocaleDateString('en-IN'), amt: 0, list: c.f, cp: '', pm: 'Package · ' + A.packageName, done: [] };
+          me[n] = { txn: A.paymentReference || A.id, inv: A.invoiceNumber || '', date: new Date().toLocaleDateString('en-IN'), amt: +A.amountPaid || 0, list: +A.price || 0, cp: A.couponCode || '', creditApplied: +A.creditApplied || 0, packageCode: A.packageCode, packageName: A.packageName, pm: 'Package · ' + A.packageName, done: [] };
           if (w.sv) w.sv('sf_enr', all);
           SP.mine.active = r.data.subscription;
           w.Swal.fire({ icon: 'success', title: 'Course opened 🎉', text: c.t + ' is now in My Courses.', confirmButtonText: 'Start learning' }).then(function () { if (w.sdOpen) w.sdOpen(n); });
@@ -10826,7 +10833,7 @@ window.INDIA_PLACES={
       '<br><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" onclick="sdSave()">Save profile<\/button><button class="btn o" type="button" onclick="sdPw()">Change password<\/button><\/div><\/div>' +
       '<div class="card"><h3 style="margin-top:0">My enrolments<\/h3>' + (ids.length ? ids.map(function (k) {
         var c = w.cf(k), e = en[k] || {};
-        return '<div class="sdenr"><div><b>' + esc(c.t) + '<\/b><div class="meta">' + pct(k) + '% complete' + (e.amt ? ' · Paid ' + w.fee(e.amt) : '') + (e.inv ? ' · Invoice ' + esc(e.inv) : '') + '<\/div><\/div>' + (e.amt ? '<button class="btn o hbsm" type="button" onclick="rcpt(null,' + k + ')">🧾 Receipt<\/button>' : '') + '<\/div>';
+        return '<div class="sdenr"><div><b>' + esc(c.t) + '<\/b><div class="meta">' + pct(k) + '% complete' + (w.pkEnr(e) ? ' · ' + esc(e.packageName || 'Package') + ' package' : e.amt ? ' · Paid ' + w.fee(e.amt) : '') + (e.inv ? ' · Invoice ' + esc(e.inv) : '') + '<\/div><\/div>' + (e.amt ? '<button class="btn o hbsm" type="button" onclick="rcpt(null,' + k + ')">🧾 Receipt<\/button>' : '') + '<\/div>';
       }).join('') : '<p class="meta">No enrolments yet.<\/p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →<\/button>') + '<\/div><\/div>';
   }
   // Change password: a secure reset link is emailed to the account address
@@ -11027,10 +11034,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mxyfwzmz"></script>
-<script src="flow.js?v=mxyfwzmz"></script>
-<script src="course-cloud.js?v=mxyfwzmz"></script>
-<script src="site-live.js?v=mxyfwzmz"></script>
-<script src="course-page.js?v=mxyfwzmz"></script>
+<script src="embed.js?v=mxyjccq3"></script>
+<script src="flow.js?v=mxyjccq3"></script>
+<script src="course-cloud.js?v=mxyjccq3"></script>
+<script src="site-live.js?v=mxyjccq3"></script>
+<script src="course-page.js?v=mxyjccq3"></script>
 </body>
 </html>

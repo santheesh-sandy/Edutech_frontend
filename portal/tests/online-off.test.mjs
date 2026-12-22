@@ -140,6 +140,23 @@ test('a course given free shows Free (not its price) to that learner; a package 
   assert.match(card(a), /incl\. GST/, 'signed out: the price');
 });
 
+test('a package payment: the invoice and Admin → Payments show what was paid, once for all its courses, never ₹0', async () => {
+  const s = await loadSite({ storage: LEARN }); const w = s.w;
+  const [a, b, c] = w.cxVis().filter((x) => !x.soon && +x.f > 0);
+  const pk = { inv: 'ING/2026-27/1007', txn: 'T7', amt: 2499, list: 4999, cp: 'MIRPDECLAUNCH', packageCode: 'silver', packageName: 'Silver', pm: 'Package · Silver', date: '22/12/2026', done: [], bill: { name: 'Prabha K', phone: '9000000000', addr: '4 Main St', city: 'Madurai', state: 'Tamil Nadu', pin: '625008' } };
+  w.localStorage.setItem('sf_enr', JSON.stringify({ [EM]: { [a.i]: pk, [b.i]: pk, [c.i]: { inv: 'ING/2026-27/1008', amt: 500, list: 500, pm: 'UPI', date: '22/12/2026', done: [] } } }));
+  let html = ''; w.open = () => ({ document: { write: (h) => { html += h; }, close() {} }, focus() {}, print() {} });
+  w.rcpt(EM, a.i);
+  const d = w.document.createElement('div'); d.innerHTML = html.replace(/^[\s\S]*<body[^>]*>/, ''); const t = text(d);
+  assert.match(t, /Billed to ?Prabha K.*9000000000.*4 Main St, Madurai, Tamil Nadu, 625008/);
+  assert.ok(t.includes('Silver package: ') && t.includes(a.t) && t.includes(b.t) && !t.includes(c.t), t);
+  assert.match(t, /List price ?₹4,999\.00 ?Discount \(MIRPDECLAUNCH\) ?− ₹2,500\.00 ?Taxable value ?₹2,117\.80 ?CGST @ 9% ?₹190\.60 ?SGST @ 9% ?₹190\.60 ?Total paid ?₹2,499\.00/);
+  w.CLOUD.feePays = [{ orderNumber: 'P9', email: 'new@x.in', courseTitle: 'Gold package', amount: 6999, invoiceNumber: 'ING/2026-27/1009', paymentMethod: 'CCAvenue · UPI', isPackage: true, paidAt: '2026-12-22' }];
+  const pays = w.adPays();
+  assert.deepEqual([...pays.map((p) => +p.x.amt)].sort(), [2499, 500, 6999].sort(), 'one payment for the two courses of the package');
+  assert.equal(w.adData().rev, 9998); assert.equal(w.adData().all.length, 4);
+});
+
 test('Contact: the message is sent to the server (saved in MongoDB), checked first; a server error is shown', async () => {
   const s = await loadSite({ url: 'https://site.test/#contact' }); const w = s.w, sent = [];
   let answer = { data: { id: 'f1' } };
@@ -176,7 +193,7 @@ test('Admin → a learner\'s Details: contact, college, education, packages and 
   w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd(); w.location.hash = '#admin'; await sleep(60);
   w.sbOn = () => true;
   w.sbGet = (cb) => cb({ admin: (what, q, done) => Promise.resolve({ data: { learner: { email: 'enr@x.in', fullName: 'Enr' }, isLinked: true, enrollments: [], quizzes: [], certificates: [],
-    profile: { fullName: 'Enr K', phone: '9876500000', college: 'PSG College', qualification: 'B.E.', passingYear: '2026', city: 'Coimbatore', signInMethod: 'google' },
+    profile: { fullName: 'Enr K', phone: '9876500000', college: 'PSG College', qualification: 'B.E.', passingYear: '2026', city: 'Coimbatore', signInMethod: 'google', photo: 'data:image/jpeg;base64,/9j/4AAQ', hoursPerWeek: '6', updatedAt: '2026-12-22' },
     packages: [{ packageName: 'Silver', status: 'active', amountPaid: 4999, paymentMethod: 'UPI', createdAt: '2026-12-01' }],
     forms: [{ type: 'fee-payment', isOpened: true, createdAt: '2026-12-02', details: { college: 'PSG College of Tech', course: 'IoT', amount: 499, transactionId: 'T1' } }] } }) });
   const row = { n: 'Enr', e: 'enr@x.in', s: 'learn', cs: [] };
@@ -184,6 +201,8 @@ test('Admin → a learner\'s Details: contact, college, education, packages and 
   w.AT = 'ln'; w.adLearnerOpen('enr@x.in');
   let t = await show('about');
   assert.match(t, /Details.*Phone ?9876500000.*College ?PSG College.*Qualification ?B\.E\. \(2026\).*Signs in with ?google/);
+  assert.match(t, /Hours per week ?6.*Profile updated/);
+  assert.match(w.adLearnerPage(row, 'Learning', ''), /<img class="lrpav" src="data:image\/jpeg;base64,\/9j\/4AAQ"/, 'the photo the learner added');
   t = await show('pay');
   assert.match(t, /Packages \(1\).*Silver.*₹4,999.*active.*UPI/);
   assert.match(t, /Fee Payment form \(1\).*IoT.*Course opened.*College ?PSG College of Tech.*Transaction ID ?T1/);

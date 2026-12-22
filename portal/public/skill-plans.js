@@ -959,7 +959,7 @@
           if (r.error) return w.Swal.fire({ icon: 'error', title: 'Could not open the course', text: r.error.message || 'Please try again.' });
           // the enrolment is on the server already; show it here at once (as a verified payment does)
           var em = w.US.email, all = w.enr ? w.enr() : {}, me = all[em] = all[em] || {};
-          me[n] = { txn: A.paymentReference || A.id, inv: A.invoiceNumber || '', date: new Date().toLocaleDateString('en-IN'), amt: 0, list: c.f, cp: '', pm: 'Package · ' + A.packageName, done: [] };
+          me[n] = { txn: A.paymentReference || A.id, inv: A.invoiceNumber || '', date: new Date().toLocaleDateString('en-IN'), amt: +A.amountPaid || 0, list: +A.price || 0, cp: A.couponCode || '', creditApplied: +A.creditApplied || 0, packageCode: A.packageCode, packageName: A.packageName, pm: 'Package · ' + A.packageName, done: [] };
           if (w.sv) w.sv('sf_enr', all);
           SP.mine.active = r.data.subscription;
           w.Swal.fire({ icon: 'success', title: 'Course opened 🎉', text: c.t + ' is now in My Courses.', confirmButtonText: 'Start learning' }).then(function () { if (w.sdOpen) w.sdOpen(n); });

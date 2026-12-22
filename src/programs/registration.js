@@ -119,7 +119,12 @@ function field(name) {
   return (form?.elements[name]?.value || "").trim();
 }
 
-function showSuccess({ via, name, freeCourse, payUrl = "" }) {
+// the fee: what the server charges for this program, else the one printed on the page's button
+const pageFee = document.querySelector(".submit-fee-chip")?.textContent.trim() || "";
+const feeText = (amount) => (amount > 0 ? `₹${Number(amount).toLocaleString("en-IN")}` : pageFee);
+
+function showSuccess({ via, name, freeCourse, payUrl = "", amount = 0 }) {
+  const fee = feeText(amount);
   // the backend's CCAvenue link for this registration wins over a fixed payment page
   const PAY = ONLINE_PAY ? payUrl || PAYMENT_URL : "";
   const panel = document.createElement("div");
@@ -143,8 +148,8 @@ function showSuccess({ via, name, freeCourse, payUrl = "" }) {
   } else {
     title.textContent = `Registration received, ${name}!`;
     text.textContent = PAY
-      ? `Your seat in ${programName} with complimentary ${freeCourse} is reserved. Taking you to the secure ₹499 payment page…`
-      : `Your seat in ${programName} with complimentary ${freeCourse} is reserved. Our team will contact you on WhatsApp and email with the ₹499 payment details and next steps.`;
+      ? `Your seat in ${programName} with complimentary ${freeCourse} is reserved. Taking you to the secure ${fee} payment page…`
+      : `Your seat in ${programName} with complimentary ${freeCourse} is reserved. Our team will contact you on WhatsApp and email with the ${fee} payment details and next steps.`;
   }
   panel.append(icon, title, text);
 
@@ -153,7 +158,7 @@ function showSuccess({ via, name, freeCourse, payUrl = "" }) {
     payLink.className = "btn-submit-main reg-success-pay";
     payLink.href = PAY;
     payLink.rel = "noopener";
-    payLink.textContent = "Continue to payment – ₹499";
+    payLink.textContent = `Continue to payment – ${fee}`;
     panel.append(payLink);
   }
 
@@ -192,7 +197,7 @@ async function handleSubmit(event) {
   const freeCourse = courseName(freeCourseId);
   setSubmitting(true);
   try {
-    const { via, payUrl } = await submitForm({
+    const { via, payUrl, amount } = await submitForm({
       type: "program_registration",
       subject: `Program Registration – ${programName} – ${name}`,
       honeypot: field("company_website"),
@@ -208,7 +213,7 @@ async function handleSubmit(event) {
         "Department": field("department"),
       },
     });
-    showSuccess({ via, name, freeCourse, payUrl });
+    showSuccess({ via, name, freeCourse, payUrl, amount });
   } catch {
     showFormError(SUBMIT_ERROR_MESSAGE);
     setSubmitting(false);

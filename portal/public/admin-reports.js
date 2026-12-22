@@ -78,26 +78,28 @@
     }
     var d = LP.key == key && LP.d || {}, wait = on() && !LP.d && !LP.err, bt = function (t, fn, c) { return '<button type="button" class="btn ' + c + '" onclick="' + fn + '(adLearnerOpen())">' + t + '</button>'; };
     var body = LP.tab == 'skill' ? skill : LP.tab == 'about' ? about(d, x) : wait ? '<p class="meta">Loading…</p>' : { courses: courses, pay: pays, tests: tests }[LP.tab](d, x);
-    return '<button type="button" class="lk lrpbk" onclick="adLearnerOpen(\'\');adRender()">← All learners</button><div class="card lrp"><div class="lrph">' + w.adInitials(x.n) + '<div class="lrpn"><h3>' + esc(x.n) + ' <span class="adst ' + x.s + '">' + status + '</span></h3><div class="meta">' + [x.e, x.ph, x.o].filter(Boolean).map(esc).join(' · ') + '</div></div><div class="hba">' +
+    return '<button type="button" class="lk lrpbk" onclick="adLearnerOpen(\'\');adRender()">← All learners</button><div class="card lrp"><div class="lrph">' + (safePhoto((d.profile || {}).photo) ? '<img class="lrpav" src="' + d.profile.photo + '" alt="Profile photo of ' + esc(x.n) + '">' : w.adInitials(x.n)) + '<div class="lrpn"><h3>' + esc(x.n) + ' <span class="adst ' + x.s + '">' + status + '</span></h3><div class="meta">' + [x.e, x.ph, x.o].filter(Boolean).map(esc).join(' · ') + '</div></div><div class="hba">' +
       (w.hubEdit ? bt('Edit', 'adPeopleEdit', 'o') + bt('Delete', 'hubDelLearner', 'hbdel') : '') + '</div><button type="button" class="lrpx" aria-label="Close" title="Close" onclick="adLearnerOpen(\'\');adRender()"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<div class="hbf lrpt">' + TABS.map(function (t) { return '<span class="chip' + (LP.tab == t[0] ? ' on' : '') + '" onclick="adLearnerTab(\'' + t[0] + '\')">' + t[1] + '</span>'; }).join('') + '</div>' +
       (LP.err ? '<p class="meta" style="color:#b91c1c">' + esc(LP.err) + '</p>' : '') + body + '</div>';
   };
+  function safePhoto(p) { return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p || ''); }
+  var SITU = { school: 'At school', college: 'At college', graduate: 'Graduate', working: 'Working', career_break: 'Career break', other: 'Other' };
   var row = function (k, v) { return v == null || String(v).trim() === '' ? '' : '<tr><th>' + k + '</th><td>' + esc(v) + '</td></tr>'; };
   function about(d, x) {
     var P = d.profile || {}, R = (x.rec && x.rec.data) || {};
-    return '<table class="lrptb"><tbody>' + row('Name', x.n) + row('Student ID', R.code || (d.learner || {}).studentCode) + row('Email', x.e) + row('Phone', x.ph || P.phone) + row('College', x.o || P.college) +
-      row('Qualification', [P.qualification, P.passingYear ? '(' + P.passingYear + ')' : ''].join(' ').trim()) + row('Stage', P.stage) + row('Career goal', P.goal) + row('Gender', P.gender) +
-      row('Address', [P.address, x.city || P.city, P.state, P.pinCode].filter(Boolean).join(', ')) + row('MIRP interest', P.mirpInterest || x.mi) + row('Batch', R.batch) + row('Notes', R.note) +
-      row('Signs in with', P.signInMethod) + row('Joined', P.joinedOn ? day(P.joinedOn) : '') + row('Last sign-in', P.lastSignInAt ? day(P.lastSignInAt) : '') + '</tbody></table>';
+    return '<table class="lrptb"><tbody>' + row('Name', P.fullName || x.n) + row('Student ID', R.code || (d.learner || {}).studentCode) + row('Email', x.e) + row('Phone', P.phone || x.ph) + row('College', P.college || x.o) +
+      row('Qualification', [P.qualification, P.passingYear ? '(' + P.passingYear + ')' : ''].join(' ').trim()) + row('Stage', P.stage) + row('Career goal', P.goal) + row('Current situation', P.currentSituation && P.currentSituation !== P.stage ? SITU[P.currentSituation] || P.currentSituation : '') + (P.education !== P.qualification ? row('Education', P.education) : '') + row('Hours per week', P.hoursPerWeek) + row('Resume', P.resumeFileName) + row('Gender', P.gender) +
+      row('Address', [P.address, P.city || x.city, P.state, P.pinCode].filter(Boolean).join(', ')) + row('MIRP interest', P.mirpInterest || x.mi) + row('Batch', R.batch) + row('Notes', R.note) +
+      row('Signs in with', P.signInMethod) + row('Joined', P.joinedOn ? day(P.joinedOn) : '') + row('Last sign-in', P.lastSignInAt ? day(P.lastSignInAt) : '') + row('Profile updated', P.updatedAt ? day(P.updatedAt) : '') + '</tbody></table>';
   }
   function pays(d) {
-    var h = '', en = (d.enrollments || []).filter(function (e) { return +e.amountPaid > 0; }), pk = d.packages || [];
+    var h = '', en = (d.enrollments || []).filter(function (e) { return +e.amountPaid > 0 && !e.packageCode; }), pk = d.packages || [];
     if (en.length) h += '<h4>Courses paid (' + en.length + ')</h4>' + en.map(function (e) {
       return '<div class="lrpi"><b>' + course(e.courseNumber, e.courseTitle) + '</b><span>' + inr(e.amountPaid) + '</span><div class="meta">' + [e.paymentMethod, e.invoiceNumber, day(e.enrolledOn || e.startedAt)].filter(Boolean).map(esc).join(' · ') + '</div></div>';
     }).join('');
     if (pk.length) h += '<h4>Packages (' + pk.length + ')</h4>' + pk.map(function (s) {
-      return '<div class="lrpi"><b>' + esc(s.packageName || s.packageCode) + '</b><span>' + inr(s.amountPaid) + '</span><div class="meta">' + [s.status, s.paymentMethod, day(s.startsOn || s.createdAt)].filter(Boolean).map(esc).join(' · ') + '</div></div>';
+      return '<div class="lrpi"><b>' + esc(s.packageName || s.packageCode) + '</b><span>' + inr(s.amountPaid) + '</span><div class="meta">' + [s.status, s.paymentMethod, s.invoiceNumber, day(s.startsOn || s.createdAt)].filter(Boolean).map(esc).join(' · ') + '</div>' + (s.price > s.amountPaid || s.paymentReference ? '<div class="meta">' + [s.price > s.amountPaid ? 'List price ' + inr(s.price) : '', s.creditApplied ? 'Credit − ' + inr(s.creditApplied) : '', s.couponCode ? 'Coupon ' + esc(s.couponCode) + (s.couponDiscount ? ' − ' + inr(s.couponDiscount) : '') : '', s.paymentReference ? 'Transaction ' + esc(s.paymentReference) : ''].filter(Boolean).join(' · ') + '</div>' : '') + '</div>';
     }).join('');
     var fm = d.forms || [], L = { name: 'Name', phone: 'Phone', college: 'College', course: 'Course', amount: 'Amount (₹)', coupon: 'Coupon', paymentMethod: 'Paid by', transactionId: 'Transaction ID', orderNumber: 'Order number' };
     if (fm.length) h += '<h4>Fee Payment form (' + fm.length + ')</h4>' + fm.map(function (f) {
@@ -111,7 +113,7 @@
     if (!d.isLinked && (d.enrollments || []).length) h += '<p class="meta">Module progress and MCQ answers appear after <code>npm run setup</code> has run on the server.</p>';
     h += (d.enrollments || []).map(function (e) {
       return '<div class="card" style="padding:12px;margin:8px 0"><div class="jb"><b>' + course(e.courseNumber, e.courseTitle) + '</b><span>' + (e.status === 'completed' ? '🎓 Completed' : '✅ Active') + '</span></div>' +
-        '<div class="meta" style="font-size:13px;margin:4px 0 8px">Started ' + day(e.startedAt || e.enrolledOn) + (e.completedAt ? ' · Completed ' + day(e.completedAt) : '') + ' · ' + esc(e.invoiceNumber || 'no invoice') + ' · ' + inr(e.amountPaid) + ' ' + esc(e.paymentMethod || '') + ' · ' + (e.lessonsCompleted || 0) + ' lessons done</div>' +
+        '<div class="meta" style="font-size:13px;margin:4px 0 8px">Started ' + day(e.startedAt || e.enrolledOn) + (e.completedAt ? ' · Completed ' + day(e.completedAt) : '') + ' · ' + esc(e.invoiceNumber || 'no invoice') + ' · ' + (e.packageCode ? 'Included in ' + esc(e.packageName || e.packageCode) + ' package' : inr(e.amountPaid) + ' ' + esc(e.paymentMethod || '')) + ' · ' + (e.lessonsCompleted || 0) + ' lessons done</div>' +
         (e.progressPercent != null ? bar(e.progressPercent) : '') +
         ((e.modules || []).length ? '<div class="tw" style="margin-top:8px"><table style="width:100%;font-size:13px"><thead><tr><th align="left">Module</th><th align="left">Lessons</th><th align="left">Test</th><th align="left" style="width:34%">Progress</th></tr></thead><tbody>' +
           e.modules.map(function (m) { return '<tr><td>' + m.moduleNumber + '. ' + esc(m.moduleTitle || '') + '</td><td>' + (m.lessonsDone || 0) + ' / ' + (m.lessonsTotal || 0) + '</td><td>' + (!m.hasQuiz ? '—' : m.quizPassed ? '✅ Passed' : 'Not yet') + '</td><td>' + bar(m.progressPercent) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>';
@@ -138,7 +140,7 @@
   }
   try {
     var st = w.document.createElement('style');
-    st.textContent = '.lrpbk{display:inline-block;margin:0 0 12px;background:none;border:0;padding:0;font:600 14.5px Inter,sans-serif;color:#1d4fa3;cursor:pointer}.lrp{padding:22px}.lrph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.lrph .adav{width:54px;height:54px;font-size:19px}.lrpn{flex:1 1 240px;min-width:0}.lrpn h3{margin:0 0 4px;font-size:21px}.lrpn .adst{vertical-align:middle;margin-left:6px}' +
+    st.textContent = '.lrpbk{display:inline-block;margin:0 0 12px;background:none;border:0;padding:0;font:600 14.5px Inter,sans-serif;color:#1d4fa3;cursor:pointer}.lrp{padding:22px}.lrph{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.lrph .adav{width:54px;height:54px;font-size:19px}.lrpav{width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid #e3e8ef}.lrpn{flex:1 1 240px;min-width:0}.lrpn h3{margin:0 0 4px;font-size:21px}.lrpn .adst{vertical-align:middle;margin-left:6px}' +
       '.lrpt{margin:20px 0 18px!important;padding:0 0 16px;border-bottom:1px solid #e3e8ef}.lrp h4{margin:20px 0 8px;font-size:15px}.lrptb{width:100%;max-width:760px;border-collapse:collapse;font-size:14.5px}.lrptb th{white-space:normal;text-align:left;width:190px;font-weight:600;color:#55606e;padding:9px 12px 9px 0;vertical-align:top;text-transform:none;letter-spacing:0;background:none}.lrptb td{padding:9px 0;white-space:normal;overflow-wrap:anywhere}.lrptb tr+tr{border-top:1px solid #eef1f5}' +
       '.lrpi{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font-size:14.5px}.lrpi>.meta,.lrpi>table{flex:1 0 100%}.lrpsc{display:flex;align-items:center;gap:14px;max-width:560px;margin:10px 0;font-size:14.5px}.lrpsc span{flex:0 0 190px}.lrpsc .adbar{flex:1}.lrp{position:relative}.lrph{padding-right:56px}.lrpx{position:absolute;top:18px;right:18px;width:42px;height:42px;border:1px solid #cfd8e6;border-radius:50%;background:#fff;color:#0f1b33;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.lrpx:hover{background:#eef4ff}@media(max-width:560px){.lrptb th{width:120px}.lrpsc span{flex-basis:120px}}';
     w.document.head.appendChild(st);

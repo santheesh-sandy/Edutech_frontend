@@ -17,13 +17,13 @@ test('fee form: Pay (test mode) opens the course at once, nobody approves it', a
   $('rg_c').value = 'Google Generative AI Program'; w.hubFee();
   $('rg_f').value = 'Asha'; $('rg_l').value = 'R'; $('rg_ad').value = '1 Main Street'; w.placeSet('rg_s', 'rg_cy', 'Tamil Nadu', 'Chennai'); $('rg_z').value = '600001'; $('rg_p').value = '9000000001'; $('rg_co').value = 'PSG College'; $('rg_e').value = 'asha@test.in';
   $('rg_tc').checked = true;
-  assert.match($('rg_b').textContent, /Pay ₹499 securely/);
+  assert.match($('rg_b').textContent, /Pay ₹2,499 securely/);
   w.hubRegister($('rg_b')); await sleep(1500);
   assert.ok(calls.some((o) => /TEST MODE/.test(o.html || '')), 'the dummy CCAvenue checkout opened');
   const rec = JSON.parse(w.localStorage.getItem('hub_records') || w.localStorage.getItem('sf_hub') || '[]');
   const all = Array.isArray(rec) ? rec : Object.values(rec);
   const r = all.find((x) => x && x.data && x.data.email == 'asha@test.in');
-  assert.deepEqual([r.kind, r.status, r.data.courses, r.data.fees], ['student', 'active', ['Google Generative AI Program'], { 'Google Generative AI Program': 499 }], 'a student record with the course open');
+  assert.deepEqual([r.kind, r.status, r.data.courses, r.data.fees], ['student', 'active', ['Google Generative AI Program'], { 'Google Generative AI Program': 2499 }], 'a student record with the course open');
   assert.match(text($('rgf')), /Payment received, Asha R! Google Generative AI Program is open.*Payment ID CCAV_TEST\w{10}/);
   // paying for a second course adds it to the same record
   w.hubSaveLocal('student', { email: 'ASHA@test.in', courses: ['IoT'], fees: { IoT: 999 } });

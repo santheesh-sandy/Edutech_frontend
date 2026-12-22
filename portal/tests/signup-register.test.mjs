@@ -30,7 +30,7 @@ test('Sign Up to Continue: the sign-up opens on Registration & payment, and afte
   const sel = w.$('rg_c');
   assert.ok(sel, 'the fee form');
   assert.equal(sel.value, 'Google Generative AI Program', 'the course is picked');
-  assert.equal(w.$('rg_a').value, '499', 'and its fee filled in');
+  assert.equal(w.$('rg_a').value, '2499', 'and its fee filled in');
   assert.equal(w.$('rg_f').value + '|' + w.$('rg_l').value + '|' + w.$('rg_p').value + '|' + w.$('rg_e').value, 'Priya|Raman|9876543210|priya@test.in', 'name, phone and email from the new account');
   assert.equal(w.sessionStorage.getItem('sf_regn'), null, 'nothing left waiting');
 });
