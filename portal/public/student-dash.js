@@ -321,7 +321,7 @@
       if (!r.isConfirmed) return;
       if (!(w.sbOn && w.sbOn()) || !w.sbGet) return w.sw({ icon: 'info', title: 'Not available here', text: 'Password changes need the InGage server.', confirmButtonText: 'OK' });
       w.sbGet(function (c) {
-        c.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function (x) {
+        c.auth.resetPasswordForEmail(em, { redirectTo: w.setPwLink ? w.setPwLink() : location.origin + location.pathname }).then(function (x) {
           if (x && x.error) return w.sw({ icon: 'error', title: 'Link not sent', text: x.error.message, confirmButtonText: 'OK' });
           w.sw({ icon: 'success', title: 'Check your email', html: 'A link to set a new password is on its way to <b>' + esc(em) + '</b>.', confirmButtonText: 'OK' });
         });

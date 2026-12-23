@@ -3,7 +3,14 @@
 (function (w) {
   'use strict';
   var d = w.document;
-  try { if (w.self === w.top) return; } catch (e) { /* other-origin parent: framed */ }
+  // a password-reset link that came back to this page: the website's /set-password page asks for the new password
+  // (main.jsx keeps the sign-in part of the address for it)
+  try {
+    if (w.self === w.top) {
+      if (/[#&]type=recovery(&|$)/.test(w.location.hash)) w.location.replace('/set-password' + w.location.hash);
+      return;
+    }
+  } catch (e) { /* other-origin parent: framed */ }
 
   // One header from the very first paint: the portal's own bar and footer were only hidden once embed.js ran at the
   // end of this 3 MB page, so both headers showed while it loaded. Mark the page as embedded now and hide them inline

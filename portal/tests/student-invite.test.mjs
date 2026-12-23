@@ -13,7 +13,7 @@ const col = (i, o = {}) => ({ code: 'CR-2026-' + String(i).padStart(5, '0'), sta
 
 // a tiny in-memory backend: the admin lists, profiles, staff, auth and the emails sent
 function fakeApi({ students = [], colleges = [], profiles = [], staff = [], accounts = null } = {}) {
-  const db = { students, colleges, erased: [], profiles, staff, otp: [], opts: [], rpc: [], updates: [], session: null, on: [], otpError: '', up: [], signed: [], upError: '' };
+  const db = { students, colleges, erased: [], profiles, staff, otp: [], resets: [], opts: [], rpc: [], updates: [], session: null, on: [], otpError: '', up: [], signed: [], upError: '' };
   const tables = { student_records: () => db.students, college_registrations: () => db.colleges, course_batches: () => [], profiles: () => db.profiles, staff: () => db.staff };
   const from = (t) => {
     const filt = []; let rng = null; const all = (tables[t] || (() => []))();
@@ -56,6 +56,7 @@ function fakeApi({ students = [], colleges = [], profiles = [], staff = [], acco
       signInWithOtp: () => { throw new Error('invites must use the separate email client'); },
     },
   };
+  main.auth.resetPasswordForEmail = (e, o) => { db.resets.push([e, o.redirectTo]); return Promise.resolve({ data: {}, error: null }); };
   const mailer = { auth: { signInWithOtp: (o) => { db.otp.push(o); return Promise.resolve({ data: {}, error: db.otpError ? { message: db.otpError } : null }); } } };
   db.createClient = (url, key, opts) => { db.opts.push(opts || {}); return opts && opts.auth && opts.auth.flowType == 'implicit' ? mailer : main; };
   return db;
@@ -150,6 +151,29 @@ test('inside the website: the link goes to /set-password, and the tokens kept by
   assert.match(text(w.$('spw')), /Signed in as asha@test\.in/);
   assert.equal(w.sessionStorage.getItem('sf_invite'), null, 'used once');
   assert.ok(w.document.querySelector('#set-password > .fxbrand'), 'logo header like the other form pages');
+  assert.deepEqual(s.errors, []);
+});
+
+test('password-reset link: always asks for the new password, also when the account already has one', async () => {
+  const db = fakeApi({ students: [{ code: 'S1', email: 'asha@test.in', login: 'password' }] }); db.cookie = true;
+  const s = await loadSite({ url: 'https://site.test/lms/index.html#set-password', session: { sf_invite: 'signed_in=1&expires_at=1999999999&type=recovery' }, api: SB, createClient: db.createClient });
+  const w = s.w; w.Swal.fire = () => Promise.resolve({}); await sleep(80);
+  assert.match(text(w.$('set-password')), /Set a new password/); assert.ok(w.$('spw_p'), 'the new-password form');
+  assert.doesNotMatch(text(w.$('spw')), /new course has been added/);
+  w.$('spw_p').value = w.$('spw_p2').value = 'Fresh2026'; w.spwSave(); await sleep(80);
+  assert.deepEqual(plain(db.updates), [{ password: 'Fresh2026' }]);
+  assert.deepEqual(s.errors, []);
+});
+
+test('Forgot password sends people back to /set-password; an expired reset link sends another reset link', async () => {
+  const db = fakeApi();
+  const s = await loadSite({ url: 'https://site.test/lms/index.html#set-password', session: { sf_invite: 'error=access_denied&error_code=otp_expired&error_description=expired&type=recovery' }, api: SB, createClient: db.createClient });
+  const w = s.w; w.Swal.fire = () => Promise.resolve({}); await sleep(80);
+  assert.match(text(w.$('spw')), /expired or was already used/);
+  w.$('spw_e').value = 'asha@test.in'; w.spwResend(); await sleep(40);
+  w.showLogin(); w.step(6); w.$('fpe').value = 'asha@test.in'; w.forgot(); await sleep(40);
+  assert.deepEqual(plain(db.resets), [['asha@test.in', 'https://site.test/set-password'], ['asha@test.in', 'https://site.test/set-password']]);
+  assert.equal(db.otp.length, 0, 'not a sign-in link'); assert.equal(w.$('fpb').disabled, false);
   assert.deepEqual(s.errors, []);
 });
 
