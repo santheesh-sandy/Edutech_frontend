@@ -1,7 +1,7 @@
 {
   "title": "Privacy Policy",
   "subtitle": "Learn how InGage EduTech collects, uses, protects, and manages information when you use our website, services, and the InGage Trainer app.",
-  "lastUpdated": "19 November 2026",
+  "lastUpdated": "24 December 2026",
   "entity": "Ingage Technologies Private Limited (InGage EduTech)",
   "sections": [
     {
@@ -111,6 +111,34 @@
       ]
     },
     {
+      "id": "ambassador-program",
+      "navLabel": "Ambassador Program",
+      "title": "Student & Faculty Ambassadors",
+      "lead": "Some learners join InGage through a Student or Faculty Ambassador. This is what we record and what the ambassador can see.",
+      "paragraphs": [
+        "If you create your account within 30 days of opening an ambassador's referral link, or enter an ambassador's referral code when you buy a course, we record that this ambassador referred you. The link stores the code in a cookie for 30 days."
+      ],
+      "subsections": [
+        {
+          "title": "What the ambassador can see about you",
+          "items": [
+            "Your name and the date you joined through them.",
+            "The courses you are enrolled in, your learning progress and whether you completed them.",
+            "The date you last signed in."
+          ],
+          "textAfter": "Ambassadors cannot see your email address, phone number, address, payment details, or test answers."
+        },
+        {
+          "title": "What we collect from ambassadors",
+          "text": "When you apply to be an ambassador, we collect your name, email address, mobile number, college, and department to review your request, run your account, and contact you. If you continue with Google, we receive your name and email address from Google. The learners you invite see your name in the referral."
+        }
+      ],
+      "paragraphsAfter": [
+        "If you have a question about this, or do not want an ambassador to see your progress, write to us using the contact details below."
+      ],
+      "number": "06"
+    },
+    {
       "id": "payment-information",
       "navLabel": "Payment Information",
       "title": "Payment Information",
@@ -133,11 +161,11 @@
           "path": "/cancellation-and-refund-policy"
         }
       ],
-      "number": "06"
+      "number": "07"
     },
     {
       "id": "data-security",
-      "number": "07",
+      "number": "08",
       "navLabel": "Data Security",
       "title": "Data Security",
       "lead": "We apply industry-aligned technical and organizational measures to safeguard your information.",
@@ -155,7 +183,7 @@
     },
     {
       "id": "data-retention",
-      "number": "08",
+      "number": "09",
       "navLabel": "Data Retention",
       "title": "Data Retention",
       "lead": "Personal information is retained only for as long as necessary to fulfill its legitimate operational and legal purposes.",
@@ -174,7 +202,7 @@
     },
     {
       "id": "third-party-services",
-      "number": "09",
+      "number": "10",
       "navLabel": "Third-Party Services",
       "title": "Third-Party Links & Services",
       "lead": "External links and partner portals are governed by their respective independent privacy terms.",
@@ -185,7 +213,7 @@
     },
     {
       "id": "your-privacy-rights",
-      "number": "10",
+      "number": "11",
       "navLabel": "Your Privacy Rights",
       "title": "Your Privacy Rights",
       "lead": "You possess rights regarding the review, update, or deletion of personal data you have provided.",
@@ -204,7 +232,7 @@
     },
     {
       "id": "student-eligibility",
-      "number": "11",
+      "number": "12",
       "navLabel": "Student Eligibility",
       "title": "Student Eligibility & Age Requirements",
       "lead": "All InGage EduTech courses and programs are designed for students — college students, graduates, working professionals, and academic institutions.",
@@ -222,7 +250,7 @@
         "If you have any concern or complaint about how your personal information is handled, or about any content on this website, you may contact our Grievance Officer. We acknowledge complaints within 48 hours and aim to resolve them within 30 days of receipt."
       ],
       "isGrievanceSection": true,
-      "number": "12"
+      "number": "13"
     },
     {
       "id": "ingage-trainer-app",
@@ -319,11 +347,11 @@
         }
       ],
       "note": "By ticking \"I agree to the Terms and Conditions\" on the login screen and logging in, the user accepts these Terms.",
-      "number": "13"
+      "number": "14"
     },
     {
       "id": "changes-to-policy",
-      "number": "14",
+      "number": "15",
       "navLabel": "Changes to This Policy",
       "title": "Changes to This Privacy Policy",
       "lead": "We periodically update this policy to reflect operational, technological, or legal developments.",
@@ -335,7 +363,7 @@
     },
     {
       "id": "contact-us",
-      "number": "15",
+      "number": "16",
       "navLabel": "Contact Us",
       "title": "Contact Us",
       "lead": "Reach out to our privacy and administrative team for any inquiries or requests regarding your personal information.",

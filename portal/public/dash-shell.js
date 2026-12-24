@@ -54,7 +54,7 @@
     var cur = d.querySelector(adm ? '.ads .chip.on' : '.sda .sdt button.on'), t = cur ? cur.textContent.replace(/\(\d+\)/g, '').replace(/^[^A-Za-z0-9]+/, '').trim() : '';
     var u = w.US || {}, nm = String(u.name || u.email || '').trim(), ini = nm.split(/\s+/).map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
     var html = '<button type="button" class="dtm" onclick="dashNav()" aria-label="Open menu">' + ico('menu') + '</button><h1>' + esc(t || (adm ? 'Overview' : 'Dashboard')) + '<small>' + (adm ? 'InGage Admin Console' : 'InGage Student dashboard') + '</small></h1>' +
-      (adm ? '' : '<label class="dts">' + ico('search') + '<input type="search" placeholder="Search courses or careers" aria-label="Search courses" onkeydown="if(event.key==\'Enter\'&&window.sdFind)sdFind(this.value)"></label>') +
+      (adm || (w.sdBought && !w.sdBought()) ? '' : '<label class="dts">' + ico('search') + '<input type="search" placeholder="Search courses or careers" aria-label="Search courses" onkeydown="if(event.key==\'Enter\'&&window.sdFind)sdFind(this.value)"></label>') +
       '<span class="dtu"><i title="Change profile photo">' + esc(ini || '🙂') + '</i><span><b>' + esc(nm || 'Signed in') + '</b><small>' + esc(adm ? u.ttl || 'Administrator' : 'Student') + '</small></span></span>';
     if (bar.innerHTML != html) bar.innerHTML = html;
   }

@@ -48,8 +48,8 @@ test('student dashboard: learning, career tools and profile; a course opens its 
   const s = await learner([1, 12]); const w = s.w;
   w.location.hash = '#learn'; await sleep(80);
   const tabs = [...w.document.querySelectorAll('.sdt button')].map(text);
-  assert.deepEqual(tabs, ['Dashboard', 'My Courses (2)', 'Explore Courses', 'Skill Assessment', 'Assessment Score', 'Packages', 'Resume Builder🔒 30%', 'Internships & Jobs🔒 50%', 'Placement Preparation🔒 80%', 'Certification🔒 100%', 'Alumni Community🔒 100%', 'Profile'], 'a career step shows the course progress it opens at');
-  assert.equal(w.document.querySelectorAll('.sdt button svg.dic').length, 12, 'a line icon on every menu item');
+  assert.deepEqual(tabs, ['Dashboard', 'My Courses (2)', 'Explore Courses', 'Skill Assessment', 'Assessment Score', 'Packages', 'Resume Builder🔒 30%', 'Internships & Jobs🔒 50%', 'Placement Preparation🔒 80%', 'Certification🔒 100%', 'Alumni Community🔒 100%', 'Ambassador', 'Profile'], 'a career step shows the course progress it opens at');
+  assert.equal(w.document.querySelectorAll('.sdt button svg.dic').length, 13, 'a line icon on every menu item');
   assert.deepEqual([...w.document.querySelectorAll('.sdt .sdgh')].map(text), ['LEARNING', 'GROW', 'CAREER', 'ACCOUNT']);
   // the Dashboard page: welcome, the course to continue, numbers, my courses and career readiness
   assert.match(text(w.document.querySelector('.sdwel')), /Student dashboard\s*Welcome back, Test/);
@@ -111,7 +111,7 @@ test('Admin: Learners, Users, College registrations and Batches are separate pag
   await asAdmin(w, 'hreg');
   assert.equal(w.AT, 'ln', 'the old Fee payments page opens Learners');
   const side = [...doc.querySelectorAll('.ads .chip')].map(text);
-  assert.deepEqual(side.slice(0, 7), ['Overview', 'Courses', 'Learners', 'Users', 'College registrations', 'Batches', 'Payments']);
+  assert.deepEqual(side.slice(0, 8), ['Overview', 'Courses', 'Learners', 'Users', 'College registrations', 'Batches', 'Ambassadors', 'Payments']);
   assert.ok(!side.some((t) => /Fee payment|Students|QR|Skill scores|^Registrations|Career Readiness/.test(t)), side.join());
   assert.deepEqual([...doc.querySelectorAll('.ads .sdgh')].map(text), ['MAIN', 'LEARNING', 'CAREERS']);
   // Learners: nobody of the staff, each learner once, the paid course listed

@@ -345,7 +345,8 @@ function readLmsMenu() {
 
 // Public forms (LearningPortal.jsx PATH_HASH) shown without the site header and footer. College Registration keeps them:
 // it is a page of the website (hero, steps College Registration → Fee Payment).
-const FORM_PATHS = ["/fee-payment", "/set-password"];
+// The ambassador pages have their own top bar with the logo.
+const FORM_PATHS = ["/fee-payment", "/set-password", "/student-ambassador", "/faculty-ambassador"];
 const FORM_HASHES = ["#register", "#set-password"];
 
 
@@ -388,7 +389,6 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
     currentPath === "/google-courses";
   const isAboutPage = currentPath === "/about-us" || currentPath === "/about";
   const isContactPage = currentPath === "/contact-us" || currentPath === "/contact";
-  const isApplyPage = currentPath === "/apply";
 
   const isAnyOpportunityActive = isCareersPage || isInternshipsPage || isHackathonsPage || isWebinarPage || isMirpPage;
 
@@ -530,6 +530,18 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
       icon: Factory,
       isActive: isMirpPage,
     },
+    {
+      key: "student-ambassador",
+      label: "Student Ambassador",
+      path: "/student-ambassador",
+      icon: GraduationCap,
+    },
+    {
+      key: "faculty-ambassador",
+      label: "Faculty Ambassador",
+      path: "/faculty-ambassador",
+      icon: Users,
+    },
   ];
 
   const handleMouseEnterOpportunities = () => {
@@ -616,7 +628,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
     } else if (link.path === "/contact-us") {
       if (onNavigate) onNavigate("/contact-us");
     } else {
-      if (isCoEPage || isCareersPage || isInternshipsPage || isHackathonsPage || isWebinarPage || isCoursesPage || isAboutPage || isContactPage || isApplyPage) {
+      if (currentPath !== "/") {
         if (onNavigate) {
           onNavigate("/");
           if (link.targetId && link.targetId !== "home") {
@@ -726,7 +738,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
               (link.path === "/center-of-excellence" && isCoEPage) ||
               (link.path === "/about-us" && isAboutPage) ||
               (link.path === "/contact-us" && isContactPage) ||
-              (link.path === "/" && !isCoEPage && !isCareersPage && !isInternshipsPage && !isHackathonsPage && !isWebinarPage && !isCoursesPage && !isAboutPage && !isContactPage && !isApplyPage && link.targetId === "home");
+              (link.path === "/" && currentPath === "/");
 
             return (
               <Fragment key={link.key}>
@@ -853,7 +865,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
                 (link.path === "/center-of-excellence" && isCoEPage) ||
                 (link.path === "/about-us" && isAboutPage) ||
                 (link.path === "/contact-us" && isContactPage) ||
-                (link.path === "/" && !isCoEPage && !isCareersPage && !isInternshipsPage && !isHackathonsPage && !isWebinarPage && !isCoursesPage && !isAboutPage && !isContactPage && !isApplyPage && link.targetId === "home");
+                (link.path === "/" && currentPath === "/");
 
               return (
                 <Fragment key={link.key}>

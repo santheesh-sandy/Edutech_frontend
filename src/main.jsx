@@ -3,6 +3,9 @@ import ReactDOM from "react-dom/client";
 import "./i18n/i18n";
 import App from "./App.jsx";
 import "./index.css";
+import { keepReferral } from "./utils/referral";
+
+keepReferral(); // opened with an ambassador's link
 
 // Student invite link (sent from Admin after the fee payment is verified): the backend returns here with one-time sign-in
 // login cookie set and #signed_in=1&type=… in the address. Keep that for the portal's "Create your password" page (public/lms,

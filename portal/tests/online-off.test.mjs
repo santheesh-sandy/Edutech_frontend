@@ -90,6 +90,12 @@ test('Admin → Learners is one page: each learner once, with the skill assessme
   w.adPeopleSet('lv', 'Advanced'); assert.deepEqual(rows().map((r) => r.includes(EM)), [true]);
   w.adPeopleSet('col', 'PSG College'); assert.match(rows().join(), /No learner matches/);
   [...doc.querySelectorAll('.adflt button')].find((b) => /Clear/.test(b.textContent)).click(); assert.equal(rows().length, 2);
+  // the last to register comes first, whatever the order they arrive in
+  const order = () => [...doc.querySelectorAll('#adlt tr')].map((r) => r.dataset.e);
+  const reg = (mine, old) => { const u = w.ld('sf_users', {}); u[EM] = { ...u[EM], reg: mine }; u['old@x.in'] = { n: 'Old', h: '', p: 'email', reg: old }; w.sv('sf_users', u); w.adRender(); };
+  reg('2026-12-24T06:00:00Z', '2026-12-01T06:00:00Z'); assert.deepEqual(order(), [EM, 'mira@x.in', 'old@x.in']);
+  reg('2026-12-02T06:00:00Z', '2026-12-23T06:00:00Z'); assert.deepEqual(order(), ['old@x.in', 'mira@x.in', EM]);
+  { const u = w.ld('sf_users', {}); delete u['old@x.in']; w.sv('sf_users', u); w.adRender(); }
   // sort by name, both ways
   const first = () => doc.querySelector('#adlt tr').dataset.e;
   w.adPeopleSort('n'); const a1 = first(); w.adPeopleSort('n'); assert.notEqual(first(), a1);

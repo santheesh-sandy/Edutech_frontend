@@ -18,7 +18,7 @@
 (function (w) {
   'use strict';
   var CACHE = 'sf_cx_srv', SYNCED = 'sf_cx_synced', JOBID = 999999, JSYNC = 'sf_jobs_synced', HACKID = 999998, HSYNC = 'sf_hack_synced';
-  var S = { rows: [], loaded: false, pushing: false, lastError: '' };
+  var S = { rows: [], known: {}, loaded: false, pushing: false, lastError: '' };
   w.COURSE_SYNC = S;
   function on() { return !!(w.sbOn && w.sbOn()); }
   function readJ(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
@@ -79,6 +79,7 @@
       if (o.caps) { w.CAPS = w.CAPS || {}; w.CAPS[id] = o.caps; delete o.caps; }
       if ('mediaBase' in o) { if (w.DRIVE_MEDIA) w.DRIVE_MEDIA.s3 = o.mediaBase; delete o.mediaBase; }
       if ('mediaFiles' in o) { if (w.DRIVE_MEDIA) w.DRIVE_MEDIA.files = o.mediaFiles || null; delete o.mediaFiles; }
+      S.known[id] = 1; // its start date is known now (course-start.js)
       if (c) { Object.assign(c, o); changed = true; }
       else if (o.t && o.d) { if (!o.cx) o.cx = 1; C.push(o); changed = true; }
     });
@@ -103,7 +104,7 @@
   // was being saved on the server. Read it again shortly (a few times), so the tests open without waiting for the next check.
   function lockedMine(rows) {
     var e = {}; try { e = (w.myE && w.myE()) || {}; } catch (x) {}
-    return rows.some(function (r) { return e[r.id] && r.data && (r.data.cur || []).some(function (m) { return (m && m.qs || []).some(function (q) { return q && q.locked; }); }); });
+    return rows.some(function (r) { return e[r.id] && r.data && !(w.courseWait && w.courseWait(r.data)) && (r.data.cur || []).some(function (m) { return (m && m.qs || []).some(function (q) { return q && q.locked; }); }); });
   }
   function recheck(rows) {
     if (!lockedMine(rows)) { S.retry = 0; return; }
@@ -231,7 +232,7 @@
       }, function () { fail('Could not reach the server. Check your internet connection; nothing was deleted.'); });
     });
   };
-  ['cxSave', 'cxStatus', 'adJobSave', 'adJobHide', 'adJobReset', 'adHackSave', 'adHackDel'].forEach(function (n) {
+  ['cxSave', 'cxStatus', 'cxStartSave', 'adJobSave', 'adJobHide', 'adJobReset', 'adHackSave', 'adHackDel'].forEach(function (n) {
     var f = w[n]; if (typeof f != 'function') return;
     w[n] = function () { var r = f.apply(this, arguments); setTimeout(function () { push(false); }, 50); return r; };
   });

@@ -36,11 +36,11 @@
     student: { t: 'student_records', one: 'learner', title: 'Learners', st: [['active', 'Active'], ['inactive', 'Inactive']],
       f: [['name', 'Name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'], ['college', 'College'], ['city', 'City'], ['courses', 'Courses opened by InGage', 0, 'courses'], ['batch', 'Batch'], ['note', 'Notes', 0, 'area']] },
   };
-  var TAB = { husr: 'user', hcol: 'college', hbat: 'batch' };
+  var TAB = { husr: 'user', hcol: 'college', hbat: 'batch', hamb: 'amb' };
 
   /* ---------- storage: the backend for staff, else this browser ---------- */
   var S = {}; // kind → { rows, cloud, ready, busy, err }; a row: { id, kind, status, data, created_at }
-  var H = { acc: null, accBusy: false, programsFailed: false };
+  var H = { acc: null, accBusy: false, programsFailed: false, amb: null, ambBusy: false, ambErr: '' };
   var V = { q: '', st: '', who: 'staff', pg: 0 }, PER = 10;
   function store(k) { return S[k] || (S[k] = { rows: [], cloud: false, ready: false, busy: false, err: '' }); }
   function local() { return (w.ld && w.ld(LK, [])) || []; }
@@ -137,6 +137,40 @@
       }, function () { end([]); });
     });
   }
+  /* ---------- Student and Faculty Ambassadors (Admin → Ambassadors): /api/admin/ambassadors, staff only ---------- */
+  var AMBT = { student: 'Student', faculty: 'Faculty' }, AMBS = { pending: 'Waiting', active: 'Active', paused: 'Paused' };
+  function ambassadors(cb) {
+    var end = function (rows, err) { H.amb = rows; H.ambErr = err || ''; H.ambBusy = false; cb(); };
+    H.ambBusy = true;
+    w.sbGet(function (c) { c.admin('ambassadors').then(function (r) { end((r.data && r.data.data) || [], r.error && r.error.message); }, function (e) { end([], String((e && e.message) || e)); }); });
+  }
+  function ambOf(id) { return (H.amb || []).filter(function (a) { return a.id == id; })[0]; }
+  w.hubAmbSet = function (id, status) {
+    var a = ambOf(id); if (!a) return;
+    var go = function () {
+      w.sbGet(function (c) {
+        c.ambassadorStatus(id, { status: status, pageUrl: location.origin + location.pathname }).then(function (r) {
+          if (r.error) return fail(r.error.message);
+          a.status = status; toast(status == 'active' ? 'Approved' : 'Paused'); w.adRender();
+        }, function (e) { fail(e && e.message); });
+      });
+    };
+    if (status != 'paused') return go();
+    w.sw({ icon: 'question', title: 'Pause ' + esc(a.fullName) + '?', text: 'Nobody can join with this link while it is paused. The members stay.', showCancelButton: true, confirmButtonText: 'Pause' }).then(function (r) { if (r.isConfirmed) go(); });
+  };
+  w.hubAmbMembers = function (id) {
+    var a = ambOf(id); if (!a) return;
+    w.sbGet(function (c) {
+      c.admin('ambassadors/' + encodeURIComponent(id) + '/members').then(function (r) {
+        if (r.error) return fail(r.error.message);
+        var d = r.data.data;
+        w.sw({ title: esc(a.fullName), width: 720, confirmButtonText: 'Close', html: '<p class="meta" style="margin:0 0 10px">' + d.totals.members + ' joined · ' + d.totals.learning + ' learning · ' + d.totals.completed + ' completed · ' + d.totals.averageProgress + '% average progress</p><div style="max-height:55vh;overflow:auto;text-align:left">' +
+          table(['Member', 'Joined', 'Courses'], d.members.map(function (m) {
+            return '<tr><td style="white-space:normal"><b>' + esc(m.fullName) + '</b></td><td style="white-space:nowrap">' + fmtDate(m.joinedOn) + '</td><td style="white-space:normal">' + (m.courses.map(function (x) { return '<div><b>' + (+x.progressPercent || 0) + '%</b> ' + esc(x.courseTitle) + '</div>'; }).join('') || '<span class="meta">No course yet</span>') + '</td></tr>';
+          }), 'Nobody has joined with this link yet.') + '</div>' });
+      }, function (e) { fail(e && e.message); });
+    });
+  };
   var VIA = { email: 'Email + password', google: 'Google', azure: 'Microsoft', apple: 'Apple', linkedin_oidc: 'LinkedIn' };
 
   /* ---------- helpers ---------- */
@@ -235,7 +269,7 @@
   };
   w.hubV = function (k, v) { V[k] = v; V.pg = 0; w.adRender(); };
   w.hubQ = function (v) { V.q = v; V.pg = 0; clearTimeout(w.__hubQT); w.__hubQT = setTimeout(function () { w.adRender(); var e = $('hubq'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); };
-  w.hubReload = function () { H.programsFailed = false; H.acc = null; ['college', 'batch'].forEach(function (k) { if (S[k] && !S[k].busy) S[k].ready = false; }); w.adRender(); };
+  w.hubReload = function () { H.programsFailed = false; H.acc = null; H.amb = null; ['college', 'batch'].forEach(function (k) { if (S[k] && !S[k].busy) S[k].ready = false; }); w.adRender(); };
 
   /* ---------- export / import ---------- */
   w.hubExport = function (k) {
@@ -378,6 +412,16 @@
         return '<tr><td><b>' + esc(x.batch || '—') + '</b><div class="meta">' + esc(x.code || '') + '</div></td><td>' + esc(x.course || '—') + '</td><td>' + esc(x.trainer || 'Not assigned') + '</td><td>' + fmtDate(x.starts) + '<div class="meta">' + esc(x.tz || '') + '</div></td><td>' + n + (x.capacity ? ' / ' + esc(x.capacity) : '') + '</td><td>' + pill(k, r.status) + '</td><td>' + acts(k, r) + '</td></tr>';
       }), V.q || V.st ? 'No batch matches.' : 'No batches yet. Add one to schedule a course.') + pager(rs.length);
     },
+    amb: function () {
+      var all = H.amb || [], rs = all.filter(function (a) { return (!V.st || a.status == V.st) && match({ n: a.fullName, e: a.email, p: a.phone, c: a.college, r: a.referralCode }, V.q); });
+      return head('Ambassadors', 'Students and faculty who bring learners with their own link. Approve a request to open the link.', '') +
+        search('Search name, college or code', chip('All (' + all.length + ')', "hubV('st','')", !V.st) + Object.keys(AMBS).map(function (s) { return chip(AMBS[s] + ' (' + all.filter(function (a) { return a.status == s; }).length + ')', "hubV('st','" + s + "')", V.st == s); }).join('')) +
+        table(['Name', 'Type', 'College', 'Code', 'Members', 'Status', ''], pageOf(rs).map(function (a) {
+          return '<tr><td><b>' + esc(a.fullName) + '</b><div class="meta">' + esc(a.email) + '</div><div class="meta">' + esc(a.phone) + (a.isLearner ? ' · Also a learner' : '') + '</div></td><td>' + esc(AMBT[a.ambassadorType]) + '</td><td>' + esc(a.college) + '<div class="meta">' + esc(a.department) + '</div></td><td><span class="hbcode">' + esc(a.referralCode) + '</span></td><td>' + (+a.memberCount || 0) +
+            '</td><td><span class="hbp" style="background:' + ({ pending: '#fff4cc;color:#8a6200', active: '#e7f6d6;color:#3d6b0e' }[a.status] || '#eceff3;color:#55606e') + '">' + AMBS[a.status] + '</span></td><td><div class="hbact">' +
+            (a.status == 'active' ? btn('Pause', "hubAmbSet('" + a.id + "','paused')", 'o hbsm') : btn(a.status == 'pending' ? 'Approve' : 'Resume', "hubAmbSet('" + a.id + "','active')", 'hbsm')) + btn('Members', "hubAmbMembers('" + a.id + "')", 'o hbsm') + '</div></td></tr>';
+        }), V.q || V.st ? 'No ambassador matches.' : 'No ambassador requests yet. They come from the Student Ambassador and Faculty Ambassador pages.') + pager(rs.length);
+    },
     // who can sign in: the admins and staff; the sign-in details of learners are one click away
     user: function () {
       var all = H.acc || [], isStaff = function (a) { return !!a.staff; }, st = all.filter(isStaff), ln = all.filter(function (a) { return !a.staff; });
@@ -407,7 +451,7 @@
       '.rgcp .rgcpr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rgcp .rgcpr input{flex:1 1 200px;text-transform:uppercase;letter-spacing:.04em}.rgcp .rgcpr .btn{padding:10px 18px}.rgcpm{margin:8px 0 0;font-size:13.5px;min-height:0}.rgcpm:empty{display:none}.rgcpm.cpok{color:#2e7d32;font-weight:600}.rgcpm.cpbad{color:#b3261e}.rgcp .lk{border:0;background:none;padding:0 4px;font-size:13px;color:#b3261e;cursor:pointer;text-decoration:underline}.rgalt{float:right;border:0;background:none;padding:2px 0;font-size:13px;cursor:pointer;text-decoration:underline}#register .rgg2 label{display:block;margin:14px 0 6px}#register .gstb label.rggl{display:flex;gap:10px;align-items:center;margin:0;text-transform:none;letter-spacing:0;font-weight:600;cursor:pointer}#register .rggl input{width:auto}' +
       // the Fee Payment page in the checkout look
       '#register .rgck-w{max-width:1120px;margin:0 auto;padding:28px 20px 40px}#register .rgck>div>label{display:block;margin:14px 0 6px}#register .rgck input:not([type=checkbox]):not([type=radio]),#register .rgck select{width:100%;box-sizing:border-box}' +
-      '.rgg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.rgg2{grid-template-columns:1fr}}.rgct{display:flex;gap:18px;margin:0 0 8px;font-size:14px}.rgct label{display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-weight:500}.rgct input{width:auto!important;margin:0}' +
+      '.rgg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}@media(max-width:560px){.rgg2{grid-template-columns:1fr}}.rgct{display:flex;gap:18px;margin:0 0 8px;font-size:14px}.rgct label{display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-weight:500}.rgct input{width:auto!important;margin:0}' +
       '.rgord{position:sticky;top:12px}.rgoi{display:flex;gap:12px;align-items:center;margin:14px 0}.rgoi .ico{margin:0;flex:none}.rgck .rgcpr{display:flex;gap:8px;margin:12px 0 0}.rgck .rgcpr input{flex:1}.rgrow{display:flex;justify-content:space-between;margin:8px 0;font-size:15px}.rgrow.rgsm{font-size:13.5px;color:var(--mu,#64748b);margin:4px 0}' +
       '.rgdue{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ln,#e2e8f0);margin:14px 0 10px;padding-top:14px;font-size:20px}.rgdue b:last-child{color:#3f7d12}.rgok{list-style:none;padding:0;margin:0 0 12px;font-size:13.5px;color:var(--mu,#64748b)}.rgok li{margin:5px 0}.rgok li:before{content:"✓ ";color:#3f7d12;font-weight:700}' +
       '.rgtc{display:flex!important;gap:10px;align-items:flex-start;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:13px;margin:6px 0 12px!important;cursor:pointer}.rgtc input{width:auto!important;margin:3px 0 0}.rgpay{width:100%;padding:14px;font-size:16px}' +
@@ -435,7 +479,7 @@
       if (bar) {
         if (mine) bar.querySelectorAll('.chip.on').forEach(function (c) { c.classList.remove('on'); });
         var at = Array.prototype.filter.call(bar.children, function (c) { return /AT='ln'/.test(c.getAttribute('onclick') || ''); })[0];
-        [['husr', 'Users'], ['hcol', 'College registrations'], ['hbat', 'Batches']].forEach(function (x) {
+        [['husr', 'Users'], ['hcol', 'College registrations'], ['hbat', 'Batches'], ['hamb', 'Ambassadors']].forEach(function (x) {
           var it = d.createElement('span'); it.className = 'chip' + (keep == x[0] ? ' on' : '');
           it.setAttribute('onclick', "AT='" + x[0] + "';hubResetView();adRender()"); it.textContent = x[1];
           if (at) { at.insertAdjacentElement('afterend', it); at = it; } else bar.appendChild(it);
@@ -444,13 +488,13 @@
       adminOn();
       if (mine) {
         Array.prototype.slice.call(b.children).forEach(function (c) { if (c !== bar) c.remove(); });
-        var box = d.createElement('div'), ready = mine == 'user' ? !!H.acc : isReady(mine), again = function () { if (location.hash === '#admin' && TAB[w.AT] == mine) nw(); };
+        var box = d.createElement('div'), own = { user: { ready: !!H.acc, busy: H.accBusy, load: accounts }, amb: { ready: !!H.amb || !staffCloud(), busy: H.ambBusy, load: ambassadors, err: H.ambErr } }[mine], ready = own ? own.ready : isReady(mine), again = function () { if (location.hash === '#admin' && TAB[w.AT] == mine) nw(); };
         box.className = 'card'; box.style.padding = '20px';
         if (!ready) {
           box.innerHTML = '<p class="meta">Loading…</p>';
-          if (mine == 'user' ? !H.accBusy : !store(mine).busy) setTimeout(function () { if (mine == 'user') accounts(again); else load(mine, again); }, 0);
+          if (own ? !own.busy : !store(mine).busy) setTimeout(function () { if (own) own.load(again); else load(mine, again); }, 0);
         } else {
-          var err = mine != 'user' && store(mine).err;
+          var err = own ? own.err : store(mine).err;
           box.innerHTML = (staffCloud() && !err ? '' : '<div class="hbbulk" style="background:#eef6ff">ℹ️ ' + (err ? 'The list could not be read from the server (' + esc(err) + '). ' : '') + 'This shows what is saved in this browser only. Log in to Admin with your staff email to see everything.</div>') + PAGE[mine]();
         }
         b.appendChild(box);
@@ -472,7 +516,7 @@
   }
   /* admin layout: one left menu with short headings, and the page on the right */
   var HEAD = { ov: 'MAIN', dbt: 'LEARNING', jobs: 'CAREERS' };
-  var LICO = { ov: 'chart', crs: 'book', ln: 'cap', husr: 'users', hcol: 'building', hbat: 'calendar', pay: 'card', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
+  var LICO = { ov: 'chart', crs: 'book', ln: 'cap', husr: 'users', hcol: 'building', hbat: 'calendar', hamb: 'globe', pay: 'card', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
   function layout(b) {
     if (b.querySelector(':scope > .adl')) return;
     var bar = b.querySelector(':scope > .xo'); if (!bar) return;
@@ -578,7 +622,7 @@
       '<h2 style="font-size:24px;margin:0 0 4px">Registration</h2><p class="meta" style="margin:0 0 6px">Tell us who is learning. Your certificate will carry this name.</p>' +
       g2 + box('rg_f', 'First name', 'rf', 'First name', 'autocomplete="given-name"') + box('rg_l', 'Last name', 'rl', 'Last name', 'autocomplete="family-name"') + '</div>' +
       rgl('rg_e', 'Email') + (learner || PKG ? inp('rg_e', 'email', u.email, '', ' readonly data-keep') : inp('rg_e', 'email', D.re, 'name@email.com', ' autocomplete="email" oninput="hubRf(\'re\',this.value)"')) +
-      g2 + box('rg_p', 'Phone', 'rp', '10-digit mobile', 'inputmode="tel" maxlength="16" autocomplete="tel"') + box('rg_y', 'Age', 'ra', 'Age', 'inputmode="numeric" maxlength="2"') + '</div>' +
+      g2 + box('rg_p', 'Phone', 'rp', '10-digit mobile', 'inputmode="tel" maxlength="16" autocomplete="tel"') + box('rg_y', 'Age', 'ra', 'Age', 'inputmode="numeric" maxlength="2"') + '</div>' + (w.refBox ? w.refBox() : '') +
       // the college of a learner with an account is in their profile
       (learner || PKG ? '' : rgl('rg_co', 'College name (optional)') + rgi('rg_co', 'cl', 'Your college')) +
       '<h3 style="font-size:18px;margin:22px 0 0">Billing address</h3>' + rgl('rg_ad', 'Address') + rgi('rg_ad', 'rad', 'House / street / area', 'maxlength="150" autocomplete="street-address"') +
@@ -621,12 +665,16 @@
     return { d: x };
   }
   // "Your order": what is being paid for, the fee, the GST inside it and the amount due today
+  function startNote(c) {
+    if (!w.courseStartNote) return '';
+    return PKG ? PKG.courses.map(w.cf).filter(Boolean).map(function (x) { var n = w.courseStartNote(x); return n && '<div class="meta" style="margin-top:6px">' + esc(x.t) + '</div>' + n; }).join('') : w.courseStartNote(c);
+  }
   function rgOrder(list) {
     var ot = $('rg_ot'), sm = $('rg_sum'); if (!ot || !sm) return;
     var t = PKG ? PKG.name + ' package' : String(($('rg_c') || {}).value || ''), c = !PKG && (w.cxVis ? w.cxVis() : []).filter(function (x) { return String(x.t) == t; })[0];
     var r2 = function (n) { return '₹' + (+n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     ot.innerHTML = t ? '<div class="rgoi"><div class="ico">' + (PKG ? '📦' : c && c.e ? c.e : '🎓') + '</div><div><b>' + esc(t) + '</b><div class="meta">' +
-      (PKG ? 'Yearly package' + (PKG.titles.length ? '<br>Courses: ' + esc(PKG.titles.join(', ')) : '') : c && c.h ? '⏱ ' + esc(c.h) + ' hours · lifetime access' : 'Lifetime access') + '</div></div></div>'
+      (PKG ? 'Yearly package' + (PKG.titles.length ? '<br>Courses: ' + esc(PKG.titles.join(', ')) : '') : c && c.h ? '⏱ ' + esc(c.h) + ' hours · lifetime access' : 'Lifetime access') + '</div>' + startNote(c) + '</div></div>'
       : '<p class="meta" style="margin:12px 0">Select the course above.</p>';
     var pay = paidAmount();
     if (!t || !(pay > 0)) { sm.innerHTML = !t ? '' : '<p class="meta">' + (list === 0 ? 'This course is complimentary: no payment is needed. WhatsApp 99416 56492 to enrol.' : 'WhatsApp 99416 56492 for the fee of this course.') + '</p>'; return; }

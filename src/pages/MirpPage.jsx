@@ -3,6 +3,7 @@
 // where the learner pays (Fee Payment form, or a Silver, Gold or Platinum package) and studies 7 modules and 3 practicals.
 import { Factory, Clock, CalendarDays, Ruler, ShieldCheck, ClipboardCheck, Briefcase, Handshake, ArrowRight, CheckCircle2 } from "lucide-react";
 import { openLmsCourse } from "../components/CoursesHoverMenu";
+import StartCountdown from "../components/StartCountdown";
 import "./MirpPage.css";
 
 const MIRP_COURSE = 27;
@@ -70,6 +71,7 @@ export default function MirpPage({ onNavigate }) {
             <span><Clock size={18} /> 80 hours</span>
             <span><Factory size={18} /> Hybrid: online + on-site</span>
           </div>
+          <StartCountdown courseNumber={MIRP_COURSE} />
           <div className="mirp-cta">
             <button type="button" className="mirp-btn" onClick={enroll}>Enroll in MIRP <ArrowRight size={18} /></button>
             <button type="button" className="mirp-btn o" onClick={() => onNavigate && onNavigate("/contact-us")}>Talk to a counselor</button>

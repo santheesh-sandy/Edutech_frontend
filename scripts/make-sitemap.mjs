@@ -12,7 +12,7 @@ const PROGRAMS = '/google-certified-career-programs/';
 const PAGES = [
   ['/', '1.0', 'weekly'], ['/courses', '0.9', 'weekly'], ['/mirp', '0.9', 'weekly'], [PROGRAMS, '0.9', 'weekly'],
   ...['cloud-computing-foundations', 'cloud-engineering', 'cyber-security', 'data-analytics', 'generative-ai'].map((p) => [PROGRAMS + p + '/', '0.8']),
-  ['/google-courses', '0.8'], ['/center-of-excellence', '0.7'], ['/hackathons', '0.7'], ['/webinar', '0.7'], ['/careers', '0.6'], ['/apply', '0.6'], ['/about-us', '0.6'], ['/contact-us', '0.6'],
+  ['/google-courses', '0.8'], ['/center-of-excellence', '0.7'], ['/hackathons', '0.7'], ['/webinar', '0.7'], ['/careers', '0.6'], ['/student-ambassador', '0.6'], ['/faculty-ambassador', '0.6'], ['/apply', '0.6'], ['/about-us', '0.6'], ['/contact-us', '0.6'],
   ['/privacy-policy', '0.3'], ['/terms-and-conditions', '0.3'], ['/cancellation-and-refund-policy', '0.3'], ['/shipping-and-delivery-policy', '0.3'],
 ];
 

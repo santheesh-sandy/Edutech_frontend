@@ -114,7 +114,8 @@ test('a learner with no skill report gets the pre-assessment first: one question
   assert.ok(gate().querySelector('.spemo'), 'the self-rating is an emoji scale');
   assert.match(text(), /Cyber security/);
   assert.match(text(), /Start the technical round/);
-  w.spPick('r', 3); await sleep(700);
+  w.spPick('r', 3); for (let i = 0; i < 100 && !sent.length; i++) await sleep(50); // up to 5 s: slower on a busy computer
+  await sleep(50);
   assert.equal(sent[0].name, 'start');
   assert.deepEqual({ ...sent[0].personal }, { fullName: 'Asha Kumar', phone: '9876543210', gender: 'Female', state: 'Tamil Nadu', city: 'Chennai',
     qualification: 'Bachelor’s degree (UG)', institution: 'Anna University', passingYear: '2026' });
@@ -221,11 +222,17 @@ test('the menu grows with the learner: new → Skill Assessment, Profile; assess
   assert.equal(fresh.w.document.querySelector('.sdt button.on').textContent.trim(), 'Skill Assessment', 'a menu not open yet opens the assessment');
   const done = await page({ latest: { report: REPORT } });
   assert.deepEqual(menu(done.w), ['Dashboard', 'Skill Assessment', 'Assessment Score', 'Packages', 'Profile']);
+  assert.doesNotMatch(done.w.document.getElementById('lw').textContent, /Explore courses|Resume Builder/i, 'nothing bought: no way to Explore or the career tools');
+  assert.ok([...done.w.document.querySelectorAll('#lw button')].some((b) => /View packages/.test(b.textContent)));
+  assert.equal(done.w.document.querySelector('.dts'), null, 'the course search opens Explore: hidden too');
+  done.w.sdTab('explore'); await sleep(20);
+  assert.ok(done.w.document.querySelector('.sdwel'), 'an old Explore link opens the dashboard');
   done.w.sdTab('mine'); await sleep(20);
   assert.ok(done.w.document.querySelector('.sdwel'), 'My Courses waits for a payment: the dashboard opens');
   const paid = await page({ latest: { report: REPORT }, enrollments: { 1: { done: [] } } });
   assert.deepEqual(menu(paid.w).slice(0, 6), ['Dashboard', 'My Courses (1)', 'Explore Courses', 'Skill Assessment', 'Assessment Score', 'Packages']);
-  assert.match(menu(paid.w).join('|'), /Resume Builder🔒 30%\|Internships & Jobs🔒 50%\|Placement Preparation🔒 80%\|Certification🔒 100%\|Alumni Community🔒 100%\|Profile/);
+  assert.ok(paid.w.document.querySelector('.dts'));
+  assert.match(menu(paid.w).join('|'), /Resume Builder🔒 30%\|Internships & Jobs🔒 50%\|Placement Preparation🔒 80%\|Certification🔒 100%\|Alumni Community🔒 100%\|Ambassador\|Profile/);
 });
 
 const MIRP_REPORT = { method: 'mirp', createdAt: new Date().toISOString(), overallPercent: null, overallLevel: null, profile: { goal: 'Get my first job', mirpInterest: 'Interested' },

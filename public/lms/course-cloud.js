@@ -335,6 +335,7 @@
     wrapNew();
     wrapSync('cxSave', 'Course saved online – every learner now sees it');
     wrapSync('cxStatus', 'Status saved online');
+    wrapSync('cxStartSave', 'Start date saved online');
     wrapSync('adJobSave', 'Listing saved online');
     wrapSync('adJobHide', 'Listing saved online');
     wrapDelete(); wrapJobsReset(); wrapList();

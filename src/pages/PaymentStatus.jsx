@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import StartCountdown from "../components/StartCountdown";
 import { COMPANY, PROGRAMS_PATH } from "../config/site";
 
 // The InGage backend sends CCAvenue payments back here with ?order_id=…&kind=course|registration|package[&course=<id>]
@@ -21,9 +22,10 @@ function readPaymentParams() {
   const gatewayStatus = (params.get("status") || "").toLowerCase();
   // a portal course bought online: the learner is already enrolled and can start at once
   const courseBought = params.get("kind") === "course" && /^\d{1,6}$/.test(params.get("course") || "");
+  const courseNumber = courseBought ? Number(params.get("course")) : 0;
   const packageBought = params.get("kind") === "package";
   const feePaid = params.get("kind") === "registration"; // the Fee Payment form: the course is open for that email
-  return { reference, gatewayStatus, courseBought, packageBought, feePaid };
+  return { reference, gatewayStatus, courseBought, courseNumber, packageBought, feePaid };
 }
 
 // InGage orders (ING…): ask the server whether the order was really paid, so a typed or shared link cannot show
@@ -47,7 +49,7 @@ function useOrderStatus(reference) {
 }
 
 export default function PaymentStatus({ outcome = "success", onNavigate }) {
-  const { reference, gatewayStatus, courseBought, packageBought, feePaid } = readPaymentParams();
+  const { reference, gatewayStatus, courseBought, courseNumber, packageBought, feePaid } = readPaymentParams();
   // A gateway may send users to the success URL with a non-paid status (e.g. cancelled)
   const failedStatuses = ["failed", "failure", "cancelled", "canceled", "expired"];
   const server = useOrderStatus(reference);
@@ -110,6 +112,8 @@ export default function PaymentStatus({ outcome = "success", onNavigate }) {
             reversed automatically by your bank or payment provider, usually within 5–7 working days.
           </p>
         )}
+
+        {isSuccess && courseBought && <StartCountdown courseNumber={courseNumber} bought />}
 
         {reference && (
           <p className="payment-status-reference">

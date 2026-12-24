@@ -358,7 +358,8 @@
       '“Topics covered” lists the syllabus modules.');
     h.syl = panel('syl',
       '<div class="two"><div>' + ta('cx_pre', 'Prerequisites (one per line)', (c.pre || []).join('\n'), 'cxSet(\'pre\',cxLines(this.value))', 3, 'e.g. Basic computer skills') + '</div>' +
-      '<div><label for="cx_mode">Mode (optional)</label><input id="cx_mode" value="' + esc(c.mode || '') + '" oninput="cxSet(\'mode\',this.value)" placeholder="e.g. Online / Self-paced"></div></div>');
+      '<div><label for="cx_mode">Mode (optional)</label><input id="cx_mode" value="' + esc(c.mode || '') + '" oninput="cxSet(\'mode\',this.value)" placeholder="e.g. Online / Self-paced">' +
+      '<label for="cx_start">Learning starts on (optional)</label><input id="cx_start" type="date" value="' + esc(c.start || '') + '" onchange="cxSet(\'start\',this.value)"><p class="meta">Learners can enroll and pay now. Lessons open on this day; until then they see a countdown.</p></div></div>');
     h.caps = panel('caps',
       (c.caps || []).map(capEd).join('') + '<button type="button" class="btn o" onclick="cxCapAct(\'add\')">+ Add capstone project</button>',
       'Learners pick one project in My Learning; it shows only the lessons of its modules. Learners who already picked a project keep it.' + (c.caps && c.caps.length ? '' : ' No projects: the course page leaves this tab out.'));
@@ -478,7 +479,7 @@
     '.cxgr.as .cxac{padding-right:38px}.cxqw{margin-top:12px}.cxbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;background:#fff;padding:14px 22px;border-top:1px solid #e3e8ef;border-radius:0 0 16px 16px}' +
     // narrow: each lesson is a small card (icon, title, actions; then type, time and file)
     '@container (max-width:760px){.cxgh{display:none}.cxg{grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) auto;gap:8px 10px}.cxgr:first-of-type{border-top:0}.cxdg,.cxgr.as>span:first-child{display:none}.cxic{grid-row:1}.cxgt{grid-column:2/4;grid-row:1}.cxac{grid-column:4;grid-row:1}.cxg>.cxty,.cxg>.cxtyx{grid-column:1/3}.cxg>.cxty~*:not(.cxac):not(.cxtx){grid-column:3/-1}.cxg>.cxty~.cxpl.f,.cxg>.cxty~.cxrs,.cxg>.cxtyx~.cxpl.f{grid-column:1/-1!important}.cxg>.cxtyx~.cxpl:not(.f){grid-column:3/-1}.cxtx{grid-column:1/-1}}' +
-    '.cxl{border:1px solid var(--ln);border-radius:12px;padding:12px;margin:8px 0;background:var(--sf)}.cxh{font-size:15px}.cxsm{text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px}' +
+    '.cxsd{width:150px;min-width:150px;margin:0}.cxl{border:1px solid var(--ln);border-radius:12px;padding:12px;margin:8px 0;background:var(--sf)}.cxh{font-size:15px}.cxsm{text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px}' +
     '.cxev{border:1px dashed var(--ln2,var(--ln));border-radius:12px;padding:12px;margin:14px 0 4px}.cxq{margin-top:18px}' +
     '.cxq-set{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 8px}.cxq-set label{margin:0}.cxq-set input[type=number]{width:110px;display:block;margin-top:4px}' +
     '.cxck{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;margin:0}.cxck input{width:auto;margin:0}' +

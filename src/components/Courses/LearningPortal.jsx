@@ -145,6 +145,12 @@ export default function LearningPortal() {
   const checkTimer = useRef(0);
   useEffect(() => () => clearTimeout(checkTimer.current), []);
 
+  // one scrollbar: the portal's own; the page around it (it only adds the footer) scrolls without showing a second one
+  useEffect(() => {
+    document.documentElement.classList.add("one-scroll");
+    return () => document.documentElement.classList.remove("one-scroll");
+  }, []);
+
   // never leave the loader up if a message is missed (very old browser, blocked script)
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 8000);

@@ -12,4 +12,7 @@ export const API = {
   search: () => "/api/website/search",
   coupon: (code, course) => `/api/website/coupons/${part(code)}${course ? `?course=${encodeURIComponent(course)}` : ""}`,
   forms: () => "/api/forms",
+  loginOptions: () => "/auth/v1/login-options",
+  refreshSession: "/auth/v1/refresh-session",
+  ambassador: (action) => `/api/ambassador/${action}`,
 };

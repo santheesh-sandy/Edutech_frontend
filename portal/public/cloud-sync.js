@@ -336,7 +336,7 @@
         data.profiles.forEach(function (p) {
           var e = String(p.email || '').toLowerCase(); if (!e || staffIds[p.id]) return;
           var u = us[e] = us[e] || { n: e.split('@')[0], h: '', p: 'email' };
-          if (p.full_name) u.n = p.full_name; if (p.phone) u.ph = p.phone; if (p.college) u.org = p.college; if (p.city) u.city = p.city;
+          if (p.full_name) u.n = p.full_name; if (p.phone) u.ph = p.phone; if (p.college) u.org = p.college; if (p.city) u.city = p.city; if (p.registeredAt) u.reg = p.registeredAt;
         });
         data.progress.forEach(function (st) {
           var p = ps[st.user_id], e = p && String(p.email || '').toLowerCase(); if (!e || staffIds[st.user_id]) return;
@@ -421,7 +421,8 @@
   /* ---------- sign-out also ends the server session ---------- */
   if (w.doLogout) {
     var _out = w.doLogout;
-    w.doLogout = function () { leaving = true; cli(function (c) { c.auth.signOut(); }); leaving = false; setSession(null); return _out.apply(this, arguments); };
+    w.doLogout = function () { leaving = true; w.US = null; // already out: the staff and learner "session has ended" notices stay quiet
+      cli(function (c) { c.auth.signOut(); }); leaving = false; setSession(null); return _out.apply(this, arguments); };
   }
 
   if (on()) start();

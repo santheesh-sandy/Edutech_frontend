@@ -60,17 +60,24 @@
   w.sdLearningOnly = learningOnly;
   /* The menu grows with the learner: new → Skill Assessment + Profile; assessment completed → + Dashboard, Assessment Score, Packages;
    * paid → + My Courses, Explore and the career steps, each opening at its course progress (30% resume … 100% certificate, alumni). */
-  var MIN_STAGE = { home: 1, score: 1, plans: 1, mine: 2, mirp: 2, explore: 2, view: 2, prog: 2, resume: 2, jobs: 2, prep: 2, cert: 2, alumni: 2 };
+  var MIN_STAGE = { home: 1, score: 1, plans: 1, mine: 2, mirp: 2, explore: 2, view: 2, prog: 2, resume: 2, jobs: 2, prep: 2, cert: 2, alumni: 2, amb: 2 };
   function stage() {
     if (!student() || learningOnly()) return 2;
     var s = w.spStage ? w.spStage(enrolled().length > 0 || !!(SD.stu && gPrograms(SD.stu).length)) : 2; // paid: a course, or an InGage + Google program on the student record
     return s == null ? SD.stage : (SD.stage = s); // null: the skill report is still loading
   }
   var allowed = function (t, st) { return (MIN_STAGE[t] || 0) <= st; };
+  // something is bought: Explore and the career tools are open. Before that the way in is the assessment, then a package.
+  function bought() { return stage() == 2; }
+  w.sdBought = bought;
+  function buyBtn(cls, icon) {
+    var x = bought() ? ['explore', 'Explore courses', 'compass'] : stage() ? ['plans', 'View packages', 'card'] : ['skills', 'Take the skill assessment', 'chart'];
+    return '<button type="button" class="' + cls + '" onclick="sdTab(\'' + x[0] + '\')">' + (icon ? icon(x[2]) : '') + x[1] + (icon ? '' : ' →') + '</button>';
+  }
   w.sdAllowed = function (t) { var s = stage(); return s == null || allowed(t, s); };
   function bar() {
-    var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book']].concat(mirpOn() ? [['mirp', 'MIRP Program', 'target']] : [], [['explore', 'Explore Courses', 'compass'], ['GROW'], ['skills', 'Skill Assessment', 'chart'], ['score', 'Assessment Score', 'target'], ['plans', 'Packages', 'card'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['profile', 'Profile', 'user']]);
-    if (learningOnly()) T = T.filter(function (t) { return GROW_CAREER.indexOf(t[0]) < 0; });
+    var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book']].concat(mirpOn() ? [['mirp', 'MIRP Program', 'target']] : [], [['explore', 'Explore Courses', 'compass'], ['GROW'], ['skills', 'Skill Assessment', 'chart'], ['score', 'Assessment Score', 'target'], ['plans', 'Packages', 'card'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['amb', 'Ambassador', 'globe'], ['profile', 'Profile', 'user']]);
+    if (learningOnly()) T = T.filter(function (t) { return t[0] != 'amb' && GROW_CAREER.indexOf(t[0]) < 0; });
     var st = stage(); if (st == null) st = 0; T = T.filter(function (t) { return t.length == 1 || allowed(t[0], st); });
     T = T.filter(function (t, i) { return t.length > 1 || (T[i + 1] && T[i + 1].length > 1); }); // no heading over an empty group
     // a career step below its milestone shows the % it opens at
@@ -89,20 +96,20 @@
     var M = w.MIRP; if (!mirpOn()) { SD.tab = 'home'; return home(); }
     var c = w.cf(M.id), e = w.myE()[M.id] || {}, done = e.done || [], lq = (w.lmsG && w.lmsG().lq) || {}, S = M.score(lq), P = pct(M.id), ms = [];
     try { ms = w.mods(c); } catch (x) { /* no lessons */ }
-    var next = -1;
+    var next = -1, count = w.courseCountdown ? w.courseCountdown(c) : '';
     var days = M.days.map(function (d, i) {
       var ls = (ms[i] && ms[i].ls) || [], n = ls.filter(function (l) { return done.indexOf(l.id) > -1; }).length, all = ls.length && n >= ls.length;
       var q = lq['c' + M.id + '_m' + (i + 1) + 'q'], qs = q && q.s != null ? q.s + '/' + ((ms[i] && ms[i].qs && ms[i].qs.length) || 5) : '';
       if (!all && next < 0) next = i;
       return '<tr class="' + (all ? 'ok' : i == next ? 'nx' : '') + '"><td><b>' + esc(d.label) + '</b><div class="meta">Day ' + d.day + '</div></td><td>' + esc(d.title) + '<div class="meta">' + esc(d.mode) + ' · ' + d.hours + ' hours</div></td>' +
-        '<td>' + (all ? '✅ Done' : n ? n + ' of ' + ls.length + ' sessions' : i == next ? '▶ Up next' : '—') + (qs ? '<div class="meta">Test ' + qs + '</div>' : '') + '</td></tr>';
+        '<td>' + (all ? '✅ Done' : n ? n + ' of ' + ls.length + ' sessions' : i == next && !count ? '▶ Up next' : '—') + (qs ? '<div class="meta">Test ' + qs + '</div>' : '') + '</td></tr>';
     }).join('');
     var bar = function (p) { return '<div class="sdpr"><div class="sdbar"><i style="width:' + (p || 0) + '%"></i></div><b>' + (p == null ? '—' : p + '%') + '</b></div>'; };
     var areas = S.areas.map(function (a) { return '<div class="mrpa"><div><b>' + esc(a.area) + '</b><span class="meta">Weightage ' + a.weight + '%</span></div>' + (a.percent == null ? '<span class="meta">Not assessed yet</span>' : bar(a.percent)) + '</div>'; }).join('');
     return '<div class="sdi"><h3>🏭 Manufacturing Industry Readiness Program</h3><p class="meta">10 days · 80 hours · hybrid: 7 foundation days (live online / classroom), then 3 hands-on days on the shop floor.</p></div>' +
       '<div class="mrph card"><div><small>Your progress</small><h2>' + P + '% complete</h2>' + bar(P) + '<p class="meta" style="margin:8px 0 0">' + (next < 0 ? 'All 10 days done. 🎉' : 'Next: <b>' + esc(M.days[next].label) + ' · ' + esc(M.days[next].title) + '</b>') + '</p></div>' +
       '<div class="mrps"><small>Readiness score</small><b>' + S.readiness + '%</b><span>' + esc(S.band) + '</span><span class="meta">' + S.assessed + ' of ' + S.areas.length + ' areas assessed</span></div>' +
-      '<button type="button" class="sdbtn" onclick="sdOpen(' + M.id + ')">' + (P >= 100 ? 'Review the program' : P > 0 ? 'Continue learning' : 'Start Module 1') + '</button></div>' +
+      (count || '<button type="button" class="sdbtn" onclick="sdOpen(' + M.id + ')">' + (P >= 100 ? 'Review the program' : P > 0 ? 'Continue learning' : 'Start Module 1') + '</button>') + '</div>' +
       '<h3 class="sds" style="margin-top:22px">Program plan · 7 modules + 3 practicals (10 days)</h3><div class="card" style="padding:0;overflow:auto"><table class="mrpt"><thead><tr><th>Part</th><th>Focus</th><th>Status</th></tr></thead><tbody>' + days + '</tbody></table></div>' +
       '<h3 class="sds" style="margin-top:22px">Skill scorecard</h3><div class="card"><p class="meta" style="margin:0 0 10px">Each area comes from your daily MCQ tests. The readiness score weighs the areas as in the MIRP assessment framework; 75% or more makes you placement-ready.</p>' + areas + '</div>' +
       '<div class="grid g2" style="margin-top:22px"><div class="card"><h3 style="margin-top:0">💼 Internships &amp; roles</h3><ul class="ck">' + M.roles.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
@@ -111,6 +118,7 @@
   }
 
   /* ---------- Dashboard (home): welcome, the course to continue, numbers, my courses, career readiness ---------- */
+  function waits(k) { return !!(w.courseWait && w.courseWait(w.cf(k))); } // enrolled, learning not open yet
   function nextLesson(k) {
     var e = w.myE()[k] || {}, done = e.done || [], hit = null;
     try { w.mods(w.cf(k)).some(function (m) { return m.ls.some(function (l) { if (done.indexOf(l.id) < 0) { hit = m.gen ? l.t : (m.t || l.t); return true; } return false; }); }); } catch (x) { /* no lessons */ }
@@ -119,25 +127,25 @@
   function home() {
     var ic = function (k) { return w.dashIco ? w.dashIco(k) : ''; };
     var ids = enrolled(), nm = String((w.US && w.US.name) || '').split(' ')[0] || 'there';
-    var byP = ids.slice().sort(function (a, b) { var pa = pct(a), pb = pct(b); return (pa >= 100) - (pb >= 100) || pb - pa; });
-    var cur = ids.indexOf(String(w.LC)) > -1 && pct(w.LC) < 100 ? String(w.LC) : byP[0];
+    var byP = ids.slice().sort(function (a, b) { var pa = pct(a), pb = pct(b); return (pa >= 100) - (pb >= 100) || waits(a) - waits(b) || pb - pa; }); // open courses before the ones that start later
+    var cur = ids.indexOf(String(w.LC)) > -1 && pct(w.LC) < 100 && !waits(w.LC) ? String(w.LC) : byP[0];
     var done = ids.filter(function (k) { return pct(k) >= 100; }).length;
     var bar = function (p) { return '<div class="sdpr"><div class="sdbar"><i style="width:' + p + '%"></i></div><b>' + p + '%</b></div>'; };
     var hero;
     if (cur) {
       var c = w.cf(cur), p = pct(cur), nx = nextLesson(cur);
-      hero = '<div class="sdhero"><div class="sdhx"><h2>' + esc(c.t) + '</h2><p class="sdnext">' + (p >= 100 ? 'Course completed · <b>review any lesson</b>' : 'Next lesson · <b>' + esc(nx || 'Start the course') + '</b>') + '</p>' + bar(p) +
-        '<button type="button" class="sdbtn" onclick="sdOpen(' + c.i + ')">' + ic('play') + (p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + '</button></div>' +
+      hero = '<div class="sdhero"><div class="sdhx"><h2>' + esc(c.t) + '</h2><p class="sdnext">' + (waits(cur) ? 'You are enrolled' : p >= 100 ? 'Course completed · <b>review any lesson</b>' : 'Next lesson · <b>' + esc(nx || 'Start the course') + '</b>') + '</p>' + (waits(cur) ? w.courseCountdown(c) : bar(p) +
+        '<button type="button" class="sdbtn" onclick="sdOpen(' + c.i + ')">' + ic('play') + (p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + '</button>') + '</div>' +
         (c.img ? '<div class="sdhimg"><img src="' + c.img + '" alt="" loading="lazy"></div>' : '<div class="sdhimg sdhe">' + c.e + '</div>') + '</div>';
     } else {
-      hero = '<div class="sdhero"><div class="sdhx"><h2>Start your learning journey</h2><p class="sdnext">Pick a course. After your payment is confirmed, it appears here with your progress.</p>' +
-        '<button type="button" class="sdbtn" onclick="sdTab(\'explore\')">' + ic('compass') + 'Explore courses</button></div><div class="sdhimg sdhe">🎓</div></div>';
+      hero = '<div class="sdhero"><div class="sdhx"><h2>Start your learning journey</h2><p class="sdnext">' + (bought() ? 'Pick a course.' : 'Choose a package that fits your skill report.') + ' After your payment is confirmed, your courses appear here with your progress.</p>' +
+        buyBtn('sdbtn', ic) + '</div><div class="sdhimg sdhe">🎓</div></div>';
     }
     var kpi = [['cap', ids.length, 'Enrolled courses'], ['check', done, 'Completed courses'], ['award', done, 'Certificates earned']].map(function (x) { return '<div class="sdk"><i>' + ic(x[0]) + '</i><div><b>' + x[1] + '</b><span>' + x[2] + '</span></div></div>'; }).join('');
     var list = byP.slice(0, 4).map(function (k) {
       var c = w.cf(k), p = pct(k);
       return '<div class="sdci sdc" role="button" tabindex="0" onclick="sdOpen(' + k + ')"><div class="im">' + (c.img ? '<img src="' + c.img + '" alt="" loading="lazy">' : c.e) + '</div><div class="sdcx"><h4>' + esc(c.t) + '</h4>' + bar(p) +
-        '<span class="lnk">' + (p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + ic('next') + '</span></div></div>';
+        '<span class="lnk">' + (waits(k) ? 'Starts ' + w.courseStartDay(c, 1) : p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + ic('next') + '</span></div></div>';
     }).join('');
     var art = '<svg viewBox="0 0 220 150" class="sdart" aria-hidden="true"><rect x="18" y="38" width="184" height="96" rx="22" fill="#eaf0fa"/><rect x="58" y="14" width="104" height="124" rx="12" fill="#fff" stroke="#d9e3f3" stroke-width="2"/>' +
       '<circle cx="84" cy="44" r="11" fill="#8cc63f"/><path d="M70 66c2-9 26-9 28 0" fill="#8cc63f"/><rect x="104" y="36" width="44" height="6" rx="3" fill="#d3ddef"/><rect x="104" y="50" width="34" height="6" rx="3" fill="#d3ddef"/>' +
@@ -148,9 +156,9 @@
       '<button type="button" class="sdcrl" onclick="sdTab(\'jobs\')">' + ic('brief') + '<span>Internships &amp; Jobs</span>' + ic('next') + '</button>' +
       '<button type="button" class="sdcrl" onclick="sdTab(\'prep\')">' + ic('target') + '<span>Placement Practice</span>' + ic('next') + '</button>' +
       '<button type="button" class="sdcrl" onclick="sdTab(\'cert\')">' + ic('award') + '<span>Certification</span>' + ic('next') + '</button></aside>';
-    var only = learningOnly();
+    var only = learningOnly() || !bought();
     if (only) side = '';
-    return '<div class="sdwel"><small>Student dashboard</small><h1>Welcome back, ' + esc(nm) + '</h1></div><div class="sdhome' + (only ? ' solo' : '') + '"><div class="sdhm">' + (w.spHomeCard && !only ? w.spHomeCard() : '') + hero + '<div class="sdkpi">' + kpi + '</div>' +
+    return '<div class="sdwel"><small>Student dashboard</small><h1>Welcome back, ' + esc(nm) + '</h1></div><div class="sdhome' + (only ? ' solo' : '') + '"><div class="sdhm">' + (w.spHomeCard && !learningOnly() ? w.spHomeCard() : '') + hero + '<div class="sdkpi">' + kpi + '</div>' +
       (list ? '<div class="sdsh"><h3>My courses</h3>' + (ids.length > 4 ? '<button type="button" class="lk" onclick="sdTab(\'mine\')">View all ' + ids.length + ' →</button>' : '') + '</div><div class="sdmc">' + list + '</div>' : '') + '</div>' + side + '</div>';
   }
   // search box in the top bar: Explore, filtered
@@ -160,7 +168,7 @@
   function mine() {
     var ic = function (k) { return w.dashIco ? w.dashIco(k) : ''; };
     var ids = enrolled(), stu = SD.stu, gps = gPrograms(stu);
-    var empty = '<div class="card sde"><div style="font-size:44px">🎓</div><h3>You haven’t enrolled in a course yet</h3><p class="meta">After your payment is confirmed, your courses appear here with your progress.</p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →</button></div>';
+    var empty = '<div class="card sde"><div style="font-size:44px">🎓</div><h3>You haven’t enrolled in a course yet</h3><p class="meta">After your payment is confirmed, your courses appear here with your progress.</p>' + buyBtn('btn') + '</div>';
     if (!ids.length && !gps.length) return empty;
     var prog = ids.filter(function (k) { var q = pct(k); return q > 0 && q < 100; }).length, done = ids.filter(function (k) { return pct(k) >= 100; }).length;
     var head = '<div class="sdsh sdmh"><div><h3>My courses</h3><p class="meta">' + (ids.length + gps.length) + ' enrolled · ' + prog + ' in progress · ' + done + ' completed</p></div><button type="button" class="lk" onclick="sdTab(\'explore\')">Explore more →</button></div>';
@@ -175,9 +183,9 @@
       var st = p >= 100 ? '<span class="sdst dn">✓ Completed</span>' : p > 0 ? '<span class="sdst ip">In progress</span>' : '<span class="sdst en">Not started</span>';
       return '<div class="sdcm sdc" onclick="sdOpen(' + k + ')" role="button" tabindex="0"><div class="im">' + (c.img ? '<img src="' + c.img + '" alt="" loading="lazy">' : '<span class="em">' + c.e + '</span>') + st + '</div>' +
         '<div class="sdcb"><small>' + esc(w.catOf ? w.catOf(c) : c.d) + '</small><h4>' + esc(c.t) + '</h4>' +
-        '<p class="sdnl">' + (p >= 100 ? 'All lessons done · <b>download your certificate</b>' : 'Next · <b>' + esc(nx || 'Start the course') + '</b>') + '</p>' +
+        (waits(k) ? w.courseCountdown(c) : '<p class="sdnl">' + (p >= 100 ? 'All lessons done · <b>download your certificate</b>' : 'Next · <b>' + esc(nx || 'Start the course') + '</b>') + '</p>') +
         '<div class="sdpr"><div class="sdbar"><i style="width:' + p + '%"></i></div><b>' + p + '%</b></div><div class="sdcf"><span class="meta">' + dn + ' of ' + tot + ' lessons</span>' +
-        '<span class="sdbtn sdbs">' + ic('play') + (p >= 100 ? 'Review' : p > 0 ? 'Continue' : 'Start') + '</span></div></div></div>';
+        '<span class="sdbtn sdbs">' + (waits(k) ? 'Details' : ic('play') + (p >= 100 ? 'Review' : p > 0 ? 'Continue' : 'Start')) + '</span></div></div></div>';
     }).join('') + '</div>';
   }
 
@@ -249,7 +257,7 @@
   var safe = function (fn) { try { return typeof w[fn] == 'function' ? w[fn]() : ''; } catch (e) { return '<p class="meta">This section could not load. Please refresh the page.</p>'; } };
   // each career tool opens at the same course milestone as the "Career steps" page (learner-journey.js STAGE)
   function gate(tab) {
-    if (!enrolled().length) return '<div class="card sde"><div style="font-size:40px">🔒</div><h3>Enroll in a course first</h3><p class="meta">Career tools open as you progress through a course.</p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →</button></div>';
+    if (!enrolled().length) return '<div class="card sde"><div style="font-size:40px">🔒</div><h3>Enroll in a course first</h3><p class="meta">Career tools open as you progress through a course.</p>' + buyBtn('btn') + '</div>';
     var ci = w.ccId(), P = pct(ci), n = w.stageNeed ? w.stageNeed(tab) : 0;
     if (P >= n) return '';
     return '<div class="card sdcr sdlock"><div class="sdcri">🔒</div><div class="sdcrb"><b>Unlocks at ' + n + '% progress</b><span class="meta">You are at <b>' + P + '%</b> in ' + esc(w.cf(ci).t) + '. Keep learning to open this step.</span><div class="prog" style="margin-top:8px"><i style="width:' + Math.round(P / n * 100) + '%"></i></div></div><button class="btn" type="button" onclick="sdOpen(' + ci + ')">Continue learning →</button></div>';
@@ -283,7 +291,7 @@
         (fin ? '<button class="btn" type="button" onclick="sdCert(' + k + ')">View certificate →</button>' : '<button class="btn o" type="button" onclick="sdOpen(' + k + ')">Continue learning →</button>') + '</div>';
     }).join('');
     return intro('Certification', 'Complete every lesson of a course to unlock its professional certificate. Then earn a global certification.') +
-      (list || '<div class="card sde"><div style="font-size:40px">🎓</div><h3>No certificates yet</h3><p class="meta">Enroll in a course and complete it to get your certificate.</p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →</button></div>') +
+      (list || '<div class="card sde"><div style="font-size:40px">🎓</div><h3>No certificates yet</h3><p class="meta">Enroll in a course and complete it to get your certificate.</p>' + buyBtn('btn') + '</div>') +
       '<h3 class="sds" style="margin-top:30px">Global certifications</h3><p class="meta" style="margin:-4px 0 12px">Google-certified programs with InGage training and career support.</p><div class="grid g3" id="sdgp"><p class="meta">Loading programs…</p></div>';
   }
   w.sdCert = function (k) { SD.cert = k || 0; if (k) w.LC = k; draw(); w.scrollTo(0, 0); };
@@ -312,7 +320,7 @@
       '<div class="card"><h3 style="margin-top:0">My enrolments</h3>' + (ids.length ? ids.map(function (k) {
         var c = w.cf(k), e = en[k] || {};
         return '<div class="sdenr"><div><b>' + esc(c.t) + '</b><div class="meta">' + pct(k) + '% complete' + (w.pkEnr(e) ? ' · ' + esc(e.packageName || 'Package') + ' package' : e.amt ? ' · Paid ' + w.fee(e.amt) : '') + (e.inv ? ' · Invoice ' + esc(e.inv) : '') + '</div></div>' + (e.amt ? '<button class="btn o hbsm" type="button" onclick="rcpt(null,' + k + ')">🧾 Receipt</button>' : '') + '</div>';
-      }).join('') : '<p class="meta">No enrolments yet.</p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →</button>') + '</div></div>';
+      }).join('') : '<p class="meta">No enrolments yet.</p>' + buyBtn('btn') + '') + '</div></div>';
   }
   // Change password: a secure reset link is emailed to the account address
   w.sdPw = function () {
@@ -415,7 +423,9 @@
   }
   // skill-plans.js: redraw after its data arrives (only while the dashboard shows one of its panels)
   w.sdDraw = function () { if (inDash() && w.US && !(SD.tab == 'mine' && SD.play)) draw(); };
-  w.sdTab = function (t) { if (t != 'explore') SD.q = ''; SD.tab = t; SD.play = false; SD.cert = 0; draw(); w.scrollTo(0, 0); };
+  w.sdTab = function (t) {
+    if (t == 'amb') { w.top.location.href = (/ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://www.ingageedutech.com') + '/student-ambassador'; return; } // a page of the website; it knows this login
+    if (t != 'explore') SD.q = ''; SD.tab = t; SD.play = false; SD.cert = 0; draw(); w.scrollTo(0, 0); };
   w.sdOpen = function (k) { w.LC = k; w.LS = null; SD.tab = 'mine'; SD.play = true; draw(); w.scrollTo(0, 0); };
   // open a dashboard tab from anywhere (e.g. the Internships link → "Internships & Jobs")
   w.sdGo = function (t) { if (inDash()) return w.sdTab(t); SD.next = t; w.nav('learn'); };

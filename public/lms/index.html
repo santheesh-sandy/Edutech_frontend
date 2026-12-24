@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=my12iqck"></script>
+<script src="embed-early.js?v=my1j2ddl"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -69,7 +69,7 @@
   var CAPSTONE = map('id:capstoneCode e:icon t:title mods:moduleNumbers out:outcomes');
   var COURSE = map('t:title d:category e:icon img:coverImage s:summary h:durationHours f:fee mode:deliveryMode soon:comingSoon hid:isHidden ' +
     'k:skills l:learningOutcomes o:projectOutcomes jr:jobRoles ind:industries pre:prerequisites sal:salaryRanges jobs:jobIndexes ' +
-    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin pk:packageCodes nocap:noCapstones ' +
+    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin pk:packageCodes nocap:noCapstones start:learningStartsOn ' +
     'iv:introVideoUrl mat:courseMaterials mv:moduleExplanationVideos ov:introduction biz:businessUse tech:toolsCovered why:industryRelevance apps:applicationAreas ' +
     'plc:placementSupport rm:isRemoved rmHid:wasHiddenBeforeRemoval',
     { cur: each(MODULE), caps: each(CAPSTONE), sal: each(tuple(['jobRole', 'minLakhs', 'maxLakhs'])) });
@@ -491,6 +491,8 @@
       // a discount code of Admin's coupon list: { data: { couponCode, discountAmount, message } } or an error
       // course: the course it is typed for (a code limited to other courses is refused); forPackage: true or the packageCode
       coupon: function (code, course, forPackage) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code) + (course ? '?course=' + encodeURIComponent(course) : forPackage ? '?for=package' + (typeof forPackage == 'string' ? '&package=' + encodeURIComponent(forPackage) : '') : '')); },
+      // checkout: whose ambassador code it is (referral-code.js)
+      referral: function (code) { return api('GET', '/api/ambassador/referral/' + encodeURIComponent(code)); },
       // College Registration form (hub-forms.js): its choices, and one registration → { registrationNumber, … }
       // a website form (Contact …) → saved in MongoDB websiteFormSubmissions: { type, subject, page, fields: { Label: value } }
       forms: { send: function (body) { return api('POST', '/api/forms', body); } },
@@ -518,6 +520,8 @@
       // staff reports (/api/admin/…): { data, error }; e.g. admin('payment-errors', { days: 90 })
       // Admin → Applications / Practical tasks: { email, jobIndex, status } or { email, taskStatus }
       learnerStatus: function (body) { return api('PATCH', '/api/admin/learner-status', body); },
+      // Admin → Ambassadors: approve or pause one
+      ambassadorStatus: function (id, body) { return api('PATCH', '/api/admin/ambassadors/' + encodeURIComponent(id), body); },
       admin: function (what, q) {
         var qs = Object.keys(q || {}).filter(function (k) { return q[k] != null && q[k] !== ''; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
         return api('GET', '/api/admin/' + what + (qs ? '?' + qs : ''));
@@ -1547,7 +1551,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=my12iqck">
+<link rel="stylesheet" href="embed.css?v=my1j2ddl">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1759,7 +1763,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=my12iqck"></script>
+<script src="content.js?v=my1j2ddl"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -1795,7 +1799,7 @@ var C=[
 {i:23,soon:1,d:"Electronics",e:"🎛️",img:UPC_IMG[23],t:"Embedded System Design, C & Micro Controller Programming",h:40,f:4999,s:"Design embedded systems and program microcontrollers in C: digital I/O, timers, interrupts, ADC, serial communication, sensors, displays and real projects.",l:["Learn embedded system basics: microcontrollers, memory and peripherals.","Program in C for embedded devices: data types, pointers, bit operations.","Control GPIO, LEDs, switches, keypads and LCD displays.","Use timers, interrupts and PWM.","Read sensors with the ADC and talk to devices over UART, I2C and SPI.","Debug, simulate and test firmware on real boards."],o:["Write embedded C programs for a microcontroller board.","Interface sensors, keypads and displays.","Build a complete embedded project from circuit to firmware.","Debug hardware and firmware problems step by step.","Be ready for embedded software trainee and firmware roles."],k:["Embedded C","Microcontrollers","Firmware"]},
 {i:24,soon:1,d:"Software",e:"🧪",img:UPC_IMG[24],t:"Software Testing & Automation",h:40,f:4999,s:"Test software like a professional: manual testing, test cases, bug reporting, Selenium automation, API testing and CI pipelines.",l:["Understand the software testing life cycle and testing types.","Write test plans, test cases and bug reports.","Do functional, regression and exploratory testing by hand.","Automate web tests with Selenium.","Test APIs with Postman.","Run automated tests in a CI pipeline."],o:["Write a full test plan and test cases for a web app.","Report bugs clearly in a bug tracker.","Build a Selenium automation suite.","Test a REST API end to end.","Be ready for QA tester and automation test engineer roles."],k:["Manual testing","Selenium","API testing"]},
 {i:25,soon:1,d:"Design",e:"🖌️",img:UPC_IMG[25],t:"UI/UX Design",h:40,f:4999,s:"Design apps and websites people enjoy using: user research, wireframes, Figma, prototypes, usability testing and a portfolio.",l:["Learn UX principles and the design thinking process.","Research users and create personas and journey maps.","Sketch wireframes and plan information architecture.","Design interfaces in Figma with grids, colour and typography.","Build interactive prototypes and design systems.","Run usability tests and improve the design."],o:["Design a mobile app from research to high-fidelity screens.","Build a clickable Figma prototype.","Create a small design system of components.","Run and report a usability test.","Be ready for junior UI and UX designer roles."],k:["Figma","Wireframing","Prototyping"]},
-{i:27,cur:MIRP_CUR,pk:["silver","gold","platinum"],nocap:1,d:"Manufacturing",e:"🏭",t:"Manufacturing Industry Readiness Program (MIRP)",h:80,f:4999,mode:"Hybrid · 10 days",s:"Get job-ready for manufacturing in 10 days: applied maths, physics and chemistry, shop-floor communication, quality and safety, then hands-on measurement, assembly and inspection, with a skill scorecard and placement support.",l:["Apply maths to tolerances, conversions and production rates.","Use physics and chemistry ideas behind machines, materials and lubricants.","Solve shop-floor problems with fishbone and 5 Why.","Read SOPs, report defects and hand over a shift clearly.","Work safely with PPE, 5S, inspection and traceability.","Measure with vernier calipers and micrometers and read drawings."],o:["Measure and inspect parts against drawing tolerances.","Follow assembly procedures and torque discipline.","Identify defects and contain suspect parts.","Earn a MIRP skill scorecard across 8 competency areas.","Prepare a readiness profile and resume for manufacturing roles.","Be ready for production, quality and assembly trainee roles."],k:["Manufacturing","Quality","Measurement"],tech:["Vernier calipers","Micrometers","Engineering drawings","Torque wrench","5S","Fishbone and 5 Why","SOPs","PPE"],why:"Manufacturing plants need entry-level people who can measure, follow SOPs, spot defects and work safely from day one. MIRP builds exactly those skills in 10 days and proves them with a weighted skill scorecard that employers can read.",apps:["Measuring and inspecting machined parts against drawings","Assembling components with the right tools, fasteners and torque","Finding defects and containing suspect parts","Keeping the shop floor safe and organised with PPE and 5S","Reporting problems and handing over a shift clearly"],biz:"Automotive, auto-component and precision-engineering plants lose time and money when new joiners need months of training. A MIRP candidate already knows tolerances, measurement, assembly discipline, quality checks and safety, so the plant gets a productive trainee faster and with fewer defects."}];
+{i:27,start:"2027-01-02",cur:MIRP_CUR,pk:["silver","gold","platinum"],nocap:1,d:"Manufacturing",e:"🏭",t:"Manufacturing Industry Readiness Program (MIRP)",h:80,f:4999,mode:"Hybrid · 10 days",s:"Get job-ready for manufacturing in 10 days: applied maths, physics and chemistry, shop-floor communication, quality and safety, then hands-on measurement, assembly and inspection, with a skill scorecard and placement support.",l:["Apply maths to tolerances, conversions and production rates.","Use physics and chemistry ideas behind machines, materials and lubricants.","Solve shop-floor problems with fishbone and 5 Why.","Read SOPs, report defects and hand over a shift clearly.","Work safely with PPE, 5S, inspection and traceability.","Measure with vernier calipers and micrometers and read drawings."],o:["Measure and inspect parts against drawing tolerances.","Follow assembly procedures and torque discipline.","Identify defects and contain suspect parts.","Earn a MIRP skill scorecard across 8 competency areas.","Prepare a readiness profile and resume for manufacturing roles.","Be ready for production, quality and assembly trainee roles."],k:["Manufacturing","Quality","Measurement"],tech:["Vernier calipers","Micrometers","Engineering drawings","Torque wrench","5S","Fishbone and 5 Why","SOPs","PPE"],why:"Manufacturing plants need entry-level people who can measure, follow SOPs, spot defects and work safely from day one. MIRP builds exactly those skills in 10 days and proves them with a weighted skill scorecard that employers can read.",apps:["Measuring and inspecting machined parts against drawings","Assembling components with the right tools, fasteners and torque","Finding defects and containing suspect parts","Keeping the shop floor safe and organised with PPE and 5S","Reporting problems and handing over a shift clearly"],biz:"Automotive, auto-component and precision-engineering plants lose time and money when new joiners need months of training. A MIRP candidate already knows tolerances, measurement, assembly discipline, quality checks and safety, so the plant gets a productive trainee faster and with fewer defects."}];
 var AIDEF={1:{jr:['Network Support Engineer','Junior Network Administrator','NOC Engineer (L1)','System Administrator (L1)','IT Help Desk Engineer'],ind:['IT services & managed service providers','Telecom & internet providers','Banking & financial services IT','Data centres & cloud providers','Government & PSU IT'],pre:['Basic computer skills','No prior networking experience needed']},
 2:{jr:['PCB Design Engineer (Trainee)','Electronics Test Technician','Hardware Design Intern','Embedded Hardware Technician'],ind:['Electronics manufacturing (EMS)','Consumer electronics','Automotive & EV electronics','IoT device makers','Defence & aerospace electronics'],pre:['Basic computer skills','Basic physics or electronics is helpful']},
 3:{jr:['GIS Analyst','Terrain Modeling Specialist','Remote Sensing Analyst','Survey Technician'],ind:['Urban planning','Agriculture','Forestry & environment','Disaster management','Mining'],pre:['Basic computer skills','Familiarity with maps is helpful']},
@@ -1836,11 +1840,11 @@ function cFee(c){return isFree(c)?'Free':fee(c.f)}
 function feePill(c){return isFree(c)?'🎁 Free course':'💰 '+fee(c.f)+' incl. GST'}
 function myFree(c){var e=myE()[c.i];if(pkEnr(e))return 'Included in your package';return e&&String(e.amt)!==''&&e.amt!=null&&+e.amt===0?'Free':''}
 function feeTag(c){if(isFree(c))return '<span class="cfee cfree"><b>Free<\/b><\/span>';var z=myFree(c);return z?'<span class="cfee cfree"><b>'+z+'<\/b> <span><s>'+fee(c.f)+'<\/s> · yours<\/span><\/span>':'<span class="cfee"><b>'+fee(c.f)+'<\/b> <span>incl. GST<\/span><\/span>'}
-function card(c){var cst=cardSt(c),I=LXI;return '<div class="card cc lxc" onclick="show('+c.i+')"><div class="top lxm">'+(c.img?'<img src="'+c.img+'" alt="'+c.t+'" loading="lazy">':'<span class="lxe">'+c.e+'<\/span>')+(c.soon?'<span class="lxb soon">Coming soon<\/span>':+c.h>=60?'<span class="lxb">'+I.trd+' High demand<\/span>':'')+'<\/div><div class="ctag lxt"><span class="pill">'+c.d+'<\/span>'+cst.b+'<span class="lxlv">'+I.cap+' Beginner Friendly<\/span><\/div><h3 title="'+String(c.t).replace(/"/g,'&quot;')+'">'+c.t+'<\/h3><p class="lxs">'+c.s+'<\/p><div class="lxf"><span>'+I.clk+'<b>'+c.h+' Hours<\/b><\/span><span>'+I.lap+'<b>Hands-on Labs<\/b><\/span><span>'+I.awd+'<b>Certificate<\/b><\/span><\/div><div class="lxg"><span>'+I.brf+'<b>Assured Internship<\/b><\/span><span>'+I.usr+'<b>Placement Assistance<\/b><\/span>'+(c.nocap?'<span>'+I.lay+'<b>Practical Training<\/b><\/span>':'<span>'+I.lay+'<b>Capstone Project<\/b><\/span>')+'<span>'+I.rkt+'<b>Job-Ready Skills<\/b><\/span><\/div><div class="lxp">'+feeTag(c)+'<ul><li>'+I.chk+'Industry-demand skills<\/li><li>'+I.chk+'Industry-oriented use cases<\/li><li>'+I.chk+'Employable from day 1<\/li><\/ul><\/div><div class="price'+(cst.k?' '+cst.k:'')+'">'+cst.a+'<\/div><\/div>'}
+function card(c){var cst=cardSt(c),I=LXI;return '<div class="card cc lxc" onclick="show('+c.i+')"><div class="top lxm">'+(c.img?'<img src="'+c.img+'" alt="'+c.t+'" loading="lazy">':'<span class="lxe">'+c.e+'<\/span>')+(c.soon?'<span class="lxb soon">Coming soon<\/span>':+c.h>=60?'<span class="lxb">'+I.trd+' High demand<\/span>':'')+'<\/div><div class="ctag lxt"><span class="pill">'+c.d+'<\/span>'+cst.b+'<span class="lxlv">'+I.cap+' Beginner Friendly<\/span><\/div><h3 title="'+String(c.t).replace(/"/g,'&quot;')+'">'+c.t+'<\/h3><p class="lxs">'+c.s+'<\/p><div class="lxf"><span>'+I.clk+'<b>'+c.h+' Hours<\/b><\/span><span>'+I.lap+'<b>Hands-on Labs<\/b><\/span><span>'+I.awd+'<b>Certificate<\/b><\/span><\/div><div class="lxg"><span>'+I.brf+'<b>Assured Internship<\/b><\/span><span>'+I.usr+'<b>Placement Assistance<\/b><\/span>'+(c.nocap?'<span>'+I.lay+'<b>Practical Training<\/b><\/span>':'<span>'+I.lay+'<b>Capstone Project<\/b><\/span>')+'<span>'+I.rkt+'<b>Job-Ready Skills<\/b><\/span><\/div>'+(window.courseOpens?courseOpens(c):'')+'<div class="lxp">'+feeTag(c)+'<ul><li>'+I.chk+'Industry-demand skills<\/li><li>'+I.chk+'Industry-oriented use cases<\/li><li>'+I.chk+'Employable from day 1<\/li><\/ul><\/div><div class="price'+(cst.k?' '+cst.k:'')+'">'+cst.a+'<\/div><\/div>'}
 /* course list order for a signed-in learner: Completed, In progress (Continue learning), Enrolled, other open courses, Coming soon */
 function cardRank(c){return {'st-dn':0,'st-ip':1,'st-en':2,'':3,'st-soon':4}[cardSt(c).k]}
 /* status shown on every course card: the badge sits next to the department pill and the action at the bottom, in the same place on every card */
-function cardSt(c){var e=myE()[c.i];if(e){var n=dnCnt(e,c.i),t=nTot(c.i)||1,p=Math.min(100,Math.round(n/t*100));
+function cardSt(c){var e=myE()[c.i];if(e&&window.courseWait&&courseWait(c))return {k:'st-en',b:'<span class="cst en">Enrolled<\/span>',a:'Starts '+courseStartDay(c,1)+' →'};if(e){var n=dnCnt(e,c.i),t=nTot(c.i)||1,p=Math.min(100,Math.round(n/t*100));
  if(p>=100)return {k:'st-dn',b:'<span class="cst dn">✓ Completed<\/span>',a:'Review course →'};
  if(p>0)return {k:'st-ip',b:'<span class="cst ip">In progress · '+p+'%<\/span>',a:'Continue learning →'};
  return {k:'st-en',b:'<span class="cst en">Enrolled<\/span>',a:'Continue learning →'}}
@@ -1848,7 +1852,7 @@ function cardSt(c){var e=myE()[c.i];if(e){var n=dnCnt(e,c.i),t=nTot(c.i)||1,p=Ma
 function render(){setTimeout(rvInit,0);var q=$("q").value.toLowerCase();$("cl").innerHTML=cxVis().filter(function(c){return (dep=="All"||catOf(c)==dep)&&(c.t+c.s+c.k.join(" ")).toLowerCase().indexOf(q)>-1}).map(function(c,k){return [c,k]}).sort(function(a,b){return (cardRank(a[0])-cardRank(b[0]))||(a[1]-b[1])}).map(function(x){return card(x[0])}).join("")||'<p class="meta">No courses match your search.<\/p>';
 $("chips").innerHTML=D.map(function(d){return '<span class="chip'+(d==dep?" on":"")+'" onclick="dep=\''+d+'\';render()">'+d+'<\/span>'}).join("")}
 function track(i){var V=cxVis();if(!V[i])i=0;$("tt").innerHTML=V.map(function(c,j){return '<button class="'+(j==i?"on":"")+'" onclick="track('+j+')" title="'+c.t+'">'+c.e+'<\/button>'}).join("");var c=V[i];$("tp").innerHTML='<div class="meta" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase">'+c.d+'<\/div><b style="font-size:20px">'+c.t+'<\/b><div>'+c.k.map(function(k){return '<span class="pill">✓ '+k+'<\/span>'}).join("")+'<\/div>'}
-function cvHtml(i){var c=cf(i),e=myE()[i];if(!c||(c.hid&&!e))return '<h2>Course not available<\/h2><p class="sub">This course is not open right now.<\/p><a class="btn" href="#courses">Browse courses →<\/a>';if(c.soon&&!e)return soonHtml(c);return '<span class="pill">'+c.d.toUpperCase()+'<\/span><span class="pill">⏱ '+c.h+' Hours<\/span><span class="pill pfee">'+(myFree(c)&&!isFree(c)?'🎁 '+myFree(c):feePill(c))+'<\/span><h2 style="margin-top:14px">'+c.t+'<\/h2><p class="sub" style="margin-bottom:18px">'+c.s+'<\/p><div class="two"><div>'+demo(c)+'<b>What You’ll Learn<\/b><ul class="ck">'+li(c.l)+'<\/ul><b>Learning Outcomes<\/b><ul class="ck">'+li(c.o)+'<\/ul><\/div><div><div class="card"><div class="stat" style="font-size:26px">Enroll now<\/div><div class="meta">Admissions open · '+c.h+' hours<\/div><ul class="ck"><li>Hands-on labs &amp; capstone projects<\/li><li>Verified certificate<\/li><li>Placement guidance<\/li><\/ul><button class="btn pb" style="background:var(--br2)" onclick="enroll('+i+')">'+(e?'Continue learning →':'Enroll now →')+'<\/button><div style="margin-top:10px;padding:14px;border:1px solid var(--ln2);border-radius:12px;text-align:center"><div class="meta" style="font-size:12px">Course fee<\/div><div style="font-size:26px;font-weight:800;color:var(--brt)">'+cFee(c)+'<\/div><\/div><p class="meta" style="font-size:12px;margin:10px 0 0">'+(isFree(c)?'1 Sign in / Sign up → 2 Start learning':'1 Sign in / Sign up → 2 Pay → 3 Start learning')+'<\/p><\/div><\/div><\/div>'}
+function cvHtml(i){var c=cf(i),e=myE()[i];if(!c||(c.hid&&!e))return '<h2>Course not available<\/h2><p class="sub">This course is not open right now.<\/p><a class="btn" href="#courses">Browse courses →<\/a>';if(c.soon&&!e)return soonHtml(c);return '<span class="pill">'+c.d.toUpperCase()+'<\/span><span class="pill">⏱ '+c.h+' Hours<\/span><span class="pill pfee">'+(myFree(c)&&!isFree(c)?'🎁 '+myFree(c):feePill(c))+'<\/span><h2 style="margin-top:14px">'+c.t+'<\/h2><p class="sub" style="margin-bottom:18px">'+c.s+'<\/p>'+(window.courseOpens?'<div class="cvso">'+courseOpens(c)+'<\/div>':'')+'<div class="two"><div>'+demo(c)+'<b>What You’ll Learn<\/b><ul class="ck">'+li(c.l)+'<\/ul><b>Learning Outcomes<\/b><ul class="ck">'+li(c.o)+'<\/ul><\/div><div><div class="card"><div class="stat" style="font-size:26px">Enroll now<\/div><div class="meta">Admissions open · '+c.h+' hours<\/div>'+(window.courseCountdown?courseCountdown(c):'')+'<ul class="ck"><li>Hands-on labs &amp; capstone projects<\/li><li>Verified certificate<\/li><li>Placement guidance<\/li><\/ul><button class="btn pb" style="background:var(--br2)" onclick="enroll('+i+')">'+(e?(window.courseWait&&courseWait(c)?'You are enrolled →':'Continue learning →'):'Enroll now →')+'<\/button><div style="margin-top:10px;padding:14px;border:1px solid var(--ln2);border-radius:12px;text-align:center"><div class="meta" style="font-size:12px">Course fee<\/div><div style="font-size:26px;font-weight:800;color:var(--brt)">'+cFee(c)+'<\/div><\/div><p class="meta" style="font-size:12px;margin:10px 0 0">'+(isFree(c)?'1 Sign in / Sign up → 2 Start learning':'1 Sign in / Sign up → 2 Pay → 3 Start learning')+'<\/p><\/div><\/div><\/div>'}
 var CVI=+(window.pageBack&&pageBack('course'))||1;
 function show(i){cl_();CVI=i;nav("course")}
 function soonHtml(c){return '<span class="pill">'+c.d.toUpperCase()+'<\/span><span class="pill">🔜 COMING SOON<\/span><span class="pill pfee">'+feePill(c)+'<\/span><h2 style="margin-top:14px">'+c.t+'<\/h2><p class="sub" style="margin-bottom:18px">'+c.s+'<\/p><div class="two"><div>'+demo(c)+'<b>What You’ll Learn<\/b><ul class="ck">'+li(c.l)+'<\/ul><b>Learning Outcomes<\/b><ul class="ck">'+li(c.o)+'<\/ul><\/div><div><div class="card"><div class="stat">Coming soon<\/div><div class="meta">We are preparing this course.<\/div><label>Get notified<\/label><input id="nte" type="email" placeholder="name@email.com"><br><br><button class="btn pb" onclick="notifyMe('+c.i+')">Notify me<\/button><div class="ok" id="ntok"><\/div><p class="meta" style="margin:12px 0 0">Meanwhile, start with <a class="lk" onclick="show(1)">IT Network System Administrator<\/a>.<\/p><\/div><\/div><\/div>'}
@@ -1934,8 +1938,8 @@ var tm='<span class="payment-test"'+(window.payTest&&payTest()?'':' hidden')+'> 
 f.upi='<p class="meta">You pay by UPI (GPay, PhonePe, Paytm, BHIM) on CCAvenue\'s secure page.'+tm+'<\/p>';
 f.card='<div class="ppc" style="display:flex;gap:18px;margin:0 0 8px;font-size:14px">'+[['debit','Debit card'],['credit','Credit card']].map(function(x){return '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0"><input type="radio" name="ckct" value="'+x[0]+'"'+(CARDT==x[0]?' checked':'')+' onchange="CARDT=this.value" style="width:auto;margin:0"> '+x[1]+'<\/label>'}).join('')+'<\/div><p class="meta">You enter the card details on CCAvenue\'s secure page (Visa, Mastercard, RuPay). We never see or store your card.'+tm+'<\/p>';
 f.nb='<p class="meta">You choose your bank on CCAvenue\'s secure page.'+tm+'<\/p>';if(off)f[PM]='<p class="meta">Online payment is not available right now. Please WhatsApp <b>99416 56492<\/b> and our team will help you pay.<\/p>';
-var g2='display:grid;grid-template-columns:1fr 1fr;gap:12px';
-$('ckb').innerHTML='<div class="xs"><span class="ok">✓ Signed in<\/span><span class="ok">2. Registration &amp; payment<\/span><span>3. Start learning<\/span><\/div><div class="two"><div><h2 style="font-size:24px;margin-bottom:4px">Registration<\/h2><p class="meta" style="margin:0 0 6px">Tell us who is learning. Your certificate will carry this name.<\/p><div style="'+g2+'"><div><label>First name<\/label>'+ci('rf','First name')+'<\/div><div><label>Last name<\/label>'+ci('rl','Last name')+'<\/div><\/div><label>Email<\/label><input value="'+esc(US.email)+'" readonly data-keep><div style="'+g2+'"><div><label>Phone<\/label>'+ci('rp','10-digit mobile','inputmode="numeric" maxlength="10"')+'<\/div><div><label>Age<\/label>'+ci('ra','Age','inputmode="numeric" maxlength="2"')+'<\/div><\/div><h3 style="font-size:18px;margin:22px 0 0">Billing address<\/h3><label>Address<\/label>'+ci('rad','House / street / area','maxlength="150"')+'<div style="'+g2+'">'+placeBoxes('rs','rc',CKF.rs,CKF.rc,'ckPlace')+'<\/div><label>Pincode<\/label>'+ci('rz','6-digit pincode','inputmode="numeric" maxlength="6"')+'<div class="gstb"><label style="display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:600;align-items:center;margin:0"><input type="checkbox" id="rg" style="width:auto" '+(CKF.rg?'checked':'')+' onchange="cc(\'rg\',this.checked);ckView()"><span>I need a GST invoice (company / college)<\/span><\/label>'+(CKF.rg?'<div style="'+g2+'"><div><label>Company / college name<\/label>'+ci('rco','Registered name')+'<\/div><div><label>GSTIN<\/label>'+ci('rgs','15-character GSTIN','maxlength="15" style="text-transform:uppercase"')+'<\/div><\/div>':'')+'<\/div><h3 style="font-size:18px;margin:22px 0 10px">Payment method<\/h3><div class="pmt">'+(off?[]:[['upi','📱','UPI'],['card','💳','Card'],['nb','🏦','Net banking']]).map(function(x){return '<button type="button" class="'+(PM==x[0]?'on':'')+'" onclick="pm(\''+x[0]+'\')"><i>'+x[1]+'<\/i>'+x[2]+'<\/button>'}).join('')+'<\/div>'+f[PM]+'<\/div><div class="card" style="position:sticky;top:12px"><b style="font-size:18px">Your order<\/b><div style="display:flex;gap:12px;align-items:center;margin:14px 0"><div class="ico" style="margin:0;flex:none">'+c.e+'<\/div><div style="flex:1"><b>'+c.t+'<\/b><div class="meta">⏱ '+c.h+' hours · lifetime access<\/div><\/div><\/div><div style="display:flex;gap:8px;margin:12px 0"><input id="cpn" placeholder="Promo code"><button class="btn o" onclick="applyCp()">Apply<\/button><\/div><div style="display:flex;justify-content:space-between"><span>Course fee<\/span><span>'+m2(c.f)+'<\/span><\/div>'+((CP||CPA)&&c.f>T?'<div style="display:flex;justify-content:space-between;color:var(--brt)"><span>Promo '+CPC+' ('+(CP?CP+'%':fee(CPA)+' off')+')<\/span><span>−'+m2(c.f-T)+'<\/span><\/div>':'')+'<div class="meta" style="display:flex;justify-content:space-between;margin-top:6px"><span>Taxable value<\/span><span>'+m2(tx)+'<\/span><\/div><div class="meta" style="display:flex;justify-content:space-between"><span>Includes GST @ 18%<\/span><span>'+m2(gst)+'<\/span><\/div>'+(T==MINP&&(CP||CPA)?'<p class="meta" style="font-size:12px;margin:8px 0 0">Minimum course price is '+fee(MINP)+'.<\/p>':'')+'<div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:20px;margin:14px 0;padding-top:14px;border-top:1px solid var(--ln)"><span>Due today<\/span><span style="color:var(--brt)">'+m2(T)+'<\/span><\/div><ul class="inc"><li>Videos + MCQ tests, step by step<\/li><li>Lifetime access<\/li><li>Certificate on completion<\/li><li>GST invoice available<\/li><\/ul><div class="er" id="cker"><\/div><label style="display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:500;align-items:flex-start;margin:8px 0"><input type="checkbox" id="rt" style="width:auto;margin-top:4px" '+(CKF.rt?'checked':'')+' onchange="cc(\'rt\',this.checked)"><span>I agree to the Terms &amp; Conditions and the refund policy.<\/span><\/label><button class="btn pb" id="pbtn" onclick="pay()">'+(PM=='qr'?'Submit for verification →':'Pay '+fee(T)+' securely →')+'<\/button><p class="meta" style="font-size:12px">'+(PM=='qr'?'Scan the QR, pay in your UPI app, then submit the UTR. Your course opens after verification.':'Secured by CCAvenue.<span class="payment-test"'+(window.payTest&&payTest()?'':' hidden')+'> Test mode: no money is charged.<\/span>')+'<\/p><div class="tb"><span>🔒 Encrypted checkout<\/span><span>🧾 GST invoice<\/span><span>🎓 Certificate<\/span><span>💬 WhatsApp support<\/span><\/div><p class="meta" data-keep style="font-size:12px;margin:0">Signed in as '+esc(US.email)+'<\/p><\/div><\/div>'}
+var g2='display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px';
+$('ckb').innerHTML='<div class="xs"><span class="ok">✓ Signed in<\/span><span class="ok">2. Registration &amp; payment<\/span><span>3. Start learning<\/span><\/div><div class="two"><div><h2 style="font-size:24px;margin-bottom:4px">Registration<\/h2><p class="meta" style="margin:0 0 6px">Tell us who is learning. Your certificate will carry this name.<\/p><div style="'+g2+'"><div><label>First name<\/label>'+ci('rf','First name')+'<\/div><div><label>Last name<\/label>'+ci('rl','Last name')+'<\/div><\/div><label>Email<\/label><input value="'+esc(US.email)+'" readonly data-keep><div style="'+g2+'"><div><label>Phone<\/label>'+ci('rp','10-digit mobile','inputmode="numeric" maxlength="10"')+'<\/div><div><label>Age<\/label>'+ci('ra','Age','inputmode="numeric" maxlength="2"')+'<\/div><\/div>'+(window.refBox?refBox():'')+'<h3 style="font-size:18px;margin:22px 0 0">Billing address<\/h3><label>Address<\/label>'+ci('rad','House / street / area','maxlength="150"')+'<div style="'+g2+'">'+placeBoxes('rs','rc',CKF.rs,CKF.rc,'ckPlace')+'<\/div><label>Pincode<\/label>'+ci('rz','6-digit pincode','inputmode="numeric" maxlength="6"')+'<div class="gstb"><label style="display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:600;align-items:center;margin:0"><input type="checkbox" id="rg" style="width:auto" '+(CKF.rg?'checked':'')+' onchange="cc(\'rg\',this.checked);ckView()"><span>I need a GST invoice (company / college)<\/span><\/label>'+(CKF.rg?'<div style="'+g2+'"><div><label>Company / college name<\/label>'+ci('rco','Registered name')+'<\/div><div><label>GSTIN<\/label>'+ci('rgs','15-character GSTIN','maxlength="15" style="text-transform:uppercase"')+'<\/div><\/div>':'')+'<\/div><h3 style="font-size:18px;margin:22px 0 10px">Payment method<\/h3><div class="pmt">'+(off?[]:[['upi','📱','UPI'],['card','💳','Card'],['nb','🏦','Net banking']]).map(function(x){return '<button type="button" class="'+(PM==x[0]?'on':'')+'" onclick="pm(\''+x[0]+'\')"><i>'+x[1]+'<\/i>'+x[2]+'<\/button>'}).join('')+'<\/div>'+f[PM]+'<\/div><div class="card" style="position:sticky;top:12px"><b style="font-size:18px">Your order<\/b><div style="display:flex;gap:12px;align-items:center;margin:14px 0"><div class="ico" style="margin:0;flex:none">'+c.e+'<\/div><div style="flex:1"><b>'+c.t+'<\/b><div class="meta">⏱ '+c.h+' hours · lifetime access<\/div>'+(window.courseStartNote?courseStartNote(c):'')+'<\/div><\/div><div style="display:flex;gap:8px;margin:12px 0"><input id="cpn" placeholder="Promo code"><button class="btn o" style="flex:none" onclick="applyCp()">Apply<\/button><\/div><div style="display:flex;justify-content:space-between"><span>Course fee<\/span><span>'+m2(c.f)+'<\/span><\/div>'+((CP||CPA)&&c.f>T?'<div style="display:flex;justify-content:space-between;color:var(--brt)"><span>Promo '+CPC+' ('+(CP?CP+'%':fee(CPA)+' off')+')<\/span><span>−'+m2(c.f-T)+'<\/span><\/div>':'')+'<div class="meta" style="display:flex;justify-content:space-between;margin-top:6px"><span>Taxable value<\/span><span>'+m2(tx)+'<\/span><\/div><div class="meta" style="display:flex;justify-content:space-between"><span>Includes GST @ 18%<\/span><span>'+m2(gst)+'<\/span><\/div>'+(T==MINP&&(CP||CPA)?'<p class="meta" style="font-size:12px;margin:8px 0 0">Minimum course price is '+fee(MINP)+'.<\/p>':'')+'<div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:20px;margin:14px 0;padding-top:14px;border-top:1px solid var(--ln)"><span>Due today<\/span><span style="color:var(--brt)">'+m2(T)+'<\/span><\/div><ul class="inc"><li>Videos + MCQ tests, step by step<\/li><li>Lifetime access<\/li><li>Certificate on completion<\/li><li>GST invoice available<\/li><\/ul><div class="er" id="cker"><\/div><label style="display:flex;gap:10px;text-transform:none;letter-spacing:0;font-weight:500;align-items:flex-start;margin:8px 0"><input type="checkbox" id="rt" style="width:auto;margin-top:4px" '+(CKF.rt?'checked':'')+' onchange="cc(\'rt\',this.checked)"><span>I agree to the Terms &amp; Conditions and the refund policy.<\/span><\/label><button class="btn pb" id="pbtn" onclick="pay()">'+(PM=='qr'?'Submit for verification →':'Pay '+fee(T)+' securely →')+'<\/button><p class="meta" style="font-size:12px">'+(PM=='qr'?'Scan the QR, pay in your UPI app, then submit the UTR. Your course opens after verification.':'Secured by CCAvenue.<span class="payment-test"'+(window.payTest&&payTest()?'':' hidden')+'> Test mode: no money is charged.<\/span>')+'<\/p><div class="tb"><span>🔒 Encrypted checkout<\/span><span>🧾 GST invoice<\/span><span>🎓 Certificate<\/span><span>💬 WhatsApp support<\/span><\/div><p class="meta" data-keep style="font-size:12px;margin:0">Signed in as '+esc(US.email)+'<\/p><\/div><\/div>'}
 function luhn(v){v=v.replace(/\s/g,'');if(!/^\d{13,19}$/.test(v))return false;var t=0,d=0;for(var i=v.length-1;i>=0;i--){var n=+v[i];if(d){n*=2;if(n>9)n-=9}t+=n;d=!d}return t%10==0}
 function due(c){return Math.max(Math.min(MINP,c.f),CPA?c.f-CPA:Math.floor(c.f*(100-CP)/100))} /* never below the minimum, unless the course costs less (same rule as the server) */
 function esc(v){return String(v||'').replace(/[&<>"']/g,function(x){return '&#'+x.charCodeAt(0)+';'})}
@@ -1992,7 +1996,7 @@ function vidEnd(id){var e=myE()[LC];if(e&&e.done.indexOf(id)<0)mark(id,true)}
 function setTab(t){LTAB=t;renderLearn()}
 function renderLearn(){vpStopAll();var all=enr(),en=all[US.email]||{},ids=Object.keys(en),w=$('lw');
 if(!ids.length){w.innerHTML='<h2>My Learning<\/h2><p class="sub">You haven’t enrolled in a course yet.<\/p><a class="btn" href="#courses">Browse courses →<\/a>';return}
-if(!en[LC])LC=ids[0];var c=cf(LC),e=en[LC],m=mods(c),f=[];m.forEach(function(x,n){x.ls.forEach(function(l){l.n=n;f.push(l)})});
+if(!en[LC])LC=ids[0];if(window.courseWait&&courseWait(cf(LC))){w.innerHTML=courseWaitPage(cf(LC));return}var c=cf(LC),e=en[LC],m=mods(c),f=[];m.forEach(function(x,n){x.ls.forEach(function(l){l.n=n;f.push(l)})});
 var pmd={};m.forEach(function(x,n){if(x.ls.some(function(l){return l.qz&&e.done.indexOf(l.id)>-1}))pmd[n]=1});var fu=f.findIndex(function(l){return !l.opt&&!pmd[l.n]&&e.done.indexOf(l.id)<0});if(fu<0)fu=f.length;
 var si=f.findIndex(function(l){return l.id==LS});if(si<0||si>fu){si=Math.min(fu,f.length-1);LS=f[si].id}
 function isD(x){return e.done.indexOf(x.id)>-1}
@@ -2580,8 +2584,8 @@ function lessonFs(b){var p=b.closest('.pvb'),v=p&&p.previousElementSibling;if(!v
 function cxImg(inp){var f=inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){sw({icon:'warning',title:'Please choose an image file',confirmButtonText:'OK'});inp.value='';return}
  var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var w=Math.min(800,im.width),h=Math.round(im.height*w/im.width),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);var keep=function(u){CEIMG=u;CED.img=u;$('cx_imgp').innerHTML='<img src="'+u+'" style="max-width:220px;border-radius:10px;display:block;margin-top:8px">'},inMongo=function(){keep(cv.toDataURL('image/jpeg',.78))};/* staff with the backend: the photo goes to Amazon S3 (course-image/<course number>.jpg); else it is kept inside the course */if(window.cxCoverS3&&cv.toBlob)cv.toBlob(function(b){if(!b||!cxCoverS3(b,function(err,u){if(err==='fallback')inMongo();else if(err)sw({icon:'error',title:'Upload failed',text:String(err),confirmButtonText:'OK'});else keep(u)}))inMongo()},'image/jpeg',.85);else inMongo()};im.onerror=function(){sw({icon:'warning',title:'Could not read that image',confirmButtonText:'OK'})};im.src=r.result};r.readAsDataURL(f)}
 /* ---- editor state ---- */
-function cxNew(){var mx=C.reduce(function(a,c){return Math.max(a,c.i)},100);CE='new';CEIMG=null;CED={i:mx+1,d:'',e:'📘',t:'',h:40,f:MINP,s:'',l:[],o:[],k:[],soon:0,hid:0,jobs:[],jr:[],ind:[],pre:[],mode:'',sal:[],cur:[{u:cxUid(),t:'',ls:[{u:cxUid(),ty:'video',t:'',du:'',url:'',tx:''}],qs:[]}]};AT='crs';adRender();scrollTo(0,0)}
-function cxEdit(i){var c=cf(i);CE=i;CEIMG=null;CED=JSON.parse(JSON.stringify({mv:c.mv||{},i:c.i,d:c.d,e:c.e,t:c.t,h:c.h,f:c.f,s:c.s,l:c.l||[],o:c.o||[],k:c.k||[],soon:c.soon?1:0,hid:c.hid?1:0,jobs:c.jobs||[],cur:c.cur||[],jr:c.jr||[],ind:c.ind||[],pre:c.pre||[],mode:c.mode||'',sal:c.sal||[]}));CED.img=c.img;AT='crs';adRender();scrollTo(0,0)}
+function cxNew(){var mx=C.reduce(function(a,c){return Math.max(a,c.i)},100);CE='new';CEIMG=null;CED={i:mx+1,d:'',e:'📘',t:'',h:40,f:MINP,s:'',l:[],o:[],k:[],soon:0,hid:0,jobs:[],jr:[],ind:[],pre:[],mode:'',start:'',sal:[],cur:[{u:cxUid(),t:'',ls:[{u:cxUid(),ty:'video',t:'',du:'',url:'',tx:''}],qs:[]}]};AT='crs';adRender();scrollTo(0,0)}
+function cxEdit(i){var c=cf(i);CE=i;CEIMG=null;CED=JSON.parse(JSON.stringify({mv:c.mv||{},i:c.i,d:c.d,e:c.e,t:c.t,h:c.h,f:c.f,s:c.s,l:c.l||[],o:c.o||[],k:c.k||[],soon:c.soon?1:0,hid:c.hid?1:0,jobs:c.jobs||[],cur:c.cur||[],jr:c.jr||[],ind:c.ind||[],pre:c.pre||[],mode:c.mode||'',start:c.start||'',sal:c.sal||[]}));CED.img=c.img;AT='crs';adRender();scrollTo(0,0)}
 function cxSet(path,v){var o=CED,p=path.split('.');for(var k=0;k<p.length-1;k++)o=o[p[k]];o[p[p.length-1]]=v}
 /* Free course box: fee 0; unticked, the fee it had before */
 function cxFree(on){var e=$('cx_f');if(on&&CED.f>0)CED.f0=CED.f;CED.f=on?0:CED.f0||MINP;e.value=String(CED.f)}
@@ -2623,19 +2627,23 @@ function cxCheck(c){var b1=c.i==1&&!(c.cur&&c.cur.length);if(!c.t.trim())return 
 function cxSave(prev){var c=CED;c.t=c.t.trim();c.d=String(c.d).trim();c.e=String(c.e||'').trim()||'📘';c.s=c.s.trim();c.h=Math.round(+c.h);c.f=c.f==null||c.f===''?null:Math.round(+c.f);
  if(c.mat)c.mat.forEach(function(x){x.t=String(x.t||'').trim();x.url=String(x.url||'').trim()});if(c.i!=1||c.cur.length)c.cur.forEach(function(m){m.t=m.t.trim();if(m.ex!=null)m.ex=String(m.ex).trim();if(m.evt!=null)m.evt=String(m.evt).trim();if(m.ev!=null)m.ev=String(m.ev).trim();m.ls.forEach(function(x){x.t=x.t.trim();x.url=String(x.url||'').trim()})});
  var er=cxCheck(c);if(er){var b=$('cx_err');b.textContent='⚠️ '+er[1];b.style.display='block';if(window.cxShowErr)cxShowErr(er);b=$('cx_err');b.scrollIntoView({behavior:'smooth',block:'center'});if(er[0]&&$(er[0]))$(er[0]).focus({preventScroll:true});return}
- var ex=cf(c.i),o={i:c.i,d:c.d,e:c.e,t:c.t,h:c.h,f:c.f,s:c.s,l:c.l,o:c.o,k:c.k,soon:c.soon,hid:c.hid,jobs:c.jobs,jr:c.jr||[],ind:c.ind||[],pre:c.pre||[],mode:String(c.mode||'').trim(),sal:c.sal||[]};if(c.mat)o.mat=c.mat;if(c.i!=1||c.cur.length)o.cur=c.cur;if(window.cxExtra)cxExtra(c,o);if(c.i==1){o.mv={};Object.keys(c.mv||{}).forEach(function(k){var v=String(c.mv[k]||'').trim();if(v)o.mv[k]=v})}if(!ex||CEIMG!==null)o.img=c.img||'';
+ var ex=cf(c.i),o={i:c.i,d:c.d,e:c.e,t:c.t,h:c.h,f:c.f,s:c.s,l:c.l,o:c.o,k:c.k,soon:c.soon,hid:c.hid,jobs:c.jobs,jr:c.jr||[],ind:c.ind||[],pre:c.pre||[],mode:String(c.mode||'').trim(),sal:c.sal||[]};if(!ex||(c.start||'')!=(ex.start||''))o.start=c.start||'';if(c.mat)o.mat=c.mat;if(c.i!=1||c.cur.length)o.cur=c.cur;if(window.cxExtra)cxExtra(c,o);if(c.i==1){o.mv={};Object.keys(c.mv||{}).forEach(function(k){var v=String(c.mv[k]||'').trim();if(v)o.mv[k]=v})}if(!ex||CEIMG!==null)o.img=c.img||'';
  var st=cxStore(),k=st.list.findIndex(function(y){return y.i==c.i}),save=Object.assign({},k>-1?st.list[k]:{},o);if(!ex||ex.cx)save.cx=1;if(k>-1)st.list[k]=save;else st.list.push(save);
  try{localStorage.setItem('sf_cx',JSON.stringify(st))}catch(e){sw({icon:'error',title:'Could not save',text:'Browser storage is full. Use a smaller cover image or fewer reading lessons.',confirmButtonText:'OK'});return}
  if(ex)Object.assign(ex,o);else{o.cx=1;C.push(o)}
  MEM.sf_cx=st;rebuildD();render();track(0);var id=c.i;CE=null;CED=null;CEIMG=null;
  if(prev){show(id);return}adRender();sw({toast:true,position:'top-end',icon:'success',title:'Course saved',timer:1600,showConfirmButton:false})}
 function cxStatus(i,v){var c=cf(i);c.soon=v=='soon'?1:0;c.hid=v=='hid'?1:0;var st=cxStore(),k=st.list.findIndex(function(y){return y.i==i});if(k>-1){st.list[k].soon=c.soon;st.list[k].hid=c.hid}else st.list.push({i:i,soon:c.soon,hid:c.hid});sv('sf_cx',st);rebuildD();render();track(0);adRender();sw({toast:true,position:'top-end',icon:'success',title:'Status updated',timer:1300,showConfirmButton:false})}
+/* the start date in the course list; saved once the typing stops (a typed date passes through half-written years) */
+function cxStartBox(c){return '<input type="date" class="cxsd" onclick="if(this.showPicker)try{this.showPicker()}catch(e){}" aria-label="Learning starts on: '+esc(c.t)+'" value="'+esc(c.start||'')+'" onchange="cxStart('+c.i+',this.value)">'}
+var cxStartT={};function cxStart(i,v){clearTimeout(cxStartT[i]);if(v&&v<'2020')return;cxStartT[i]=setTimeout(function(){var c=cf(i);if(c&&(c.start||'')!=v)cxStartSave(i,v)},900)}
+function cxStartSave(i,v){cf(i).start=v;cxSaveObj(Object.assign({},cxStore().list.filter(function(y){return y.i==i})[0],{i:i,start:v}));rebuildD();render();track(0);if(AT=='crs'&&!CE)adRender();sw({toast:true,position:'top-end',icon:'success',title:v?'Start date saved':'Open for learning now',timer:1600,showConfirmButton:false})}
 function cxEnrolled(i){var en=enr();return Object.keys(en).filter(function(e){return en[e][i]}).length}
 function cxDel(i){var c=cf(i);if(!c||!c.cx)return;if(cxEnrolled(i)){sw({icon:'warning',title:'Learners are enrolled',text:'Hide this course instead, so enrolled learners keep access.',confirmButtonText:'OK'});return}
  sw({icon:'warning',title:'Delete “'+c.t+'”?',text:'This cannot be undone.',showCancelButton:true,confirmButtonText:'Delete',cancelButtonText:'Cancel'}).then(function(r){if(!r.isConfirmed)return;var gone=function(){var st=cxStore();st.list=st.list.filter(function(y){return y.i!=i});sv('sf_cx',st);if(C.indexOf(c)>-1)C.splice(C.indexOf(c),1);rebuildD();render();track(0);adRender()};if(window.courseSyncDelete)courseSyncDelete(i,function(e){if(!e)gone()});else gone()})}
 function cxList(){var rows=C.map(function(c){var n=cxEnrolled(c.i),cur=c.i==1&&!(c.cur&&c.cur.length)?MD.length+' modules (course files)':c.cur&&c.cur.length?c.cur.length+' modules · '+c.cur.reduce(function(a,m){return a+m.ls.length},0)+' lessons · '+c.cur.reduce(function(a,m){return a+m.qs.length},0)+' MCQs':'<span class="meta">Auto from outline<\/span>',sv_=c.hid?'hid':c.soon?'soon':'live';
- return '<tr'+(c.hid?' style="opacity:.6"':'')+'><td><div style="display:flex;gap:10px;align-items:center;min-width:250px;padding-right:12px">'+(c.img?'<img src="'+c.img+'" style="width:54px;height:36px;object-fit:cover;border-radius:6px;flex:none">':'<span style="font-size:24px;width:54px;text-align:center;flex:none">'+c.e+'<\/span>')+'<div><b>'+esc(c.t)+'<\/b><div class="meta" style="font-size:12px">'+esc(c.d)+' · '+c.h+' hrs'+(c.cx?' · added by admin':'')+'<\/div><\/div><\/div><\/td><td>'+cFee(c)+'<\/td><td style="font-size:13px">'+cur+'<\/td><td>'+n+'<\/td><td><select onchange="cxStatus('+c.i+',this.value)" style="min-width:185px"><option value="live"'+(sv_=='live'?' selected':'')+'>✅ Live<\/option><option value="soon"'+(sv_=='soon'?' selected':'')+'>🔜 Coming soon<\/option><option value="hid"'+(sv_=='hid'?' selected':'')+'>🚫 Hidden<\/option><\/select><\/td><td style="white-space:nowrap"><button class="btn o" onclick="cxEdit('+c.i+')">Edit<\/button> <button class="btn o" onclick="show('+c.i+')">View<\/button>'+(c.cx?' <button class="btn o" onclick="cxDel('+c.i+')">Delete<\/button>':'')+'<\/td><\/tr>'});
- return '<div class="card"><div class="jb"><b>Courses ('+C.length+')<\/b><button class="btn" onclick="cxNew()">➕ Add new course<\/button><\/div><div class="tw"><table style="width:100%"><thead><tr><th align="left">Course<\/th><th align="left">Fee<\/th><th align="left">Curriculum<\/th><th align="left">Enrolled<\/th><th align="left">Status<\/th><th><\/th><\/tr><\/thead><tbody>'+rows.join('')+'<\/tbody><\/table><\/div><\/div>'}
+ return '<tr'+(c.hid?' style="opacity:.6"':'')+'><td><div style="display:flex;gap:10px;align-items:center;min-width:250px;padding-right:12px">'+(c.img?'<img src="'+c.img+'" style="width:54px;height:36px;object-fit:cover;border-radius:6px;flex:none">':'<span style="font-size:24px;width:54px;text-align:center;flex:none">'+c.e+'<\/span>')+'<div><b>'+esc(c.t)+'<\/b><div class="meta" style="font-size:12px">'+esc(c.d)+' · '+c.h+' hrs'+(c.cx?' · added by admin':'')+'<\/div><\/div><\/div><\/td><td>'+cFee(c)+'<\/td><td style="font-size:13px">'+cur+'<\/td><td>'+n+'<\/td><td><select onchange="cxStatus('+c.i+',this.value)" style="min-width:185px"><option value="live"'+(sv_=='live'?' selected':'')+'>✅ Live<\/option><option value="soon"'+(sv_=='soon'?' selected':'')+'>🔜 Coming soon<\/option><option value="hid"'+(sv_=='hid'?' selected':'')+'>🚫 Hidden<\/option><\/select><\/td><td>'+cxStartBox(c)+'<\/td><td style="white-space:nowrap"><button class="btn o" onclick="cxEdit('+c.i+')">Edit<\/button> <button class="btn o" onclick="show('+c.i+')">View<\/button>'+(c.cx?' <button class="btn o" onclick="cxDel('+c.i+')">Delete<\/button>':'')+'<\/td><\/tr>'});
+ return '<div class="card"><div class="jb"><b>Courses ('+C.length+')<\/b><button class="btn" onclick="cxNew()">➕ Add new course<\/button><\/div><div class="tw"><table style="width:100%"><thead><tr><th align="left">Course<\/th><th align="left">Fee<\/th><th align="left">Curriculum<\/th><th align="left">Enrolled<\/th><th align="left">Status<\/th><th align="left">Learning starts on<\/th><th><\/th><\/tr><\/thead><tbody>'+rows.join('')+'<\/tbody><\/table><\/div><p class="meta">Learning starts on: learners can enroll now and see a countdown until this day. Clear the date to open the course at once.<\/p><\/div>'}
 
 function adCd(D,p){var u=D.lm[p.e]||{};return (u.cds&&u.cds[p.ci])||(p.ci==1?u.cd:null)}
 function qLabel(k){var m=k.match(/^m(\d+)q$/);if(m)return 'M'+m[1];var r=k;C.forEach(function(c){(c.cur||[]).forEach(function(md,n){if('c'+c.i+'_'+md.u+'q'==k)r=(c.t.length>18?c.t.slice(0,16)+'…':c.t)+' M'+(n+1)})});return r}
@@ -4045,6 +4053,7 @@ window.INDIA_PLACES={
     var body = o.registration ? { registration: o.registration, billing: w.API_NAMES.billing(o.billing || {}) } : o.packageCode ? { packageCode: o.packageCode, courses: o.courses || [], couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) } // a yearly package (skill-plans.js)
       : { courseNumber: o.course, couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) };
     if (o.method) body.paymentMethod = o.method;
+    if (w.refCode) body.referralCode = w.refCode(); // an ambassador's code (referral-code.js)
     if (!o.registration && w.Swal) body.frame = true; // CCAvenue in a popup on this page // CCAvenue opens straight on UPI / card / net banking
     var h = { 'Content-Type': 'application/json', apikey: w.CFG.api.key };
     if (w.SBTOKEN) h.Authorization = 'Bearer ' + w.SBTOKEN;
@@ -4142,6 +4151,116 @@ window.INDIA_PLACES={
       '.rzf{margin:8px 20px 0;font-size:12px;color:#64748b;text-align:right}.rzf b{color:#0f1f3d}.rzpop .swal2-actions{flex-wrap:wrap;gap:6px;margin-top:12px}';
     d.head.appendChild(s);
   }
+})(window);
+
+</script>
+<script>
+/* ingage EduTech – ambassador referral code where a course or package is bought (course checkout: index.html, Fee Payment
+ * form: career-hub.js). The buyer becomes a member of that ambassador once the payment is done; the price stays the same.
+ * The code of an ambassador's link (cookie ig_ref, set by the website) is filled in by itself. ccav-pay.js sends refCode().
+ */
+(function (w) {
+  'use strict';
+  var d = w.document, R = { code: '', name: '', typed: '', msg: '', bad: false, busy: false, tried: false };
+  var esc = function (v) { return String(v || '').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var clean = function (v) { return String(v || '').replace(/\s+/g, '').toUpperCase(); };
+
+  function inner() {
+    if (R.code) return '<div class="rfr"><span class="rfok">✓ Referral ' + esc(R.code) + '<small>' + esc(R.name) + '<\/small><\/span><button type="button" class="lk" onclick="refClear()">Remove<\/button><\/div>';
+    return '<div class="rfr"><input type="text" maxlength="12" autocomplete="off" placeholder="Referral code" aria-label="Ambassador referral code" value="' + esc(R.typed) + '" oninput="refType(this.value)" onkeydown="if(event.key==\'Enter\'){event.preventDefault();refApply()}">' +
+      '<button type="button" class="btn o" onclick="refApply()"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Checking…' : 'Apply') + '<\/button><\/div>' + (R.msg ? '<p class="rfm" role="alert">' + esc(R.msg) + '<\/p>' : '');
+  }
+  function draw() { Array.prototype.forEach.call(d.querySelectorAll('.rfb'), function (b) { b.innerHTML = inner(); }); }
+  function check(code, quiet) {
+    R.busy = true; R.msg = ''; draw();
+    var end = function (r) {
+      var a = r && !r.error && r.data && r.data.data; R.busy = false;
+      if (a) { R.code = a.referralCode; R.name = a.fullName; R.typed = ''; } else if (quiet) R.typed = '';
+      else R.msg = (r && r.error && r.status && r.error.message) || 'No connection. Please try again.';
+      draw();
+    };
+    w.sbGet(function (c) { if (!c || !c.referral) return end(); c.referral(code).then(end, function () { end(); }); });
+  }
+  // the box, for the registration part of both checkouts
+  w.refBox = function () {
+    if (!w.sbOn || !w.sbOn()) return ''; // demo mode: codes are checked by the server
+    if (!R.tried) {
+      R.tried = true;
+      var m = /(?:^|;\s*)ig_ref=([\w-]+)/.exec(d.cookie || '');
+      if (m) { R.typed = clean(m[1]); setTimeout(function () { check(R.typed, true); }, 0); }
+    }
+    return '<label>Referral code (optional)<\/label><div class="rfb">' + inner() + '<\/div>';
+  };
+  w.refType = function (v) { R.typed = clean(v); };
+  w.refApply = function () { if (R.busy) return; if (!R.typed) { R.msg = 'Enter a referral code.'; return draw(); } check(R.typed); };
+  w.refClear = function () { R.code = R.name = R.typed = R.msg = ''; draw(); };
+  // sent with the order: the applied code, or one that was typed without pressing Apply (the server checks it)
+  w.refCode = function () { return R.code || R.typed || undefined; };
+
+  var s = d.createElement('style');
+  s.textContent = '.rfr{display:flex;gap:8px}.rfr .lk,.rfok{align-self:center}.rfr input{flex:1;min-width:0;margin:0;text-transform:uppercase}.rfr input::placeholder{text-transform:none}.rfr .btn{flex:none}' +
+    '.rfok{flex:1;min-width:0;font-size:14px;font-weight:600;color:#2e7d32;overflow-wrap:anywhere}.rfok small{display:block;font-size:13px;font-weight:500;color:var(--mu,#64748b)}.rfr .lk{border:0;background:none;cursor:pointer;font-size:13px;color:#b3261e}.rfm{margin:6px 0 0;font-size:13.5px;color:#b3261e}';
+  d.head.appendChild(s);
+})(window);
+
+</script>
+<script>
+/* ingage EduTech – a course on sale before its learning opens (field "start", yyyy-mm-dd, Admin → Courses → Edit; from
+ * 00:00 India time). Learners can enroll and pay; until that day the course shows a countdown instead of its lessons.
+ * The server keeps the lesson files and test questions back too (backend: services/course-start.js).
+ */
+(function (w) {
+  'use strict';
+  var d = w.document, timer = null;
+  var at = function (c) { return c && c.start ? Date.parse(c.start + 'T00:00:00+05:30') || 0 : 0; };
+  // milliseconds until learning opens; 0 = open
+  w.courseWait = function (c) { return Math.max(0, at(c) - Date.now()); };
+  // the start date as HTML; data-keep: public/lms/embed.js removes all other dates from learners' pages
+  w.courseStartDay = function (c, short) {
+    var t = new Date(at(c)).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: short ? 'short' : 'long', year: short ? undefined : 'numeric' });
+    return '<span data-keep>' + t + '<\/span>';
+  };
+  // one line for the checkout; '' when the course is open
+  w.courseStartNote = function (c) { return w.courseWait(c) ? '<div class="csn">📅 Learning starts on ' + w.courseStartDay(c) + '<\/div>' : ''; };
+
+  // when lessons open, for course cards and the top of the course page; '' for a course that is not on sale yet
+  w.courseOpens = function (c) {
+    var wait = w.courseWait(c), S = w.COURSE_SYNC;
+    // "Open now" is said only once the server's list with the start dates is here
+    if (c.soon || (!wait && S && w.sbOn && w.sbOn() && !S.known[c.i])) return '';
+    return '<span class="cso' + (wait ? ' wait' : '') + '">' + (wait ? '📅 Learning starts on ' + w.courseStartDay(c) : '✅ Open now · start learning today') + '<\/span>';
+  };
+
+  function parts(ms) {
+    var s = Math.ceil(ms / 1000);
+    return [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hours'], [Math.floor(s / 60) % 60, 'minutes'], [s % 60, 'seconds']]
+      .map(function (x) { return '<span><b>' + (x[0] < 10 ? '0' : '') + x[0] + '<\/b>' + x[1] + '<\/span>'; }).join('');
+  }
+  function tick() {
+    var open = false, all = d.querySelectorAll('[data-cst]');
+    Array.prototype.forEach.call(all, function (el) {
+      var left = +el.getAttribute('data-cst') - Date.now();
+      if (left > 0) el.innerHTML = parts(left); else { open = true; el.removeAttribute('data-cst'); el.textContent = 'Open now'; }
+    });
+    if (open && w.location.hash == '#learn') return w.location.reload(); // the lessons come from the server now
+    if (!all.length) { w.clearInterval(timer); timer = null; }
+  }
+  // the countdown; '' when the course is open
+  w.courseCountdown = function (c) {
+    var ms = w.courseWait(c); if (!ms) return '';
+    if (!timer) timer = w.setInterval(tick, 1000);
+    return '<div class="csbox"><small>Learning starts on ' + w.courseStartDay(c) + '<\/small><div class="cst" role="timer" data-cst="' + at(c) + '">' + parts(ms) + '<\/div><\/div>';
+  };
+  // the page of an enrolled course that is not open yet
+  w.courseWaitPage = function (c) {
+    return '<div class="card cswait"><div class="cswe">' + c.e + '<\/div><h2>' + w.esc(c.t) + '<\/h2><p class="sub">You are enrolled. Your lessons and tests open here on ' + w.courseStartDay(c) + '.<\/p>' + w.courseCountdown(c) + '<\/div>';
+  };
+
+  var s = d.createElement('style');
+  s.textContent = '.cso{display:inline-block;max-width:100%;padding:6px 12px;border-radius:10px;background:#e9f6e4;color:#2c6416;font-size:13px;font-weight:600;line-height:1.4}.cso.wait{background:#eef4fd;color:#0b3272}.lxc .cso{align-self:flex-start;margin:0 0 12px}.cvso{margin:0 0 18px}.csn{margin:6px 0 0;font-size:13.5px;font-weight:600;color:#0b3272}.csbox{margin:14px 0}.csbox small,.sdcb .csbox small{display:block;margin:0 0 8px;font-size:14px;font-weight:600;color:#0b3272;text-transform:none;letter-spacing:0}.cst{display:flex;gap:8px;max-width:340px}' +
+    '.cst span{flex:1;min-width:0;padding:10px 2px;border-radius:12px;background:#0b3272;color:#d7e2f3;text-align:center;font-size:12px}.cst b{display:block;font-size:24px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}' +
+    '.cswait{text-align:center;padding:40px 20px}.cswait .cswe{font-size:48px}.cswait .sub{margin-left:auto;margin-right:auto}.cswait .cst{margin:0 auto}';
+  d.head.appendChild(s);
 })(window);
 
 </script>
@@ -4918,7 +5037,7 @@ window.INDIA_PLACES={
         data.profiles.forEach(function (p) {
           var e = String(p.email || '').toLowerCase(); if (!e || staffIds[p.id]) return;
           var u = us[e] = us[e] || { n: e.split('@')[0], h: '', p: 'email' };
-          if (p.full_name) u.n = p.full_name; if (p.phone) u.ph = p.phone; if (p.college) u.org = p.college; if (p.city) u.city = p.city;
+          if (p.full_name) u.n = p.full_name; if (p.phone) u.ph = p.phone; if (p.college) u.org = p.college; if (p.city) u.city = p.city; if (p.registeredAt) u.reg = p.registeredAt;
         });
         data.progress.forEach(function (st) {
           var p = ps[st.user_id], e = p && String(p.email || '').toLowerCase(); if (!e || staffIds[st.user_id]) return;
@@ -5003,7 +5122,8 @@ window.INDIA_PLACES={
   /* ---------- sign-out also ends the server session ---------- */
   if (w.doLogout) {
     var _out = w.doLogout;
-    w.doLogout = function () { leaving = true; cli(function (c) { c.auth.signOut(); }); leaving = false; setSession(null); return _out.apply(this, arguments); };
+    w.doLogout = function () { leaving = true; w.US = null; // already out: the staff and learner "session has ended" notices stay quiet
+      cli(function (c) { c.auth.signOut(); }); leaving = false; setSession(null); return _out.apply(this, arguments); };
   }
 
   if (on()) start();
@@ -5031,7 +5151,7 @@ window.INDIA_PLACES={
 (function (w) {
   'use strict';
   var CACHE = 'sf_cx_srv', SYNCED = 'sf_cx_synced', JOBID = 999999, JSYNC = 'sf_jobs_synced', HACKID = 999998, HSYNC = 'sf_hack_synced';
-  var S = { rows: [], loaded: false, pushing: false, lastError: '' };
+  var S = { rows: [], known: {}, loaded: false, pushing: false, lastError: '' };
   w.COURSE_SYNC = S;
   function on() { return !!(w.sbOn && w.sbOn()); }
   function readJ(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
@@ -5092,6 +5212,7 @@ window.INDIA_PLACES={
       if (o.caps) { w.CAPS = w.CAPS || {}; w.CAPS[id] = o.caps; delete o.caps; }
       if ('mediaBase' in o) { if (w.DRIVE_MEDIA) w.DRIVE_MEDIA.s3 = o.mediaBase; delete o.mediaBase; }
       if ('mediaFiles' in o) { if (w.DRIVE_MEDIA) w.DRIVE_MEDIA.files = o.mediaFiles || null; delete o.mediaFiles; }
+      S.known[id] = 1; // its start date is known now (course-start.js)
       if (c) { Object.assign(c, o); changed = true; }
       else if (o.t && o.d) { if (!o.cx) o.cx = 1; C.push(o); changed = true; }
     });
@@ -5116,7 +5237,7 @@ window.INDIA_PLACES={
   // was being saved on the server. Read it again shortly (a few times), so the tests open without waiting for the next check.
   function lockedMine(rows) {
     var e = {}; try { e = (w.myE && w.myE()) || {}; } catch (x) {}
-    return rows.some(function (r) { return e[r.id] && r.data && (r.data.cur || []).some(function (m) { return (m && m.qs || []).some(function (q) { return q && q.locked; }); }); });
+    return rows.some(function (r) { return e[r.id] && r.data && !(w.courseWait && w.courseWait(r.data)) && (r.data.cur || []).some(function (m) { return (m && m.qs || []).some(function (q) { return q && q.locked; }); }); });
   }
   function recheck(rows) {
     if (!lockedMine(rows)) { S.retry = 0; return; }
@@ -5244,7 +5365,7 @@ window.INDIA_PLACES={
       }, function () { fail('Could not reach the server. Check your internet connection; nothing was deleted.'); });
     });
   };
-  ['cxSave', 'cxStatus', 'adJobSave', 'adJobHide', 'adJobReset', 'adHackSave', 'adHackDel'].forEach(function (n) {
+  ['cxSave', 'cxStatus', 'cxStartSave', 'adJobSave', 'adJobHide', 'adJobReset', 'adHackSave', 'adHackDel'].forEach(function (n) {
     var f = w[n]; if (typeof f != 'function') return;
     w[n] = function () { var r = f.apply(this, arguments); setTimeout(function () { push(false); }, 50); return r; };
   });
@@ -5623,7 +5744,8 @@ window.INDIA_PLACES={
       '“Topics covered” lists the syllabus modules.');
     h.syl = panel('syl',
       '<div class="two"><div>' + ta('cx_pre', 'Prerequisites (one per line)', (c.pre || []).join('\n'), 'cxSet(\'pre\',cxLines(this.value))', 3, 'e.g. Basic computer skills') + '<\/div>' +
-      '<div><label for="cx_mode">Mode (optional)<\/label><input id="cx_mode" value="' + esc(c.mode || '') + '" oninput="cxSet(\'mode\',this.value)" placeholder="e.g. Online / Self-paced"><\/div><\/div>');
+      '<div><label for="cx_mode">Mode (optional)<\/label><input id="cx_mode" value="' + esc(c.mode || '') + '" oninput="cxSet(\'mode\',this.value)" placeholder="e.g. Online / Self-paced">' +
+      '<label for="cx_start">Learning starts on (optional)<\/label><input id="cx_start" type="date" value="' + esc(c.start || '') + '" onchange="cxSet(\'start\',this.value)"><p class="meta">Learners can enroll and pay now. Lessons open on this day; until then they see a countdown.<\/p><\/div><\/div>');
     h.caps = panel('caps',
       (c.caps || []).map(capEd).join('') + '<button type="button" class="btn o" onclick="cxCapAct(\'add\')">+ Add capstone project<\/button>',
       'Learners pick one project in My Learning; it shows only the lessons of its modules. Learners who already picked a project keep it.' + (c.caps && c.caps.length ? '' : ' No projects: the course page leaves this tab out.'));
@@ -5743,7 +5865,7 @@ window.INDIA_PLACES={
     '.cxgr.as .cxac{padding-right:38px}.cxqw{margin-top:12px}.cxbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;background:#fff;padding:14px 22px;border-top:1px solid #e3e8ef;border-radius:0 0 16px 16px}' +
     // narrow: each lesson is a small card (icon, title, actions; then type, time and file)
     '@container (max-width:760px){.cxgh{display:none}.cxg{grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) auto;gap:8px 10px}.cxgr:first-of-type{border-top:0}.cxdg,.cxgr.as>span:first-child{display:none}.cxic{grid-row:1}.cxgt{grid-column:2/4;grid-row:1}.cxac{grid-column:4;grid-row:1}.cxg>.cxty,.cxg>.cxtyx{grid-column:1/3}.cxg>.cxty~*:not(.cxac):not(.cxtx){grid-column:3/-1}.cxg>.cxty~.cxpl.f,.cxg>.cxty~.cxrs,.cxg>.cxtyx~.cxpl.f{grid-column:1/-1!important}.cxg>.cxtyx~.cxpl:not(.f){grid-column:3/-1}.cxtx{grid-column:1/-1}}' +
-    '.cxl{border:1px solid var(--ln);border-radius:12px;padding:12px;margin:8px 0;background:var(--sf)}.cxh{font-size:15px}.cxsm{text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px}' +
+    '.cxsd{width:150px;min-width:150px;margin:0}.cxl{border:1px solid var(--ln);border-radius:12px;padding:12px;margin:8px 0;background:var(--sf)}.cxh{font-size:15px}.cxsm{text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px}' +
     '.cxev{border:1px dashed var(--ln2,var(--ln));border-radius:12px;padding:12px;margin:14px 0 4px}.cxq{margin-top:18px}' +
     '.cxq-set{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 8px}.cxq-set label{margin:0}.cxq-set input[type=number]{width:110px;display:block;margin-top:4px}' +
     '.cxck{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;margin:0}.cxck input{width:auto;margin:0}' +
@@ -7870,11 +7992,11 @@ window.INDIA_PLACES={
     student: { t: 'student_records', one: 'learner', title: 'Learners', st: [['active', 'Active'], ['inactive', 'Inactive']],
       f: [['name', 'Name', 1], ['email', 'Email', 1, 'email'], ['phone', 'Phone', 0, 'tel'], ['college', 'College'], ['city', 'City'], ['courses', 'Courses opened by InGage', 0, 'courses'], ['batch', 'Batch'], ['note', 'Notes', 0, 'area']] },
   };
-  var TAB = { husr: 'user', hcol: 'college', hbat: 'batch' };
+  var TAB = { husr: 'user', hcol: 'college', hbat: 'batch', hamb: 'amb' };
 
   /* ---------- storage: the backend for staff, else this browser ---------- */
   var S = {}; // kind → { rows, cloud, ready, busy, err }; a row: { id, kind, status, data, created_at }
-  var H = { acc: null, accBusy: false, programsFailed: false };
+  var H = { acc: null, accBusy: false, programsFailed: false, amb: null, ambBusy: false, ambErr: '' };
   var V = { q: '', st: '', who: 'staff', pg: 0 }, PER = 10;
   function store(k) { return S[k] || (S[k] = { rows: [], cloud: false, ready: false, busy: false, err: '' }); }
   function local() { return (w.ld && w.ld(LK, [])) || []; }
@@ -7971,6 +8093,40 @@ window.INDIA_PLACES={
       }, function () { end([]); });
     });
   }
+  /* ---------- Student and Faculty Ambassadors (Admin → Ambassadors): /api/admin/ambassadors, staff only ---------- */
+  var AMBT = { student: 'Student', faculty: 'Faculty' }, AMBS = { pending: 'Waiting', active: 'Active', paused: 'Paused' };
+  function ambassadors(cb) {
+    var end = function (rows, err) { H.amb = rows; H.ambErr = err || ''; H.ambBusy = false; cb(); };
+    H.ambBusy = true;
+    w.sbGet(function (c) { c.admin('ambassadors').then(function (r) { end((r.data && r.data.data) || [], r.error && r.error.message); }, function (e) { end([], String((e && e.message) || e)); }); });
+  }
+  function ambOf(id) { return (H.amb || []).filter(function (a) { return a.id == id; })[0]; }
+  w.hubAmbSet = function (id, status) {
+    var a = ambOf(id); if (!a) return;
+    var go = function () {
+      w.sbGet(function (c) {
+        c.ambassadorStatus(id, { status: status, pageUrl: location.origin + location.pathname }).then(function (r) {
+          if (r.error) return fail(r.error.message);
+          a.status = status; toast(status == 'active' ? 'Approved' : 'Paused'); w.adRender();
+        }, function (e) { fail(e && e.message); });
+      });
+    };
+    if (status != 'paused') return go();
+    w.sw({ icon: 'question', title: 'Pause ' + esc(a.fullName) + '?', text: 'Nobody can join with this link while it is paused. The members stay.', showCancelButton: true, confirmButtonText: 'Pause' }).then(function (r) { if (r.isConfirmed) go(); });
+  };
+  w.hubAmbMembers = function (id) {
+    var a = ambOf(id); if (!a) return;
+    w.sbGet(function (c) {
+      c.admin('ambassadors/' + encodeURIComponent(id) + '/members').then(function (r) {
+        if (r.error) return fail(r.error.message);
+        var d = r.data.data;
+        w.sw({ title: esc(a.fullName), width: 720, confirmButtonText: 'Close', html: '<p class="meta" style="margin:0 0 10px">' + d.totals.members + ' joined · ' + d.totals.learning + ' learning · ' + d.totals.completed + ' completed · ' + d.totals.averageProgress + '% average progress<\/p><div style="max-height:55vh;overflow:auto;text-align:left">' +
+          table(['Member', 'Joined', 'Courses'], d.members.map(function (m) {
+            return '<tr><td style="white-space:normal"><b>' + esc(m.fullName) + '<\/b><\/td><td style="white-space:nowrap">' + fmtDate(m.joinedOn) + '<\/td><td style="white-space:normal">' + (m.courses.map(function (x) { return '<div><b>' + (+x.progressPercent || 0) + '%<\/b> ' + esc(x.courseTitle) + '<\/div>'; }).join('') || '<span class="meta">No course yet<\/span>') + '<\/td><\/tr>';
+          }), 'Nobody has joined with this link yet.') + '<\/div>' });
+      }, function (e) { fail(e && e.message); });
+    });
+  };
   var VIA = { email: 'Email + password', google: 'Google', azure: 'Microsoft', apple: 'Apple', linkedin_oidc: 'LinkedIn' };
 
   /* ---------- helpers ---------- */
@@ -8069,7 +8225,7 @@ window.INDIA_PLACES={
   };
   w.hubV = function (k, v) { V[k] = v; V.pg = 0; w.adRender(); };
   w.hubQ = function (v) { V.q = v; V.pg = 0; clearTimeout(w.__hubQT); w.__hubQT = setTimeout(function () { w.adRender(); var e = $('hubq'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 250); };
-  w.hubReload = function () { H.programsFailed = false; H.acc = null; ['college', 'batch'].forEach(function (k) { if (S[k] && !S[k].busy) S[k].ready = false; }); w.adRender(); };
+  w.hubReload = function () { H.programsFailed = false; H.acc = null; H.amb = null; ['college', 'batch'].forEach(function (k) { if (S[k] && !S[k].busy) S[k].ready = false; }); w.adRender(); };
 
   /* ---------- export / import ---------- */
   w.hubExport = function (k) {
@@ -8212,6 +8368,16 @@ window.INDIA_PLACES={
         return '<tr><td><b>' + esc(x.batch || '—') + '<\/b><div class="meta">' + esc(x.code || '') + '<\/div><\/td><td>' + esc(x.course || '—') + '<\/td><td>' + esc(x.trainer || 'Not assigned') + '<\/td><td>' + fmtDate(x.starts) + '<div class="meta">' + esc(x.tz || '') + '<\/div><\/td><td>' + n + (x.capacity ? ' / ' + esc(x.capacity) : '') + '<\/td><td>' + pill(k, r.status) + '<\/td><td>' + acts(k, r) + '<\/td><\/tr>';
       }), V.q || V.st ? 'No batch matches.' : 'No batches yet. Add one to schedule a course.') + pager(rs.length);
     },
+    amb: function () {
+      var all = H.amb || [], rs = all.filter(function (a) { return (!V.st || a.status == V.st) && match({ n: a.fullName, e: a.email, p: a.phone, c: a.college, r: a.referralCode }, V.q); });
+      return head('Ambassadors', 'Students and faculty who bring learners with their own link. Approve a request to open the link.', '') +
+        search('Search name, college or code', chip('All (' + all.length + ')', "hubV('st','')", !V.st) + Object.keys(AMBS).map(function (s) { return chip(AMBS[s] + ' (' + all.filter(function (a) { return a.status == s; }).length + ')', "hubV('st','" + s + "')", V.st == s); }).join('')) +
+        table(['Name', 'Type', 'College', 'Code', 'Members', 'Status', ''], pageOf(rs).map(function (a) {
+          return '<tr><td><b>' + esc(a.fullName) + '<\/b><div class="meta">' + esc(a.email) + '<\/div><div class="meta">' + esc(a.phone) + (a.isLearner ? ' · Also a learner' : '') + '<\/div><\/td><td>' + esc(AMBT[a.ambassadorType]) + '<\/td><td>' + esc(a.college) + '<div class="meta">' + esc(a.department) + '<\/div><\/td><td><span class="hbcode">' + esc(a.referralCode) + '<\/span><\/td><td>' + (+a.memberCount || 0) +
+            '<\/td><td><span class="hbp" style="background:' + ({ pending: '#fff4cc;color:#8a6200', active: '#e7f6d6;color:#3d6b0e' }[a.status] || '#eceff3;color:#55606e') + '">' + AMBS[a.status] + '<\/span><\/td><td><div class="hbact">' +
+            (a.status == 'active' ? btn('Pause', "hubAmbSet('" + a.id + "','paused')", 'o hbsm') : btn(a.status == 'pending' ? 'Approve' : 'Resume', "hubAmbSet('" + a.id + "','active')", 'hbsm')) + btn('Members', "hubAmbMembers('" + a.id + "')", 'o hbsm') + '<\/div><\/td><\/tr>';
+        }), V.q || V.st ? 'No ambassador matches.' : 'No ambassador requests yet. They come from the Student Ambassador and Faculty Ambassador pages.') + pager(rs.length);
+    },
     // who can sign in: the admins and staff; the sign-in details of learners are one click away
     user: function () {
       var all = H.acc || [], isStaff = function (a) { return !!a.staff; }, st = all.filter(isStaff), ln = all.filter(function (a) { return !a.staff; });
@@ -8241,7 +8407,7 @@ window.INDIA_PLACES={
       '.rgcp .rgcpr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rgcp .rgcpr input{flex:1 1 200px;text-transform:uppercase;letter-spacing:.04em}.rgcp .rgcpr .btn{padding:10px 18px}.rgcpm{margin:8px 0 0;font-size:13.5px;min-height:0}.rgcpm:empty{display:none}.rgcpm.cpok{color:#2e7d32;font-weight:600}.rgcpm.cpbad{color:#b3261e}.rgcp .lk{border:0;background:none;padding:0 4px;font-size:13px;color:#b3261e;cursor:pointer;text-decoration:underline}.rgalt{float:right;border:0;background:none;padding:2px 0;font-size:13px;cursor:pointer;text-decoration:underline}#register .rgg2 label{display:block;margin:14px 0 6px}#register .gstb label.rggl{display:flex;gap:10px;align-items:center;margin:0;text-transform:none;letter-spacing:0;font-weight:600;cursor:pointer}#register .rggl input{width:auto}' +
       // the Fee Payment page in the checkout look
       '#register .rgck-w{max-width:1120px;margin:0 auto;padding:28px 20px 40px}#register .rgck>div>label{display:block;margin:14px 0 6px}#register .rgck input:not([type=checkbox]):not([type=radio]),#register .rgck select{width:100%;box-sizing:border-box}' +
-      '.rgg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.rgg2{grid-template-columns:1fr}}.rgct{display:flex;gap:18px;margin:0 0 8px;font-size:14px}.rgct label{display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-weight:500}.rgct input{width:auto!important;margin:0}' +
+      '.rgg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}@media(max-width:560px){.rgg2{grid-template-columns:1fr}}.rgct{display:flex;gap:18px;margin:0 0 8px;font-size:14px}.rgct label{display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-weight:500}.rgct input{width:auto!important;margin:0}' +
       '.rgord{position:sticky;top:12px}.rgoi{display:flex;gap:12px;align-items:center;margin:14px 0}.rgoi .ico{margin:0;flex:none}.rgck .rgcpr{display:flex;gap:8px;margin:12px 0 0}.rgck .rgcpr input{flex:1}.rgrow{display:flex;justify-content:space-between;margin:8px 0;font-size:15px}.rgrow.rgsm{font-size:13.5px;color:var(--mu,#64748b);margin:4px 0}' +
       '.rgdue{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ln,#e2e8f0);margin:14px 0 10px;padding-top:14px;font-size:20px}.rgdue b:last-child{color:#3f7d12}.rgok{list-style:none;padding:0;margin:0 0 12px;font-size:13.5px;color:var(--mu,#64748b)}.rgok li{margin:5px 0}.rgok li:before{content:"✓ ";color:#3f7d12;font-weight:700}' +
       '.rgtc{display:flex!important;gap:10px;align-items:flex-start;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:13px;margin:6px 0 12px!important;cursor:pointer}.rgtc input{width:auto!important;margin:3px 0 0}.rgpay{width:100%;padding:14px;font-size:16px}' +
@@ -8269,7 +8435,7 @@ window.INDIA_PLACES={
       if (bar) {
         if (mine) bar.querySelectorAll('.chip.on').forEach(function (c) { c.classList.remove('on'); });
         var at = Array.prototype.filter.call(bar.children, function (c) { return /AT='ln'/.test(c.getAttribute('onclick') || ''); })[0];
-        [['husr', 'Users'], ['hcol', 'College registrations'], ['hbat', 'Batches']].forEach(function (x) {
+        [['husr', 'Users'], ['hcol', 'College registrations'], ['hbat', 'Batches'], ['hamb', 'Ambassadors']].forEach(function (x) {
           var it = d.createElement('span'); it.className = 'chip' + (keep == x[0] ? ' on' : '');
           it.setAttribute('onclick', "AT='" + x[0] + "';hubResetView();adRender()"); it.textContent = x[1];
           if (at) { at.insertAdjacentElement('afterend', it); at = it; } else bar.appendChild(it);
@@ -8278,13 +8444,13 @@ window.INDIA_PLACES={
       adminOn();
       if (mine) {
         Array.prototype.slice.call(b.children).forEach(function (c) { if (c !== bar) c.remove(); });
-        var box = d.createElement('div'), ready = mine == 'user' ? !!H.acc : isReady(mine), again = function () { if (location.hash === '#admin' && TAB[w.AT] == mine) nw(); };
+        var box = d.createElement('div'), own = { user: { ready: !!H.acc, busy: H.accBusy, load: accounts }, amb: { ready: !!H.amb || !staffCloud(), busy: H.ambBusy, load: ambassadors, err: H.ambErr } }[mine], ready = own ? own.ready : isReady(mine), again = function () { if (location.hash === '#admin' && TAB[w.AT] == mine) nw(); };
         box.className = 'card'; box.style.padding = '20px';
         if (!ready) {
           box.innerHTML = '<p class="meta">Loading…<\/p>';
-          if (mine == 'user' ? !H.accBusy : !store(mine).busy) setTimeout(function () { if (mine == 'user') accounts(again); else load(mine, again); }, 0);
+          if (own ? !own.busy : !store(mine).busy) setTimeout(function () { if (own) own.load(again); else load(mine, again); }, 0);
         } else {
-          var err = mine != 'user' && store(mine).err;
+          var err = own ? own.err : store(mine).err;
           box.innerHTML = (staffCloud() && !err ? '' : '<div class="hbbulk" style="background:#eef6ff">ℹ️ ' + (err ? 'The list could not be read from the server (' + esc(err) + '). ' : '') + 'This shows what is saved in this browser only. Log in to Admin with your staff email to see everything.<\/div>') + PAGE[mine]();
         }
         b.appendChild(box);
@@ -8306,7 +8472,7 @@ window.INDIA_PLACES={
   }
   /* admin layout: one left menu with short headings, and the page on the right */
   var HEAD = { ov: 'MAIN', dbt: 'LEARNING', jobs: 'CAREERS' };
-  var LICO = { ov: 'chart', crs: 'book', ln: 'cap', husr: 'users', hcol: 'building', hbat: 'calendar', pay: 'card', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
+  var LICO = { ov: 'chart', crs: 'book', ln: 'cap', husr: 'users', hcol: 'building', hbat: 'calendar', hamb: 'globe', pay: 'card', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
   function layout(b) {
     if (b.querySelector(':scope > .adl')) return;
     var bar = b.querySelector(':scope > .xo'); if (!bar) return;
@@ -8412,7 +8578,7 @@ window.INDIA_PLACES={
       '<h2 style="font-size:24px;margin:0 0 4px">Registration<\/h2><p class="meta" style="margin:0 0 6px">Tell us who is learning. Your certificate will carry this name.<\/p>' +
       g2 + box('rg_f', 'First name', 'rf', 'First name', 'autocomplete="given-name"') + box('rg_l', 'Last name', 'rl', 'Last name', 'autocomplete="family-name"') + '<\/div>' +
       rgl('rg_e', 'Email') + (learner || PKG ? inp('rg_e', 'email', u.email, '', ' readonly data-keep') : inp('rg_e', 'email', D.re, 'name@email.com', ' autocomplete="email" oninput="hubRf(\'re\',this.value)"')) +
-      g2 + box('rg_p', 'Phone', 'rp', '10-digit mobile', 'inputmode="tel" maxlength="16" autocomplete="tel"') + box('rg_y', 'Age', 'ra', 'Age', 'inputmode="numeric" maxlength="2"') + '<\/div>' +
+      g2 + box('rg_p', 'Phone', 'rp', '10-digit mobile', 'inputmode="tel" maxlength="16" autocomplete="tel"') + box('rg_y', 'Age', 'ra', 'Age', 'inputmode="numeric" maxlength="2"') + '<\/div>' + (w.refBox ? w.refBox() : '') +
       // the college of a learner with an account is in their profile
       (learner || PKG ? '' : rgl('rg_co', 'College name (optional)') + rgi('rg_co', 'cl', 'Your college')) +
       '<h3 style="font-size:18px;margin:22px 0 0">Billing address<\/h3>' + rgl('rg_ad', 'Address') + rgi('rg_ad', 'rad', 'House / street / area', 'maxlength="150" autocomplete="street-address"') +
@@ -8455,12 +8621,16 @@ window.INDIA_PLACES={
     return { d: x };
   }
   // "Your order": what is being paid for, the fee, the GST inside it and the amount due today
+  function startNote(c) {
+    if (!w.courseStartNote) return '';
+    return PKG ? PKG.courses.map(w.cf).filter(Boolean).map(function (x) { var n = w.courseStartNote(x); return n && '<div class="meta" style="margin-top:6px">' + esc(x.t) + '<\/div>' + n; }).join('') : w.courseStartNote(c);
+  }
   function rgOrder(list) {
     var ot = $('rg_ot'), sm = $('rg_sum'); if (!ot || !sm) return;
     var t = PKG ? PKG.name + ' package' : String(($('rg_c') || {}).value || ''), c = !PKG && (w.cxVis ? w.cxVis() : []).filter(function (x) { return String(x.t) == t; })[0];
     var r2 = function (n) { return '₹' + (+n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     ot.innerHTML = t ? '<div class="rgoi"><div class="ico">' + (PKG ? '📦' : c && c.e ? c.e : '🎓') + '<\/div><div><b>' + esc(t) + '<\/b><div class="meta">' +
-      (PKG ? 'Yearly package' + (PKG.titles.length ? '<br>Courses: ' + esc(PKG.titles.join(', ')) : '') : c && c.h ? '⏱ ' + esc(c.h) + ' hours · lifetime access' : 'Lifetime access') + '<\/div><\/div><\/div>'
+      (PKG ? 'Yearly package' + (PKG.titles.length ? '<br>Courses: ' + esc(PKG.titles.join(', ')) : '') : c && c.h ? '⏱ ' + esc(c.h) + ' hours · lifetime access' : 'Lifetime access') + '<\/div>' + startNote(c) + '<\/div><\/div>'
       : '<p class="meta" style="margin:12px 0">Select the course above.<\/p>';
     var pay = paidAmount();
     if (!t || !(pay > 0)) { sm.innerHTML = !t ? '' : '<p class="meta">' + (list === 0 ? 'This course is complimentary: no payment is needed. WhatsApp 99416 56492 to enrol.' : 'WhatsApp 99416 56492 for the fee of this course.') + '<\/p>'; return; }
@@ -8924,7 +9094,7 @@ window.INDIA_PLACES={
     var cur = d.querySelector(adm ? '.ads .chip.on' : '.sda .sdt button.on'), t = cur ? cur.textContent.replace(/\(\d+\)/g, '').replace(/^[^A-Za-z0-9]+/, '').trim() : '';
     var u = w.US || {}, nm = String(u.name || u.email || '').trim(), ini = nm.split(/\s+/).map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
     var html = '<button type="button" class="dtm" onclick="dashNav()" aria-label="Open menu">' + ico('menu') + '<\/button><h1>' + esc(t || (adm ? 'Overview' : 'Dashboard')) + '<small>' + (adm ? 'InGage Admin Console' : 'InGage Student dashboard') + '<\/small><\/h1>' +
-      (adm ? '' : '<label class="dts">' + ico('search') + '<input type="search" placeholder="Search courses or careers" aria-label="Search courses" onkeydown="if(event.key==\'Enter\'&&window.sdFind)sdFind(this.value)"><\/label>') +
+      (adm || (w.sdBought && !w.sdBought()) ? '' : '<label class="dts">' + ico('search') + '<input type="search" placeholder="Search courses or careers" aria-label="Search courses" onkeydown="if(event.key==\'Enter\'&&window.sdFind)sdFind(this.value)"><\/label>') +
       '<span class="dtu"><i title="Change profile photo">' + esc(ini || '🙂') + '<\/i><span><b>' + esc(nm || 'Signed in') + '<\/b><small>' + esc(adm ? u.ttl || 'Administrator' : 'Student') + '<\/small><\/span><\/span>';
     if (bar.innerHTML != html) bar.innerHTML = html;
   }
@@ -10452,6 +10622,7 @@ window.INDIA_PLACES={
     return base.filter(function (x) { return !staff[String(x.e).toLowerCase()]; }).map(function (x) {
       var k = String(x.e).toLowerCase(), pe; x.a = sk[k] || null; x.m = mi[k] || null; x.mi = x.a ? (x.a.profile || {}).mirpInterest || '' : '';
       pe = (x.a && x.a.personal) || {}; x.o = x.o || pe.institution || ''; x.ph = x.ph || pe.phone || ''; x.city = x.city || pe.city || ''; x.state = pe.state || '';
+      x.reg = Date.parse((us[x.e] || {}).reg || (x.rec && x.rec.created_at) || (x.a && x.a.createdAt) || '') || 0; // registered on; without an account, the day staff added them or they took the assessment
       x.s = !x.on ? 'wait' : x.st == 'Completed' ? 'done' : (x.cs || []).length ? 'learn' : 'none';
       return x;
     });
@@ -10465,7 +10636,8 @@ window.INDIA_PLACES={
     var q = String(w.AQ || '').trim().toLowerCase(), k = AS.sort, l = (all || peopleAll()).filter(function (x) {
       return pf(x) && (!q || [x.n, x.e, x.ph, x.o, x.city].concat((x.cs || []).map(function (c) { return c.t; })).join(' ').toLowerCase().indexOf(q) > -1);
     });
-    if (k) l.sort(function (a, b) { var p = String(a[k] || ''), r = String(b[k] || ''); return !p || !r ? (p ? -1 : r ? 1 : 0) : AS.dir * p.localeCompare(r, 'en', { sensitivity: 'base' }); }); // empty ones stay last
+    if (!k) l.sort(function (a, b) { return b.reg - a.reg; }); // last registered first, until a column is clicked
+    else l.sort(function (a, b) { var p = String(a[k] || ''), r = String(b[k] || ''); return !p || !r ? (p ? -1 : r ? 1 : 0) : AS.dir * p.localeCompare(r, 'en', { sensitivity: 'base' }); }); // empty ones stay last
     return l;
   }
   var IC = { up: '<path d="M12 16V4M7 9l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', down: '<path d="M12 4v12M7 11l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', plus: '<path d="M12 5v14M5 12h14"/>', users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
@@ -10648,17 +10820,24 @@ window.INDIA_PLACES={
   w.sdLearningOnly = learningOnly;
   /* The menu grows with the learner: new → Skill Assessment + Profile; assessment completed → + Dashboard, Assessment Score, Packages;
    * paid → + My Courses, Explore and the career steps, each opening at its course progress (30% resume … 100% certificate, alumni). */
-  var MIN_STAGE = { home: 1, score: 1, plans: 1, mine: 2, mirp: 2, explore: 2, view: 2, prog: 2, resume: 2, jobs: 2, prep: 2, cert: 2, alumni: 2 };
+  var MIN_STAGE = { home: 1, score: 1, plans: 1, mine: 2, mirp: 2, explore: 2, view: 2, prog: 2, resume: 2, jobs: 2, prep: 2, cert: 2, alumni: 2, amb: 2 };
   function stage() {
     if (!student() || learningOnly()) return 2;
     var s = w.spStage ? w.spStage(enrolled().length > 0 || !!(SD.stu && gPrograms(SD.stu).length)) : 2; // paid: a course, or an InGage + Google program on the student record
     return s == null ? SD.stage : (SD.stage = s); // null: the skill report is still loading
   }
   var allowed = function (t, st) { return (MIN_STAGE[t] || 0) <= st; };
+  // something is bought: Explore and the career tools are open. Before that the way in is the assessment, then a package.
+  function bought() { return stage() == 2; }
+  w.sdBought = bought;
+  function buyBtn(cls, icon) {
+    var x = bought() ? ['explore', 'Explore courses', 'compass'] : stage() ? ['plans', 'View packages', 'card'] : ['skills', 'Take the skill assessment', 'chart'];
+    return '<button type="button" class="' + cls + '" onclick="sdTab(\'' + x[0] + '\')">' + (icon ? icon(x[2]) : '') + x[1] + (icon ? '' : ' →') + '<\/button>';
+  }
   w.sdAllowed = function (t) { var s = stage(); return s == null || allowed(t, s); };
   function bar() {
-    var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book']].concat(mirpOn() ? [['mirp', 'MIRP Program', 'target']] : [], [['explore', 'Explore Courses', 'compass'], ['GROW'], ['skills', 'Skill Assessment', 'chart'], ['score', 'Assessment Score', 'target'], ['plans', 'Packages', 'card'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['profile', 'Profile', 'user']]);
-    if (learningOnly()) T = T.filter(function (t) { return GROW_CAREER.indexOf(t[0]) < 0; });
+    var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book']].concat(mirpOn() ? [['mirp', 'MIRP Program', 'target']] : [], [['explore', 'Explore Courses', 'compass'], ['GROW'], ['skills', 'Skill Assessment', 'chart'], ['score', 'Assessment Score', 'target'], ['plans', 'Packages', 'card'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['amb', 'Ambassador', 'globe'], ['profile', 'Profile', 'user']]);
+    if (learningOnly()) T = T.filter(function (t) { return t[0] != 'amb' && GROW_CAREER.indexOf(t[0]) < 0; });
     var st = stage(); if (st == null) st = 0; T = T.filter(function (t) { return t.length == 1 || allowed(t[0], st); });
     T = T.filter(function (t, i) { return t.length > 1 || (T[i + 1] && T[i + 1].length > 1); }); // no heading over an empty group
     // a career step below its milestone shows the % it opens at
@@ -10677,20 +10856,20 @@ window.INDIA_PLACES={
     var M = w.MIRP; if (!mirpOn()) { SD.tab = 'home'; return home(); }
     var c = w.cf(M.id), e = w.myE()[M.id] || {}, done = e.done || [], lq = (w.lmsG && w.lmsG().lq) || {}, S = M.score(lq), P = pct(M.id), ms = [];
     try { ms = w.mods(c); } catch (x) { /* no lessons */ }
-    var next = -1;
+    var next = -1, count = w.courseCountdown ? w.courseCountdown(c) : '';
     var days = M.days.map(function (d, i) {
       var ls = (ms[i] && ms[i].ls) || [], n = ls.filter(function (l) { return done.indexOf(l.id) > -1; }).length, all = ls.length && n >= ls.length;
       var q = lq['c' + M.id + '_m' + (i + 1) + 'q'], qs = q && q.s != null ? q.s + '/' + ((ms[i] && ms[i].qs && ms[i].qs.length) || 5) : '';
       if (!all && next < 0) next = i;
       return '<tr class="' + (all ? 'ok' : i == next ? 'nx' : '') + '"><td><b>' + esc(d.label) + '<\/b><div class="meta">Day ' + d.day + '<\/div><\/td><td>' + esc(d.title) + '<div class="meta">' + esc(d.mode) + ' · ' + d.hours + ' hours<\/div><\/td>' +
-        '<td>' + (all ? '✅ Done' : n ? n + ' of ' + ls.length + ' sessions' : i == next ? '▶ Up next' : '—') + (qs ? '<div class="meta">Test ' + qs + '<\/div>' : '') + '<\/td><\/tr>';
+        '<td>' + (all ? '✅ Done' : n ? n + ' of ' + ls.length + ' sessions' : i == next && !count ? '▶ Up next' : '—') + (qs ? '<div class="meta">Test ' + qs + '<\/div>' : '') + '<\/td><\/tr>';
     }).join('');
     var bar = function (p) { return '<div class="sdpr"><div class="sdbar"><i style="width:' + (p || 0) + '%"><\/i><\/div><b>' + (p == null ? '—' : p + '%') + '<\/b><\/div>'; };
     var areas = S.areas.map(function (a) { return '<div class="mrpa"><div><b>' + esc(a.area) + '<\/b><span class="meta">Weightage ' + a.weight + '%<\/span><\/div>' + (a.percent == null ? '<span class="meta">Not assessed yet<\/span>' : bar(a.percent)) + '<\/div>'; }).join('');
     return '<div class="sdi"><h3>🏭 Manufacturing Industry Readiness Program<\/h3><p class="meta">10 days · 80 hours · hybrid: 7 foundation days (live online / classroom), then 3 hands-on days on the shop floor.<\/p><\/div>' +
       '<div class="mrph card"><div><small>Your progress<\/small><h2>' + P + '% complete<\/h2>' + bar(P) + '<p class="meta" style="margin:8px 0 0">' + (next < 0 ? 'All 10 days done. 🎉' : 'Next: <b>' + esc(M.days[next].label) + ' · ' + esc(M.days[next].title) + '<\/b>') + '<\/p><\/div>' +
       '<div class="mrps"><small>Readiness score<\/small><b>' + S.readiness + '%<\/b><span>' + esc(S.band) + '<\/span><span class="meta">' + S.assessed + ' of ' + S.areas.length + ' areas assessed<\/span><\/div>' +
-      '<button type="button" class="sdbtn" onclick="sdOpen(' + M.id + ')">' + (P >= 100 ? 'Review the program' : P > 0 ? 'Continue learning' : 'Start Module 1') + '<\/button><\/div>' +
+      (count || '<button type="button" class="sdbtn" onclick="sdOpen(' + M.id + ')">' + (P >= 100 ? 'Review the program' : P > 0 ? 'Continue learning' : 'Start Module 1') + '<\/button>') + '<\/div>' +
       '<h3 class="sds" style="margin-top:22px">Program plan · 7 modules + 3 practicals (10 days)<\/h3><div class="card" style="padding:0;overflow:auto"><table class="mrpt"><thead><tr><th>Part<\/th><th>Focus<\/th><th>Status<\/th><\/tr><\/thead><tbody>' + days + '<\/tbody><\/table><\/div>' +
       '<h3 class="sds" style="margin-top:22px">Skill scorecard<\/h3><div class="card"><p class="meta" style="margin:0 0 10px">Each area comes from your daily MCQ tests. The readiness score weighs the areas as in the MIRP assessment framework; 75% or more makes you placement-ready.<\/p>' + areas + '<\/div>' +
       '<div class="grid g2" style="margin-top:22px"><div class="card"><h3 style="margin-top:0">💼 Internships &amp; roles<\/h3><ul class="ck">' + M.roles.map(function (r) { return '<li>' + esc(r) + '<\/li>'; }).join('') + '<\/ul>' +
@@ -10699,6 +10878,7 @@ window.INDIA_PLACES={
   }
 
   /* ---------- Dashboard (home): welcome, the course to continue, numbers, my courses, career readiness ---------- */
+  function waits(k) { return !!(w.courseWait && w.courseWait(w.cf(k))); } // enrolled, learning not open yet
   function nextLesson(k) {
     var e = w.myE()[k] || {}, done = e.done || [], hit = null;
     try { w.mods(w.cf(k)).some(function (m) { return m.ls.some(function (l) { if (done.indexOf(l.id) < 0) { hit = m.gen ? l.t : (m.t || l.t); return true; } return false; }); }); } catch (x) { /* no lessons */ }
@@ -10707,25 +10887,25 @@ window.INDIA_PLACES={
   function home() {
     var ic = function (k) { return w.dashIco ? w.dashIco(k) : ''; };
     var ids = enrolled(), nm = String((w.US && w.US.name) || '').split(' ')[0] || 'there';
-    var byP = ids.slice().sort(function (a, b) { var pa = pct(a), pb = pct(b); return (pa >= 100) - (pb >= 100) || pb - pa; });
-    var cur = ids.indexOf(String(w.LC)) > -1 && pct(w.LC) < 100 ? String(w.LC) : byP[0];
+    var byP = ids.slice().sort(function (a, b) { var pa = pct(a), pb = pct(b); return (pa >= 100) - (pb >= 100) || waits(a) - waits(b) || pb - pa; }); // open courses before the ones that start later
+    var cur = ids.indexOf(String(w.LC)) > -1 && pct(w.LC) < 100 && !waits(w.LC) ? String(w.LC) : byP[0];
     var done = ids.filter(function (k) { return pct(k) >= 100; }).length;
     var bar = function (p) { return '<div class="sdpr"><div class="sdbar"><i style="width:' + p + '%"><\/i><\/div><b>' + p + '%<\/b><\/div>'; };
     var hero;
     if (cur) {
       var c = w.cf(cur), p = pct(cur), nx = nextLesson(cur);
-      hero = '<div class="sdhero"><div class="sdhx"><h2>' + esc(c.t) + '<\/h2><p class="sdnext">' + (p >= 100 ? 'Course completed · <b>review any lesson<\/b>' : 'Next lesson · <b>' + esc(nx || 'Start the course') + '<\/b>') + '<\/p>' + bar(p) +
-        '<button type="button" class="sdbtn" onclick="sdOpen(' + c.i + ')">' + ic('play') + (p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + '<\/button><\/div>' +
+      hero = '<div class="sdhero"><div class="sdhx"><h2>' + esc(c.t) + '<\/h2><p class="sdnext">' + (waits(cur) ? 'You are enrolled' : p >= 100 ? 'Course completed · <b>review any lesson<\/b>' : 'Next lesson · <b>' + esc(nx || 'Start the course') + '<\/b>') + '<\/p>' + (waits(cur) ? w.courseCountdown(c) : bar(p) +
+        '<button type="button" class="sdbtn" onclick="sdOpen(' + c.i + ')">' + ic('play') + (p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + '<\/button>') + '<\/div>' +
         (c.img ? '<div class="sdhimg"><img src="' + c.img + '" alt="" loading="lazy"><\/div>' : '<div class="sdhimg sdhe">' + c.e + '<\/div>') + '<\/div>';
     } else {
-      hero = '<div class="sdhero"><div class="sdhx"><h2>Start your learning journey<\/h2><p class="sdnext">Pick a course. After your payment is confirmed, it appears here with your progress.<\/p>' +
-        '<button type="button" class="sdbtn" onclick="sdTab(\'explore\')">' + ic('compass') + 'Explore courses<\/button><\/div><div class="sdhimg sdhe">🎓<\/div><\/div>';
+      hero = '<div class="sdhero"><div class="sdhx"><h2>Start your learning journey<\/h2><p class="sdnext">' + (bought() ? 'Pick a course.' : 'Choose a package that fits your skill report.') + ' After your payment is confirmed, your courses appear here with your progress.<\/p>' +
+        buyBtn('sdbtn', ic) + '<\/div><div class="sdhimg sdhe">🎓<\/div><\/div>';
     }
     var kpi = [['cap', ids.length, 'Enrolled courses'], ['check', done, 'Completed courses'], ['award', done, 'Certificates earned']].map(function (x) { return '<div class="sdk"><i>' + ic(x[0]) + '<\/i><div><b>' + x[1] + '<\/b><span>' + x[2] + '<\/span><\/div><\/div>'; }).join('');
     var list = byP.slice(0, 4).map(function (k) {
       var c = w.cf(k), p = pct(k);
       return '<div class="sdci sdc" role="button" tabindex="0" onclick="sdOpen(' + k + ')"><div class="im">' + (c.img ? '<img src="' + c.img + '" alt="" loading="lazy">' : c.e) + '<\/div><div class="sdcx"><h4>' + esc(c.t) + '<\/h4>' + bar(p) +
-        '<span class="lnk">' + (p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + ic('next') + '<\/span><\/div><\/div>';
+        '<span class="lnk">' + (waits(k) ? 'Starts ' + w.courseStartDay(c, 1) : p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + ic('next') + '<\/span><\/div><\/div>';
     }).join('');
     var art = '<svg viewBox="0 0 220 150" class="sdart" aria-hidden="true"><rect x="18" y="38" width="184" height="96" rx="22" fill="#eaf0fa"/><rect x="58" y="14" width="104" height="124" rx="12" fill="#fff" stroke="#d9e3f3" stroke-width="2"/>' +
       '<circle cx="84" cy="44" r="11" fill="#8cc63f"/><path d="M70 66c2-9 26-9 28 0" fill="#8cc63f"/><rect x="104" y="36" width="44" height="6" rx="3" fill="#d3ddef"/><rect x="104" y="50" width="34" height="6" rx="3" fill="#d3ddef"/>' +
@@ -10736,9 +10916,9 @@ window.INDIA_PLACES={
       '<button type="button" class="sdcrl" onclick="sdTab(\'jobs\')">' + ic('brief') + '<span>Internships &amp; Jobs<\/span>' + ic('next') + '<\/button>' +
       '<button type="button" class="sdcrl" onclick="sdTab(\'prep\')">' + ic('target') + '<span>Placement Practice<\/span>' + ic('next') + '<\/button>' +
       '<button type="button" class="sdcrl" onclick="sdTab(\'cert\')">' + ic('award') + '<span>Certification<\/span>' + ic('next') + '<\/button><\/aside>';
-    var only = learningOnly();
+    var only = learningOnly() || !bought();
     if (only) side = '';
-    return '<div class="sdwel"><small>Student dashboard<\/small><h1>Welcome back, ' + esc(nm) + '<\/h1><\/div><div class="sdhome' + (only ? ' solo' : '') + '"><div class="sdhm">' + (w.spHomeCard && !only ? w.spHomeCard() : '') + hero + '<div class="sdkpi">' + kpi + '<\/div>' +
+    return '<div class="sdwel"><small>Student dashboard<\/small><h1>Welcome back, ' + esc(nm) + '<\/h1><\/div><div class="sdhome' + (only ? ' solo' : '') + '"><div class="sdhm">' + (w.spHomeCard && !learningOnly() ? w.spHomeCard() : '') + hero + '<div class="sdkpi">' + kpi + '<\/div>' +
       (list ? '<div class="sdsh"><h3>My courses<\/h3>' + (ids.length > 4 ? '<button type="button" class="lk" onclick="sdTab(\'mine\')">View all ' + ids.length + ' →<\/button>' : '') + '<\/div><div class="sdmc">' + list + '<\/div>' : '') + '<\/div>' + side + '<\/div>';
   }
   // search box in the top bar: Explore, filtered
@@ -10748,7 +10928,7 @@ window.INDIA_PLACES={
   function mine() {
     var ic = function (k) { return w.dashIco ? w.dashIco(k) : ''; };
     var ids = enrolled(), stu = SD.stu, gps = gPrograms(stu);
-    var empty = '<div class="card sde"><div style="font-size:44px">🎓<\/div><h3>You haven’t enrolled in a course yet<\/h3><p class="meta">After your payment is confirmed, your courses appear here with your progress.<\/p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →<\/button><\/div>';
+    var empty = '<div class="card sde"><div style="font-size:44px">🎓<\/div><h3>You haven’t enrolled in a course yet<\/h3><p class="meta">After your payment is confirmed, your courses appear here with your progress.<\/p>' + buyBtn('btn') + '<\/div>';
     if (!ids.length && !gps.length) return empty;
     var prog = ids.filter(function (k) { var q = pct(k); return q > 0 && q < 100; }).length, done = ids.filter(function (k) { return pct(k) >= 100; }).length;
     var head = '<div class="sdsh sdmh"><div><h3>My courses<\/h3><p class="meta">' + (ids.length + gps.length) + ' enrolled · ' + prog + ' in progress · ' + done + ' completed<\/p><\/div><button type="button" class="lk" onclick="sdTab(\'explore\')">Explore more →<\/button><\/div>';
@@ -10763,9 +10943,9 @@ window.INDIA_PLACES={
       var st = p >= 100 ? '<span class="sdst dn">✓ Completed<\/span>' : p > 0 ? '<span class="sdst ip">In progress<\/span>' : '<span class="sdst en">Not started<\/span>';
       return '<div class="sdcm sdc" onclick="sdOpen(' + k + ')" role="button" tabindex="0"><div class="im">' + (c.img ? '<img src="' + c.img + '" alt="" loading="lazy">' : '<span class="em">' + c.e + '<\/span>') + st + '<\/div>' +
         '<div class="sdcb"><small>' + esc(w.catOf ? w.catOf(c) : c.d) + '<\/small><h4>' + esc(c.t) + '<\/h4>' +
-        '<p class="sdnl">' + (p >= 100 ? 'All lessons done · <b>download your certificate<\/b>' : 'Next · <b>' + esc(nx || 'Start the course') + '<\/b>') + '<\/p>' +
+        (waits(k) ? w.courseCountdown(c) : '<p class="sdnl">' + (p >= 100 ? 'All lessons done · <b>download your certificate<\/b>' : 'Next · <b>' + esc(nx || 'Start the course') + '<\/b>') + '<\/p>') +
         '<div class="sdpr"><div class="sdbar"><i style="width:' + p + '%"><\/i><\/div><b>' + p + '%<\/b><\/div><div class="sdcf"><span class="meta">' + dn + ' of ' + tot + ' lessons<\/span>' +
-        '<span class="sdbtn sdbs">' + ic('play') + (p >= 100 ? 'Review' : p > 0 ? 'Continue' : 'Start') + '<\/span><\/div><\/div><\/div>';
+        '<span class="sdbtn sdbs">' + (waits(k) ? 'Details' : ic('play') + (p >= 100 ? 'Review' : p > 0 ? 'Continue' : 'Start')) + '<\/span><\/div><\/div><\/div>';
     }).join('') + '<\/div>';
   }
 
@@ -10837,7 +11017,7 @@ window.INDIA_PLACES={
   var safe = function (fn) { try { return typeof w[fn] == 'function' ? w[fn]() : ''; } catch (e) { return '<p class="meta">This section could not load. Please refresh the page.<\/p>'; } };
   // each career tool opens at the same course milestone as the "Career steps" page (learner-journey.js STAGE)
   function gate(tab) {
-    if (!enrolled().length) return '<div class="card sde"><div style="font-size:40px">🔒<\/div><h3>Enroll in a course first<\/h3><p class="meta">Career tools open as you progress through a course.<\/p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →<\/button><\/div>';
+    if (!enrolled().length) return '<div class="card sde"><div style="font-size:40px">🔒<\/div><h3>Enroll in a course first<\/h3><p class="meta">Career tools open as you progress through a course.<\/p>' + buyBtn('btn') + '<\/div>';
     var ci = w.ccId(), P = pct(ci), n = w.stageNeed ? w.stageNeed(tab) : 0;
     if (P >= n) return '';
     return '<div class="card sdcr sdlock"><div class="sdcri">🔒<\/div><div class="sdcrb"><b>Unlocks at ' + n + '% progress<\/b><span class="meta">You are at <b>' + P + '%<\/b> in ' + esc(w.cf(ci).t) + '. Keep learning to open this step.<\/span><div class="prog" style="margin-top:8px"><i style="width:' + Math.round(P / n * 100) + '%"><\/i><\/div><\/div><button class="btn" type="button" onclick="sdOpen(' + ci + ')">Continue learning →<\/button><\/div>';
@@ -10871,7 +11051,7 @@ window.INDIA_PLACES={
         (fin ? '<button class="btn" type="button" onclick="sdCert(' + k + ')">View certificate →<\/button>' : '<button class="btn o" type="button" onclick="sdOpen(' + k + ')">Continue learning →<\/button>') + '<\/div>';
     }).join('');
     return intro('Certification', 'Complete every lesson of a course to unlock its professional certificate. Then earn a global certification.') +
-      (list || '<div class="card sde"><div style="font-size:40px">🎓<\/div><h3>No certificates yet<\/h3><p class="meta">Enroll in a course and complete it to get your certificate.<\/p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →<\/button><\/div>') +
+      (list || '<div class="card sde"><div style="font-size:40px">🎓<\/div><h3>No certificates yet<\/h3><p class="meta">Enroll in a course and complete it to get your certificate.<\/p>' + buyBtn('btn') + '<\/div>') +
       '<h3 class="sds" style="margin-top:30px">Global certifications<\/h3><p class="meta" style="margin:-4px 0 12px">Google-certified programs with InGage training and career support.<\/p><div class="grid g3" id="sdgp"><p class="meta">Loading programs…<\/p><\/div>';
   }
   w.sdCert = function (k) { SD.cert = k || 0; if (k) w.LC = k; draw(); w.scrollTo(0, 0); };
@@ -10900,7 +11080,7 @@ window.INDIA_PLACES={
       '<div class="card"><h3 style="margin-top:0">My enrolments<\/h3>' + (ids.length ? ids.map(function (k) {
         var c = w.cf(k), e = en[k] || {};
         return '<div class="sdenr"><div><b>' + esc(c.t) + '<\/b><div class="meta">' + pct(k) + '% complete' + (w.pkEnr(e) ? ' · ' + esc(e.packageName || 'Package') + ' package' : e.amt ? ' · Paid ' + w.fee(e.amt) : '') + (e.inv ? ' · Invoice ' + esc(e.inv) : '') + '<\/div><\/div>' + (e.amt ? '<button class="btn o hbsm" type="button" onclick="rcpt(null,' + k + ')">🧾 Receipt<\/button>' : '') + '<\/div>';
-      }).join('') : '<p class="meta">No enrolments yet.<\/p><button class="btn" type="button" onclick="sdTab(\'explore\')">Explore courses →<\/button>') + '<\/div><\/div>';
+      }).join('') : '<p class="meta">No enrolments yet.<\/p>' + buyBtn('btn') + '') + '<\/div><\/div>';
   }
   // Change password: a secure reset link is emailed to the account address
   w.sdPw = function () {
@@ -11003,7 +11183,9 @@ window.INDIA_PLACES={
   }
   // skill-plans.js: redraw after its data arrives (only while the dashboard shows one of its panels)
   w.sdDraw = function () { if (inDash() && w.US && !(SD.tab == 'mine' && SD.play)) draw(); };
-  w.sdTab = function (t) { if (t != 'explore') SD.q = ''; SD.tab = t; SD.play = false; SD.cert = 0; draw(); w.scrollTo(0, 0); };
+  w.sdTab = function (t) {
+    if (t == 'amb') { w.top.location.href = (/ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://www.ingageedutech.com') + '/student-ambassador'; return; } // a page of the website; it knows this login
+    if (t != 'explore') SD.q = ''; SD.tab = t; SD.play = false; SD.cert = 0; draw(); w.scrollTo(0, 0); };
   w.sdOpen = function (k) { w.LC = k; w.LS = null; SD.tab = 'mine'; SD.play = true; draw(); w.scrollTo(0, 0); };
   // open a dashboard tab from anywhere (e.g. the Internships link → "Internships & Jobs")
   w.sdGo = function (t) { if (inDash()) return w.sdTab(t); SD.next = t; w.nav('learn'); };
@@ -11100,10 +11282,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=my12iqck"></script>
-<script src="flow.js?v=my12iqck"></script>
-<script src="course-cloud.js?v=my12iqck"></script>
-<script src="site-live.js?v=my12iqck"></script>
-<script src="course-page.js?v=my12iqck"></script>
+<script src="embed.js?v=my1j2ddl"></script>
+<script src="flow.js?v=my1j2ddl"></script>
+<script src="course-cloud.js?v=my1j2ddl"></script>
+<script src="site-live.js?v=my1j2ddl"></script>
+<script src="course-page.js?v=my1j2ddl"></script>
 </body>
 </html>

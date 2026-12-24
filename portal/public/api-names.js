@@ -53,7 +53,7 @@
   var CAPSTONE = map('id:capstoneCode e:icon t:title mods:moduleNumbers out:outcomes');
   var COURSE = map('t:title d:category e:icon img:coverImage s:summary h:durationHours f:fee mode:deliveryMode soon:comingSoon hid:isHidden ' +
     'k:skills l:learningOutcomes o:projectOutcomes jr:jobRoles ind:industries pre:prerequisites sal:salaryRanges jobs:jobIndexes ' +
-    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin pk:packageCodes nocap:noCapstones ' +
+    'caps:capstoneProjects mediaBase:mediaBaseUrl cur:curriculum cx:isAddedByAdmin pk:packageCodes nocap:noCapstones start:learningStartsOn ' +
     'iv:introVideoUrl mat:courseMaterials mv:moduleExplanationVideos ov:introduction biz:businessUse tech:toolsCovered why:industryRelevance apps:applicationAreas ' +
     'plc:placementSupport rm:isRemoved rmHid:wasHiddenBeforeRemoval',
     { cur: each(MODULE), caps: each(CAPSTONE), sal: each(tuple(['jobRole', 'minLakhs', 'maxLakhs'])) });

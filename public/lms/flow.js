@@ -433,17 +433,26 @@
   st.textContent +=
     '.cxbar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}.cxbar2 input{flex:1;min-width:200px;max-width:360px;margin:0}' +
     '.cxf{display:flex;flex-wrap:wrap;gap:6px}.cxf button{border:1px solid #dfe6ee;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;color:#3d4a5c;cursor:pointer}.cxf button.on{background:#0f2c66;border-color:#0f2c66;color:#fff}.cxf button span{opacity:.7;margin-left:4px}' +
-    '.cxls{display:grid;gap:10px;container-type:inline-size}' +
-    '.cxr{display:grid;grid-template-columns:72px minmax(0,1fr) 190px auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid #e6ebf2;border-radius:14px;background:#fff}' +
-    '.cxr.off{background:#f8fafc}.cxr.off .cxr-i b{color:#6b7686}' +
-    '.cxr-m{width:72px;height:48px;border-radius:8px;overflow:hidden;background:#eef2f7;display:grid;place-items:center;font-size:26px}.cxr-m img{width:100%;height:100%;object-fit:cover;display:block}' +
-    '.cxr-i{min-width:0}.cxr-i b{display:block;font-size:15px;color:#0f1f3d;overflow-wrap:anywhere}.cxr-i .meta{font-size:12.5px;margin:2px 0 0}' +
-    '.cxr-s select{width:100%;margin:0}.cxr-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.cxr-a .btn{padding:7px 12px!important;font-size:13px!important;white-space:nowrap}' +
+    '.cxls{container-type:inline-size;border:1px solid #e6ebf2;border-radius:16px;background:#fff;overflow:hidden}' +
+    '.cxr{display:grid;grid-template-columns:72px minmax(0,1fr) 350px 164px;gap:16px;align-items:center;padding:14px 18px;background:#fff;transition:background .15s}.cxr+.cxr{border-top:1px solid #edf1f6}.cxr:hover{background:#f8fafd}' +
+    '.cxr.off{background:#f8fafc}.cxr.off .cxr-i b{color:#6b7686}.cxr.off .cxr-m{opacity:.6}' +
+    '.cxr-m{width:72px;height:48px;border-radius:10px;overflow:hidden;background:#eef2f7;display:grid;place-items:center;font-size:26px}.cxr-m img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.cxr-i{min-width:0}.cxr-i b{display:block;font-size:15px;line-height:1.35;color:#0f1f3d;overflow-wrap:anywhere}.cxr-i .meta{font-size:12.5px;line-height:1.45;margin:2px 0 0}' +
+    // start date and status: two small pills
+    '.cxr-s{display:flex;gap:10px;align-items:center;justify-content:flex-end}' +
+    '#admin .cxr .cxsw{position:relative;display:inline-flex;align-items:center;gap:7px;height:34px;margin:0;padding:0 12px;border:1px solid #dfe6ee;border-radius:999px;background:#fff;color:#3d4a5c;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;text-transform:none;letter-spacing:0;cursor:pointer}' +
+    '#admin .cxr .cxsw:hover{border-color:#0b3272}#admin .cxr .cxsw:focus-within{outline:2px solid #0b3272;outline-offset:2px}#admin .cxr .cxsw.on{border-color:#c9d8f0;background:#eef4fd;color:#0b3272}.cxsw svg{flex:none}' +
+    '#admin .cxr .cxsw .cxsd{position:absolute;inset:0;width:100%;min-width:0;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}' +
+    '#admin .cxr .cxsx{position:relative;display:grid;place-items:center;width:22px;height:22px;margin:0 -6px 0 0;padding:0;border:0;border-radius:50%;background:none;color:inherit;font-size:16px;line-height:1;cursor:pointer}#admin .cxr .cxsx:hover{background:#d5e2f6}' +
+    '#admin .cxr .cxr-s select{flex:none;width:138px;min-width:0;height:34px;min-height:0;margin:0;padding:0 30px 0 13px;border:1px solid #dfe6ee;border-radius:999px;font:600 13px Inter,system-ui,sans-serif;color:#3d4a5c;cursor:pointer;-webkit-appearance:none;appearance:none;' +
+    'background:#f3f5f8 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 fill=%27none%27 stroke=%27%2355606e%27 stroke-width=%272%27%3E%3Cpath d=%27m2 4 4 4 4-4%27/%3E%3C/svg%3E") no-repeat right 11px center}' +
+    '#admin .cxr .cxr-s select.live{background-color:#e9f6e4;border-color:#cbe6bf;color:#2c6416}#admin .cxr .cxr-s select.soon{background-color:#fff4dc;border-color:#f3dfae;color:#7a5200}' +
+    '.cxr-a{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#admin .cxr-a .btn{height:36px;min-height:0;margin:0;padding:0 16px!important;font-size:13px!important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}#admin .cxr-a .btn.ic{width:36px;padding:0!important}' +
     '.cxr-a .btn.dg{color:#a12626!important;border-color:#f1c4c4!important;background:#fff!important}.cxr-a .btn.dg:hover{background:#fdf0f0!important}' +
     '.cxtag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;margin-left:6px;vertical-align:1px}.cxtag.rm{background:#fde3e3;color:#a12626}.cxtag.ad{background:#eef2f7;color:#55606e}' +
     // the list follows the width it actually has (the admin sidebar takes part of the screen)
-    '@container (max-width:860px){.cxr{grid-template-columns:60px minmax(0,1fr) 180px}.cxr-m{width:60px;height:42px}.cxr-a{grid-column:2/-1;justify-content:flex-start}}' +
-    '@container (max-width:560px){.cxr{grid-template-columns:52px minmax(0,1fr)}.cxr-m{width:52px;height:38px}.cxr-s,.cxr-a{grid-column:1/-1}.cxr-a .btn{flex:1}}' +
+    '@container (max-width:940px){.cxr{grid-template-columns:60px minmax(0,1fr) auto;gap:10px 14px}.cxr-m{width:60px;height:42px}.cxr-s{grid-area:2/2/3/4;justify-content:flex-start;flex-wrap:wrap}.cxr-a{grid-area:1/3}}' +
+    '@container (max-width:560px){.cxr{grid-template-columns:52px minmax(0,1fr);padding:14px}.cxr-m{width:52px;height:38px;align-self:start}.cxr-a{grid-area:3/1/4/3}.cxr-s{grid-area:2/1/3/3}.cxr-a .btn:not(.ic){flex:1}}' +
     '@media(max-width:560px){.cxbar2 input{max-width:none}}' +
     // course materials on phones
     '@media(max-width:700px){.cxlr{grid-template-columns:minmax(0,1fr)!important}.cxlr input,.cxrow input{min-width:0;width:100%}.cxrow{flex-wrap:wrap}#cx_top .two{grid-template-columns:1fr!important}}';
@@ -489,6 +498,15 @@
     if (c.cur && c.cur.length) return c.cur.length + ' modules · ' + c.cur.reduce(function (a, m) { return a + (m.ls || []).length; }, 0) + ' lessons · ' + c.cur.reduce(function (a, m) { return a + (m.qs || []).length; }, 0) + ' MCQs';
     return (c.l || []).length + ' modules from the outline';
   }
+  // when learning opens: a pill over the date box (portal: cxStartBox); a click opens the calendar, × opens the course at once
+  var svg = function (p) { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var CAL = svg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'), EYE = svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'), BIN = svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>');
+  function startPill(c) {
+    if (!w.cxStartBox) return '';
+    var wait = w.courseWait && w.courseWait(c);
+    return '<label class="cxsw' + (wait ? ' on' : '') + '" title="' + (wait ? 'Learners see a countdown until this day. Click to change it.' : 'Lessons are open. Click to set a start date.') + '">' + CAL + '<span>' + (wait ? 'Starts ' + w.courseStartDay(c, 1) + ' ' + esc(c.start.slice(0, 4)) : 'Open now') + '</span>' + w.cxStartBox(c) +
+      (wait ? '<button type="button" class="cxsx" title="Open the course now" aria-label="Remove the start date of ' + esc(c.t) + '" onclick="event.preventDefault();cxStart(' + c.i + ',\'\')">×</button>' : '') + '</label>';
+  }
   function listHtml() {
     var C = w.C || [], q = LV.q.trim().toLowerCase();
     var cnt = { all: 0, live: 0, soon: 0, hid: 0, rm: 0 };
@@ -501,19 +519,19 @@
     var chip = function (k, l) { return '<button type="button" class="' + (LV.st == k ? 'on' : '') + '" aria-pressed="' + (LV.st == k) + '" onclick="cxLv(\'st\',\'' + k + '\')">' + l + '<span>' + cnt[k] + '</span></button>'; };
     var pk = 'c' + LV.st, rows = (w.adPg ? w.adPg(pk, L) : L).map(function (c) {
       var s = stOf(c), n = enrolledN(c.i);
-      var stSel = '<select aria-label="Status of ' + esc(c.t) + '" onchange="cxStatus(' + c.i + ',this.value)">' +
-        [['live', '✅ Live'], ['soon', '🔜 Coming soon'], ['hid', '🚫 Hidden']].map(function (o) { return '<option value="' + o[0] + '"' + ((s == o[0] || (s == 'rm' && o[0] == 'hid')) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+      var stSel = '<select class="' + s + '" aria-label="Status of ' + esc(c.t) + '" onchange="cxStatus(' + c.i + ',this.value)">' +
+        [['live', 'Live'], ['soon', 'Coming soon'], ['hid', 'Hidden']].map(function (o) { return '<option value="' + o[0] + '"' + ((s == o[0] || (s == 'rm' && o[0] == 'hid')) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
       var acts = s == 'rm'
         ? '<button type="button" class="btn" onclick="cxRestore(' + c.i + ')">↩ Restore</button><button type="button" class="btn o" onclick="cxEdit(' + c.i + ')">Edit</button>' + (c.cx && !n ? '<button type="button" class="btn o dg" onclick="cxDelForever(' + c.i + ')">Delete forever</button>' : '')
-        : '<button type="button" class="btn" onclick="cxEdit(' + c.i + ')">✏️ Edit</button><button type="button" class="btn o" onclick="show(' + c.i + ')">View</button><button type="button" class="btn o dg" onclick="cxRemove(' + c.i + ')">Remove</button>';
+        : '<button type="button" class="btn" onclick="cxEdit(' + c.i + ')">Edit</button><button type="button" class="btn o ic" title="View" aria-label="View ' + esc(c.t) + '" onclick="show(' + c.i + ')">' + EYE + '</button><button type="button" class="btn o dg ic" title="Remove" aria-label="Remove ' + esc(c.t) + '" onclick="cxRemove(' + c.i + ')">' + BIN + '</button>';
       return '<div class="cxr' + (s == 'hid' || s == 'rm' ? ' off' : '') + '"><div class="cxr-m">' + (c.img ? '<img src="' + esc(c.img) + '" alt="" loading="lazy">' : esc(c.e || '📘')) + '</div>' +
         '<div class="cxr-i"><b>' + esc(c.t) + (s == 'rm' ? '<span class="cxtag rm">Removed</span>' : '') + (c.cx ? '<span class="cxtag ad">Added by admin</span>' : '') + '</b>' +
         '<div class="meta">' + esc(c.d) + ' · ' + c.h + ' hrs · ' + (w.cFee ? w.cFee(c) : '₹' + c.f) + '</div><div class="meta">' + curSummary(c) + ' · ' + n + ' enrolled</div></div>' +
-        (s == 'rm' ? '<div class="cxr-s meta" style="font-size:13px">Hidden from learners</div>' : '<div class="cxr-s">' + stSel + '</div>') + '<div class="cxr-a">' + acts + '</div></div>';
+        (s == 'rm' ? '<div class="cxr-s meta" style="font-size:13px">Hidden from learners</div>' : '<div class="cxr-s">' + startPill(c) + stSel + '</div>') + '<div class="cxr-a">' + acts + '</div></div>';
     });
     return '<div class="card"><div class="jb" style="margin-bottom:12px"><b style="font-size:17px">Courses (' + cnt.all + ')</b><button class="btn" type="button" onclick="cxNew()">➕ Add new course</button></div>' +
       '<div class="cxbar2"><input id="cxq" type="search" placeholder="Search by course or category…" value="' + esc(LV.q) + '" oninput="cxLv(\'q\',this.value)" aria-label="Search courses">' +
-      '<div class="cxf" role="group" aria-label="Filter by status">' + chip('all', 'All') + chip('live', 'Live') + chip('soon', 'Coming soon') + chip('hid', 'Hidden') + chip('rm', 'Removed') + '</div></div>' +
+      '<div class="cxf" role="group" aria-label="Filter by status">' + chip('all', 'All') + chip('live', 'Live') + chip('soon', 'Coming soon') + chip('hid', 'Hidden') + chip('rm', 'Removed') + '</div></div><p class="meta" style="margin:0 0 12px">Click “Open now” or the start date to choose when lessons open. Until then learners can enroll and see a countdown.</p>' +
       '<div class="cxls">' + (rows.length ? rows.join('') : '<div class="ovemp">' + (q ? 'No course matches “' + esc(LV.q) + '”.' : LV.st == 'rm' ? 'No removed courses.' : 'No courses here.') + '</div>') + '</div>' + (w.adPgBar ? w.adPgBar(pk, L.length) : '') + '</div>';
   }
   var lvT = 0;

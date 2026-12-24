@@ -1,0 +1,7 @@
+/* Countdown to a course's first day (StartCountdown.jsx) */
+.start-count { margin: 0 0 26px; }
+.start-count p { margin: 0 0 10px; font-size: 16px; font-weight: 700; color: inherit; }
+.start-count div { display: flex; gap: 10px; max-width: 380px; }
+.start-count span { flex: 1; min-width: 0; padding: 12px 4px; border-radius: 12px; background: #fff; border: 1px solid #e3e8ef; color: #55606e; text-align: center; font-size: 13px; }
+.start-count b { display: block; font-size: 28px; line-height: 1.2; color: #0b3272; font-variant-numeric: tabular-nums; }
+.page-status-inner .start-count div { margin: 0 auto; }

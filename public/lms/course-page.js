@@ -117,8 +117,8 @@
   function rowHtml(c) {
     return '<div class="cxr' + (c.isHidden ? ' off' : '') + '"><div class="cxr-m">' + (c.pageImage ? '<img src="' + esc(c.pageImage) + '" alt="" loading="lazy">' : '🌐') + '</div>' +
       '<div class="cxr-i"><b>' + esc(c.programTitle || c.title) + '</b><div class="meta">/courses/' + esc(c.slug) + '</div><div class="meta">' + esc(c.duration || '') + ' · ' + money(c.fee) + '</div></div>' +
-      '<div class="cxr-s"><select aria-label="Status of ' + esc(c.title) + '" onchange="cpStatus(\'' + esc(c.id) + '\',this.value)"><option value="live"' + (c.isHidden ? '' : ' selected') + '>✅ Shown</option><option value="hid"' + (c.isHidden ? ' selected' : '') + '>🚫 Hidden</option></select></div>' +
-      '<div class="cxr-a"><button type="button" class="btn" onclick="cpEdit(\'' + esc(c.id) + '\')">✏️ Edit</button><a class="btn o" target="_blank" rel="noopener" href="/courses/' + esc(c.slug) + '">View</a></div></div>';
+      '<div class="cxr-s"><select class="' + (c.isHidden ? 'hid' : 'live') + '" aria-label="Status of ' + esc(c.title) + '" onchange="cpStatus(\'' + esc(c.id) + '\',this.value)"><option value="live"' + (c.isHidden ? '' : ' selected') + '>Shown</option><option value="hid"' + (c.isHidden ? ' selected' : '') + '>Hidden</option></select></div>' +
+      '<div class="cxr-a"><button type="button" class="btn" onclick="cpEdit(\'' + esc(c.id) + '\')">Edit</button><a class="btn o" target="_blank" rel="noopener" href="/courses/' + esc(c.slug) + '">View</a></div></div>';
   }
   function mods(c) { return ((c.program && c.program.modules) || []); }
   function edHtml(c) {

@@ -1014,6 +1014,7 @@
     return base.filter(function (x) { return !staff[String(x.e).toLowerCase()]; }).map(function (x) {
       var k = String(x.e).toLowerCase(), pe; x.a = sk[k] || null; x.m = mi[k] || null; x.mi = x.a ? (x.a.profile || {}).mirpInterest || '' : '';
       pe = (x.a && x.a.personal) || {}; x.o = x.o || pe.institution || ''; x.ph = x.ph || pe.phone || ''; x.city = x.city || pe.city || ''; x.state = pe.state || '';
+      x.reg = Date.parse((us[x.e] || {}).reg || (x.rec && x.rec.created_at) || (x.a && x.a.createdAt) || '') || 0; // registered on; without an account, the day staff added them or they took the assessment
       x.s = !x.on ? 'wait' : x.st == 'Completed' ? 'done' : (x.cs || []).length ? 'learn' : 'none';
       return x;
     });
@@ -1027,7 +1028,8 @@
     var q = String(w.AQ || '').trim().toLowerCase(), k = AS.sort, l = (all || peopleAll()).filter(function (x) {
       return pf(x) && (!q || [x.n, x.e, x.ph, x.o, x.city].concat((x.cs || []).map(function (c) { return c.t; })).join(' ').toLowerCase().indexOf(q) > -1);
     });
-    if (k) l.sort(function (a, b) { var p = String(a[k] || ''), r = String(b[k] || ''); return !p || !r ? (p ? -1 : r ? 1 : 0) : AS.dir * p.localeCompare(r, 'en', { sensitivity: 'base' }); }); // empty ones stay last
+    if (!k) l.sort(function (a, b) { return b.reg - a.reg; }); // last registered first, until a column is clicked
+    else l.sort(function (a, b) { var p = String(a[k] || ''), r = String(b[k] || ''); return !p || !r ? (p ? -1 : r ? 1 : 0) : AS.dir * p.localeCompare(r, 'en', { sensitivity: 'base' }); }); // empty ones stay last
     return l;
   }
   var IC = { up: '<path d="M12 16V4M7 9l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', down: '<path d="M12 4v12M7 11l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', plus: '<path d="M12 5v14M5 12h14"/>', users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',

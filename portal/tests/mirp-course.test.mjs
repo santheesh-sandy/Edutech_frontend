@@ -10,6 +10,7 @@ const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
 const enr = (ci) => ({ [ci]: { txn: 'T' + ci, inv: 'ING/' + ci, date: '18/12/2026', amt: 4999, list: 4999, pm: 'UPI', done: [] } });
 async function learner(courses, lq) {
   const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_enr: JSON.stringify({ [EMAIL]: Object.assign({}, ...courses.map(enr)) }), sf_lms: JSON.stringify({ [EMAIL]: { lq: lq || {} } }) } });
+  s.w.cf(27).start = ''; // learning is open (before that day: course-start.test.mjs)
   s.w.US = { email: EMAIL, name: 'Mirp Learner', role: 's' }; s.w.upd();
   s.w.location.hash = '#learn'; await sleep(80);
   return s;

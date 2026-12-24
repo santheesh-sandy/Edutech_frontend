@@ -8,7 +8,7 @@ limit_req_zone $binary_remote_addr zone=ingage_api___PORT__:10m rate=20r/s;
 # the website's pages (ROUTE_KEYS in src/App.jsx; same list in ingage-backend/deploy/nginx-update.sh); any other address is a 404
 map $uri $ingage_page___PORT__ {
   default /__not_found;
-  "~*^/(login|center-of-excellence|careers|internships?|hackathons?|webinars?|workshop|mirp|manufacturing-industry-readiness-program|courses?|google-courses|college-registration|fee-payment|set-password|admin|about(-us)?|contact(-us)?|apply|privacy(-policy)?|terms(-conditions|-and-conditions)?|(cancellation-and-refund|refund|cancellation|shipping-and-delivery|shipping|delivery)-policy|refunds|payment-(success|failed))/?$" /index.html;
+  "~*^/(login|center-of-excellence|careers|internships?|hackathons?|webinars?|workshop|mirp|manufacturing-industry-readiness-program|courses?|google-courses|(student|faculty)-ambassador|college-registration|fee-payment|set-password|admin|about(-us)?|contact(-us)?|apply|privacy(-policy)?|terms(-conditions|-and-conditions)?|(cancellation-and-refund|refund|cancellation|shipping-and-delivery|shipping|delivery)-policy|refunds|payment-(success|failed))/?$" /index.html;
   "~*^/courses/." /index.html;
 }
 
@@ -29,7 +29,7 @@ server {
   # Backend (Node, pm2 app "__APP__" on port __PORT__): API, sign-in, data, files, health check.
   # No security headers here: the backend sets its own (the CCAvenue pay page needs its own policy).
   # sign-in, sign-up, sign-in links, password reset and website forms: 10 a minute per address (bursts of 20)
-  location ~ ^/(auth/v1/(token|signup|otp|recover)|api/forms)(/|$) {
+  location ~ ^/(auth/v1/(token|signup|otp|recover)|api/forms|api/ambassador/(join|login|forgot-password|reset-password))(/|$) {
     limit_req zone=ingage_auth___PORT__ burst=20 nodelay;
     proxy_pass http://127.0.0.1:__PORT__;
     proxy_http_version 1.1;

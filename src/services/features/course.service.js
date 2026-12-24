@@ -25,6 +25,8 @@ export const courseService = {
   getContent: () => loadMock("course", () => import("../../mocks/course.mock.json")),
   // backend: collection courses. type: portal (project-based) | google | jobRole
   getCourses: (type) => getShared(API.courses(), { params: { type } }),
+  // the learning portal's courses: { courseNumber, title, category, comingSoon?, learningStartsOn? }
+  getPortalCourses: () => getShared(API.portalCourses()),
   // null when there is no such course
   getCourse: (slug) => getShared(API.course(slug), { missingAsNull: true }),
   // header menu: the learning portal's courses (collection courses) under the headings of src/mocks/layout.mock.json.

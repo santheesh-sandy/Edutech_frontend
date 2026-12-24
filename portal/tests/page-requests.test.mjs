@@ -14,6 +14,9 @@ async function page(hash, storage = {}) {
       requests.push(name);
       const data = {
         'courses': { data: [] },
+        ambassadors: { data: [{ id: 'amb1', ambassadorType: 'student', status: 'pending', fullName: 'Nila <b>K', email: 'n@example.test', phone: '9876543210', college: 'Anna University', department: 'CSE', referralCode: 'SA-ABC234', memberCount: 3 }] },
+        amb1: { data: { id: 'amb1', status: 'active' } },
+        members: { data: { totals: { members: 1, learning: 1, completed: 0, averageProgress: 40 }, members: [{ fullName: 'Ravi <i>', joinedOn: '2026-12-01T00:00:00Z', courses: [{ courseTitle: 'Cyber Security', progressPercent: 40 }] }] } },
         user: { ...user, isStaff: hash === 'admin', role: hash === 'admin' ? 'admin' : 'student' },
         'staff-dashboard': { data: { questions: [], profiles: [], progress: [], staff: [], students: [], payments: [], avatar: null } },
         'learner-dashboard': { data: { profile: { fullName: 'Learner' }, progress: { enrollments: {}, lmsData: {} },
@@ -76,6 +79,21 @@ test('embedded staff sign-in uses the login response without a second role check
   assert.deepEqual(requests, ['login-accounts', 'college-registrations']);
   w.AT = 'hbat'; w.adRender(); await sleep(40);
   assert.deepEqual(requests, ['login-accounts', 'college-registrations', 'course-batches']);
+  w.AT = 'hamb'; w.adRender(); await sleep(40);
+  assert.deepEqual(requests, ['login-accounts', 'college-registrations', 'course-batches', 'ambassadors']);
+  // Ambassadors: a request is approved, its members are shown, names never run as HTML
+  const page_ = () => w.document.querySelector('#adb .adm').textContent.replace(/\s+/g, ' ');
+  assert.match(page_(), /Waiting \(1\).*Nila <b>K.*Student.*Anna University.*SA-ABC234.*3.*Waiting.*Approve/);
+  w.document.querySelector('#adb .hbact .btn').click(); await sleep(40);
+  assert.equal(requests.at(-1), 'amb1'); assert.match(page_(), /Active \(1\)/);
+  let box = null; w.sw = (o) => { box = o; return Promise.resolve({}); };
+  w.hubAmbMembers('amb1'); await sleep(40);
+  assert.match(box.html, /Ravi &#60;i&#62;/); assert.match(box.html, /<b>40%<\/b> Cyber Security/);
+  // logging out: only "logged out", no "Your staff session has ended", and no log-in window
+  const said = []; w.sw = (o) => { said.push(o.title); return Promise.resolve({ isConfirmed: true }); };
+  w.logout(); await sleep(400);
+  assert.deepEqual(said, ['Log out?', 'You have been logged out']); assert.equal(w.US, null); assert.equal(w.location.hash, '#landing');
+  assert.equal(w.$('lo').classList.contains('on'), false);
   assert.deepEqual(errors, []);
 });
 

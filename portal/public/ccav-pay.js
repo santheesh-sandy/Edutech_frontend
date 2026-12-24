@@ -90,6 +90,7 @@
     var body = o.registration ? { registration: o.registration, billing: w.API_NAMES.billing(o.billing || {}) } : o.packageCode ? { packageCode: o.packageCode, courses: o.courses || [], couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) } // a yearly package (skill-plans.js)
       : { courseNumber: o.course, couponCode: o.coupon || undefined, billing: w.API_NAMES.billing(o.billing || {}) };
     if (o.method) body.paymentMethod = o.method;
+    if (w.refCode) body.referralCode = w.refCode(); // an ambassador's code (referral-code.js)
     if (!o.registration && w.Swal) body.frame = true; // CCAvenue in a popup on this page // CCAvenue opens straight on UPI / card / net banking
     var h = { 'Content-Type': 'application/json', apikey: w.CFG.api.key };
     if (w.SBTOKEN) h.Authorization = 'Bearer ' + w.SBTOKEN;

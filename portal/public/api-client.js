@@ -324,6 +324,8 @@
       // a discount code of Admin's coupon list: { data: { couponCode, discountAmount, message } } or an error
       // course: the course it is typed for (a code limited to other courses is refused); forPackage: true or the packageCode
       coupon: function (code, course, forPackage) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code) + (course ? '?course=' + encodeURIComponent(course) : forPackage ? '?for=package' + (typeof forPackage == 'string' ? '&package=' + encodeURIComponent(forPackage) : '') : '')); },
+      // checkout: whose ambassador code it is (referral-code.js)
+      referral: function (code) { return api('GET', '/api/ambassador/referral/' + encodeURIComponent(code)); },
       // College Registration form (hub-forms.js): its choices, and one registration → { registrationNumber, … }
       // a website form (Contact …) → saved in MongoDB websiteFormSubmissions: { type, subject, page, fields: { Label: value } }
       forms: { send: function (body) { return api('POST', '/api/forms', body); } },
@@ -351,6 +353,8 @@
       // staff reports (/api/admin/…): { data, error }; e.g. admin('payment-errors', { days: 90 })
       // Admin → Applications / Practical tasks: { email, jobIndex, status } or { email, taskStatus }
       learnerStatus: function (body) { return api('PATCH', '/api/admin/learner-status', body); },
+      // Admin → Ambassadors: approve or pause one
+      ambassadorStatus: function (id, body) { return api('PATCH', '/api/admin/ambassadors/' + encodeURIComponent(id), body); },
       admin: function (what, q) {
         var qs = Object.keys(q || {}).filter(function (k) { return q[k] != null && q[k] !== ''; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
         return api('GET', '/api/admin/' + what + (qs ? '?' + qs : ''));

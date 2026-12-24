@@ -1,6 +1,7 @@
 // One service per feature. Components use these (with the hook useService) and never open a mock file or a URL themselves.
 export { layoutService } from "./features/layout.service";
 export { homeService } from "./features/home.service";
+export { ambassadorService } from "./features/ambassador.service";
 export { aboutService } from "./features/about.service";
 export { careersService } from "./features/careers.service";
 export { applyService } from "./features/apply.service";

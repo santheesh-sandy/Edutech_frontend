@@ -8,6 +8,7 @@
  *     original file with no name watermark (embed.css); they stay view-only.
  *  3. Google / social sign-in cannot run inside a frame: it opens in the full window and comes back to /courses.
  *  4. The address bar follows the portal: /courses#learn, /courses#course-3 … can be bookmarked and shared.
+ *  5. One scrollbar: this page's. At its end the scroll goes on to the site footer, and comes back the same way.
  */
 (function (w) {
   'use strict';
@@ -103,7 +104,31 @@
   w.addEventListener('hashchange', syncUrl);
   syncUrl();
 
-  /* ---------- 5. one header: the site header shows the portal menu ---------- */
+  /* ---------- one scrollbar ----------
+     The Courses page around this frame is taller only by the site footer, and hides its scrollbar (LearningPortal.css).
+     Scrolling down past the end here moves it on to the footer (browsers do that themselves). While the footer shows,
+     scrolling up first moves the footer away, and any other move in here (keys, touch) brings this page back. */
+  try {
+    var P = w.parent, bound = false;
+    var outer = function (y, how) { P.scrollTo({ top: y, behavior: how }); };
+    var wheel = function (e) {
+      if (e.deltaY >= 0 || e.ctrlKey || P.scrollY <= 0) return;
+      e.preventDefault(); outer(P.scrollY + e.deltaY * (e.deltaMode ? 32 : 1), 'instant');
+    };
+    var watch = function () { // listens to the wheel only while the footer shows, so normal scrolling stays smooth
+      var on = P.scrollY > 0; if (on === bound) return; bound = on;
+      w[on ? 'addEventListener' : 'removeEventListener']('wheel', wheel, { passive: false });
+    };
+    P.addEventListener('scroll', watch, { passive: true });
+    w.addEventListener('pagehide', function () { P.removeEventListener('scroll', watch); });
+    w.addEventListener('scroll', function () {
+      var r = d.documentElement;
+      if (P.scrollY > 0 && r.scrollHeight - r.clientHeight - w.scrollY > 40) outer(0, 'smooth');
+    }, { passive: true });
+    w.addEventListener('hashchange', function () { if (P.scrollY > 0) outer(0, 'instant'); });
+  } catch (e) { /* other origin: both scroll on their own */ }
+
+  /* ---------- one header: the site header shows the portal menu ---------- */
   // The portal's own bar is hidden (embed.css). Its links (minus hidden pages), the Log in / Log out button and the
   // current page are sent to the Courses page, whose header (Navbar.jsx) shows them and sends clicks back.
   var sent = '';

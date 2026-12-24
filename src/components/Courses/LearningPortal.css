@@ -1,3 +1,12 @@
+/* one scrollbar on the Courses page (LearningPortal.jsx, public/lms/embed.js) */
+html.one-scroll {
+  scrollbar-width: none;
+}
+
+html.one-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 /* Learning portal on the Courses page: fills the screen below the fixed site header and scrolls on its own. */
 .learning-portal {
   --lp-top: 76px; /* height of the fixed site header */

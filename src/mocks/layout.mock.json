@@ -64,6 +64,14 @@
           {
             "label": "Campus-to-Corporate",
             "href": "#about"
+          },
+          {
+            "label": "Student Ambassador",
+            "href": "/student-ambassador"
+          },
+          {
+            "label": "Faculty Ambassador",
+            "href": "/faculty-ambassador"
           }
         ]
       },
