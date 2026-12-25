@@ -14,14 +14,14 @@
     return '<span data-keep>' + t + '</span>';
   };
   // one line for the checkout; '' when the course is open
-  w.courseStartNote = function (c) { return w.courseWait(c) ? '<div class="csn">📅 Learning starts on ' + w.courseStartDay(c) + '</div>' : ''; };
+  w.courseStartNote = function (c) { return w.courseWait(c) ? '<div class="csn">📅 Schedule start: ' + w.courseStartDay(c) + '</div>' : ''; };
 
   // when lessons open, for course cards and the top of the course page; '' for a course that is not on sale yet
   w.courseOpens = function (c) {
     var wait = w.courseWait(c), S = w.COURSE_SYNC;
     // "Open now" is said only once the server's list with the start dates is here
     if (c.soon || (!wait && S && w.sbOn && w.sbOn() && !S.known[c.i])) return '';
-    return '<span class="cso' + (wait ? ' wait' : '') + '">' + (wait ? '📅 Learning starts on ' + w.courseStartDay(c) : '✅ Open now · start learning today') + '</span>';
+    return '<span class="cso' + (wait ? ' wait' : '') + '">' + (wait ? '📅 Schedule start: ' + w.courseStartDay(c) : '✅ Open now · start learning today') + '</span>';
   };
 
   function parts(ms) {
@@ -42,7 +42,7 @@
   w.courseCountdown = function (c) {
     var ms = w.courseWait(c); if (!ms) return '';
     if (!timer) timer = w.setInterval(tick, 1000);
-    return '<div class="csbox"><small>Learning starts on ' + w.courseStartDay(c) + '</small><div class="cst" role="timer" data-cst="' + at(c) + '">' + parts(ms) + '</div></div>';
+    return '<div class="csbox"><small>Schedule start: ' + w.courseStartDay(c) + '</small><div class="cst" role="timer" data-cst="' + at(c) + '">' + parts(ms) + '</div></div>';
   };
   // the page of an enrolled course that is not open yet
   w.courseWaitPage = function (c) {

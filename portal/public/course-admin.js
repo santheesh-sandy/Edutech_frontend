@@ -359,7 +359,7 @@
     h.syl = panel('syl',
       '<div class="two"><div>' + ta('cx_pre', 'Prerequisites (one per line)', (c.pre || []).join('\n'), 'cxSet(\'pre\',cxLines(this.value))', 3, 'e.g. Basic computer skills') + '</div>' +
       '<div><label for="cx_mode">Mode (optional)</label><input id="cx_mode" value="' + esc(c.mode || '') + '" oninput="cxSet(\'mode\',this.value)" placeholder="e.g. Online / Self-paced">' +
-      '<label for="cx_start">Learning starts on (optional)</label><input id="cx_start" type="date" value="' + esc(c.start || '') + '" onchange="cxSet(\'start\',this.value)"><p class="meta">Learners can enroll and pay now. Lessons open on this day; until then they see a countdown.</p></div></div>');
+      '<label for="cx_start">Schedule start date (optional)</label><input id="cx_start" type="date" value="' + esc(c.start || '') + '" onchange="cxSet(\'start\',this.value)"><p class="meta">Learners can enroll and pay now. Lessons open on this day; until then they see a countdown.</p></div></div>');
     h.caps = panel('caps',
       (c.caps || []).map(capEd).join('') + '<button type="button" class="btn o" onclick="cxCapAct(\'add\')">+ Add capstone project</button>',
       'Learners pick one project in My Learning; it shows only the lessons of its modules. Learners who already picked a project keep it.' + (c.caps && c.caps.length ? '' : ' No projects: the course page leaves this tab out.'));

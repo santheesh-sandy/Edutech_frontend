@@ -27,7 +27,7 @@ export default function StartCountdown({ courseNumber, bought = false }) {
   const parts = [[Math.floor(left / 86400), "days"], [Math.floor(left / 3600) % 24, "hours"], [Math.floor(left / 60) % 60, "minutes"], [left % 60, "seconds"]];
   return (
     <div className="start-count">
-      <p>{bought ? "" : "Enroll now. "}Learning starts on {new Date(opens).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" })}</p>
+      <p>{bought ? "" : "Enroll now. "}Schedule start: {new Date(opens).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" })}</p>
       <div role="timer">{parts.map(([n, unit]) => <span key={unit}><b>{String(n).padStart(2, "0")}</b>{unit}</span>)}</div>
     </div>
   );

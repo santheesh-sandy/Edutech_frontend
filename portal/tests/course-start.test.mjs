@@ -24,29 +24,29 @@ test('the site removes dates from learners\' pages (embed.js), but not the start
   const { w } = await site(day(5), false);
   w.eval(readFileSync(new URL('../../public/lms/embed.js', import.meta.url), 'utf8').replace('return w.self !== w.top;', 'return true;'));
   w.show(27); await sleep(700);
-  assert.match(text(w.$('cv').querySelector('.csbox')), /^Learning starts on \d{1,2} [A-Z][a-z]+ \d{4}/);
+  assert.match(text(w.$('cv').querySelector('.csbox')), /^Schedule start: \d{1,2} [A-Z][a-z]+ \d{4}/);
   assert.equal(typeof w.embScrub, 'function', 'the cleaner ran');
 });
 
-test('not enrolled: the course page counts down and still sells; the checkout says when learning starts', async () => {
+test('not enrolled: the course page counts down and still sells; the checkout says the schedule start', async () => {
   const { w, errors } = await site(day(5), false);
   w.show(27); await sleep(60);
-  assert.match(text(w.$('cv')), /Learning starts on .*days.*hours.*minutes.*seconds.*Enroll now/);
+  assert.match(text(w.$('cv')), /Schedule start: .*days.*hours.*minutes.*seconds.*Enroll now/);
   w.sylContinue(27); await sleep(30);
-  assert.ok(w.$('ck').classList.contains('on')); assert.match(text(w.$('ckb')), /Your order.*Learning starts on/); assert.match(text(w.$('pbtn')), /Pay/);
+  assert.ok(w.$('ck').classList.contains('on')); assert.match(text(w.$('ckb')), /Your order.*Schedule start:/); assert.match(text(w.$('pbtn')), /Pay/);
   assert.deepEqual(errors, []);
 });
 
 test('enrolled: every way into the course shows the countdown, never a lesson; it opens on the day', async () => {
   const { w, errors } = await site(day(5)); const lw = () => text(w.$('lw'));
   w.location.hash = '#learn'; await sleep(80);
-  assert.match(lw(), /You are enrolled.*Learning starts on/); assert.doesNotMatch(lw(), /Start learning|Next lesson/);
-  w.sdTab('mine'); assert.match(lw(), /Learning starts on.*days.*seconds/); assert.ok(w.document.querySelector('#lw .sdcm [data-cst]'), 'My courses counts down');
-  w.sdTab('mirp'); assert.match(lw(), /Learning starts on/); assert.doesNotMatch(lw(), /Start Module 1|Up next/);
+  assert.match(lw(), /You are enrolled.*Schedule start:/); assert.doesNotMatch(lw(), /Start learning|Next lesson/);
+  w.sdTab('mine'); assert.match(lw(), /Schedule start:.*days.*seconds/); assert.ok(w.document.querySelector('#lw .sdcm [data-cst]'), 'My courses counts down');
+  w.sdTab('mirp'); assert.match(lw(), /Schedule start:/); assert.doesNotMatch(lw(), /Start Module 1|Up next/);
   w.sdOpen(27); assert.match(lw(), /You are enrolled\. Your lessons and tests open here on/); assert.equal(w.document.querySelector('#lw .ur'), null, 'no lesson list');
   const secs = () => w.document.querySelector('.cst').textContent, was = secs(); await sleep(2400); assert.notEqual(secs(), was, 'it runs');
   w.cf(27).start = day(-1); w.sdOpen(27);
-  assert.ok(w.document.querySelector('#lw .ur'), 'the lessons'); assert.doesNotMatch(lw(), /Learning starts on/);
+  assert.ok(w.document.querySelector('#lw .ur'), 'the lessons'); assert.doesNotMatch(lw(), /Schedule start:/);
   assert.deepEqual(errors, []);
 });
 
@@ -91,7 +91,7 @@ test('live Admin: a new date is merged onto the course on the server; its lesson
 
 test('course cards and the course page say when lessons open; a course not on sale says nothing', async () => {
   const { w } = await site(day(5), false);
-  for (const h of [w.card(w.cf(27)), w.cvHtml(27)]) assert.match(h, /class="cso wait">📅 Learning starts on /);
+  for (const h of [w.card(w.cf(27)), w.cvHtml(27)]) assert.match(h, /class="cso wait">📅 Schedule start: /);
   for (const h of [w.card(w.cf(8)), w.cvHtml(8)]) assert.match(h, /class="cso">✅ Open now/);
   const soon = { ...w.cf(8), soon: 1 }; assert.equal(w.courseOpens(soon), ''); assert.doesNotMatch(w.card(soon), /class="cso/);
   // live site: nothing is promised before the server's list is here
