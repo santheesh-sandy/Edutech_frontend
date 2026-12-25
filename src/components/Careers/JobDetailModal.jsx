@@ -353,7 +353,7 @@ export default function JobDetailModal({ job, onClose }) {
         {!showApplyForm && (
           <div className="job-modal-footer">
             <div className="modal-footer-info">
-              <span>Looking to join immediately? Reach out directly to <strong>info@ingageedutech.com</strong></span>
+              <span>Looking to join immediately? Reach out directly to <strong>noreply@ingageedutech.com</strong></span>
             </div>
             <div className="modal-footer-actions">
               <button

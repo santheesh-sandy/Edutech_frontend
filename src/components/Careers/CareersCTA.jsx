@@ -25,10 +25,10 @@ export default function CareersCTA({ onNavigateHome }) {
 
             <div className="careers-cta-actions">
               <a
-                href="mailto:info@ingageedutech.com?subject=Career%20Inquiry%20-%20InGage%20EduTech"
+                href="mailto:noreply@ingageedutech.com?subject=Career%20Inquiry%20-%20InGage%20EduTech"
                 className="btn btn-primary careers-cta-btn"
               >
-                <Mail size={16} /> Send CV to info@ingageedutech.com
+                <Mail size={16} /> Send CV to noreply@ingageedutech.com
               </a>
 
               <button

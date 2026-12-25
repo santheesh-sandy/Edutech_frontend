@@ -119,25 +119,25 @@
         "links": [
           {
             "label": "Contact Us",
-            "href": "mailto:info@ingageedutech.com?subject=General%20Inquiry"
+            "href": "mailto:noreply@ingageedutech.com?subject=General%20Inquiry"
           },
           {
             "label": "Partner With Us",
-            "href": "mailto:info@ingageedutech.com?subject=Partner%20With%20InGage%20EduTech"
+            "href": "mailto:noreply@ingageedutech.com?subject=Partner%20With%20InGage%20EduTech"
           },
           {
             "label": "Student Enquiries",
-            "href": "mailto:info@ingageedutech.com?subject=Student%20Enquiry"
+            "href": "mailto:noreply@ingageedutech.com?subject=Student%20Enquiry"
           },
           {
             "label": "Institution Enquiries",
-            "href": "mailto:info@ingageedutech.com?subject=Institution%20Enquiry"
+            "href": "mailto:noreply@ingageedutech.com?subject=Institution%20Enquiry"
           }
         ],
         "contactDetails": {
           "phone": "+919941656492",
           "phoneDisplay": "+91 99416 56492",
-          "email": "info@ingageedutech.com",
+          "email": "noreply@ingageedutech.com",
           "location": "Chennai, India"
         },
         "socials": [
@@ -172,7 +172,7 @@
       ],
       "support": {
         "label": "Help",
-        "href": "mailto:info@ingageedutech.com?subject=InGage%20Help%20Request"
+        "href": "mailto:noreply@ingageedutech.com?subject=InGage%20Help%20Request"
       },
       "language": "English",
       "location": "India"

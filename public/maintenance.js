@@ -94,7 +94,7 @@
         '<p>' + (offline ? 'Please check your Wi-Fi or mobile data.' : 'InGage EduTech is being updated right now to serve you better.') + '</p>' +
         '<p>' + (offline ? 'This page opens again by itself when you are back online.' : 'Your courses and progress are safe. This page opens again by itself.') + '</p>' +
         '<div class="bar"><i></i></div><div class="s" id="ig-mnt-s" aria-live="polite"></div><button type="button" id="ig-mnt-r">↻ Try again now</button>' +
-        '<div class="b">InGage EduTech · <a href="mailto:info@ingageedutech.com">info@ingageedutech.com</a> · WhatsApp 99416 56492</div></div>';
+        '<div class="b">InGage EduTech · <a href="mailto:noreply@ingageedutech.com">noreply@ingageedutech.com</a> · WhatsApp 99416 56492</div></div>';
       d.body.appendChild(el);
       d.documentElement.style.overflow = 'hidden';
       d.getElementById('ig-mnt-r').onclick = function () { clearTimeout(timer); left = 0; tick(); };

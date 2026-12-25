@@ -66,7 +66,7 @@
       "title": "How to Request a Cancellation or Refund",
       "lead": "Email us with your payment details and we will respond within 2 working days.",
       "paragraphs": [
-        "Send your request to info@ingageedutech.com with the subject \"Cancellation / Refund Request\", including:"
+        "Send your request to noreply@ingageedutech.com with the subject \"Cancellation / Refund Request\", including:"
       ],
       "items": [
         "Your full name, registered email address, and phone number.",
@@ -106,7 +106,7 @@
   "contact": {
     "name": "InGage EduTech",
     "legalName": "Ingage Technologies Private Limited",
-    "email": "info@ingageedutech.com",
+    "email": "noreply@ingageedutech.com",
     "phone": "+919941656492",
     "phoneDisplay": "+91 99416 56492",
     "address": "KG360 Degree, 7th Floor, A-1 Block, Plot No. 231/1, MGR Salai, Perungudi, Chennai, Tamil Nadu 600096, India",

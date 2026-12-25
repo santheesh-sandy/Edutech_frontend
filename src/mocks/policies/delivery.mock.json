@@ -65,7 +65,7 @@
       "title": "If You Have Not Received Access",
       "lead": "Contact us and we will fix it within 2 working days.",
       "paragraphs": [
-        "If you have not received your confirmation or access details within 48 hours of payment, please check your spam folder and then email info@ingageedutech.com or call +91 99416 56492 with your transaction ID. We will resolve delivery issues within 2 working days. If we are unable to deliver the program you paid for, you will receive a full refund under our Cancellation & Refund Policy."
+        "If you have not received your confirmation or access details within 48 hours of payment, please check your spam folder and then email noreply@ingageedutech.com or call +91 99416 56492 with your transaction ID. We will resolve delivery issues within 2 working days. If we are unable to deliver the program you paid for, you will receive a full refund under our Cancellation & Refund Policy."
       ],
       "links": [
         {
@@ -90,7 +90,7 @@
   "contact": {
     "name": "InGage EduTech",
     "legalName": "Ingage Technologies Private Limited",
-    "email": "info@ingageedutech.com",
+    "email": "noreply@ingageedutech.com",
     "phone": "+919941656492",
     "phoneDisplay": "+91 99416 56492",
     "address": "KG360 Degree, 7th Floor, A-1 Block, Plot No. 231/1, MGR Salai, Perungudi, Chennai, Tamil Nadu 600096, India",

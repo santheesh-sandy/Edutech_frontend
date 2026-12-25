@@ -215,7 +215,7 @@ straight away. The email has the answers and the attached file; the saved copy i
 2. Copy `.env.example` to `.env` and set `VITE_FORM_ENDPOINT` to the form's POST URL. Set `VITE_FORM_ACCESS_KEY` only if your provider needs it (for example, Web3Forms).
 3. Rebuild. In Netlify or Vercel, add the same variables under the project's environment settings instead of committing `.env`.
 
-If `VITE_FORM_ENDPOINT` is empty, forms open the visitor's email app pre-filled to the official address in `src/config/site.js` (info@ingageedutech.com), so no enquiry is silently lost.
+If `VITE_FORM_ENDPOINT` is empty, forms open the visitor's email app pre-filled to the official address in `src/config/site.js` (noreply@ingageedutech.com), so no enquiry is silently lost.
 
 ### Program registration payments
 

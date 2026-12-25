@@ -1,5 +1,5 @@
 // Site-wide constants shared by the React app and the static program pages.
-export const CONTACT_EMAIL = "info@ingageedutech.com";
+export const CONTACT_EMAIL = "noreply@ingageedutech.com";
 // Log in happens on this website (the learning portal on /courses), never on another site.
 export const PORTAL_LOGIN_URL = "/login";
 export const PROGRAMS_PATH = "/google-certified-career-programs/";

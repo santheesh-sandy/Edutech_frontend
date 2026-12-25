@@ -265,7 +265,7 @@ export default function Hackathons({ onNavigate }) {
                 <ArrowRight size={14} />
               </button>
               <a
-                href="mailto:info@ingageedutech.com?subject=InGage%20EduTech%20Hackathon%20Partnership"
+                href="mailto:noreply@ingageedutech.com?subject=InGage%20EduTech%20Hackathon%20Partnership"
                 className="host-cta-btn secondary-btn"
               >
                 <span>Speak with Academic Team</span>

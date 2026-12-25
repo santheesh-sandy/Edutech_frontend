@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=my2gd1hw"></script>
+<script src="embed-early.js?v=my30povz"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1551,7 +1551,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=my2gd1hw">
+<link rel="stylesheet" href="embed.css?v=my30povz">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1763,7 +1763,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=my2gd1hw"></script>
+<script src="content.js?v=my30povz"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -2105,7 +2105,7 @@ function logout(){sw({icon:'question',title:'Log out?',text:'You will return to 
 function doLogout(){US=null;sv('sf_sess',null);LS=null;vpStopAll();upd();if(location.hash=='#landing')route();else location.hash='landing';scrollTo(0,0);sw({toast:true,position:'top-end',icon:'success',title:'You have been logged out',timer:1800,showConfirmButton:false})}
 function upd(){if($('cv')&&$('cv').innerHTML)$('cv').innerHTML=cvHtml(CVI);$('hb').textContent=US?'Log out':'Log in';var st=US&&US.role!='a';$('nl').style.display=st?'':'none';$('nl2').style.display=st?'':'none';$('nl3').style.display=US&&US.role=='a'?'':'none'}
 function eye(i,b){var x=$(i);x.type=x.type=='password'?'text':'password';b.textContent=x.type=='password'?'🙈':'👁️'}
-var CFG={api:{url:location.origin,key:'public'}/* InGage backend address (backend/ folder, Node.js + MongoDB), set at build time: INGAGE_API_URL=https://api.your-site node scripts/build.mjs. Empty = demo mode (this browser only). Turns on real email accounts and Google/Microsoft/Apple/LinkedIn login */,onlinePay:true/* CCAvenue online payment (UPI, debit or credit card, net banking); off: the checkout gives the WhatsApp number */,google:''/* Google OAuth Web client ID (xxxx.apps.googleusercontent.com): shows Google's own sign-in button, One Tap and account chooser */,maxUploadMB:50/* admin file uploads (server file storage). Free plan: max 50; raise it with the bucket limit on a paid plan */,sheet:{url:''/* Google Apps Script web app URL (google-apps-script/Code.gs): form answers go to a Google Sheet and receipts to Google Drive */,view:''/* link to that Google Sheet: a button in Admin opens it */},admin:{email:'admin@ingage.in'/* no password in the page: admin sign-in is checked by the backend (bcrypt) */},admins:[{user:'ingage',email:'admin@ingageedutech.com'/* Admin username InGage → its own staff account on the backend (sign up, then: npm run make-admin -- email admin). The password is checked by the backend only, never stored here */}],biz:{name:'InGage EduTech',legal:'Ingage Technologies Private Limited',gstin:'33AACCI7183F1ZN',addr:'KG360 Degree, 7th Floor, A-1 Block, Plot No. 231/1, MGR Salai, Perungudi, Chennai, Tamil Nadu 600096, India',state:'Tamil Nadu',email:'info@ingageedutech.com',phone:'+91 99416 56492'}};/* google = your Google OAuth Web client ID (xxxx.apps.googleusercontent.com): with it, Continue with Google opens Google's real account chooser. Online payments: CCAvenue through the backend (its keys are only on the server, see backend/API-KEYS.md) */
+var CFG={api:{url:location.origin,key:'public'}/* InGage backend address (backend/ folder, Node.js + MongoDB), set at build time: INGAGE_API_URL=https://api.your-site node scripts/build.mjs. Empty = demo mode (this browser only). Turns on real email accounts and Google/Microsoft/Apple/LinkedIn login */,onlinePay:true/* CCAvenue online payment (UPI, debit or credit card, net banking); off: the checkout gives the WhatsApp number */,google:''/* Google OAuth Web client ID (xxxx.apps.googleusercontent.com): shows Google's own sign-in button, One Tap and account chooser */,maxUploadMB:50/* admin file uploads (server file storage). Free plan: max 50; raise it with the bucket limit on a paid plan */,sheet:{url:''/* Google Apps Script web app URL (google-apps-script/Code.gs): form answers go to a Google Sheet and receipts to Google Drive */,view:''/* link to that Google Sheet: a button in Admin opens it */},admin:{email:'admin@ingage.in'/* no password in the page: admin sign-in is checked by the backend (bcrypt) */},admins:[{user:'ingage',email:'admin@ingageedutech.com'/* Admin username InGage → its own staff account on the backend (sign up, then: npm run make-admin -- email admin). The password is checked by the backend only, never stored here */}],biz:{name:'InGage EduTech',legal:'Ingage Technologies Private Limited',gstin:'33AACCI7183F1ZN',addr:'KG360 Degree, 7th Floor, A-1 Block, Plot No. 231/1, MGR Salai, Perungudi, Chennai, Tamil Nadu 600096, India',state:'Tamil Nadu',email:'noreply@ingageedutech.com',phone:'+91 99416 56492'}};/* google = your Google OAuth Web client ID (xxxx.apps.googleusercontent.com): with it, Continue with Google opens Google's real account chooser. Online payments: CCAvenue through the backend (its keys are only on the server, see backend/API-KEYS.md) */
 var SP='';
 function lsd(src,cb,fl){var fail=function(){(fl||function(){err('Could not load sign-in. Check your connection.')})()},o=document.querySelector('script[src="'+src+'"]');
  if(o){if(!o.hasAttribute('data-lsd')||o.getAttribute('data-lsd')=='ok'){cb();return}if(o.getAttribute('data-lsd')=='fail'){fail();return}o.addEventListener('load',function(){cb()});o.addEventListener('error',fail);return} // still downloading: wait for it
@@ -11282,10 +11282,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=my2gd1hw"></script>
-<script src="flow.js?v=my2gd1hw"></script>
-<script src="course-cloud.js?v=my2gd1hw"></script>
-<script src="site-live.js?v=my2gd1hw"></script>
-<script src="course-page.js?v=my2gd1hw"></script>
+<script src="embed.js?v=my30povz"></script>
+<script src="flow.js?v=my30povz"></script>
+<script src="course-cloud.js?v=my30povz"></script>
+<script src="site-live.js?v=my30povz"></script>
+<script src="course-page.js?v=my30povz"></script>
 </body>
 </html>
