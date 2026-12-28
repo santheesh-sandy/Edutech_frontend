@@ -51,7 +51,7 @@
 
   /* Logins that see only their learning: no GROW (Skill Assessment, Packages) or CAREER (Resume Builder … Alumni)
    * sections, no skill assessment page or card, no career readiness panel. CFG.learningOnly can add more emails. */
-  var LEARNING_ONLY = ['ramkumar@myingage.com'];
+  var LEARNING_ONLY = ['ramkumar@myingage.com', 'jeyaramtechie@gmail.com'];
   var GROW_CAREER = ['GROW', 'CAREER', 'skills', 'score', 'plans', 'resume', 'jobs', 'prep', 'cert', 'alumni'];
   function learningOnly() {
     var em = String((w.US && w.US.email) || '').trim().toLowerCase(), extra = (w.CFG && w.CFG.learningOnly) || [];

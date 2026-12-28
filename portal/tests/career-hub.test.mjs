@@ -32,9 +32,9 @@ test('course categories group every department and filter the course list', asyn
   assert.deepEqual(s.errors, []);
 });
 
-test('ramkumar@myingage.com sees only learning: no GROW or CAREER sections, pages or career panel', async () => {
-  const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_enr: JSON.stringify({ 'ramkumar@myingage.com': enr(1) }) } });
-  const w = s.w; w.US = { email: 'ramkumar@myingage.com', name: 'Ramkumar', role: 's' }; w.upd();
+for (const who of ['ramkumar@myingage.com', 'jeyaramtechie@gmail.com']) test(who + ' sees only learning: no GROW or CAREER sections, pages or career panel', async () => {
+  const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_enr: JSON.stringify({ [who]: enr(1) }) } });
+  const w = s.w; w.US = { email: who, name: 'Ramkumar', role: 's' }; w.upd();
   w.location.hash = '#learn'; await sleep(80);
   assert.deepEqual([...w.document.querySelectorAll('.sdt button')].map(text), ['Dashboard', 'My Courses (1)', 'Explore Courses', 'Profile']);
   assert.deepEqual([...w.document.querySelectorAll('.sdt .sdgh')].map(text), ['LEARNING', 'ACCOUNT']);
