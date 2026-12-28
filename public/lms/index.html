@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=my6wb82w"></script>
+<script src="embed-early.js?v=my6x29s9"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1551,7 +1551,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=my6wb82w">
+<link rel="stylesheet" href="embed.css?v=my6x29s9">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1763,7 +1763,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=my6wb82w"></script>
+<script src="content.js?v=my6x29s9"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -2554,7 +2554,7 @@ function cxLessonMeta(x){return ({video:'🎬 Video',doc:'📑 Slides / PDF',rea
 function evAdd(ls,id,t,url,du,n,key,own){ls.forEach(function(l){if(l.cx?l.cx.ty=='doc':!!l.pp){l.opt=1;l.att=1;l.t='Attached slides: '+String(l.t).replace(/^PPT \d+: /,'');l.m='📎 View only · optional · '+l.m}});var v={id:id,t:own&&String(own).trim()?String(own).trim():'Explanation video: '+String(t).replace(/^Module \d+:\s*/,''),m:'🎬 Module explanation video'+(du?' · '+du:''),p:['Watch the module explanation video','Then revise with the attached slides (view only)'],cx:{ty:'video',url:String(url).trim()},evx:1};v[key]=n;ls.unshift(v)}
 function cxMods(c){function L(id,t,m,p){return{id:id,t:t,m:m,p:p}}var r=[],one=c.i==1;if(typeof QSET=='undefined'||!QSET)QSET={};if(!QOPT)QOPT={};
  if(one){var sy=L('s0','Course syllabus','Read · 2 min',['Read the course plan','See how videos and MCQ tests unlock step by step']);sy.sy='<h4>Course content<\/h4><p class="meta">'+c.cur.length+' modules<\/p>'+c.cur.map(function(md,n){return '<div class="xm"><b>Module '+(n+1)+': '+esc(md.t)+'<\/b><small class="meta">'+md.ls.length+' lessons'+(md.qs&&md.qs.length?' • MCQ test '+md.qs.length+' questions':'')+'<\/small><\/div>'}).join('')+'<h4 style="margin-top:18px">How it works<\/h4><ul class="ck"><li>In each module: go through the lessons in order, then take the MCQ test<\/li><li>Pass the test to unlock the next module<\/li><li>Finish all modules to get your certificate<\/li><\/ul>';r.push({k:1,t:'Start here: Syllabus',ls:[sy]})}
- c.cur.forEach(function(md,n){var ls=md.ls.map(function(x){var l=L(x.id||'c'+c.i+'_'+x.u,x.t,cxLessonMeta(x),x.ty=='video'?['Watch the full video','Try the steps yourself']:x.ty=='doc'?['Go through every slide or page','Note the key points']:['Read the lesson carefully','Note anything you want to ask your mentor']);l.cx=x;l.cmi=n;return l});if(md.ev&&String(md.ev).trim())evAdd(ls,md.evid||'c'+c.i+'_'+md.u+'ev',md.t,md.ev,md.evd,n,'cmi',md.evt);
+ c.cur.forEach(function(md,n){var ls=md.ls.map(function(x){/* saved as slides, but the file is a video: it plays as a video lesson */if(x.ty=='doc'&&cxEmbed(x.url).v)x=Object.assign({},x,{ty:'video'});var l=L(x.id||'c'+c.i+'_'+x.u,x.t,cxLessonMeta(x),x.ty=='video'?['Watch the full video','Try the steps yourself']:x.ty=='doc'?['Go through every slide or page','Note the key points']:['Read the lesson carefully','Note anything you want to ask your mentor']);l.cx=x;l.cmi=n;return l});if(md.ev&&String(md.ev).trim())evAdd(ls,md.evid||'c'+c.i+'_'+md.u+'ev',md.t,md.ev,md.evd,n,'cmi',md.evt);
   if(md.qs&&md.qs.length){var qid=md.qid||'c'+c.i+'_'+md.u+'q';QOPT[qid]={pm:+md.pmk||60,shq:md.shq?1:0,sho:md.sho?1:0};var pm=qzPass(qid,md.qs.length);QSET[qid]=md.qs.map(function(q){return [q.q,q.o.slice(),q.a]});if(md.qs.some(function(q){return q&&q.locked}))QSET[qid].locked=1;var q=L(qid,'MCQ test: '+md.t,'MCQ · '+md.qs.length+' questions',['Answer all '+md.qs.length+' questions','Score '+pm+' or more to unlock the next module']);q.qz=1;q.cmi=n;ls.push(q)}
   if(md.ex&&String(md.ex).trim()&&ls[0]&&ls[0].cx)ls[0].ex=String(md.ex).trim();
   if(one)ls.forEach(function(l){l.mi=n});
@@ -11296,10 +11296,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=my6wb82w"></script>
-<script src="flow.js?v=my6wb82w"></script>
-<script src="course-cloud.js?v=my6wb82w"></script>
-<script src="site-live.js?v=my6wb82w"></script>
-<script src="course-page.js?v=my6wb82w"></script>
+<script src="embed.js?v=my6x29s9"></script>
+<script src="flow.js?v=my6x29s9"></script>
+<script src="course-cloud.js?v=my6x29s9"></script>
+<script src="site-live.js?v=my6x29s9"></script>
+<script src="course-page.js?v=my6x29s9"></script>
 </body>
 </html>

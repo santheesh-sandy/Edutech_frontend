@@ -198,3 +198,13 @@ test('outside My Learning the shortcuts work normally', async () => {
   s.w.document.dispatchEvent(e);
   assert.equal(e.defaultPrevented, false);
 });
+
+test('a lesson saved as slides whose file is a video plays as a video, not an empty slide box', async () => {
+  const s = await loadSite({ url: 'https://site.test/#home' }), w = s.w, c = w.cf(14);
+  const ls = [{ u: 'a1', ty: 'doc', t: 'Intro', du: '20 min', url: 'https://x.test/Intro%20one.mp4?X-Amz-Signature=abc' }, { u: 'a2', ty: 'doc', t: 'Deck', du: '', url: 'https://x.test/Deck.pptx' }];
+  const m = w.cxMods(Object.assign({}, c, { cur: [{ u: 'm1', t: 'One', ls, qs: [], ev: 'https://x.test/ev.mp4' }] }))[0];
+  const [, video, deck] = m.ls;
+  assert.equal(video.t, 'Intro'); assert.match(video.m, /Video · 20 min/); assert.ok(!video.opt, 'a normal lesson');
+  assert.match(w.cxPlayer(video), /^<video /);
+  assert.equal(deck.t, 'Attached slides: Deck'); assert.match(w.cxPlayer(deck), /<iframe/);
+});
