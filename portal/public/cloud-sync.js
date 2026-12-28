@@ -292,8 +292,9 @@
   // The site's own server listener would log a staff member in as a student; skip it during/after staff sign-in.
   if (w.sbUser) {
     var _sbUser = w.sbUser;
-    w.sbUser = function () {
-      if (C.staffing || (w.US && w.US.role == 'a')) return;
+    w.sbUser = function (u, quiet) {
+      // the listener may have signed the staff member in quietly a moment before: the log-in form still has to open Admin
+      if (C.staffing || (w.US && w.US.role == 'a' && (quiet || !u || u.isStaff !== true))) return;
       return _sbUser.apply(this, arguments);
     };
   }

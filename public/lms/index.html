@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=my30povz"></script>
+<script src="embed-early.js?v=my4nwr1p"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1144,7 +1144,7 @@ ol.ai-steps li b{display:block;line-height:1.35}ol.ai-steps li span{display:bloc
 .au-soc .sb{margin:0;font-weight:600;font-size:14px;color:var(--tx)}
 .au-soc .sb.g{grid-column:1/-1;font-size:15px}
 .au-soc .sb.s{padding:11px 6px;gap:8px;font-size:13px}.au-soc .sb.s svg{position:static;flex:none}
-.au-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.au-fg{font-size:13px;margin-bottom:6px}
+.au-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:8px}.au-fg{font-size:13px;margin-bottom:6px}
 .au-hint{font-size:12px;color:var(--mu);margin:6px 0 0}.au-hint.good{color:var(--brt);font-weight:600}
 .au-demo{font-size:12px;color:var(--mu);margin:16px 0 0;padding:10px 12px;background:var(--soft);border:1px solid var(--ln);border-radius:10px;line-height:1.5}
 .btn.pb:disabled{opacity:.6;cursor:wait}
@@ -1380,7 +1380,7 @@ footer{padding-bottom:64px}
 
 /* ===== learner journey (learner-journey.js) ===== */
 /* landing hero: the three promises */
-.hpro{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 0;padding:0;max-width:560px}
+.hpro{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(162px,1fr));gap:10px;margin:22px 0 0;padding:0;max-width:560px}
 .hpro li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--sf);border:1.5px solid rgba(111,161,46,.35);box-shadow:0 10px 24px -18px rgba(74,122,16,.7)}
 .hpro i{flex:none;font-style:normal;font-size:20px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(141,198,63,.18)}
 .hpro b{font-size:14.5px;line-height:1.25;color:var(--tx);letter-spacing:-.005em}
@@ -1551,7 +1551,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=my30povz">
+<link rel="stylesheet" href="embed.css?v=my4nwr1p">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1763,7 +1763,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=my30povz"></script>
+<script src="content.js?v=my4nwr1p"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -2097,7 +2097,7 @@ function go(s){var p=s.role=='a'?null:PEND,k=AK;AK='back';try{if(sessionStorage.
 var fn=String(s.name||'').split(' ')[0]||'there',c=p&&cf(p),en=p&&myE()[p];
 var rg=s.role!='a'&&window.hubRegNext&&hubRegNext();if(rg)p=null;
 if(rg);else if(p)enroll(p);else nav(s.role=='a'?'admin':'learn');
-if(s.role=='a')return;
+if(s.role=='a'||$('spgate'))return;
 if(rg){pop({icon:'success',title:k=='new'?'Welcome to ingage EduTech, '+esc(fn)+' 🎉':'Welcome, '+esc(fn)+'!',html:'Next: complete the <b>registration &amp; payment<\/b> form for your course.',confirmButtonText:'Continue →'});return}
 if(k=='new')pop({icon:'success',title:'Welcome to ingage EduTech, '+esc(fn)+' 🎉',html:'You are logged in.'+(c&&!en?'<br>Next: registration &amp; payment for <b>'+esc(c.t)+'<\/b>.':'<br>Your account is ready.'),confirmButtonText:c&&!en?'Continue to payment →':'Start learning →'})
 else pop({icon:'success',title:'Welcome back, '+esc(fn)+'!',html:c&&!en?'You are signed in. Taking you to payment for <b>'+esc(c.t)+'<\/b>…':'You are signed in.',timer:2200,timerProgressBar:true,showConfirmButton:false})}
@@ -2607,7 +2607,7 @@ function cxEditor(){var c=CED,b1=CE!='new'&&CE==1&&!(c.cur&&c.cur.length),inp=fu
  /* header (name, status, size, Save) and one tab per tab of the course page; course-admin.js draws the tabs and the lessons */
  var hd=window.cxHead?cxHead(c):'',cur=cxCurEdHtml(c,b1),P=window.cxPanel||function(){return ''},pane=function(id,body){return '<div class="cxpane" id="cx_pane_'+id+'" role="tabpanel"'+((window.CXT||'ov')==id?'':' hidden')+'>'+body+'<\/div>'};
  var h='<div class="card" id="cx_top">'+hd+'<div class="ok" id="cx_err" role="alert" style="display:none;background:#fdecea;color:#b3261e;border-color:#f5c2c0"><\/div>';
- var basic='<section class="cxbox"><h3>Course details<\/h3><p class="meta" style="margin:0">Fields marked * are required. Learners see changes as soon as you save.<\/p><div class="two"><div>'+inp('cx_t','Course title *',c.t,'oninput="cxSet(\'t\',this.value)" placeholder="e.g. Cloud Computing with AWS"')+'<label for="cx_d">Category *<\/label><input id="cx_d" list="cx_cats" value="'+esc(c.d)+'" oninput="cxSet(\'d\',this.value)" placeholder="e.g. Cloud"><datalist id="cx_cats">'+cats.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'<\/datalist><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div>'+inp('cx_h','Duration (hours) *',c.h,'type="number" min="1" oninput="cxSet(\'h\',+this.value)"')+'<\/div><div>'+inp('cx_f','Fee in ₹ (incl. GST) *',c.f===0?'0':c.f,'type="number" min="0" oninput="cxSet(\'f\',this.value===\'\'?null:+this.value);$(\'cx_free\').checked=this.value!==\'\'&&+this.value===0"')+'<\/div><\/div><label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;text-transform:none;letter-spacing:0;font-weight:600;font-size:14px"><input type="checkbox" id="cx_free" style="width:auto;margin:0"'+(isFree(c)?' checked':'')+' onchange="cxFree(this.checked)">Free course: learners join without paying<\/label><\/div><div><label for="cx_st">Status<\/label><select id="cx_st" onchange="cxSet(\'soon\',this.value==\'soon\'?1:0);cxSet(\'hid\',this.value==\'hid\'?1:0)"><option value="live"'+(!c.soon&&!c.hid?' selected':'')+'>✅ Live: learners can enroll<\/option><option value="soon"'+(c.soon&&!c.hid?' selected':'')+'>🔜 Coming soon: shown, enrollment closed<\/option><option value="hid"'+(c.hid?' selected':'')+'>🚫 Hidden: not shown on the site<\/option><\/select>'+inp('cx_e','Icon (one emoji)',c.e,'oninput="cxSet(\'e\',this.value)" maxlength="4" style="max-width:120px"')+'<label>Cover image<\/label><input type="file" accept="image/*" onchange="cxImg(this)"><div id="cx_imgp">'+(c.img?'<img src="'+c.img+'" style="max-width:220px;border-radius:10px;display:block;margin-top:8px">':'<p class="meta" style="font-size:12px">No image: the icon is shown instead.<\/p>')+'<\/div>'+(c.img?'<a class="lk" style="font-size:13px" onclick="CED.img=\'\';CEIMG=\'\';adRender()">Remove image<\/a>':'')+'<\/div><\/div>';
+ var basic='<section class="cxbox"><h3>Course details<\/h3><p class="meta" style="margin:0">Fields marked * are required. Learners see changes as soon as you save.<\/p><div class="two"><div>'+inp('cx_t','Course title *',c.t,'oninput="cxSet(\'t\',this.value)" placeholder="e.g. Cloud Computing with AWS"')+'<label for="cx_d">Category *<\/label><input id="cx_d" list="cx_cats" value="'+esc(c.d)+'" oninput="cxSet(\'d\',this.value)" placeholder="e.g. Cloud"><datalist id="cx_cats">'+cats.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'<\/datalist><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px"><div>'+inp('cx_h','Duration (hours) *',c.h,'type="number" min="1" oninput="cxSet(\'h\',+this.value)"')+'<\/div><div>'+inp('cx_f','Fee in ₹ (incl. GST) *',c.f===0?'0':c.f,'type="number" min="0" oninput="cxSet(\'f\',this.value===\'\'?null:+this.value);$(\'cx_free\').checked=this.value!==\'\'&&+this.value===0"')+'<\/div><\/div><label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;text-transform:none;letter-spacing:0;font-weight:600;font-size:14px"><input type="checkbox" id="cx_free" style="width:auto;margin:0"'+(isFree(c)?' checked':'')+' onchange="cxFree(this.checked)">Free course: learners join without paying<\/label><\/div><div><label for="cx_st">Status<\/label><select id="cx_st" onchange="cxSet(\'soon\',this.value==\'soon\'?1:0);cxSet(\'hid\',this.value==\'hid\'?1:0)"><option value="live"'+(!c.soon&&!c.hid?' selected':'')+'>✅ Live: learners can enroll<\/option><option value="soon"'+(c.soon&&!c.hid?' selected':'')+'>🔜 Coming soon: shown, enrollment closed<\/option><option value="hid"'+(c.hid?' selected':'')+'>🚫 Hidden: not shown on the site<\/option><\/select>'+inp('cx_e','Icon (one emoji)',c.e,'oninput="cxSet(\'e\',this.value)" maxlength="4" style="max-width:120px"')+'<label>Cover image<\/label><input type="file" accept="image/*" onchange="cxImg(this)"><div id="cx_imgp">'+(c.img?'<img src="'+c.img+'" style="max-width:220px;border-radius:10px;display:block;margin-top:8px">':'<p class="meta" style="font-size:12px">No image: the icon is shown instead.<\/p>')+'<\/div>'+(c.img?'<a class="lk" style="font-size:13px" onclick="CED.img=\'\';CEIMG=\'\';adRender()">Remove image<\/a>':'')+'<\/div><\/div>';
  basic+='<label for="cx_s">Short summary *<\/label><textarea id="cx_s" rows="2" oninput="cxSet(\'s\',this.value)" placeholder="One or two sentences shown on the course card">'+esc(c.s)+'<\/textarea><\/section>';
  h+=pane('ov',basic+P('ov'))+pane('learn',P('learn'))+pane('syl',cur+P('syl')+(window.cxMatEd?cxMatEd(c):''))+pane('caps',P('caps'))+pane('ind',P('ind'))+pane('out',P('out'))+pane('car',P('car')+(window.cxJobsEd?cxJobsEd(c):''))+pane('plc',P('plc'));
  return h+'<div class="cxbar"><button type="button" class="btn" onclick="cxSave(0)">Save course<\/button><button type="button" class="btn o" onclick="CE=null;CED=null;adRender()">Cancel<\/button><\/div><\/div>'}
@@ -4993,8 +4993,9 @@ window.INDIA_PLACES={
   // The site's own server listener would log a staff member in as a student; skip it during/after staff sign-in.
   if (w.sbUser) {
     var _sbUser = w.sbUser;
-    w.sbUser = function () {
-      if (C.staffing || (w.US && w.US.role == 'a')) return;
+    w.sbUser = function (u, quiet) {
+      // the listener may have signed the staff member in quietly a moment before: the log-in form still has to open Admin
+      if (C.staffing || (w.US && w.US.role == 'a' && (quiet || !u || u.isStaff !== true))) return;
       return _sbUser.apply(this, arguments);
     };
   }
@@ -7532,22 +7533,30 @@ window.INDIA_PLACES={
     w.cl_();
     $('mb').innerHTML = '<div class="cap-pick"><span class="pill">YOUR CAPSTONE PROJECT<\/span>' +
       '<h2 style="margin-top:12px">Choose your capstone project<\/h2><p class="sub" style="margin:0 0 12px">Each project lists what you will be able to show at the end. ' +
-      'Your lessons are picked to match it. Lessons you already completed stay completed.<\/p>' +
+      'Your lessons are picked to match it. Lessons you already completed stay completed. You can unselect it at any time to see all modules again.<\/p>' +
       '<div class="cap-grid">' + L5.map(function (x) { return capCard(i, x, cp && cp.id == x.id, 'capSel'); }).join('') + '<\/div>' +
       (cp ? '<h4 style="margin:18px 0 8px">Your learning path<\/h4>' + treeHtml(c, cp) : '<p class="meta" style="margin-top:14px">Select a project to see its learning path.<\/p>') +
-      '<div class="syl-go"><button class="btn pb" style="background:var(--br2)" ' + (cp ? '' : 'disabled ') + 'onclick="capSave(' + i + ')">Use this project<\/button><button class="syl-btn" type="button" onclick="cl_()">Cancel<\/button><\/div><\/div>';
+      '<div class="syl-go"><button class="btn pb" style="background:var(--br2)" ' + (cp ? '' : 'disabled ') + 'onclick="capSave(' + i + ')">Use this project<\/button>' + (capOf(c) ? '<button class="syl-btn" type="button" onclick="capClear(' + i + ')">Unselect project<\/button>' : '') + '<button class="syl-btn" type="button" onclick="cl_()">Cancel<\/button><\/div><\/div>';
     $('mo').classList.add('on');
     capModal.sel = cp ? cp.id : null;
   }
   w.capModal = capModal;
   w.capSel = function (i, id) { capModal(i, 'change', id); };
-  w.capSave = function (i) {
-    var id = capModal.sel; if (!id || !capFind(i, id) || !enrolled(i)) return;
+  // id: '' = no project, every module of the course is shown (saved as '': a missing value would leave the server's as it is)
+  function setCap(i, id, note) {
     var all = w.enr();
     all[w.US.email][i].cap = id; w.sv('sf_enr', all);
     w.cl_(); w.LC = i; w.LS = null;
     if (location.hash == '#learn') w.renderLearn(); else w.nav('learn');
-    swal({ toast: true, position: 'top-end', icon: 'success', title: 'Learning path updated', timer: 1800, showConfirmButton: false });
+    swal({ toast: true, position: 'top-end', icon: 'success', title: note, timer: 1800, showConfirmButton: false });
+  }
+  w.capSave = function (i) {
+    var id = capModal.sel; if (!id || !capFind(i, id) || !enrolled(i)) return;
+    setCap(i, id, 'Learning path updated');
+  };
+  w.capClear = function (i) {
+    if (!enrolled(i)) return;
+    setCap(i, '', 'Project unselected. All modules are shown.');
   };
 
 
@@ -7558,7 +7567,7 @@ window.INDIA_PLACES={
     var lw = $('lw'); if (!lw || !w.US) return;
     var ci = +w.LC, c = w.cf(ci); if (!c || !enrolled(ci) || !capList(ci).length) return;
     var cp = capOf(c), ush = lw.querySelector('.ush'), ug = lw.querySelector('.ug');
-    if (cp && ush) ush.insertAdjacentHTML('afterend', '<div class="cap-head">🎯 <div><small>Capstone project<\/small><b>' + esc(cp.t) + '<\/b><\/div><a class="lk" onclick="capModal(' + ci + ',\'change\')">Change<\/a><\/div>');
+    if (cp && ush) ush.insertAdjacentHTML('afterend', '<div class="cap-head">🎯 <div><small>Capstone project<\/small><b>' + esc(cp.t) + '<\/b><\/div><a class="lk" onclick="capModal(' + ci + ',\'change\')">Change<\/a><a class="lk" onclick="capClear(' + ci + ')">Unselect<\/a><\/div>');
     // under the lesson video (before the lesson title), or above the lessons when there is no video area
     var under = lw.querySelector('.um .ult'), at = under || ug;
     if (!cp && at) at.insertAdjacentHTML('beforebegin', '<div class="cap-ask' + (under ? ' cap-under' : '') + '"><b>🛠️ Choose your capstone project<\/b><span>Pick 1 of ' + capList(ci).length +
@@ -9220,6 +9229,10 @@ window.INDIA_PLACES={
     'body.dash-on .sda .dso,body.dash-on .ads .dso{margin-top:14px;align-self:stretch;justify-content:center}' +
     '.dnb{display:none}body.dash-on.dnav .dnb{display:block;position:fixed;inset:0;background:rgba(3,9,20,.45);z-index:1000}' +
     'body.dash-on .dtop .dtm{display:grid}body.dash-on .dtop .dtw{display:inline-flex}body.dash-on .dtop .dtw span{display:none}.dtop h1 small{display:none}}' +
+    /* Log out stays at the bottom while the menu scrolls: the menu does not show in the gap below it */
+    'body.dash-on .dso::after{content:"";position:absolute;left:-1px;right:-1px;top:calc(100% + 1px);height:24px;background:#fff}body.adm-on .dso::after{background:#0a192f}' +
+    /* the search box gives way, not the page title or the name */
+    '@media(min-width:901px){.dtop h1{flex:1 0 auto;max-width:60%}.dtop .dts{flex-shrink:99}}' +
     '.dtop .dtm{display:none;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;border:1px solid ' + LN + ';background:#fff;color:#0f1f3d;cursor:pointer;padding:0}.dtop .dtm .dic{width:22px;height:22px}';
   try { var ls = d.createElement('style'); ls.id = 'dashlight'; ls.textContent = light; d.head.appendChild(ls); } catch (e) { /* no head */ }
 
@@ -10241,6 +10254,7 @@ window.INDIA_PLACES={
     if (SP.report !== null || !SP.reportOk) return; // still loading (it asks again), already done, or the server could not say
     SP.gate = true; SP.gateSeen = true; SP.phase = 'welcome'; SP.step = 0; SP.dir = 1; SP.err = '';
     SP.prof = {}; freshRun(); SP.per = null; prefill(); loadQuestions(); paint();
+    if (w.Swal && w.Swal.isVisible && w.Swal.isVisible()) w.Swal.close(); // the "Welcome" box would wait behind it and show after the report
   };
   w.spGateClose = function () { if (!SP.gate) return; SP.gate = false; SP.phase = ''; SP.errAt = ''; paint(); };
   // Admin is never covered by the assessment
@@ -10747,7 +10761,7 @@ window.INDIA_PLACES={
     '.adtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}.adtop p{margin:0}.adtop>div{display:flex;gap:12px;flex-wrap:wrap}.adbt{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;margin:0;padding:0 18px;border:1px solid #cfd8e6;border-radius:10px;background:#fff;color:#0f1b33;font:600 15px/1 Inter,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer;white-space:nowrap}body.dash-on .adm label.adbt{color:#0f1b33;font-size:15px;font-weight:600;letter-spacing:0;margin:0}.adbt:hover{background:#f3f7ff}.adbt.main{background:#0b3fb0;border-color:#0b3fb0;color:#fff}.adbt.main:hover{background:#0a358f}.adbt.sq{width:44px;padding:0}' +
     '.adnums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 20px}.adnum{display:flex;align-items:center;gap:14px;text-align:left;padding:15px;border:1px solid #dde5f0;border-radius:12px;background:#fff;color:#0f1b33;font:500 14.5px/1.3 Inter,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(15,35,64,.06)}.adnum b{display:block;font-size:28px;line-height:1.15;font-weight:800}.adnum i{flex:none;width:50px;height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#d9f7ea;color:#0e9f6e}.adnum i .adic{width:26px;height:26px}.adnum.learn i{background:#dbe9ff;color:#1d5fe0}.adnum.done i{background:#dcf8dc;color:#1f9d3a}.adnum.none i{background:#fff0c9;color:#9a6200}.adnum.mirpi i{background:#e5defc;color:#4a25b8}.adnum:hover{border-color:#a9bfe6}.adnum.on{border-color:#0b3fb0;box-shadow:0 0 0 1px #0b3fb0}' +
     '.card.adbox{padding:14px;margin-bottom:84px}.adtl,.adflt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.adfind{position:relative;flex:1 1 260px;max-width:520px;margin-right:auto}.adfind .adic{position:absolute;left:13px;top:12px;color:#33415c;pointer-events:none}.adfind input#adq{box-sizing:border-box;width:100%;max-width:none;height:44px;margin:0;padding:0 14px 0 44px;border:1px solid #cfd8e6;border-radius:10px;font-size:15px}.adtl select,.adflt select{box-sizing:border-box;width:auto;min-width:180px;max-width:260px;height:44px;margin:0;padding:0 12px;border:1px solid #cfd8e6;border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230f1b33%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") no-repeat right 12px center/18px;padding-right:38px;text-overflow:ellipsis;font:500 15px Inter,sans-serif;color:#0f1b33}.adflt{padding:12px;border-radius:10px;background:#f4f7fc}.adbox button.lk{border:0;background:none;padding:4px;font:600 14px Inter,sans-serif;color:#1d4fa3;cursor:pointer}.adsel{display:flex;gap:14px;align-items:center;padding:8px 14px;margin:0 0 10px;border-radius:10px;background:#eaf1ff;font-size:14px}' +
-    '.adpt{width:100%;border-collapse:collapse}body.dash-on #admin .adpt th,.adpt th{background:#e8f0fb;color:#0f1b33;font:600 14px Inter,sans-serif;text-transform:none;letter-spacing:0;padding:11px 7px;border:0;white-space:nowrap}.adpt th:first-child{border-radius:8px 0 0 8px}.adpt th:last-child{border-radius:0 8px 8px 0}.adpt td{padding:11px 7px;font-size:14px;vertical-align:middle;border-bottom:1px solid #e6ecf4;white-space:nowrap}.adpt .meta{font-size:13px}.adwho .meta,.adnm{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adnm{display:block}.adpt tr[data-e]{cursor:pointer}.adpt tr[data-e]:hover td{background:#f6f9ff}.adpt th:first-child,.adpt td:first-child{width:38px;padding-left:14px}.adpt td:last-child{width:44px;text-align:right}.adpt input[type=checkbox]{display:block;width:18px;height:18px;margin:0;accent-color:#0b3fb0;cursor:pointer}' +
+    '.adpt{position:relative;width:100%;border-collapse:collapse}body.dash-on #admin .adpt th,.adpt th{background:#e8f0fb;color:#0f1b33;font:600 14px Inter,sans-serif;text-transform:none;letter-spacing:0;padding:11px 7px;border:0;white-space:nowrap}.adpt th:first-child{border-radius:8px 0 0 8px}.adpt th:last-child{border-radius:0 8px 8px 0}.adpt td{padding:11px 7px;font-size:14px;vertical-align:middle;border-bottom:1px solid #e6ecf4;white-space:nowrap}.adpt .meta{font-size:13px}.adwho .meta,.adnm{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adnm{display:block}.adpt tr[data-e]{cursor:pointer}.adpt tr[data-e]:hover td{background:#f6f9ff}.adpt th:first-child,.adpt td:first-child{width:38px;padding-left:14px}.adpt td:last-child{width:44px;text-align:right}.adpt input[type=checkbox]{display:block;width:18px;height:18px;margin:0;accent-color:#0b3fb0;cursor:pointer}' +
     '.adso{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.adso .adic{width:15px;height:15px;color:#6b7a93}.adso.on .adic{color:#0b3fb0}.adwho{display:flex;gap:12px;align-items:center}.adnm{border:0;background:none;padding:0;font:700 14.5px Inter,sans-serif;color:#0f1b33;cursor:pointer;text-align:left}.adav{flex:none;width:38px;height:38px;border-radius:50%;background:#d5f8ea;color:#0b7a55;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}.adav.t1{background:#ffdce3;color:#b3123c}.adav.t2{background:#d8e6ff;color:#0b3fa8}.adav.t3{background:#dcf9d3;color:#2c7a12}.adav.t4{background:#e4ddfc;color:#4a1fb0}.adav.t5{background:#ffe3cc;color:#a34508}' +
     '.adcol,.adc1{max-width:165px;overflow:hidden;text-overflow:ellipsis}.adcol{white-space:normal;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.adc1{font-weight:500}.adpr{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:13.5px}.adpr span{min-width:34px}.adbar{width:104px;height:8px;border-radius:9px;background:#e3e8f0;overflow:hidden}.adbar i{display:block;height:100%;background:#56b82a;border-radius:9px}.adbar.go i{background:#2f78f5}' +
     '.adst,.adlv,.admi{display:inline-flex;align-items:center;gap:7px;border-radius:9px;padding:5px 9px;font-size:12.5px;font-weight:600;white-space:nowrap;background:#e9ecf1;color:#3c4759}.adst{border-radius:999px}.adst:before{content:"";width:8px;height:8px;border-radius:50%;background:#626d7e}.adst.learn{background:#dfeaff;color:#0f3f9c}.adst.learn:before{background:#1d6bf0}.adst.done{background:#def7dc;color:#176b1c}.adst.done:before{background:#1f9d3a}.adst.wait{background:#fff0c9;color:#7a5200}.adst.wait:before{background:#d99a00}.adlv{margin-left:4px}.adlv.hi{background:#def7dc;color:#176b1c}.adlv.mid{background:#fff0c9;color:#7a4d00}.adlv.lo{background:#ffdfe1;color:#a3142a}.admi.y{background:#ebe5fd;color:#4320a8}.admi .adic{width:16px;height:16px}' +
@@ -11282,10 +11296,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=my30povz"></script>
-<script src="flow.js?v=my30povz"></script>
-<script src="course-cloud.js?v=my30povz"></script>
-<script src="site-live.js?v=my30povz"></script>
-<script src="course-page.js?v=my30povz"></script>
+<script src="embed.js?v=my4nwr1p"></script>
+<script src="flow.js?v=my4nwr1p"></script>
+<script src="course-cloud.js?v=my4nwr1p"></script>
+<script src="site-live.js?v=my4nwr1p"></script>
+<script src="course-page.js?v=my4nwr1p"></script>
 </body>
 </html>

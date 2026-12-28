@@ -304,3 +304,11 @@ test('Admin: Overview has no course table or link cards; Payments lists a fee pa
   assert.ok(csv[1].includes('TRK77') && csv[1].includes('Mira K'));
   assert.deepEqual(s.errors, []);
 });
+
+test('a staff account that logs in with the normal Log in form opens Admin (the listener signed it in quietly first)', async () => {
+  const s = await loadSite({}); const w = s.w, u = { id: 'u1', email: 'boss@ingage.in', isStaff: true, role: 'admin', user_metadata: { full_name: 'Boss' } };
+  w.showLogin(); w.sbUser(u, true); w.sbUser(u);
+  assert.equal(w.location.hash, '#admin');
+  assert.ok(!w.document.getElementById('lo').classList.contains('on'), 'the log-in window closes');
+  assert.deepEqual(s.errors, []);
+});

@@ -166,22 +166,30 @@
     w.cl_();
     $('mb').innerHTML = '<div class="cap-pick"><span class="pill">YOUR CAPSTONE PROJECT</span>' +
       '<h2 style="margin-top:12px">Choose your capstone project</h2><p class="sub" style="margin:0 0 12px">Each project lists what you will be able to show at the end. ' +
-      'Your lessons are picked to match it. Lessons you already completed stay completed.</p>' +
+      'Your lessons are picked to match it. Lessons you already completed stay completed. You can unselect it at any time to see all modules again.</p>' +
       '<div class="cap-grid">' + L5.map(function (x) { return capCard(i, x, cp && cp.id == x.id, 'capSel'); }).join('') + '</div>' +
       (cp ? '<h4 style="margin:18px 0 8px">Your learning path</h4>' + treeHtml(c, cp) : '<p class="meta" style="margin-top:14px">Select a project to see its learning path.</p>') +
-      '<div class="syl-go"><button class="btn pb" style="background:var(--br2)" ' + (cp ? '' : 'disabled ') + 'onclick="capSave(' + i + ')">Use this project</button><button class="syl-btn" type="button" onclick="cl_()">Cancel</button></div></div>';
+      '<div class="syl-go"><button class="btn pb" style="background:var(--br2)" ' + (cp ? '' : 'disabled ') + 'onclick="capSave(' + i + ')">Use this project</button>' + (capOf(c) ? '<button class="syl-btn" type="button" onclick="capClear(' + i + ')">Unselect project</button>' : '') + '<button class="syl-btn" type="button" onclick="cl_()">Cancel</button></div></div>';
     $('mo').classList.add('on');
     capModal.sel = cp ? cp.id : null;
   }
   w.capModal = capModal;
   w.capSel = function (i, id) { capModal(i, 'change', id); };
-  w.capSave = function (i) {
-    var id = capModal.sel; if (!id || !capFind(i, id) || !enrolled(i)) return;
+  // id: '' = no project, every module of the course is shown (saved as '': a missing value would leave the server's as it is)
+  function setCap(i, id, note) {
     var all = w.enr();
     all[w.US.email][i].cap = id; w.sv('sf_enr', all);
     w.cl_(); w.LC = i; w.LS = null;
     if (location.hash == '#learn') w.renderLearn(); else w.nav('learn');
-    swal({ toast: true, position: 'top-end', icon: 'success', title: 'Learning path updated', timer: 1800, showConfirmButton: false });
+    swal({ toast: true, position: 'top-end', icon: 'success', title: note, timer: 1800, showConfirmButton: false });
+  }
+  w.capSave = function (i) {
+    var id = capModal.sel; if (!id || !capFind(i, id) || !enrolled(i)) return;
+    setCap(i, id, 'Learning path updated');
+  };
+  w.capClear = function (i) {
+    if (!enrolled(i)) return;
+    setCap(i, '', 'Project unselected. All modules are shown.');
   };
 
 
@@ -192,7 +200,7 @@
     var lw = $('lw'); if (!lw || !w.US) return;
     var ci = +w.LC, c = w.cf(ci); if (!c || !enrolled(ci) || !capList(ci).length) return;
     var cp = capOf(c), ush = lw.querySelector('.ush'), ug = lw.querySelector('.ug');
-    if (cp && ush) ush.insertAdjacentHTML('afterend', '<div class="cap-head">🎯 <div><small>Capstone project</small><b>' + esc(cp.t) + '</b></div><a class="lk" onclick="capModal(' + ci + ',\'change\')">Change</a></div>');
+    if (cp && ush) ush.insertAdjacentHTML('afterend', '<div class="cap-head">🎯 <div><small>Capstone project</small><b>' + esc(cp.t) + '</b></div><a class="lk" onclick="capModal(' + ci + ',\'change\')">Change</a><a class="lk" onclick="capClear(' + ci + ')">Unselect</a></div>');
     // under the lesson video (before the lesson title), or above the lessons when there is no video area
     var under = lw.querySelector('.um .ult'), at = under || ug;
     if (!cp && at) at.insertAdjacentHTML('beforebegin', '<div class="cap-ask' + (under ? ' cap-under' : '') + '"><b>🛠️ Choose your capstone project</b><span>Pick 1 of ' + capList(ci).length +

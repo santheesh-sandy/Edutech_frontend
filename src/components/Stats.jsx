@@ -146,7 +146,7 @@ export default function Stats() {
   const marqueeMetrics = [...metrics, ...metrics, ...metrics];
 
   return (
-    <section className="stats-section-root">
+    <section className="stats-section-root" id="stats">
       <div className="container">
         {/* Trusted By Industry Leaders with Logos */}
         <div className="leaders-top-strip">

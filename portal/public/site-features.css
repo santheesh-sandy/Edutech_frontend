@@ -220,7 +220,7 @@ footer{padding-bottom:64px}
 
 /* ===== learner journey (learner-journey.js) ===== */
 /* landing hero: the three promises */
-.hpro{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 0;padding:0;max-width:560px}
+.hpro{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(162px,1fr));gap:10px;margin:22px 0 0;padding:0;max-width:560px}
 .hpro li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--sf);border:1.5px solid rgba(111,161,46,.35);box-shadow:0 10px 24px -18px rgba(74,122,16,.7)}
 .hpro i{flex:none;font-style:normal;font-size:20px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(141,198,63,.18)}
 .hpro b{font-size:14.5px;line-height:1.25;color:var(--tx);letter-spacing:-.005em}

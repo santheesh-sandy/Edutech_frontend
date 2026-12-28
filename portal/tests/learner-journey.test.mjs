@@ -69,6 +69,15 @@ test('the capstone is chosen in My Learning only: learners without one are asked
   // an enrolled learner who opens the course again lands in My Learning (student dashboard), where the project can be changed
   s.w.show(1); await sleep(50);
   assert.equal(s.w.location.hash, '#learn');
+  // the project can be unselected at any time: every module is back, finished lessons stay finished
+  const e = s.w.enr(); e[EMAIL][1].done = ['m1s1']; s.w.sv('sf_enr', e); s.w.renderLearn();
+  const full = s.w.modsAll(s.w.cf(1)).length; assert.ok(s.w.mods(s.w.cf(1)).length < full);
+  s.w.capModal(1, 'change'); assert.match(text(s.w.$('mb')), /Unselect project/);
+  [...s.w.$('lw').querySelectorAll('.cap-head a')].find((x) => text(x) === 'Unselect').click(); await sleep(30);
+  const now = JSON.parse(s.w.localStorage.getItem('sf_enr'))[EMAIL][1];
+  assert.equal(now.cap, '', 'sent to the server as empty, so it is removed there too'); assert.deepEqual(now.done, ['m1s1']);
+  assert.equal(s.w.mods(s.w.cf(1)).length, full); assert.ok(!s.w.$('lw').querySelector('.cap-head')); assert.ok(s.w.$('lw').querySelector('.cap-ask'));
+  s.w.capModal(1, 'change'); assert.doesNotMatch(text(s.w.$('mb')), /Unselect project/);
   // the picker cannot be opened for a course the person is not enrolled in
   s.w.cl_(); s.w.capModal(6, 'change'); await sleep(10);
   assert.ok(!s.w.$('mo').classList.contains('on'));

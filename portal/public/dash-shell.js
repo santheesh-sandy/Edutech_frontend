@@ -180,6 +180,10 @@
     'body.dash-on .sda .dso,body.dash-on .ads .dso{margin-top:14px;align-self:stretch;justify-content:center}' +
     '.dnb{display:none}body.dash-on.dnav .dnb{display:block;position:fixed;inset:0;background:rgba(3,9,20,.45);z-index:1000}' +
     'body.dash-on .dtop .dtm{display:grid}body.dash-on .dtop .dtw{display:inline-flex}body.dash-on .dtop .dtw span{display:none}.dtop h1 small{display:none}}' +
+    /* Log out stays at the bottom while the menu scrolls: the menu does not show in the gap below it */
+    'body.dash-on .dso::after{content:"";position:absolute;left:-1px;right:-1px;top:calc(100% + 1px);height:24px;background:#fff}body.adm-on .dso::after{background:#0a192f}' +
+    /* the search box gives way, not the page title or the name */
+    '@media(min-width:901px){.dtop h1{flex:1 0 auto;max-width:60%}.dtop .dts{flex-shrink:99}}' +
     '.dtop .dtm{display:none;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;border:1px solid ' + LN + ';background:#fff;color:#0f1f3d;cursor:pointer;padding:0}.dtop .dtm .dic{width:22px;height:22px}';
   try { var ls = d.createElement('style'); ls.id = 'dashlight'; ls.textContent = light; d.head.appendChild(ls); } catch (e) { /* no head */ }
 
