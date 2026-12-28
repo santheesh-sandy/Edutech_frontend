@@ -161,6 +161,13 @@ test('a package payment: the invoice and Admin → Payments show what was paid, 
   const pays = w.adPays();
   assert.deepEqual([...pays.map((p) => +p.x.amt)].sort(), [2499, 500, 6999].sort(), 'one payment for the two courses of the package');
   assert.equal(w.adData().rev, 9998); assert.equal(w.adData().all.length, 4);
+  // a course given by Admin: the learner has it, Admin does not count it as an enrolment or a payment
+  const count = () => { w.eval("AT='ov'"); w.adRender(); return [...w.document.querySelectorAll('#adb .card')].map(text).find((x) => /Enrollments$/.test(x)); };
+  if (!w.document.getElementById('adb')) w.document.body.insertAdjacentHTML('beforeend', '<div id="adb"></div>');
+  assert.equal(count(), '4Enrollments');
+  const en = JSON.parse(w.localStorage.getItem('sf_enr')); en['given@x.in'] = { [a.i]: { amt: 0, pm: 'Free access (Admin)', date: '22/12/2026', done: [] } };
+  w.localStorage.setItem('sf_enr', JSON.stringify(en));
+  assert.equal(count(), '4Enrollments'); assert.equal(w.adData().all.length, 5); assert.equal(w.adPays().length, 3);
 });
 
 test('Contact: the message is sent to the server (saved in MongoDB), checked first; a server error is shown', async () => {

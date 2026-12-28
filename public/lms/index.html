@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=my78d2qo"></script>
+<script src="embed-early.js?v=my7c96hn"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1551,7 +1551,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=my78d2qo">
+<link rel="stylesheet" href="embed.css?v=my7c96hn">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1763,7 +1763,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=my78d2qo"></script>
+<script src="content.js?v=my7c96hn"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -2207,8 +2207,10 @@ function adLearnRows(){var us=ld('sf_users',{}),en=enr(),lm=ld('sf_lms',{}),q=AQ
 /* every course on an account, one row each */
 function adEnr(){var en=enr(),us=ld('sf_users',{}),o=[];Object.keys(en).forEach(function(e){Object.keys(en[e]).forEach(function(ci){var x=en[e][ci];if(x&&cf(+ci))o.push({e:e,ci:+ci,t:cf(+ci).t,n:(x.bill&&x.bill.name)||(us[e]&&us[e].n)||e,x:x})})});
  /* paid with the Fee Payment form, no enrolment yet: ci is null, t is the course name */((window.CLOUD||{}).feePays||[]).forEach(function(p){o.push(fpRow(p))});return o}
+/* given by Admin without payment: the learner can study, but it is not counted as an enrolment or a payment */
+function adGiven(x){return !!x&&x.pm==='Free access (Admin)'}
 /* every payment, one row each: the courses of one package share its invoice, so they are one payment */
-function adPays(){var by={},o=[];adEnr().forEach(function(p){if(p.x.pm==='Free course')return; /* nothing was paid */var k=pkEnr(p.x)&&p.x.inv?p.e+'|'+p.x.inv:'';if(k&&by[k]){by[k].t+=', '+p.t;return}var r=Object.assign({},p);if(k){by[k]=r;r.t=(p.x.packageName||String(p.x.pm||'').replace(/^Package · /,''))+' package: '+p.t}o.push(r)});return o}
+function adPays(){var by={},o=[];adEnr().forEach(function(p){if(p.x.pm==='Free course'||adGiven(p.x))return; /* nothing was paid */var k=pkEnr(p.x)&&p.x.inv?p.e+'|'+p.x.inv:'';if(k&&by[k]){by[k].t+=', '+p.t;return}var r=Object.assign({},p);if(k){by[k]=r;r.t=(p.x.packageName||String(p.x.pm||'').replace(/^Package · /,''))+' package: '+p.t}o.push(r)});return o}
 function adExport(){csvDl('payments.csv',[['Invoice','Name','Email','Course','Company','GSTIN','Mode','Amount (incl. GST)','Date','Transaction ID']].concat(adPays().map(function(p){var b=p.x.bill||{};return [p.x.inv||'',p.n,p.e,p.t,b.co||'',b.gstin||'',p.x.pm||'',p.x.amt,p.x.date,p.x.txn]})));sw({toast:true,position:'top-end',icon:'success',title:'CSV downloaded',timer:1600,showConfirmButton:false})}
 var AT='ov',ADF='open',JE=-1,HE=-1,CVQ='';
 function hackAll(){return ld('sf_hack',[])}
@@ -2228,7 +2230,7 @@ function adRender(){if(PGT!==AT){PGT=AT;PGS={}}var D=adData(),h='';
  h+='<div class="xo" style="margin:6px 0 20px;display:flex;flex-wrap:wrap;gap:8px">'+T.map(function(x){return '<span style="flex:0 0 auto" class="chip'+(AT==x[0]?' on':'')+'" onclick="AT=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div>';
  var st=function(n,l,t){return '<div class="card"'+(t?' style="cursor:pointer" onclick="AT=\''+t+'\';adRender()"':'')+'><div class="stat">'+n+'<\/div>'+l+'<\/div>'};
  var tbl=function(hd,rows,empty){var all=rows.length;rows=adPg('t',rows);return '<div class="tw"><table style="width:100%"><thead><tr>'+hd.map(function(x){return '<th align="left">'+x+'<\/th>'}).join('')+'<\/tr><\/thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+hd.length+'" class="meta">'+empty+'<\/td><\/tr>')+'<\/tbody><\/table><\/div>'+adPgBar('t',all)};
- if(AT=='ov'){h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:22px">'+st(Object.keys(D.us).length,'Students','ln')+st(D.all.length,'Enrollments','pay')+st(fee(D.rev),'Revenue (incl. GST)','pay')+st(D.fin.length,'Certificates earned','cert')+st(D.openD,'Open doubts','dbt')+st(D.openT,'Tasks to review','task')+st(D.newA,'New applications','apps')+st(hackUp().length,'Upcoming hackathons','hack')+'<\/div>';}
+ if(AT=='ov'){h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:22px">'+st(Object.keys(D.us).length,'Students','ln')+st(D.all.filter(function(p){return !adGiven(p.x)}).length,'Enrollments','pay')+st(fee(D.rev),'Revenue (incl. GST)','pay')+st(D.fin.length,'Certificates earned','cert')+st(D.openD,'Open doubts','dbt')+st(D.openT,'Tasks to review','task')+st(D.newA,'New applications','apps')+st(hackUp().length,'Upcoming hackathons','hack')+'<\/div>';}
  else if(AT=='crs'){h+=CE?cxEditor():cxList()}
  else if(AT=='ln'&&window.adPeople){h+=adPeople()}
  else if(AT=='pay'){h+='<div class="card"><div class="jb"><b>Payments &amp; invoices<\/b><button class="btn o" onclick="adExport()">⬇ Export CSV<\/button><\/div>'+tbl(['Invoice','Learner','Company / GSTIN','Mode','Amount','Date',''],D.pays.map(function(p){var b=p.x.bill||{};return '<tr><td>'+esc(p.x.inv||'—')+'<\/td><td>'+esc(p.n)+'<div class="meta" style="font-size:12px">'+esc(p.e)+'<br>📚 '+esc(p.t)+'<\/div><\/td><td>'+(b.co?esc(b.co)+'<div class="meta" style="font-size:12px">'+esc(b.gstin||'')+'<\/div>':'—')+'<\/td><td>'+esc(p.x.pm||'—')+'<\/td><td>'+fee(p.x.amt)+'<\/td><td>'+esc(p.x.date)+'<\/td><td>'+(p.ci==null?p.x.inv&&!p.x.pkg?'<button class="btn o" onclick="payRcpt(\''+esc(p.no)+'\')">Invoice<\/button>':'<span class="meta">'+(p.x.pkg?'Invoice when a course is opened':p.x.wait?'Invoice after first login':'Invoice not issued yet')+'<\/span>':'<button class="btn o" onclick="rcpt(\''+esc(p.e)+'\','+p.ci+')">Invoice<\/button>')+'<\/td><\/tr>'}),'No payments yet.')+'<\/div>'}
@@ -11382,10 +11384,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=my78d2qo"></script>
-<script src="flow.js?v=my78d2qo"></script>
-<script src="course-cloud.js?v=my78d2qo"></script>
-<script src="site-live.js?v=my78d2qo"></script>
-<script src="course-page.js?v=my78d2qo"></script>
+<script src="embed.js?v=my7c96hn"></script>
+<script src="flow.js?v=my7c96hn"></script>
+<script src="course-cloud.js?v=my7c96hn"></script>
+<script src="site-live.js?v=my7c96hn"></script>
+<script src="course-page.js?v=my7c96hn"></script>
 </body>
 </html>
