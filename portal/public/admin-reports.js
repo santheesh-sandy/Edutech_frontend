@@ -101,7 +101,7 @@
     if (pk.length) h += '<h4>Packages (' + pk.length + ')</h4>' + pk.map(function (s) {
       return '<div class="lrpi"><b>' + esc(s.packageName || s.packageCode) + '</b><span>' + inr(s.amountPaid) + '</span><div class="meta">' + [s.status, s.paymentMethod, s.invoiceNumber, day(s.startsOn || s.createdAt)].filter(Boolean).map(esc).join(' · ') + '</div>' + (s.price > s.amountPaid || s.paymentReference ? '<div class="meta">' + [s.price > s.amountPaid ? 'List price ' + inr(s.price) : '', s.creditApplied ? 'Credit − ' + inr(s.creditApplied) : '', s.couponCode ? 'Coupon ' + esc(s.couponCode) + (s.couponDiscount ? ' − ' + inr(s.couponDiscount) : '') : '', s.paymentReference ? 'Transaction ' + esc(s.paymentReference) : ''].filter(Boolean).join(' · ') + '</div>' : '') + '</div>';
     }).join('');
-    var fm = d.forms || [], L = { name: 'Name', phone: 'Phone', college: 'College', course: 'Course', amount: 'Amount (₹)', coupon: 'Coupon', paymentMethod: 'Paid by', transactionId: 'Transaction ID', orderNumber: 'Order number' };
+    var fm = d.forms || [], L = { name: 'Name', phone: 'Phone', college: 'College', course: 'Course', amount: 'Amount (₹)', coupon: 'Coupon', paymentMethod: 'Paid by', transactionId: 'Transaction ID', orderNumber: 'Order number', invoiceNumber: 'Invoice' };
     if (fm.length) h += '<h4>Fee Payment form (' + fm.length + ')</h4>' + fm.map(function (f) {
       var dt = f.details || {};
       return '<div class="lrpi"><b>' + esc(dt.course || 'Course fee') + '</b><span>' + (f.isOpened ? 'Course opened' : 'Opens when they sign up with this email') + '</span><table class="lrptb"><tbody>' + Object.keys(L).map(function (k) { return row(L[k], dt[k]); }).join('') + row('Date', day(f.createdAt)) + '</tbody></table></div>';

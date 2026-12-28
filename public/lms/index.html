@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=my6x29s9"></script>
+<script src="embed-early.js?v=my70ci2w"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -483,7 +483,8 @@
           return {
             profile: N.rows('profiles', data.profile),
             progress: N.rows('learner_state', data.progress),
-            student: N.rows('student_records', data.student || null)
+            student: N.rows('student_records', data.student || null),
+            payments: data.payments || [] // Google programs paid by this learner, with their invoice
           };
         });
       },
@@ -1551,7 +1552,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=my6x29s9">
+<link rel="stylesheet" href="embed.css?v=my70ci2w">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1763,7 +1764,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=my6x29s9"></script>
+<script src="content.js?v=my70ci2w"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -1968,11 +1969,15 @@ u[CK]={txn:t,inv:inv,date:new Date().toLocaleDateString('en-IN'),amt:T,list:c.f,
 if(window.Swal)Swal.close();
 $('ckb').innerHTML='<div style="text-align:center;padding:10px 0"><div style="font-size:54px">✅<\/div><h2>Payment successful<\/h2><p class="sub" style="margin:0 auto 14px">You are enrolled in <b>'+c.t+'<\/b>.<\/p><\/div><div class="card" style="max-width:460px;margin:0 auto 18px;text-align:left"><div style="display:flex;justify-content:space-between;padding:6px 0"><span class="meta">Amount paid<\/span><b>'+inr(T)+'<\/b><\/div><div style="display:flex;justify-content:space-between;padding:6px 0"><span class="meta">Payment mode<\/span><b>'+pmn+'<\/b><\/div><div style="display:flex;justify-content:space-between;padding:6px 0"><span class="meta">Transaction ID<\/span><b>'+t+'<\/b><\/div><div style="display:flex;justify-content:space-between;padding:6px 0"><span class="meta">Invoice no.<\/span><b>'+(inv||'Being issued')+'<\/b><\/div><\/div><div class="xs"><span class="ok">✓ Signed in<\/span><span class="ok">✓ Paid<\/span><span class="ok">3. Start learning<\/span><\/div><div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn o" onclick="rcpt()">⬇ Download invoice<\/button><button class="btn" onclick="cl_();nav(\'learn\')">Start learning →<\/button><\/div>';
 sw({icon:'success',title:'Payment successful 🎉',text:'Your invoice will be ready to download in a moment.',confirmButtonText:'Great'})}
-function rcpt(em,ci){var ci_=ci||LC,e=((em?enr()[em]:myE())||{})[ci_],c=cf(ci_);
+/* a payment without an enrolment (the server's record) in the shape of an enrolment row: ci is null, t is the course name */
+function fpRow(p){var b=p.billing||{};return {e:String(p.email||'').toLowerCase(),ci:null,no:p.orderNumber||'',t:p.courseTitle,n:p.fullName||p.email,x:{amt:p.amount,list:p.listPrice,cp:p.couponCode||'',date:p.paidAt?new Date(p.paidAt).toLocaleDateString('en-IN'):'',ts:p.paidAt?+new Date(p.paidAt):0,txn:p.trackingId||p.orderNumber||'',pm:p.paymentMethod||'CCAvenue'+(p.paymentMode?' · '+p.paymentMode:''),inv:p.invoiceNumber||'',pkg:!!p.isPackage,wait:!!p.isWaiting,bill:{name:b.name||p.fullName||'',phone:b.phone||p.phone||'',addr:b.address||'',city:b.city||'',state:b.state||'',pin:b.pinCode||'',co:b.companyName||'',gstin:b.gstNumber||''},done:[]}}}
+/* invoice of a Google program payment, by its order number (Admin: any; a learner: their own) */
+function payRcpt(no){var C=window.CLOUD||{},p=(C.staff?C.feePays||[]:C.myPays||[]).filter(function(q){return q.orderNumber===no})[0];rcpt(p?String(p.email||'').toLowerCase():null,null,p?fpRow(p):{})}
+function rcpt(em,ci,px){var ci_=ci||LC,e=px?px.x:((em?enr()[em]:myE())||{})[ci_],c=px?{t:px.t}:cf(ci_);
 if(!e||!c){sw({icon:'info',title:'Invoice not available',text:'There is no payment on record for this course.'});return}
 if(!e.inv){sw({icon:'info',title:'Invoice is being issued',text:'Your invoice number is being issued. Please try again in a minute.'});return}
 var b=e.bill||{},B=CFG.biz,r2=function(x){return Math.round(x*100)/100},T=r2(+e.amt||0),tx=r2(T/1.18),g=r2(T-tx),st=String(b.state||'').trim(),intra=!st||st.toLowerCase()==String(B.state).toLowerCase(),pk=pkEnr(e),mine=(em?enr()[em]:myE())||{},cr=+e.creditApplied||0,
- what=pk?(e.packageName||String(e.pm||'').replace(/^Package · /,'')||'Course')+' package: '+Object.keys(mine).filter(function(k){return pkEnr(mine[k])&&mine[k].inv==e.inv&&cf(+k)}).map(function(k){return cf(+k).t}).join(', ')+' (online courses)':c.t+(c.h?' ('+c.h+' hours, online course)':' (online course)'),cg=r2(g/2),sg=r2(g-cg);
+ what=pk?(e.packageName||String(e.pm||'').replace(/^Package · /,'')||'Course')+' package: '+Object.keys(mine).filter(function(k){return pkEnr(mine[k])&&mine[k].inv==e.inv&&cf(+k)}).map(function(k){return cf(+k).t}).join(', ')+' (online courses)':c.t+(px?' (online program)':c.h?' ('+c.h+' hours, online course)':' (online course)'),cg=r2(g/2),sg=r2(g-cg);
 var w=window.open('','_blank');if(!w){sw({icon:'warning',title:'Pop-up blocked',text:'Allow pop-ups for this page to download your invoice.'});return}
 var tr=function(a,v){return '<tr><td style="padding:4px 0">'+a+'<\/td><td style="text-align:right;padding:4px 0">'+v+'<\/td><\/tr>'},buyer=b.co||b.name||(em?(ld('sf_users',{})[em]||{}).n:US.name)||'';
 w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice '+esc(e.inv)+'<\/title><style>@media print{@page{margin:14mm}}<\/style><\/head><body style="font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 16px;color:#111;font-size:14px;line-height:1.45">'
@@ -2202,7 +2207,7 @@ function adLearnRows(){var us=ld('sf_users',{}),en=enr(),lm=ld('sf_lms',{}),q=AQ
   return {n:u.n,e:e,o:u.org||'',p:u.p||'Email',st:!ks.length?'Not enrolled':dn==ks.length?'Completed':'Enrolled',pr:pr.join(' · ')||'—',cs:cs,sc:sc||'—'}})}
 /* every course on an account, one row each */
 function adEnr(){var en=enr(),us=ld('sf_users',{}),o=[];Object.keys(en).forEach(function(e){Object.keys(en[e]).forEach(function(ci){var x=en[e][ci];if(x&&cf(+ci))o.push({e:e,ci:+ci,t:cf(+ci).t,n:(x.bill&&x.bill.name)||(us[e]&&us[e].n)||e,x:x})})});
- /* paid with the Fee Payment form, no enrolment yet: ci is null, t is the course name */((window.CLOUD||{}).feePays||[]).forEach(function(p){o.push({e:String(p.email||'').toLowerCase(),ci:null,t:p.courseTitle,n:p.fullName||p.email,x:{amt:p.amount,date:p.paidAt?new Date(p.paidAt).toLocaleDateString('en-IN'):'',ts:p.paidAt?+new Date(p.paidAt):0,txn:p.trackingId||p.orderNumber||'',pm:p.paymentMethod||'CCAvenue'+(p.paymentMode?' · '+p.paymentMode:''),inv:p.invoiceNumber||'',pkg:!!p.isPackage,done:[]}})});return o}
+ /* paid with the Fee Payment form, no enrolment yet: ci is null, t is the course name */((window.CLOUD||{}).feePays||[]).forEach(function(p){o.push(fpRow(p))});return o}
 /* every payment, one row each: the courses of one package share its invoice, so they are one payment */
 function adPays(){var by={},o=[];adEnr().forEach(function(p){if(p.x.pm==='Free course')return; /* nothing was paid */var k=pkEnr(p.x)&&p.x.inv?p.e+'|'+p.x.inv:'';if(k&&by[k]){by[k].t+=', '+p.t;return}var r=Object.assign({},p);if(k){by[k]=r;r.t=(p.x.packageName||String(p.x.pm||'').replace(/^Package · /,''))+' package: '+p.t}o.push(r)});return o}
 function adExport(){csvDl('payments.csv',[['Invoice','Name','Email','Course','Company','GSTIN','Mode','Amount (incl. GST)','Date','Transaction ID']].concat(adPays().map(function(p){var b=p.x.bill||{};return [p.x.inv||'',p.n,p.e,p.t,b.co||'',b.gstin||'',p.x.pm||'',p.x.amt,p.x.date,p.x.txn]})));sw({toast:true,position:'top-end',icon:'success',title:'CSV downloaded',timer:1600,showConfirmButton:false})}
@@ -2227,7 +2232,7 @@ function adRender(){if(PGT!==AT){PGT=AT;PGS={}}var D=adData(),h='';
  if(AT=='ov'){h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:22px">'+st(Object.keys(D.us).length,'Students','ln')+st(D.all.length,'Enrollments','pay')+st(fee(D.rev),'Revenue (incl. GST)','pay')+st(D.fin.length,'Certificates earned','cert')+st(D.openD,'Open doubts','dbt')+st(D.openT,'Tasks to review','task')+st(D.newA,'New applications','apps')+st(hackUp().length,'Upcoming hackathons','hack')+'<\/div>';}
  else if(AT=='crs'){h+=CE?cxEditor():cxList()}
  else if(AT=='ln'&&window.adPeople){h+=adPeople()}
- else if(AT=='pay'){h+='<div class="card"><div class="jb"><b>Payments &amp; invoices<\/b><button class="btn o" onclick="adExport()">⬇ Export CSV<\/button><\/div>'+tbl(['Invoice','Learner','Company / GSTIN','Mode','Amount','Date',''],D.pays.map(function(p){var b=p.x.bill||{};return '<tr><td>'+esc(p.x.inv||'—')+'<\/td><td>'+esc(p.n)+'<div class="meta" style="font-size:12px">'+esc(p.e)+'<br>📚 '+esc(p.t)+'<\/div><\/td><td>'+(b.co?esc(b.co)+'<div class="meta" style="font-size:12px">'+esc(b.gstin||'')+'<\/div>':'—')+'<\/td><td>'+esc(p.x.pm||'—')+'<\/td><td>'+fee(p.x.amt)+'<\/td><td>'+esc(p.x.date)+'<\/td><td>'+(p.ci==null?'<span class="meta">'+(p.x.pkg?'Invoice when a course is opened':'Invoice after first login')+'<\/span>':'<button class="btn o" onclick="rcpt(\''+esc(p.e)+'\','+p.ci+')">Invoice<\/button>')+'<\/td><\/tr>'}),'No payments yet.')+'<\/div>'}
+ else if(AT=='pay'){h+='<div class="card"><div class="jb"><b>Payments &amp; invoices<\/b><button class="btn o" onclick="adExport()">⬇ Export CSV<\/button><\/div>'+tbl(['Invoice','Learner','Company / GSTIN','Mode','Amount','Date',''],D.pays.map(function(p){var b=p.x.bill||{};return '<tr><td>'+esc(p.x.inv||'—')+'<\/td><td>'+esc(p.n)+'<div class="meta" style="font-size:12px">'+esc(p.e)+'<br>📚 '+esc(p.t)+'<\/div><\/td><td>'+(b.co?esc(b.co)+'<div class="meta" style="font-size:12px">'+esc(b.gstin||'')+'<\/div>':'—')+'<\/td><td>'+esc(p.x.pm||'—')+'<\/td><td>'+fee(p.x.amt)+'<\/td><td>'+esc(p.x.date)+'<\/td><td>'+(p.ci==null?p.x.inv&&!p.x.pkg?'<button class="btn o" onclick="payRcpt(\''+esc(p.no)+'\')">Invoice<\/button>':'<span class="meta">'+(p.x.pkg?'Invoice when a course is opened':p.x.wait?'Invoice after first login':'Invoice not issued yet')+'<\/span>':'<button class="btn o" onclick="rcpt(\''+esc(p.e)+'\','+p.ci+')">Invoice<\/button>')+'<\/td><\/tr>'}),'No payments yet.')+'<\/div>'}
  else if(AT=='perr'){h+=window.adPerr?adPerr():''}
  else if(AT=='dbt'){var ds=D.ds.filter(function(x){return ADF=='all'||(ADF=='open'?!x[2].a:!!x[2].a)});
   h+='<div class="card"><div class="jb"><b>Student doubts<\/b><div class="xo">'+[['open','Open ('+D.openD+')'],['ans','Answered ('+(D.ds.length-D.openD)+')'],['all','All ('+D.ds.length+')']].map(function(x){return '<span class="chip'+(ADF==x[0]?' on':'')+'" onclick="ADF=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div><\/div><p class="meta" style="margin-top:6px">Doubts come from the chat assistant and the LMS. Learners see your reply under <b>My doubts<\/b> in the chat.<\/p>'+
@@ -3913,7 +3918,7 @@ window.INDIA_PLACES={
     if (pk.length) h += '<h4>Packages (' + pk.length + ')<\/h4>' + pk.map(function (s) {
       return '<div class="lrpi"><b>' + esc(s.packageName || s.packageCode) + '<\/b><span>' + inr(s.amountPaid) + '<\/span><div class="meta">' + [s.status, s.paymentMethod, s.invoiceNumber, day(s.startsOn || s.createdAt)].filter(Boolean).map(esc).join(' · ') + '<\/div>' + (s.price > s.amountPaid || s.paymentReference ? '<div class="meta">' + [s.price > s.amountPaid ? 'List price ' + inr(s.price) : '', s.creditApplied ? 'Credit − ' + inr(s.creditApplied) : '', s.couponCode ? 'Coupon ' + esc(s.couponCode) + (s.couponDiscount ? ' − ' + inr(s.couponDiscount) : '') : '', s.paymentReference ? 'Transaction ' + esc(s.paymentReference) : ''].filter(Boolean).join(' · ') + '<\/div>' : '') + '<\/div>';
     }).join('');
-    var fm = d.forms || [], L = { name: 'Name', phone: 'Phone', college: 'College', course: 'Course', amount: 'Amount (₹)', coupon: 'Coupon', paymentMethod: 'Paid by', transactionId: 'Transaction ID', orderNumber: 'Order number' };
+    var fm = d.forms || [], L = { name: 'Name', phone: 'Phone', college: 'College', course: 'Course', amount: 'Amount (₹)', coupon: 'Coupon', paymentMethod: 'Paid by', transactionId: 'Transaction ID', orderNumber: 'Order number', invoiceNumber: 'Invoice' };
     if (fm.length) h += '<h4>Fee Payment form (' + fm.length + ')<\/h4>' + fm.map(function (f) {
       var dt = f.details || {};
       return '<div class="lrpi"><b>' + esc(dt.course || 'Course fee') + '<\/b><span>' + (f.isOpened ? 'Course opened' : 'Opens when they sign up with this email') + '<\/span><table class="lrptb"><tbody>' + Object.keys(L).map(function (k) { return row(L[k], dt[k]); }).join('') + row('Date', day(f.createdAt)) + '<\/tbody><\/table><\/div>';
@@ -4789,7 +4794,7 @@ window.INDIA_PLACES={
         if (uid !== C.uid) return;
         if (e !== email()) { C.pulling = 0; return; }
         var prof = data.profile, st = data.progress;
-        if (dashboard) C.student = data.student || null;
+        if (dashboard) { C.student = data.student || null; C.myPays = data.payments || []; }
         w.CLOUD_AVATAR = { id: C.uid, url: (prof && prof.avatar) || null }; // flow.js uses it instead of asking again
         // enrollments: the server copy only. An enrolment saved earlier in this browser (an old account with the same
         // email, a deleted test account, an unpaid try) is not shown: the server only keeps paid / approved ones.
@@ -11082,6 +11087,10 @@ window.INDIA_PLACES={
   /* ---------- Profile ---------- */
   function profile() {
     var us = w.ld('sf_users', {}), u = us[w.US.email] || {}, ids = enrolled(), en = w.myE();
+    // Google programs paid online: no lessons here, but an invoice
+    var cl = w.CLOUD, gp = (cl && cl.user && cl.user.email === w.US.email && cl.myPays || []).map(function (p) {
+      return '<div class="sdenr"><div><b>' + esc(p.courseTitle) + '<\/b><div class="meta">Google program · Paid ' + w.fee(p.amount) + ' · Invoice ' + esc(p.invoiceNumber) + '<\/div><\/div><button class="btn o hbsm" type="button" onclick="payRcpt(\'' + esc(p.orderNumber) + '\')">🧾 Receipt<\/button><\/div>';
+    }).join('');
     var inp = function (id, lab, val, type, more) { return '<label for="' + id + '">' + lab + '<\/label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val || '') + '"' + (more ? ' ' + more : '') + '>'; };
     var ini = String(w.US.name || '?').split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase();
     return '<div class="two sdpro"><div class="card"><div style="display:flex;gap:14px;align-items:center;margin-bottom:8px"><div class="sdav">' + esc(ini) + '<\/div><div><b style="font-size:18px">' + esc(w.US.name || '') + '<\/b><div class="meta" id="sdcode">' + (SD.stu && SD.stu.code ? 'Student ID: ' + esc(SD.stu.code) : '') + '<\/div><\/div><\/div>' +
@@ -11091,10 +11100,10 @@ window.INDIA_PLACES={
       '<div class="sdad">' + w.placeBoxes('sd_s', 'sd_c', u.state, u.city) + '<\/div>' +
       inp('sd_z', 'PIN code', u.pin, 'text', 'inputmode="numeric" maxlength="6" placeholder="6-digit PIN code"') +
       '<br><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" onclick="sdSave()">Save profile<\/button><button class="btn o" type="button" onclick="sdPw()">Change password<\/button><\/div><\/div>' +
-      '<div class="card"><h3 style="margin-top:0">My enrolments<\/h3>' + (ids.length ? ids.map(function (k) {
+      '<div class="card"><h3 style="margin-top:0">My enrolments<\/h3>' + gp + (ids.length ? ids.map(function (k) {
         var c = w.cf(k), e = en[k] || {};
         return '<div class="sdenr"><div><b>' + esc(c.t) + '<\/b><div class="meta">' + pct(k) + '% complete' + (w.pkEnr(e) ? ' · ' + esc(e.packageName || 'Package') + ' package' : e.amt ? ' · Paid ' + w.fee(e.amt) : '') + (e.inv ? ' · Invoice ' + esc(e.inv) : '') + '<\/div><\/div>' + (e.amt ? '<button class="btn o hbsm" type="button" onclick="rcpt(null,' + k + ')">🧾 Receipt<\/button>' : '') + '<\/div>';
-      }).join('') : '<p class="meta">No enrolments yet.<\/p>' + buyBtn('btn') + '') + '<\/div><\/div>';
+      }).join('') : gp ? '' : '<p class="meta">No enrolments yet.<\/p>' + buyBtn('btn') + '') + '<\/div><\/div>';
   }
   // Change password: a secure reset link is emailed to the account address
   w.sdPw = function () {
@@ -11296,10 +11305,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=my6x29s9"></script>
-<script src="flow.js?v=my6x29s9"></script>
-<script src="course-cloud.js?v=my6x29s9"></script>
-<script src="site-live.js?v=my6x29s9"></script>
-<script src="course-page.js?v=my6x29s9"></script>
+<script src="embed.js?v=my70ci2w"></script>
+<script src="flow.js?v=my70ci2w"></script>
+<script src="course-cloud.js?v=my70ci2w"></script>
+<script src="site-live.js?v=my70ci2w"></script>
+<script src="course-page.js?v=my70ci2w"></script>
 </body>
 </html>

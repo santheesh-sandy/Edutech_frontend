@@ -133,6 +133,22 @@ test('moving between portal pages does not read the course list again, coming ba
   assert.deepEqual(requests, ['course-catalog', 'course-catalog']);
 });
 
+test('Profile lists a paid Google program with its invoice', async () => {
+  const { w, errors } = await page('learn', {
+    sf_sess: JSON.stringify({ email: user.email, name: 'Learner', role: 's' }),
+    'ingage-auth': JSON.stringify({ user, expires_at: session.expiresAt }),
+  });
+  await sleep(100);
+  w.CLOUD.myPays = [{ orderNumber: 'INGG1', email: user.email, fullName: 'Learner', courseTitle: 'Google Data Analytics Program', amount: 2499, listPrice: 2499, paidAt: '2026-12-25T10:00:00Z', invoiceNumber: 'ING/2026-27/1014', billing: { name: 'Learner' } }];
+  w.sdTab('profile'); await sleep(20);
+  const row = [...w.document.querySelectorAll('.sdenr')].find((r) => /Google Data Analytics Program/.test(r.textContent));
+  assert.match(row.textContent, /Paid ₹2,499 · Invoice ING\/2026-27\/1014/);
+  let html = ''; w.open = () => ({ document: { write: (h) => { html += h; }, close() {} }, focus() {}, print() {} });
+  row.querySelector('button').click();
+  assert.match(html, /ING\/2026-27\/1014/); assert.match(html, /Google Data Analytics Program/);
+  assert.deepEqual(errors, []);
+});
+
 test('Save profile makes one request and shows the saved details', async () => {
   const { w, requests, errors } = await page('learn', {
     sf_sess: JSON.stringify({ email: user.email, name: 'Learner', role: 's' }),

@@ -88,7 +88,7 @@
         if (uid !== C.uid) return;
         if (e !== email()) { C.pulling = 0; return; }
         var prof = data.profile, st = data.progress;
-        if (dashboard) C.student = data.student || null;
+        if (dashboard) { C.student = data.student || null; C.myPays = data.payments || []; }
         w.CLOUD_AVATAR = { id: C.uid, url: (prof && prof.avatar) || null }; // flow.js uses it instead of asking again
         // enrollments: the server copy only. An enrolment saved earlier in this browser (an old account with the same
         // email, a deleted test account, an unpaid try) is not shown: the server only keeps paid / approved ones.

@@ -300,6 +300,17 @@ test('Admin: Overview has no course table or link cards; Payments lists a fee pa
   w.AT = 'pay'; w.adRender(); await sleep(30);
   const pay = text(w.document.querySelector('.adm'));
   assert.match(pay, /Mira K.*Google Generative AI Program.*499/); assert.doesNotMatch(pay, /Approve|Reject|to check/);
+  assert.match(pay, /Invoice after first login/); // no account yet
+  // a Google program with its invoice number: the button opens the invoice, nothing says "after first login"
+  w.CLOUD.staff = true;
+  w.CLOUD.feePays.push({ orderNumber: 'INGX2', email: 'asha@x.in', fullName: 'Asha R', courseTitle: 'Google Data Analytics Program', amount: 2499, listPrice: 2499, paidAt: '2026-12-25T10:00:00Z', isWaiting: false, invoiceNumber: 'ING/2026-27/1014', billing: { name: 'Asha R', city: 'Chennai', state: 'Tamil Nadu', companyName: 'ABC <Ltd>', gstNumber: '33ABCDE1234F1Z5' } });
+  w.adRender(); await sleep(30);
+  const line = [...w.document.querySelectorAll('.adm tr')].find((r) => /Asha R/.test(r.textContent));
+  assert.match(text(line), /ING\/2026-27\/1014/); assert.doesNotMatch(text(line), /first login/);
+  let html = ''; w.open = () => ({ document: { write: (h) => { html += h; }, close() {} }, focus() {}, print() {} });
+  line.querySelector('button').click();
+  assert.match(html, /ING\/2026-27\/1014/); assert.match(html, /Google Data Analytics Program \(online program\)/); assert.match(html, /ABC &#60;Ltd&#62;/); assert.match(html, /2,?499/); assert.match(html, /CGST/);
+  w.CLOUD.feePays.pop(); w.CLOUD.staff = false; w.adRender(); await sleep(30);
   let csv; w.csvDl = (n, r) => { csv = r; }; w.adExport();
   assert.ok(csv[1].includes('TRK77') && csv[1].includes('Mira K'));
   assert.deepEqual(s.errors, []);

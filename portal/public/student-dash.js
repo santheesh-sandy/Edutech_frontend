@@ -308,6 +308,10 @@
   /* ---------- Profile ---------- */
   function profile() {
     var us = w.ld('sf_users', {}), u = us[w.US.email] || {}, ids = enrolled(), en = w.myE();
+    // Google programs paid online: no lessons here, but an invoice
+    var cl = w.CLOUD, gp = (cl && cl.user && cl.user.email === w.US.email && cl.myPays || []).map(function (p) {
+      return '<div class="sdenr"><div><b>' + esc(p.courseTitle) + '</b><div class="meta">Google program · Paid ' + w.fee(p.amount) + ' · Invoice ' + esc(p.invoiceNumber) + '</div></div><button class="btn o hbsm" type="button" onclick="payRcpt(\'' + esc(p.orderNumber) + '\')">🧾 Receipt</button></div>';
+    }).join('');
     var inp = function (id, lab, val, type, more) { return '<label for="' + id + '">' + lab + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val || '') + '"' + (more ? ' ' + more : '') + '>'; };
     var ini = String(w.US.name || '?').split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase();
     return '<div class="two sdpro"><div class="card"><div style="display:flex;gap:14px;align-items:center;margin-bottom:8px"><div class="sdav">' + esc(ini) + '</div><div><b style="font-size:18px">' + esc(w.US.name || '') + '</b><div class="meta" id="sdcode">' + (SD.stu && SD.stu.code ? 'Student ID: ' + esc(SD.stu.code) : '') + '</div></div></div>' +
@@ -317,10 +321,10 @@
       '<div class="sdad">' + w.placeBoxes('sd_s', 'sd_c', u.state, u.city) + '</div>' +
       inp('sd_z', 'PIN code', u.pin, 'text', 'inputmode="numeric" maxlength="6" placeholder="6-digit PIN code"') +
       '<br><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" onclick="sdSave()">Save profile</button><button class="btn o" type="button" onclick="sdPw()">Change password</button></div></div>' +
-      '<div class="card"><h3 style="margin-top:0">My enrolments</h3>' + (ids.length ? ids.map(function (k) {
+      '<div class="card"><h3 style="margin-top:0">My enrolments</h3>' + gp + (ids.length ? ids.map(function (k) {
         var c = w.cf(k), e = en[k] || {};
         return '<div class="sdenr"><div><b>' + esc(c.t) + '</b><div class="meta">' + pct(k) + '% complete' + (w.pkEnr(e) ? ' · ' + esc(e.packageName || 'Package') + ' package' : e.amt ? ' · Paid ' + w.fee(e.amt) : '') + (e.inv ? ' · Invoice ' + esc(e.inv) : '') + '</div></div>' + (e.amt ? '<button class="btn o hbsm" type="button" onclick="rcpt(null,' + k + ')">🧾 Receipt</button>' : '') + '</div>';
-      }).join('') : '<p class="meta">No enrolments yet.</p>' + buyBtn('btn') + '') + '</div></div>';
+      }).join('') : gp ? '' : '<p class="meta">No enrolments yet.</p>' + buyBtn('btn') + '') + '</div></div>';
   }
   // Change password: a secure reset link is emailed to the account address
   w.sdPw = function () {

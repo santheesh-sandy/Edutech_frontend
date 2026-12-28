@@ -316,7 +316,8 @@
           return {
             profile: N.rows('profiles', data.profile),
             progress: N.rows('learner_state', data.progress),
-            student: N.rows('student_records', data.student || null)
+            student: N.rows('student_records', data.student || null),
+            payments: data.payments || [] // Google programs paid by this learner, with their invoice
           };
         });
       },
