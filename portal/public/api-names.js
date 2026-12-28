@@ -46,10 +46,11 @@
 
   /* ---------- courses ---------- */
   var QUESTION = map('q:question o:options a:correctOption locked:isLocked');
-  var LESSON = map('u:lessonCode ty:type t:title du:duration url:fileUrl tx:text alt:alternateUrl');
+  var MATERIAL = map('u:materialCode t:title url:fileUrl');
+  var LESSON = map('u:lessonCode ty:type t:title du:duration url:fileUrl tx:text alt:alternateUrl mat:materials', { mat: each(MATERIAL) });
   // (a name given twice: the first is the old one, still read; the last is the one saved)
   var MODULE = map('u:moduleCode t:title ls:lessons qs:quiz ex:exercise ex:explanation ev:explanationVideoUrl evt:explanationVideoTitle evd:explanationVideoDuration ' +
-    'evid:explanationVideoCode qid:quizCode pmk:passMarkPercent shq:shuffleQuestions sho:shuffleOptions pr:isPractical', { ls: each(LESSON), qs: each(QUESTION) });
+    'evid:explanationVideoCode qid:quizCode pmk:passMarkPercent shq:shuffleQuestions sho:shuffleOptions pr:isPractical mat:materials', { ls: each(LESSON), qs: each(QUESTION), mat: each(MATERIAL) });
   var CAPSTONE = map('id:capstoneCode e:icon t:title mods:moduleNumbers out:outcomes');
   var COURSE = map('t:title d:category e:icon img:coverImage s:summary h:durationHours f:fee mode:deliveryMode soon:comingSoon hid:isHidden ' +
     'k:skills l:learningOutcomes o:projectOutcomes jr:jobRoles ind:industries pre:prerequisites sal:salaryRanges jobs:jobIndexes ' +

@@ -270,3 +270,107 @@ test('the InGage admin login also signs in its staff email (CFG.admins email) so
   assert.deepEqual({ ...seen[0] }, { email: 'staff@ingage.test', password: 'ingage'.replace('i', 'I').replace('g', 'G') });
   assert.equal(s.w.CLOUD.staff, true);
 });
+
+test('module materials: many files upload into that module only; learners open them under its lessons', async () => {
+  const s = await admin(), w = s.w, sent = [];
+  w.cxEdit(2); await sleep(10);
+  const media = {
+    start: (b) => { sent.push(b); return Promise.resolve({ data: { id: 'f' + sent.length, uploadUrl: 'https://up.test/x', contentType: 'x' } }); },
+    direct: () => Promise.resolve({ ok: true }),
+    finish: (id) => Promise.resolve({ data: { fileUrl: 'https://ingage-lms.s3.ap-south-1.amazonaws.com/PCB/Module+02/materials/' + id + '.' + sent[+id.slice(1) - 1].fileName.split('.').pop() } }),
+  };
+  w.sbOn = () => true; w.sbGet = (cb) => cb({ media, from: () => fakeQ(), admin: () => Promise.resolve({ data: {} }) }); w.CLOUD = Object.assign(w.CLOUD || {}, { staff: true });
+  const F = (n) => new w.File(['abc'], n);
+  w.cxMatUp([F('Lab_manual.pdf'), F('virus.exe'), F('Wiring diagram.png'), F('Demo.mp4')], 1); await sleep(60);
+  assert.deepEqual(sent.map((b) => [b.part, b.moduleNumber, b.fileName]), [['module-material', 2, 'Lab_manual.pdf'], ['module-material', 2, 'Wiring diagram.png'], ['module-material', 2, 'Demo.mp4']]);
+  assert.match(s.pop.title, /3 files added to Module 2/); assert.match(s.pop.html, /virus\.exe: this file type is not supported/);
+  assert.deepEqual([...w.CED.cur[1].mat.map((x) => x.t)], ['Lab manual', 'Wiring diagram', 'Demo']);
+  assert.equal(w.CED.cur[0].mat, undefined, 'the other modules get nothing');
+  w.cxAct2('upmm', 1, 1);
+  w.cxAct2('addmm', 1); w.cxSave(0); await sleep(10);
+  assert.match(err(s), /Module 2, material 4: add a title/);
+  w.cxSet('cur.1.mat.3.t', 'Notes'); w.cxSave(0); await sleep(10);
+  assert.match(err(s), /Module 2, material 4: upload the file or add a full link/);
+  w.cxAct2('delmm', 1, 3); w.cxSave(0); await sleep(10);
+  assert.equal(w.CE, null);
+
+  const first = w.mods(w.cf(2)).filter((x) => x.cmi != null), m1 = first.find((x) => x.cmi === 0), m2 = first.find((x) => x.cmi === 1);
+  const L = await loadSite({ url: 'https://site.test/#learn', storage: { ...learner([2], { 2: m1.ls.map((l) => l.id) }), sf_cx: w.localStorage.getItem('sf_cx') } });
+  await sleep(60);
+  await open(L, 2, m1.ls[0].id);
+  assert.equal(L.w.document.querySelector('#lw .modm'), null, 'module 1 has no materials');
+  await open(L, 2, m2.ls[0].id);
+  const d = [...L.w.document.querySelectorAll('#lw .modm details')];
+  assert.deepEqual(d.map((x) => x.querySelector('summary').textContent), ['IMGWiring diagram', 'PDFLab manual', 'VIDEODemo']);
+  d.forEach((x, k) => { x.open = true; L.w.matOpen(x, 2, k, 1); });
+  assert.ok(d[0].querySelector('img.mati')); assert.match(d[1].querySelector('.pv iframe').getAttribute('src'), /\.pdf#toolbar=0/, 'view only: no download or print bar');
+  // a picture in the server's own file storage opens through a signed link
+  const box = d[0]; box.querySelector('.matb').removeAttribute('data-on'); L.w.cf(2).cur[1].mat[0].url = 'sbm:c2/wiring.png';
+  L.w.sbmSigned = (key, cb) => cb('https://site.test/signed/' + key + '?token=t'); L.w.matOpen(box, 2, 0, 1);
+  assert.equal(box.querySelector('img.mati').getAttribute('src'), 'https://site.test/signed/c2/wiring.png?token=t');
+  const v = d[2].querySelector('video'); assert.ok(v);
+  assert.ok(!v.classList.contains('uv') && !v.getAttribute('onended'), 'a video among the materials does not complete a lesson');
+  assert.match(L.w.$('lw').textContent, /📎 3 files/);
+  assert.deepEqual(L.errors, []); assert.deepEqual(s.errors, []);
+});
+
+test('lesson materials: optional, uploaded into that lesson only; learners open them on that lesson', async () => {
+  const s = await admin(), w = s.w, d = w.document, sent = [];
+  w.cxEdit(2); await sleep(10);
+  const media = {
+    start: (b) => { sent.push(b); return Promise.resolve({ data: { id: 'f' + sent.length, uploadUrl: 'https://up.test/x', contentType: 'x' } }); },
+    direct: () => Promise.resolve({ ok: true }),
+    finish: (id) => Promise.resolve({ data: { fileUrl: 'https://ingage-lms.s3.ap-south-1.amazonaws.com/PCB/Module+01/Lesson+02/materials/' + id + '.pdf' } }),
+  };
+  w.sbOn = () => true; w.sbGet = (cb) => cb({ media, from: () => fakeQ(), admin: () => Promise.resolve({ data: {} }) }); w.CLOUD = Object.assign(w.CLOUD || {}, { staff: true });
+  const row = () => d.querySelector('.cxgr[data-m="0"][data-l="1"]');
+  assert.match(row().textContent, /Add materials/); row().querySelector('.cxlm').click();
+  assert.match(row().querySelector('.cxmm.lsnm').textContent, /Lesson materials optional/);
+  w.cxMatUp([new w.File(['a'], 'Notes.pdf'), new w.File(['b'], 'Lab_sheet.pdf')], 0, 1); await sleep(60);
+  assert.deepEqual(sent.map((b) => [b.part, b.moduleNumber, b.lessonNumber]), [['lesson-material', 1, 2], ['lesson-material', 1, 2]]);
+  assert.match(s.pop.title, /2 files added to Module 1, lesson 2/);
+  const M = w.CED.cur[0].ls; assert.deepEqual([...M[1].mat.map((x) => x.t)], ['Notes', 'Lab sheet']); assert.equal(M[0].mat, undefined); assert.equal(w.CED.cur[0].mat, undefined);
+  w.cxAct2('uplm', 0, 1, 1); assert.deepEqual([...M[1].mat.map((x) => x.t)], ['Lab sheet', 'Notes']);
+  w.cxAct2('addlm', 0, 1); w.cxSave(0); await sleep(10); assert.match(err(s), /Module 1, lesson 2, material 3: add a title/);
+  w.cxSet('cur.0.ls.1.mat.2.t', 'X'); w.cxSave(0); await sleep(10); assert.match(err(s), /Module 1, lesson 2, material 3: upload the file or add a full link/);
+  w.cxAct2('dellm', 0, 1, 2); w.cxLsOk(); assert.match(row().textContent, /2 materials/);
+  w.cxSave(0); await sleep(10); assert.equal(w.CE, null);
+  // the names sent to the API and back
+  const full = w.API_NAMES.content(w.cf(2)), sentM = full.curriculum[0].lessons[1].materials[0]; assert.equal(sentM.title, 'Lab sheet'); assert.match(sentM.fileUrl, /^https:/);
+  assert.equal(w.API_NAMES.fromContent(full).cur[0].ls[1].mat[0].t, 'Lab sheet');
+
+  const m1 = w.mods(w.cf(2)).find((x) => x.cmi === 0), steps = m1.ls.filter((l) => l.cx);
+  const L = await loadSite({ url: 'https://site.test/#learn', storage: { ...learner([2], { 2: m1.ls.map((l) => l.id) }), sf_cx: w.localStorage.getItem('sf_cx') } });
+  await sleep(60); await open(L, 2, steps[0].id); assert.equal(L.w.document.querySelector('#lw .modm'), null, 'lesson 1 has none');
+  await open(L, 2, steps[1].id);
+  const box = L.w.document.querySelector('#lw .modm.lsnm'); assert.match(box.textContent, /Materials for this lesson 2/);
+  const it = box.querySelectorAll('details'); assert.match(it[0].getAttribute('ontoggle'), /matOpen\(this,2,0,0,1\)/);
+  it[0].open = true; L.w.matOpen(it[0], 2, 0, 0, 1); assert.match(it[0].querySelector('.pv iframe').getAttribute('src'), /\.pdf#toolbar=0/);
+  assert.deepEqual(s.errors, []); assert.deepEqual(L.errors, []);
+});
+
+test('each lesson has its own AWS upload or link, and it is required; only materials are optional; "Lessons from S3" is gone', async () => {
+  const s = await admin(), w = s.w, d = w.document;
+  for (const i of [1, 2]) { w.cxEdit(i); await sleep(10); assert.doesNotMatch(w.$('cx_top').textContent, /Lessons from S3/); }
+  assert.equal(w.cxS3Sync, undefined);
+  const A = 'https://ingage-lms.s3.ap-south-1.amazonaws.com/PCB+Design/Module+01/1.+Intro.mp4';
+  assert.equal(w.cxAws('s3://ingage-lms/PCB Design/Module 01/1. Intro.mp4'), A);
+  assert.equal(w.cxAws(A + '?X-Amz-Algorithm=AWS4&X-Amz-Expires=3600'), A, 'a temporary link is kept as the plain one');
+  assert.equal(w.cxAws('https://ap-south-1.console.aws.amazon.com/s3/object/ingage-lms?region=ap-south-1&bucketType=general&prefix=PCB+Design/Module+01/1.+Intro.mp4'), A);
+  assert.equal(w.cxAws(' https://youtu.be/abcdef12345 '), 'https://youtu.be/abcdef12345');
+
+  // a new lesson: the box has the link and the upload; a wrong link or no link is refused
+  w.cxAct2('addl', 0); const L = w.CED.cur[0].ls, li = L.length - 1, u = w.$('cx_lurl');
+  assert.ok(u); assert.match(d.querySelector('.cxaws').textContent, /Video from AWS \*.*Upload to AWS/s); assert.ok(d.querySelector('.cxaws input[type=file]'));
+  w.cxSet('cur.0.ls.' + li + '.t', 'Soldering demo');
+  u.value = 'intro video'; u.dispatchEvent(new w.Event('input')); w.cxSave(0); await sleep(10);
+  assert.match(err(s), /lesson \d+: the link must be a full link starting with https:\/\//);
+  const u2 = w.$('cx_lurl'); u2.value = 's3://ingage-lms/PCB Design/Module 01/1. Intro.mp4'; u2.dispatchEvent(new w.Event('change'));
+  assert.equal(L[li].url, A); assert.equal(u2.value, A);
+  w.cxSet('cur.0.ls.' + li + '.url', ''); w.cxLsOk();
+  assert.ok([...d.querySelectorAll('.cxgr[data-m="0"]')].at(-1).querySelector('.cxadd input[type=file]'), 'its row offers the upload');
+  w.cxSave(0); await sleep(10); assert.match(err(s), /lesson \d+: upload the video to AWS or paste its link/); assert.notEqual(w.CE, null, 'not saved without its video');
+  assert.match(d.querySelector('.cxmm:not(.lsnm)').textContent, /Module materials optional/);
+  w.cxSet('cur.0.ls.' + li + '.url', A); w.cxSave(0); await sleep(10); assert.equal(w.CE, null, 'saved with the link, without any materials');
+  assert.deepEqual(s.errors, []);
+});

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=my70ci2w"></script>
+<script src="embed-early.js?v=my78d2qo"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -62,10 +62,11 @@
 
   /* ---------- courses ---------- */
   var QUESTION = map('q:question o:options a:correctOption locked:isLocked');
-  var LESSON = map('u:lessonCode ty:type t:title du:duration url:fileUrl tx:text alt:alternateUrl');
+  var MATERIAL = map('u:materialCode t:title url:fileUrl');
+  var LESSON = map('u:lessonCode ty:type t:title du:duration url:fileUrl tx:text alt:alternateUrl mat:materials', { mat: each(MATERIAL) });
   // (a name given twice: the first is the old one, still read; the last is the one saved)
   var MODULE = map('u:moduleCode t:title ls:lessons qs:quiz ex:exercise ex:explanation ev:explanationVideoUrl evt:explanationVideoTitle evd:explanationVideoDuration ' +
-    'evid:explanationVideoCode qid:quizCode pmk:passMarkPercent shq:shuffleQuestions sho:shuffleOptions pr:isPractical', { ls: each(LESSON), qs: each(QUESTION) });
+    'evid:explanationVideoCode qid:quizCode pmk:passMarkPercent shq:shuffleQuestions sho:shuffleOptions pr:isPractical mat:materials', { ls: each(LESSON), qs: each(QUESTION), mat: each(MATERIAL) });
   var CAPSTONE = map('id:capstoneCode e:icon t:title mods:moduleNumbers out:outcomes');
   var COURSE = map('t:title d:category e:icon img:coverImage s:summary h:durationHours f:fee mode:deliveryMode soon:comingSoon hid:isHidden ' +
     'k:skills l:learningOutcomes o:projectOutcomes jr:jobRoles ind:industries pre:prerequisites sal:salaryRanges jobs:jobIndexes ' +
@@ -534,9 +535,7 @@
         list: function (q) { return api('GET', '/api/admin/media' + (q && q.courseNumber ? '?courseNumber=' + encodeURIComponent(q.courseNumber) : '')); },
         // the file through this server (when the browser cannot reach S3 itself); onProgress(0…1)
         put: function (id, file, onProgress) { return fresh().then(function () { return xhrPut(base + '/api/admin/media/' + encodeURIComponent(id) + '/file', file, onProgress, true); }); },
-        direct: function (url, file, type, onProgress) { return xhrPut(url, file, onProgress, false, type); },
-        // lessons from the course's S3 folder: no body = what would be added; { apply, auto } = add / auto on-off
-        sync: function (n, body) { var p = '/api/admin/s3-sync/' + encodeURIComponent(n); return body ? api('POST', p, body) : api('GET', p); }
+        direct: function (url, file, type, onProgress) { return xhrPut(url, file, onProgress, false, type); }
       },
       rpc: function (fn) {
         var call = { hub_accounts: ['GET', 'login-accounts'], hub_password_set: ['POST', 'confirm-password-setup'] }[fn];
@@ -1552,7 +1551,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=my70ci2w">
+<link rel="stylesheet" href="embed.css?v=my78d2qo">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1764,7 +1763,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=my70ci2w"></script>
+<script src="content.js?v=my78d2qo"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -2017,9 +2016,9 @@ var tb={ov:'Overview',jobs:'💼 Jobs & internships',res:'Resources'},tc;
 if(LTAB=='jobs')tc=careerAside(c,l)||'<p class="meta">Job openings for this course will appear here.<\/p>';
 else if(LTAB=='res'){tc='<h4 style="margin:0 0 8px">Resources<\/h4><p class="meta" style="margin:0 0 8px">Slides and videos are view-only: watch and read them here in the lesson.<\/p>'+(e.amt?'<div class="jr"><b>🧾 Payment receipt<\/b><button class="btn o" style="margin-top:8px" onclick="rcpt()">Download receipt<\/button><\/div>':'<p class="meta">No payment receipt for this enrolment.<\/p>')+(window.matHtml?matHtml(cf(LC)):'')}
 else tc='<h4 style="margin:0 0 8px">In this step<\/h4><ul class="ck">'+li(l.p)+'<\/ul><p class="meta">'+esc(m[l.n].t)+(pkEnr(e)?' · '+esc(e.packageName||'Package')+' package':e.amt?' · Paid '+fee(e.amt):'')+(e.txn?' · Txn '+e.txn:'')+(e.date?' · '+e.date:'')+'<\/p>';
-var secs=m.map(function(x,n){var dn=x.ls.filter(isD).length,op=(n==l.n)||MO[n];return '<details class="ud"'+(op?' open':'')+' ontoggle="MO['+n+']=this.open"><summary><div><b>'+esc(x.t)+'<\/b><small>'+dn+' / '+x.ls.length+' completed<\/small><\/div><\/summary>'+x.ls.map(function(y){var i=f.indexOf(y),dd=isD(y),lk=i>fu,ic=y.cx?'':y.sy?'📘':y.pp?'📑':y.v?'🎬':y.qz?'📝':'▶️';return '<div class="ur'+(y.id==LS?' on':'')+(lk?' lkd':'')+'" '+(lk?'onclick="lockedMsg()"':'onclick="pick(\''+y.id+'\')"')+'><span class="uc'+(dd?' d':'')+'">'+(dd?'✓':lk?'🔒':'')+'<\/span><div>'+esc(y.t)+'<small>'+ic+' '+esc(y.m)+'<\/small><\/div><\/div>'}).join('')+'<\/details>'}).join('');
+var secs=m.map(function(x,n){var dn=x.ls.filter(isD).length,op=(n==l.n)||MO[n];return '<details class="ud"'+(op?' open':'')+' ontoggle="MO['+n+']=this.open"><summary><div><b>'+esc(x.t)+'<\/b><small>'+dn+' / '+x.ls.length+' completed'+(window.modMatN&&modMatN(c,x.cmi)?' · 📎 '+modMatN(c,x.cmi)+' file'+(modMatN(c,x.cmi)==1?'':'s'):'')+'<\/small><\/div><\/summary>'+x.ls.map(function(y){var i=f.indexOf(y),dd=isD(y),lk=i>fu,ic=y.cx?'':y.sy?'📘':y.pp?'📑':y.v?'🎬':y.qz?'📝':'▶️';return '<div class="ur'+(y.id==LS?' on':'')+(lk?' lkd':'')+'" '+(lk?'onclick="lockedMsg()"':'onclick="pick(\''+y.id+'\')"')+'><span class="uc'+(dd?' d':'')+'">'+(dd?'✓':lk?'🔒':'')+'<\/span><div>'+esc(y.t)+'<small>'+ic+' '+esc(y.m)+'<\/small><\/div><\/div>'}).join('')+'<\/details>'}).join('');
 w.innerHTML='<div class="ut"><div><b>'+esc(c.t)+'<\/b><div class="meta">Welcome, '+esc(US.name.split(' ')[0])+(US.org?' · '+esc(US.org):'')+'<\/div><\/div><div class="up"><div class="prog"><i style="width:'+pct+'%"><\/i><\/div><span class="meta">'+d+' of '+fr.length+' complete · '+pct+'%<\/span><\/div><\/div>'+(ids.length>1?'<div class="cpk" role="tablist" aria-label="Your courses">'+ids.filter(function(k){return cf(k)}).map(function(k){var ck=cf(k);return '<button type="button" role="tab" aria-selected="'+(k==LC)+'" class="cpk-i'+(k==LC?' on':'')+'" onclick="LC='+k+';LS=null;renderLearn()" title="'+esc(ck.t)+'"><span class="cpk-e" aria-hidden="true">'+ck.e+'<\/span><span class="cpk-t">'+esc(ck.t)+'<\/span><\/button>'}).join('')+'<\/div>':'')+
-'<div class="ug"><div class="um">'+pl+'<h2 class="ult">'+esc(l.t)+'<\/h2><div class="meta">'+esc(m[l.n].t)+'<\/div>'+nav_+(fin?'<div class="ok" style="display:block">🎓 Course complete! <a class="lk" onclick="NT=\'jobs\';nav(\'next\')">See jobs &amp; internships →<\/a><\/div>':'')+'<div class="utb">'+Object.keys(tb).map(function(k){return '<button class="'+(LTAB==k?'on':'')+'" onclick="setTab(\''+k+'\')">'+tb[k]+'<\/button>'}).join('')+'<\/div><div class="card utc">'+tc+'<\/div><\/div><aside class="us"><div class="ush"><b>Course content<\/b><div class="meta">'+m.length+' sections · '+f.length+' lessons<\/div><\/div>'+secs+'<\/aside><\/div>'}
+'<div class="ug"><div class="um">'+pl+'<h2 class="ult">'+esc(l.t)+'<\/h2><div class="meta">'+esc(m[l.n].t)+'<\/div>'+nav_+(window.lsMat?lsMat(c,l):'')+(window.modMat?modMat(c,m[l.n].cmi):'')+(fin?'<div class="ok" style="display:block">🎓 Course complete! <a class="lk" onclick="NT=\'jobs\';nav(\'next\')">See jobs &amp; internships →<\/a><\/div>':'')+'<div class="utb">'+Object.keys(tb).map(function(k){return '<button class="'+(LTAB==k?'on':'')+'" onclick="setTab(\''+k+'\')">'+tb[k]+'<\/button>'}).join('')+'<\/div><div class="card utc">'+tc+'<\/div><\/div><aside class="us"><div class="ush"><b>Course content<\/b><div class="meta">'+m.length+' sections · '+f.length+' lessons<\/div><\/div>'+secs+'<\/aside><\/div>'}
 function vsrc(p,i){var q=p.replace(/ {2,}/g,' '),r=p.replace(/_ /g,'_'),bs=[p,q,r,q.replace(/_ /g,'_')].filter(function(x,k,a){return a.indexOf(x)==k}),c=[];bs.forEach(function(b){c.push(b+'.mp4',b,b+'.MP4')});return i<c.length?encodeURI(c[i]):null}
 function vlabel(p){return p.replace(/^videos\//,'').replace(/^video\s*-?\s*\d+\s*-?\s*/i,'').replace(/\(task[^)]*\)\s*(\.mp4)?$/i,'').trim()||p}
 function vidEnded(el,id){el.setAttribute('data-e','1');var ok=true;document.querySelectorAll('video.uv').forEach(function(x){if(x.getAttribute('data-e')!='1')ok=false});if(ok)vidEnd(id)}
@@ -2576,13 +2575,14 @@ function cxEmbed(u){var m;u=String(u||'').trim();
  if(m=u.match(/docs\.google\.com\/(presentation|document|spreadsheets)\/d\/([\w-]+)/))return {f:'https://docs.google.com/'+m[1]+'/d/'+m[2]+'/preview'};
  if(/\.(pptx?|docx?|xlsx?)(\?|$)/i.test(u)&&/^https?:/i.test(u))return {f:'https://view.officeapps.live.com/op/embed.aspx?src='+encodeURIComponent(deckV(u))+'&wdDownloadButton=False&wdPrint=0'};
  if(/\.(mp4|webm|ogg|mov)(\?|$)/i.test(u))return {v:u};
+ if(/^https?:[^#]*\.pdf(\?[^#]*)?$/i.test(u))return {f:u+'#toolbar=0&navpanes=0&view=FitH'};/* view only: no download or print bar */
  return {f:u}}
 /* a video that fails tries its backup copy (lesson "alt" link) once, then shows the note */
 function cxVidMiss(el){var a=el.getAttribute('data-alt');if(a){el.removeAttribute('data-alt');el.src=a;return}el.outerHTML='<div class="vm"><b>🎬 This video is not available yet<\/b><br>It is being uploaded. You can still mark this step complete and come back to watch it later.<\/div>'}
 function cxPlayer(l){var x=l.cx,u=x.url||'',open=u?'<div class="pvb"><button class="btn o" type="button" onclick="lessonFs(this)">⤢ Full screen<\/button><span class="meta">View only<\/span><\/div>':'';
  if(x.ty=='read')return '<div class="card" style="background:var(--soft);line-height:1.7">'+esc(x.tx).split(/\n{2,}/).map(function(p){return '<p style="margin:0 0 12px">'+p.replace(/\n/g,'<br>')+'<\/p>'}).join('')+'<\/div>';
- if(!u)return '<div class="vm"><b>Content link missing<\/b><br>Ask the admin to add a link for this lesson.<\/div>';
- var e=cxEmbed(u);if(x.ty=='video'&&e.v)return '<video controls controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" class="uv" src="'+esc(e.v)+'"'+(x.alt?' data-alt="'+esc(x.alt)+'"':'')+' onended="vidEnded(this,\''+l.id+'\')" onerror="cxVidMiss(this)"><\/video>';
+ if(!u)return '<div class="vm"><b>This lesson’s '+(x.ty=='video'?'video':'file')+' is coming soon<\/b><br>You can go on to the next step and come back later.<\/div>';
+ var e=cxEmbed(u);if(x.ty=='video'&&e.v&&/^mat/.test(l.id))/* a video among the materials is not a step of the course */return '<video controls controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" class="matv" src="'+esc(e.v)+'" onerror="cxVidMiss(this)"><\/video>';if(x.ty=='video'&&e.v)return '<video controls controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" class="uv" src="'+esc(e.v)+'"'+(x.alt?' data-alt="'+esc(x.alt)+'"':'')+' onended="vidEnded(this,\''+l.id+'\')" onerror="cxVidMiss(this)"><\/video>';
  return '<div class="pv">'+deckFrame(e.f,l.t)+'<\/div>'+open}
 function lessonFs(b){var p=b.closest('.pvb'),v=p&&p.previousElementSibling;if(!v||!v.classList.contains('pv'))v=document.querySelector('#lw .pv');if(!v)return;var f=v.requestFullscreen||v.webkitRequestFullscreen;if(f)f.call(v)}
 /* ---- image upload: resize to keep storage small ---- */
@@ -2617,20 +2617,21 @@ function cxEditor(){var c=CED,b1=CE!='new'&&CE==1&&!(c.cur&&c.cur.length),inp=fu
  h+=pane('ov',basic+P('ov'))+pane('learn',P('learn'))+pane('syl',cur+P('syl')+(window.cxMatEd?cxMatEd(c):''))+pane('caps',P('caps'))+pane('ind',P('ind'))+pane('out',P('out'))+pane('car',P('car')+(window.cxJobsEd?cxJobsEd(c):''))+pane('plc',P('plc'));
  return h+'<div class="cxbar"><button type="button" class="btn" onclick="cxSave(0)">Save course<\/button><button type="button" class="btn o" onclick="CE=null;CED=null;adRender()">Cancel<\/button><\/div><\/div>'}
 function cxCurEdHtml(c,b1){if(!b1)return window.cxCurEd?cxCurEd(c):'';
- c.mv=c.mv||{};return '<div class="cxsh"><h3 id="cx_cur">Syllabus<\/h3>'+(window.cxS3Sync?'<button type="button" class="cxlk" onclick="cxS3Sync()">Lessons from S3<\/button>':'')+'<\/div><div class="cxbox cx1" style="background:var(--soft)"><b>Edit every lesson, slide, video and MCQ of this course<\/b><p class="meta" style="margin:4px 0 10px">This course’s slides, videos and MCQs come from the course files. Switch to the full editor to add, edit, reorder or remove them. Learners keep their progress and scores.<\/p><button type="button" class="btn" onclick="cx1Convert()">✏️ Make lessons, slides and MCQs editable<\/button><\/div><p class="meta" style="margin:0 0 10px">Or just add a <b>module explanation video<\/b> to any module: learners watch it first, and that module’s slides become view-only attachments.<\/p>'+MD.map(function(x,n){return '<div class="cxbox"><b>Module '+(n+1)+': '+esc(x.t)+'<\/b><label for="cx_mv'+n+'">Module explanation video<\/label><div class="cxrow"><input id="cx_mv'+n+'" value="'+esc(CED.mv[n]||'')+'" oninput="cxSet(\'mv.'+n+'\',this.value)" placeholder="Video link (YouTube, Vimeo, Drive, .mp4) or upload"><label class="btn o cxup" title="Upload a file from this computer">⬆ Upload video<input type="file" accept="video/*" hidden onchange="cxUp(this,\''+'mv.'+n+'\')"><\/label><\/div><\/div>'}).join('')}
+ c.mv=c.mv||{};return '<div class="cxsh"><h3 id="cx_cur">Syllabus<\/h3>'+'<\/div><div class="cxbox cx1" style="background:var(--soft)"><b>Edit every lesson, slide, video and MCQ of this course<\/b><p class="meta" style="margin:4px 0 10px">This course’s slides, videos and MCQs come from the course files. Switch to the full editor to add, edit, reorder or remove them. Learners keep their progress and scores.<\/p><button type="button" class="btn" onclick="cx1Convert()">✏️ Make lessons, slides and MCQs editable<\/button><\/div><p class="meta" style="margin:0 0 10px">Or just add a <b>module explanation video<\/b> to any module: learners watch it first, and that module’s slides become view-only attachments.<\/p>'+MD.map(function(x,n){return '<div class="cxbox"><b>Module '+(n+1)+': '+esc(x.t)+'<\/b><label for="cx_mv'+n+'">Module explanation video<\/label><div class="cxrow"><input id="cx_mv'+n+'" value="'+esc(CED.mv[n]||'')+'" oninput="cxSet(\'mv.'+n+'\',this.value)" placeholder="Video link (YouTube, Vimeo, Drive, .mp4) or upload"><label class="btn o cxup" title="Upload a file from this computer">⬆ Upload video<input type="file" accept="video/*" hidden onchange="cxUp(this,\''+'mv.'+n+'\')"><\/label><\/div><\/div>'}).join('')}
 function cxCheck(c){var b1=c.i==1&&!(c.cur&&c.cur.length);if(!c.t.trim())return ['cx_t','Add a course title.'];if(C.some(function(x){return x.i!=c.i&&x.t.trim().toLowerCase()==c.t.trim().toLowerCase()}))return ['cx_t','Another course already has this title.'];
  if(!String(c.d).trim())return ['cx_d','Add a category.'];if(!(c.h>0))return ['cx_h','Duration must be at least 1 hour.'];if(c.f==null||!(c.f>=0))return ['cx_f','Add the fee in ₹, or tick “Free course”.'];if(!c.s.trim())return ['cx_s','Add a short summary.'];if(!c.l.length)return ['cx_l','Add at least one line under “What you will learn”.'];
  var okU=function(u){return /^(https?:\/\/|sbm:|\/|\.\/|[\w-]+\/)/i.test(String(u||'').trim())};if(b1)for(var k in (c.mv||{}))if(String(c.mv[k]||'').trim()&&!okU(c.mv[k]))return ['cx_mv'+k,'Module '+(+k+1)+': the explanation video needs a full link starting with https://'];
  if(!b1)for(var mi=0;mi<c.cur.length;mi++){var m=c.cur[mi],n='Module '+(mi+1);if(!m.t.trim())return [null,n+': add a module title.'];if(String(m.ev||'').trim()&&!okU(m.ev))return [null,n+': the explanation video needs a full link starting with https://'];if(!m.ls.length&&!m.qs.length)return [null,n+': add at least one lesson.'];
-  for(var li=0;li<m.ls.length;li++){var x=m.ls[li],ln=n+', lesson '+(li+1);if(!x.t.trim())return [null,ln+': add a lesson title.'];if(x.ty=='read'&&!String(x.tx).trim())return [null,ln+': add the lesson text.'];if(x.ty!='read'&&!okU(x.url))return [null,ln+': add a full link starting with https://'];}
+  for(var li=0;li<m.ls.length;li++){var x=m.ls[li],ln=n+', lesson '+(li+1);if(!x.t.trim())return [null,ln+': add a lesson title.'];if(x.ty=='read'&&!String(x.tx).trim())return [null,ln+': add the lesson text.'];if(x.ty!='read'&&!okU(x.url))return [null,ln+': '+(String(x.url||'').trim()?'the link must be a full link starting with https://':'upload the '+(x.ty=='video'?'video':'file')+' to AWS or paste its link')];for(var xi=0;xi<(x.mat||[]).length;xi++){var xm=x.mat[xi],xn=ln+', material '+(xi+1);if(!String(xm.t||'').trim())return [null,xn+': add a title.'];if(!okU(xm.url))return [null,xn+': upload the file or add a full link starting with https://']}}
   for(var qi=0;qi<m.qs.length;qi++){var q=m.qs[qi],qn=n+', question '+(qi+1);if(!q.q.trim())return [null,qn+': add the question text.'];if(q.o.length<2)return [null,qn+': add at least 2 options.'];if(q.o.some(function(o){return !String(o).trim()}))return [null,qn+': fill in every option or remove the empty one.'];if(new Set(q.o.map(function(o){return String(o).trim().toLowerCase()})).size<q.o.length)return [null,qn+': the options must be different.'];if(!(q.a>=0&&q.a<q.o.length))return [null,qn+': tick the correct answer.']}
+  for(var fi=0;fi<(m.mat||[]).length;fi++){var fm=m.mat[fi],fn=n+', material '+(fi+1);if(!String(fm.t||'').trim())return [null,fn+': add a title.'];if(!okU(fm.url))return [null,fn+': upload the file or add a full link starting with https://']}
   if(m.qs.length&&m.pmk!=null&&m.pmk!==''&&!(+m.pmk>=1&&+m.pmk<=100))return [null,n+': the MCQ pass mark must be between 1 and 100%.']}
  for(var ti=0;ti<(c.mat||[]).length;ti++){var t=c.mat[ti],tn='Course material '+(ti+1);if(!String(t.t||'').trim())return [null,tn+': add a title.'];if(!okU(t.url))return [null,tn+': add a full link starting with https:// or upload the file.']}
  if(window.CEJ&&CEJ.some(function(j){return !String(j[0]||'').trim()||!String(j[1]||'').trim()}))return [null,'Jobs & internships: every listing needs a title and type.'];
  if(window.cxCheck2){var e2=cxCheck2(c);if(e2)return e2}
  return null}
 function cxSave(prev){var c=CED;c.t=c.t.trim();c.d=String(c.d).trim();c.e=String(c.e||'').trim()||'📘';c.s=c.s.trim();c.h=Math.round(+c.h);c.f=c.f==null||c.f===''?null:Math.round(+c.f);
- if(c.mat)c.mat.forEach(function(x){x.t=String(x.t||'').trim();x.url=String(x.url||'').trim()});if(c.i!=1||c.cur.length)c.cur.forEach(function(m){m.t=m.t.trim();if(m.ex!=null)m.ex=String(m.ex).trim();if(m.evt!=null)m.evt=String(m.evt).trim();if(m.ev!=null)m.ev=String(m.ev).trim();m.ls.forEach(function(x){x.t=x.t.trim();x.url=String(x.url||'').trim()})});
+ if(c.mat)c.mat.forEach(function(x){x.t=String(x.t||'').trim();x.url=String(x.url||'').trim()});if(c.i!=1||c.cur.length)c.cur.forEach(function(m){m.t=m.t.trim();if(m.mat)m.mat.forEach(function(x){x.t=String(x.t||'').trim();x.url=String(x.url||'').trim()});if(m.ex!=null)m.ex=String(m.ex).trim();if(m.evt!=null)m.evt=String(m.evt).trim();if(m.ev!=null)m.ev=String(m.ev).trim();m.ls.forEach(function(x){x.t=x.t.trim();x.url=String(x.url||'').trim();if(x.mat&&!x.mat.length)delete x.mat;if(x.mat)x.mat.forEach(function(y){y.t=String(y.t||'').trim();y.url=String(y.url||'').trim()})})});
  var er=cxCheck(c);if(er){var b=$('cx_err');b.textContent='⚠️ '+er[1];b.style.display='block';if(window.cxShowErr)cxShowErr(er);b=$('cx_err');b.scrollIntoView({behavior:'smooth',block:'center'});if(er[0]&&$(er[0]))$(er[0]).focus({preventScroll:true});return}
  var ex=cf(c.i),o={i:c.i,d:c.d,e:c.e,t:c.t,h:c.h,f:c.f,s:c.s,l:c.l,o:c.o,k:c.k,soon:c.soon,hid:c.hid,jobs:c.jobs,jr:c.jr||[],ind:c.ind||[],pre:c.pre||[],mode:String(c.mode||'').trim(),sal:c.sal||[]};if(!ex||(c.start||'')!=(ex.start||''))o.start=c.start||'';if(c.mat)o.mat=c.mat;if(c.i!=1||c.cur.length)o.cur=c.cur;if(window.cxExtra)cxExtra(c,o);if(c.i==1){o.mv={};Object.keys(c.mv||{}).forEach(function(k){var v=String(c.mv[k]||'').trim();if(v)o.mv[k]=v})}if(!ex||CEIMG!==null)o.img=c.img||'';
  var st=cxStore(),k=st.list.findIndex(function(y){return y.i==c.i}),save=Object.assign({},k>-1?st.list[k]:{},o);if(!ex||ex.cx)save.cx=1;if(k>-1)st.list[k]=save;else st.list.push(save);
@@ -4278,7 +4279,7 @@ window.INDIA_PLACES={
  *   learners enrolled in that course. Copying the link elsewhere stops working when it expires.
  * - With the InGage backend and Amazon S3 set up (normal case), the file goes to S3 instead, by course and module:
  *   "<course folder>/Module 03/videos/<date>-<file>" (documents under …/documents/, course materials under
- *   "<course folder>/materials/"), every upload is a record in MongoDB "courseFileUploads", and the lesson link becomes
+ *   "<course folder>/materials/", files of one module under "<course folder>/Module 03/materials/", of one lesson under "…/Module 03/Lesson 02/materials/"), every upload is a record in MongoDB "courseFileUploads", and the lesson link becomes
  *   the S3 address. Learners only get short-lived /api/media links, and only when enrolled.
  * - Without the backend (demo mode) uploads are not possible; paste a link (YouTube, Vimeo, Drive, .mp4, .pptx) instead.
  */
@@ -4288,7 +4289,7 @@ window.INDIA_PLACES={
   var MIME = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', ogg: 'video/ogg', ogv: 'video/ogg',
     pdf: 'application/pdf', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', zip: 'application/zip' };
+    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', zip: 'application/zip', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
   function maxMB() { return (w.CFG && +w.CFG.maxUploadMB) || 50; }
   function sbReady() { return !!(w.sbOn && w.sbOn() && w.sbGet); }
   function staff() { return sbReady() && !!(w.CLOUD && w.CLOUD.staff); }
@@ -4301,7 +4302,7 @@ window.INDIA_PLACES={
     m = String(m || '');
     if (/bucket not found/i.test(m)) return 'File storage is not set up yet. Check that the InGage backend is running, then try again.';
     if (/exceed|too large|payload|413|maximum allowed size/i.test(m)) return 'The file is larger than the storage limit (' + maxMB() + ' MB). Compress it or paste a link instead.';
-    if (/mime|content type|not supported/i.test(m)) return 'This file type is not allowed. Upload .mp4, .webm or .mov videos, or .pptx / .pdf / .docx / .xlsx files.';
+    if (/mime|content type|not supported/i.test(m)) return 'The server did not accept this file. Check that it opens on your computer and that its name ends with its real type (.mp4, .pdf, .pptx, .docx, .xlsx …).';
     if (/row-level|policy|unauthori|403|jwt/i.test(m)) return 'Only staff accounts can upload. Log in to Admin with your staff email.';
     return 'Upload failed: ' + m;
   }
@@ -4309,9 +4310,11 @@ window.INDIA_PLACES={
   /* ---------- admin: upload to Amazon S3, by course and module ---------- */
   // "cur.2.ls.0.url" → module 3, lesson 1 · "cur.2.ev" → module 3's explanation video · "mv.2" (course 1) → module 3 · "mat.0.url" → materials
   function placeOf(path) {
-    var m = /^cur\.(\d+)\.ls\.(\d+)\./.exec(path); if (m) return { part: 'lesson', moduleNumber: +m[1] + 1, lessonNumber: +m[2] + 1 };
+    var m = /^cur\.(\d+)\.ls\.(\d+)\.mat$/.exec(path); if (m) return { part: 'lesson-material', moduleNumber: +m[1] + 1, lessonNumber: +m[2] + 1 };
+    m = /^cur\.(\d+)\.ls\.(\d+)\./.exec(path); if (m) return { part: 'lesson', moduleNumber: +m[1] + 1, lessonNumber: +m[2] + 1 };
     m = /^cur\.(\d+)\.ev$/.exec(path); if (m) return { part: 'module-video', moduleNumber: +m[1] + 1 };
     m = /^mv\.(\d+)$/.exec(path); if (m) return { part: 'module-video', moduleNumber: +m[1] + 1 };
+    m = /^cur\.(\d+)\.mat\b/.exec(path); if (m) return { part: 'module-material', moduleNumber: +m[1] + 1 };
     if (/^mat\./.test(path)) return { part: 'material' };
     return null;
   }
@@ -4325,7 +4328,7 @@ window.INDIA_PLACES={
     var place = placeOf(path);
     if (!c || !c.media || !place || !w.CED) { fallback(); return; }
     var b = { courseNumber: w.CED.i, courseTitle: w.CED.t || '', fileName: f.name, size: f.size, part: place.part, moduleNumber: place.moduleNumber, lessonNumber: place.lessonNumber };
-    var where = place.part == 'material' ? 'course materials' : 'Module ' + place.moduleNumber + (place.lessonNumber ? ', lesson ' + place.lessonNumber : ' explanation video');
+    var where = place.part == 'material' ? 'course materials' : 'Module ' + place.moduleNumber + (place.lessonNumber ? ', lesson ' + place.lessonNumber + (place.part == 'lesson-material' ? ' materials' : '') : place.part == 'module-material' ? ' materials' : ' explanation video');
     w.sw({ title: 'Uploading to Amazon S3…', html: '<b>' + w.esc(f.name) + '<\/b> → ' + w.esc(where) + '<div style="height:10px;background:var(--sf2,#eee);border-radius:6px;margin:14px 0 6px;overflow:hidden"><div id="cxupbar" style="height:100%;width:0;background:var(--brand,#0b2a5b);transition:width .3s"><\/div><\/div><span class="meta" id="cxuppc">0% of ' + mb(f.size) + ' MB<\/span><br><span class="meta">Keep this tab open until it finishes.<\/span>',
       allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false });
     c.media.start(b).then(function (r) {
@@ -4367,42 +4370,18 @@ window.INDIA_PLACES={
     return true;
   };
 
-  /* ---------- admin: lessons from the course's S3 folder ---------- */
-  // shows the files no lesson uses yet (by module), then adds them; "automatically" = the server adds new files itself
-  w.cxS3Sync = function () {
-    if (!staff() || !w.CED) { w.sw({ icon: 'info', title: 'Staff sign-in needed', text: 'Log in to Admin with your staff email on the live site.', confirmButtonText: 'OK' }); return; }
-    var n = w.CED.i;
-    w.sbGet(function (c) {
-      if (!c || !c.media || !c.media.sync) return;
-      w.sw({ title: 'Reading the S3 folder…', allowOutsideClick: false, showConfirmButton: false, didOpen: function () { if (w.Swal.showLoading) w.Swal.showLoading(); } });
-      c.media.sync(n).then(function (r) {
-        if (r.error) { w.sw({ icon: 'error', title: 'Could not read S3', text: r.error.message, confirmButtonText: 'OK' }); return; }
-        var p = r.data, by = {}, order = [];
-        (p.add || []).forEach(function (f) { if (!by[f.moduleTitle]) { by[f.moduleTitle] = []; order.push(f.moduleTitle); } by[f.moduleTitle].push(f); });
-        var list = order.map(function (m) {
-          return '<div style="margin:10px 0 4px;font-weight:700">' + w.esc(m) + ' · ' + by[m].length + '<\/div>' + by[m].map(function (f) {
-            return '<div class="meta" style="font-size:12px;padding:2px 0">' + (f.type == 'video' ? '🎬' : '📄') + ' ' + w.esc(f.title) + ' <span style="opacity:.6">← ' + w.esc(f.file) + '<\/span><\/div>';
-          }).join('');
-        }).join('');
-        var auto = '<label style="display:flex;gap:8px;align-items:center;margin:14px 0 0;text-transform:none;letter-spacing:0;font-weight:600"><input type="checkbox" id="s3auto" style="width:auto"' + (p.auto ? ' checked' : '') + '> Add new files from this folder automatically (every 10 minutes)<\/label>';
-        var count = (p.add || []).length;
-        w.sw({ title: count ? count + ' new file' + (count == 1 ? '' : 's') + ' in S3' : 'Nothing new in S3',
-          html: '<p class="meta" style="margin:0 0 6px">Folder: <b>' + w.esc(p.folder || '—') + '/<\/b>' + (p.note ? '<br>' + w.esc(p.note) : '') + '<\/p>' +
-            (count ? '<div style="text-align:left;max-height:46vh;overflow:auto;border:1px solid var(--ln,#e2e8f0);border-radius:10px;padding:4px 12px">' + list + '<\/div><p class="meta" style="font-size:12px;margin:8px 0 0">Existing lessons, titles and tests stay as they are. You can rename or move the new lessons afterwards.<\/p>' : '') +
-            (p.folder ? auto : ''),
-          width: 'min(760px,96vw)', showCancelButton: true, confirmButtonText: count ? 'Add ' + count + ' lesson' + (count == 1 ? '' : 's') : 'Save', cancelButtonText: 'Close',
-          preConfirm: function () { var a = w.document.getElementById('s3auto'); return { auto: a ? a.checked : !!p.auto }; }
-        }).then(function (x) {
-          if (!x || !x.isConfirmed) return;
-          c.media.sync(n, { apply: count > 0, auto: x.value.auto }).then(function (q) {
-            if (q.error) { w.sw({ icon: 'error', title: 'Not added', text: q.error.message, confirmButtonText: 'OK' }); return; }
-            // the editor holds the old lessons: open the course again from the server, so a later save keeps the new ones
-            w.sw({ icon: 'success', title: count ? (q.data.added || 0) + ' lessons added ✓' : 'Saved ✓', text: 'The page reloads to show the course as it is now.', confirmButtonText: 'OK' })
-              .then(function () { w.location.reload(); });
-          });
-        });
-      });
-    });
+  /* ---------- admin: a pasted Amazon S3 link ---------- */
+  // s3://bucket/key, an address of the AWS console or a temporary signed link → the plain address of the file. The server
+  // signs it again for every learner, so the link does not stop working. Any other link stays as it is.
+  w.cxAws = function (v) {
+    var u = String(v || '').trim(), m, dec = function (k) { try { return decodeURIComponent(String(k).replace(/\+/g, ' ')); } catch (e) { return k; } };
+    var at = function (b, key, reg) { return 'https://' + b + '.s3.' + (reg || 'ap-south-1') + '.amazonaws.com/' + key.split('/').map(function (p) { return encodeURIComponent(p).replace(/%20/g, '+'); }).join('/'); };
+    if ((m = /^s3:\/\/([^/]+)\/(.+)$/i.exec(u))) return at(m[1], m[2]);
+    if ((m = /^https:\/\/(?:[\w-]+\.)*console\.aws\.amazon\.com\/s3\/object\/([^?#/]+)\?(.+)$/i.exec(u))) {
+      var key = (/(?:^|&)prefix=([^&#]+)/.exec(m[2]) || [])[1], reg = (/(?:^|&)region=([\w-]+)/.exec(m[2]) || [])[1];
+      return key ? at(m[1], dec(key), reg) : u;
+    }
+    return /^https:\/\/ingage-lms\.s3[.-][^/]*amazonaws\.com\//i.test(u) && /[?&]X-Amz-/i.test(u) ? u.split('?')[0] : u;
   };
 
   /* ---------- admin: upload a file for a lesson / module ---------- */
@@ -4433,6 +4412,44 @@ window.INDIA_PLACES={
       });
     };
     if (viaS3) toS3(f, path, x, done, old); else old();
+  };
+
+  /* ---------- admin: one or more files as materials of a module (li: of one lesson of it) ---------- */
+  // each file goes up in turn and becomes a row under the lesson's (or module's) materials, named after the file
+  var MATS = /^(mp4|m4v|webm|mov|ogg|ogv|pptx?|pdf|docx?|xlsx?|zip|jpe?g|png|webp)$/;
+  w.cxMatUp = function (files, mi, li) {
+    var c = w.CED, md = c && c.cur && c.cur[mi], m = li == null ? md : md && md.ls[li], L = Array.prototype.slice.call(files || []), bad = [], ok = 0; if (!m || !L.length) return;
+    if (!staff()) { w.sw({ icon: 'info', title: 'Staff sign-in needed to upload', text: 'Log in to Admin with your staff email on the live site, or add a link instead.', confirmButtonText: 'OK' }); return; }
+    L = L.filter(function (f) {
+      var why = !MATS.test(ext(f.name)) ? 'this file type is not supported' : !f.size ? 'the file is empty' : f.size > 4096 * 1048576 ? 'larger than 4096 MB' : '';
+      if (why) bad.push(f.name + ': ' + why); return !why;
+    });
+    var end = function () {
+      if (w.Swal && w.Swal.close) w.Swal.close();
+      if (w.adRender) w.adRender();
+      var list = bad.length ? '<ul style="text-align:left;margin:10px 0 0;padding-left:20px">' + bad.map(function (b) { return '<li>' + w.esc(b) + '<\/li>'; }).join('') + '<\/ul>' : '';
+      w.sw({ icon: !ok ? 'error' : bad.length ? 'warning' : 'success', title: ok ? ok + ' file' + (ok == 1 ? '' : 's') + ' added to Module ' + (mi + 1) + (li == null ? '' : ', lesson ' + (li + 1)) : 'Nothing was uploaded',
+        html: (ok ? 'Click <b>Save course<\/b> to show ' + (ok == 1 ? 'it' : 'them') + ' to learners.' : '') + (list ? '<br><b>Not added:<\/b>' + list : ''), confirmButtonText: 'OK' });
+    };
+    var next = function (k) {
+      if (k >= L.length) { end(); return; }
+      var f = L[k], x = ext(f.name), key = 'c' + c.i + '/' + Date.now().toString(36) + '-' + safe(f.name);
+      var done = function (err, link) {
+        if (err) bad.push(f.name + ': ' + failMsg(err));
+        else { ok++; (m.mat = m.mat || []).push({ u: w.cxUid(), t: f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_\s]+/g, ' ').trim() || f.name, url: link || 'sbm:' + key }); }
+        next(k + 1);
+      };
+      var old = function () { // Amazon S3 is not set up on the server: its own file storage
+        if (f.size > maxMB() * 1048576) { done('too large'); return; }
+        w.sw({ title: 'Uploading…', text: f.name, allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false });
+        w.sbGet(function (cl) {
+          cl.storage.from(BUCKET).upload(key, f, { contentType: MIME[x] || 'application/octet-stream', upsert: false, cacheControl: '3600' })
+            .then(function (r) { done(r && r.error ? r.error.message || 'error' : null); }, function (e) { done((e && e.message) || 'network error'); });
+        });
+      };
+      toS3(f, 'cur.' + mi + (li == null ? '' : '.ls.' + li) + '.mat', x, done, old);
+    };
+    next(0);
   };
 
   /* ---------- learner: private files play through short-lived signed links ---------- */
@@ -5392,9 +5409,11 @@ window.INDIA_PLACES={
 <script>
 /* ingage EduTech – Admin → Courses → Edit: the full course editor (every course, course 1 included).
  * - A header (name, status, size, Save) and one tab per tab of the course page: Overview … Placement.
- * - Syllabus: modules (click one to fold or open it) with a table of lessons (type, title, duration, link or upload /
+ * - Syllabus: modules (click one to fold or open it) with a table of lessons (type, title, duration, AWS upload or link (required) /
  *   reading text), edited in their row and moved by dragging; module explanation and video; and an MCQ test with settings
  *   (pass mark %, shuffle questions, shuffle options, 2–6 options per question).
+ * - Lesson materials and module materials (optional): extra files of one lesson, or of a whole module (notes, lab files, sheets, pictures, videos), many at once; learners see
+ *   them under the lessons of that module.
  * - Course materials: PPT / PDF / Word / Excel files for the whole course (learners: My Learning → Resources, view only).
  * - Jobs & internships: tick the listings this course leads to, edit their details, or add a new one.
  * - IT Network System Administrator (course 1) can be switched from its course files to this editor; lesson and test
@@ -5405,7 +5424,7 @@ window.INDIA_PLACES={
   'use strict';
   var esc = function (v) { return w.esc(v); };
   var FOLD = {}; // modules the admin folded in this visit (open by default)
-  var DOCS = '.ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx';
+  var DOCS = '.ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx', MATS = DOCS + ',.zip,.jpg,.jpeg,.png,.webp,.mp4,.m4v,.webm,.mov';
 
   function up(path, acc, lbl) {
     return '<label class="btn o cxup" title="Upload a file from this computer">⬆ ' + lbl + '<input type="file" accept="' + acc + '" hidden onchange="cxUp(this,\'' + path + '\')"><\/label>';
@@ -5421,6 +5440,7 @@ window.INDIA_PLACES={
     x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', down: '<path d="m6 9 6 6 6-6"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     more: '<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>', drag: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
     video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/>', doc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M8 9h8M8 12h5"/>', read: '<path d="M6 3h9l4 4v14H6V3Z"/><path d="M9 11h7M9 15h7M9 7h3"/>',
+    clip: '<path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.400 8.400a1.700 1.700 0 0 1-2.400-2.400L14.500 7"/>', link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
     test: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/>', up: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', fold: '<path d="m7 14 5-5 5 5"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '<\/svg>'; }
@@ -5482,17 +5502,21 @@ window.INDIA_PLACES={
   function menu(items) {
     return '<details class="cxmn"><summary class="cxi" title="More" aria-label="More">' + ic('more') + '<\/summary><div>' + items.map(function (i) { return '<button type="button"' + (i[2] ? ' class="' + i[2] + '"' : '') + ' onclick="' + i[1] + '">' + i[0] + '<\/button>'; }).join('') + '<\/div><\/details>';
   }
+  function awsFix(path) { return ' onchange="this.value=cxAws(this.value);cxSet(\'' + path + '\',this.value)"'; } // a pasted S3 link becomes the plain address
+  function lsFile(Q, x) { return '<input type="file" accept="' + (x.ty == 'video' ? 'video/*' : DOCS) + '" hidden onchange="cxUp(this,\'' + Q + '.url\')">'; }
   function lessonRow(m, mi, x, li) {
     var Q = 'cur.' + mi + '.ls.' + li, ed = EDL && EDL.u == x.u, res = resName(x), at = mi + ',' + li;
     var h = '<div class="cxg cxgr' + (ed ? ' ed' : '') + '" data-m="' + mi + '" data-l="' + li + '"><span class="cxdg" draggable="true" title="Drag to move" aria-hidden="true">' + ic('drag') + '<\/span><span class="cxic ' + x.ty + '">' + ic(x.ty) + '<\/span>';
-    if (!ed) return h + '<b class="cxgt">' + esc(x.t || 'Untitled lesson') + '<\/b>' + typeSel(Q, x) + '<span class="cxpl' + (x.du ? '' : ' no') + '">' + esc(x.du || 'No time') + '<\/span>' +
-      '<span class="cxpl f' + (res ? '' : ' no') + '" title="' + esc(x.ty == 'read' ? '' : x.url) + '">' + esc(res || (x.ty == 'read' ? 'No text yet' : 'No file yet')) + '<\/span>' +
+    var nm = (x.mat || []).length;
+    if (!ed) return h + '<span class="cxgt cxgm"><b>' + esc(x.t || 'Untitled lesson') + '<\/b><button type="button" class="cxlm" title="Extra files of this lesson (optional)" onclick="cxLs(' + at + ')">' + ic('clip') + ' ' + (nm ? many(nm, 'material') : 'Add materials') + '<\/button><\/span>' + typeSel(Q, x) + '<span class="cxpl' + (x.du ? '' : ' no') + '">' + esc(x.du || 'No time') + '<\/span>' +
+      (res || x.ty == 'read' ? '<span class="cxpl f' + (res ? '' : ' no') + '" title="' + esc(x.ty == 'read' ? '' : x.url) + '">' + esc(res || 'No text yet') + '<\/span>' : '<label class="cxpl f cxup cxadd" title="Required: upload the file of this lesson">' + ic('up') + ' Upload file' + lsFile(Q, x) + '<\/label>') +
       '<span class="cxac">' + ibtn('pen', 'Edit lesson', 'cxLs(' + at + ')') + menu([['Move up', "cxAct2('upl'," + at + ')'], ['Move down', "cxAct2('dnl'," + at + ')'], ['Remove', "cxAct2('dell'," + at + ')', 'del']]) + '<\/span><\/div>';
     return h + inp(Q + '.t', x.t, 'Lesson title', ' class="cxgt" aria-label="Lesson title" id="cx_le"') + typeSel(Q, x) + inp(Q + '.du', x.du, '20 min', ' aria-label="Duration"') +
-      (x.ty == 'read' ? '<span class="meta">Write the lesson below<\/span>' : '<span class="cxrs">' + inp(Q + '.url', x.url, 'Link or upload', ' aria-label="Link of the ' + (x.ty == 'video' ? 'video (YouTube, Vimeo, Drive or .mp4)' : 'file (PPT, PDF, Word, Excel, Google Docs or Drive)') + '"') +
-        '<label class="cxi cxup" title="Upload a file from this computer" aria-label="Upload a file">' + ic('up') + '<input type="file" accept="' + (x.ty == 'video' ? 'video/*' : DOCS) + '" hidden onchange="cxUp(this,\'' + Q + '.url\')"><\/label><\/span>') +
+      (x.ty == 'read' ? '<span class="meta">Write the lesson below<\/span>' : '<span class="cxpl f' + (res ? '' : ' no') + '">' + esc(res || 'No file yet') + '<\/span>') +
       '<span class="cxac">' + ibtn('ok', 'Done', 'cxLsOk()', 'yes') + ibtn('x', 'Undo the changes', 'cxLsX(' + at + ')', 'no') + '<\/span>' +
-      (x.ty == 'read' ? '<textarea class="cxtx" rows="5" aria-label="Lesson text" oninput="cxSet(\'' + Q + '.tx\',this.value)" placeholder="Write the lesson. Leave an empty line between paragraphs.">' + esc(x.tx) + '<\/textarea>' : '') + '<\/div>';
+      (x.ty == 'read' ? '<textarea class="cxtx" rows="5" aria-label="Lesson text" oninput="cxSet(\'' + Q + '.tx\',this.value)" placeholder="Write the lesson. Leave an empty line between paragraphs.">' + esc(x.tx) + '<\/textarea>' :
+        '<div class="cxtx cxaws"><label for="cx_lurl">' + (x.ty == 'video' ? 'Video' : 'File') + ' from AWS *<\/label><div class="cxrs"><input id="cx_lurl" value="' + esc(x.url || '') + '" oninput="cxSet(\'' + Q + '.url\',this.value)"' + awsFix(Q + '.url') + ' placeholder="Paste an AWS S3 link' + (x.ty == 'video' ? ', YouTube, Vimeo or Drive link' : ', Google Docs or Drive link') + '">' +
+        '<label class="btn cxup">' + ic('up') + ' Upload to AWS' + lsFile(Q, x) + '<\/label><\/div><\/div>') + '<div class="cxtx">' + matBlock(x, mi, li) + '<\/div><\/div>';
   }
   function mcqBlock(m, mi) {
     var P = 'cur.' + mi, n = m.qs.length;
@@ -5510,29 +5534,49 @@ window.INDIA_PLACES={
     }).join('');
     return h + btn('addq', [mi], '+ Add question', '') + '<\/div>';
   }
+  // the files of one lesson, or of one module (no li): upload many at once (or drop them here), or add a link
+  function fileKind(u) {
+    u = String(u || '').trim(); var x = (/\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(u) || [])[1]; x = x ? x.toLowerCase() : '';
+    if (/youtu|vimeo/i.test(u) || /^(mp4|m4v|webm|mov|og[gv])$/.test(x)) return ['VIDEO', 'v']; if (/^pptx?$/.test(x)) return ['PPT', 'p']; if (/^docx?$/.test(x)) return ['DOC', 'd'];
+    if (/^xlsx?$/.test(x)) return ['XLS', 'x']; if (x == 'pdf') return ['PDF', 'f']; if (x == 'zip') return ['ZIP', 'z']; if (/^(jpe?g|png|webp|gif)$/.test(x)) return ['IMG', 'i']; return ['LINK', 'l'];
+  }
+  function kindTag(u) { var k = fileKind(u); return '<span class="mk ' + k[1] + '" aria-hidden="true">' + k[0] + '<\/span>'; }
+  function matBlock(m, mi, li) {
+    var L = m.mat || [], one = li != null, S = one ? mi + ',' + li : '' + mi, K = one ? 'lm' : 'mm', R = 'cur.' + mi + (one ? '.ls.' + li : '') + '.mat.';
+    return '<div class="cxmm' + (one ? ' lsnm' : '') + '" ondragover="cxMatOver(event,this)" ondragleave="this.classList.remove(\'on\')" ondrop="cxMatDrop(event,this,' + S + ')"><div class="cxmm-h"><div><b>' + ic('clip') + (one ? ' Lesson materials' : ' Module materials') + ' <i class="cxopt">optional<\/i>' + (L.length ? ' <span class="cxmm-n">' + L.length + '<\/span>' : '') + '<\/b><p class="meta">' + (one ? 'Notes, lab files, sheets, pictures or videos for this lesson only.' : 'Files for every lesson of this module. For one lesson only, add them in that lesson.') + '<\/p><\/div>' +
+      '<div class="cxmm-b"><button type="button" class="cxlk" onclick="cxAct2(\'add' + K + '\',' + S + ')">' + ic('link') + ' Add link<\/button><label class="btn cxup">' + ic('up') + ' Upload files<input type="file" multiple accept="' + MATS + '" hidden onchange="var f=[].slice.call(this.files);this.value=\'\';cxMatUp(f,' + S + ')"><\/label><\/div><\/div>' +
+      (L.length ? L.map(function (x, k) {
+        var P = R + k, at = S + ',' + k, up1 = String(x.url || '').trim(), stored = /^sbm:|amazonaws\.com/i.test(up1);
+        return '<div class="cxmr">' + kindTag(x.url) + inp(P + '.t', x.t, 'Name learners see', ' aria-label="Material name"') +
+          (stored ? '<span class="cxpl f" title="' + esc(resName({ ty: 'doc', url: up1 })) + '">' + esc(resName({ ty: 'doc', url: up1 })) + '<\/span>' : inp(P + '.url', x.url, 'AWS or other https:// link', ' aria-label="Link of the material"' + awsFix(P + '.url'))) +
+          menu([['Move up', "cxAct2('up" + K + "'," + at + ')'], ['Move down', "cxAct2('dn" + K + "'," + at + ')'], ['Remove', "cxAct2('del" + K + "'," + at + ')', 'del']]) + '<\/div>';
+      }).join('') : '<p class="cxmm-e">No materials yet. Upload files or drop them here.<\/p>') + '<\/div>';
+  }
+  function hasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && [].indexOf.call(t, 'Files') > -1; }
+  w.cxMatOver = function (e, el) { if (!hasFiles(e)) return; e.preventDefault(); el.classList.add('on'); };
+  w.cxMatDrop = function (e, el, mi, li) { el.classList.remove('on'); if (!hasFiles(e)) return; e.preventDefault(); w.cxMatUp(e.dataTransfer.files, mi, li); };
   function modCard(m, mi) {
     var P = 'cur.' + mi, open = !FOLD[m.u], t = sumMin(m), n = m.qs.length, qo = !!SUB[m.u + 'q'], dOn = !!SUB[m.u + 'd'], u = esc(m.u);
     return '<details class="cxm"' + (open ? ' open' : '') + ' ontoggle="cxFoldOne(\'' + u + '\',this.open)">' +
-      '<summary><span class="cxno">' + ('0' + (mi + 1)).slice(-2) + '<\/span><b class="cxm-t">' + esc(m.t || 'Untitled module') + '<\/b><span class="cxm-n">' + many(m.ls.length, 'lesson') + (t ? ' • ' + hm(t) : '') + '<\/span><span class="cxch">' + ic('down') + '<\/span><\/summary>' +
+      '<summary><span class="cxno">' + ('0' + (mi + 1)).slice(-2) + '<\/span><b class="cxm-t">' + esc(m.t || 'Untitled module') + '<\/b><span class="cxm-n">' + many(m.ls.length, 'lesson') + (t ? ' • ' + hm(t) : '') + ((m.mat || []).length ? ' • ' + many(m.mat.length, 'file') : '') + '<\/span><span class="cxch">' + ic('down') + '<\/span><\/summary>' +
       '<div class="cxm-b"><div class="cxm-act"><button type="button" class="cxlk" aria-expanded="' + dOn + '" onclick="cxSub(\'' + u + 'd\')">' + ic('pen') + ' Module details<\/button><button type="button" class="cxlk" onclick="cxAct2(\'addl\',' + mi + ')">' + ic('plus') + ' Add lesson<\/button>' +
       menu([['Move module up', "cxAct2('upm'," + mi + ')'], ['Move module down', "cxAct2('dnm'," + mi + ')'], ['Remove module', "cxAct2('delm'," + mi + ')', 'del']]) + '<\/div>' +
       '<div class="cxmd"' + (dOn ? '' : ' hidden') + '><label>Module title *<\/label>' + inp(P + '.t', m.t, 'e.g. Getting started') +
       '<label>Module explanation <span class="meta cxsm">(learners see it at the start of the module)<\/span><\/label><textarea rows="3" oninput="cxSet(\'' + P + '.ex\',this.value)" placeholder="What this module covers and what learners will be able to do">' + esc(m.ex || '') + '<\/textarea>' +
       '<div class="cxev"><b class="cxh">Module explanation video<\/b> <span class="meta cxsm">optional · learners watch it first; this module’s slides become view-only attachments<\/span>' +
       '<div class="two"><div><label>Video title<\/label>' + inp(P + '.evt', m.evt, 'e.g. Module ' + (mi + 1) + ' explained') + '<\/div><div><label>Duration<\/label>' + inp(P + '.evd', m.evd, '12 min') + '<\/div><\/div>' +
-      '<label>Video link or upload<\/label><div class="cxrow">' + inp(P + '.ev', m.ev, 'YouTube, Vimeo, Drive, .mp4 or upload') + up(P + '.ev', 'video/*', 'Upload video') + '<\/div><\/div><\/div>' +
+      '<label>Video link or upload<\/label><div class="cxrow">' + inp(P + '.ev', m.ev, 'AWS, YouTube, Vimeo, Drive link or upload', awsFix(P + '.ev')) + up(P + '.ev', 'video/*', 'Upload video') + '<\/div><\/div><\/div>' +
       '<div class="cxgw"><div class="cxg cxgh"><span><\/span><span><\/span><span>Lesson<\/span><span>Type<\/span><span>Duration<\/span><span>Resource<\/span><span>Actions<\/span><\/div>' +
       (m.ls.length ? '' : '<p class="meta" style="margin:12px">No lessons yet. Use “Add lesson”.<\/p>') + m.ls.map(function (x, li) { return lessonRow(m, mi, x, li); }).join('') +
       // the module's MCQ test is the last step of the module
       '<div class="cxg cxgr as"><span><\/span><span class="cxic test">' + ic('test') + '<\/span><b class="cxgt">MCQ test<\/b><span class="cxtyx">Assessment<\/span><span class="cxpl' + (n ? '' : ' no') + '">' + (n ? 'Pass ' + pmOf(m, n) + ' of ' + n : '—') + '<\/span><span class="cxpl f' + (n ? '' : ' no') + '">' + (n ? many(n, 'question') : 'No questions') + '<\/span>' +
       '<span class="cxac"><button type="button" class="cxi' + (qo ? ' yes' : '') + '" aria-expanded="' + qo + '" title="' + (qo ? 'Close the questions' : 'Edit the questions') + '" aria-label="' + (qo ? 'Close the questions' : 'Edit the questions') + '" onclick="cxSub(\'' + u + 'q\')">' + ic(qo ? 'fold' : 'pen') + '<\/button><\/span><\/div>' +
-      '<\/div><div class="cxqw"' + (qo ? '' : ' hidden') + '>' + mcqBlock(m, mi) + '<\/div><\/div><\/details>';
+      '<\/div><div class="cxqw"' + (qo ? '' : ' hidden') + '>' + mcqBlock(m, mi) + '<\/div>' + matBlock(m, mi) + '<\/div><\/details>';
   }
   w.cxCurEd = function (c) {
     (c.cur || []).forEach(function (m) { if (!m.u) m.u = w.cxUid(); m.ls = m.ls || []; m.qs = m.qs || []; m.ls.forEach(function (x) { if (!x.u) x.u = w.cxUid(); }); });
     var auto = w.CE != 'new' && w.CE != 1 && !c.cur.length, anyOpen = c.cur.some(function (m) { return !FOLD[m.u]; });
     return '<div class="cxsh"><div><h3 id="cx_cur">Syllabus<\/h3><p class="meta">Lessons unlock in order. A module’s MCQ test must be passed before the next module.<\/p><\/div><div class="cxtools">' +
-      (w.CE !== 'new' && w.cxS3Sync ? '<button type="button" class="cxlk" title="Adds files in this course\'s S3 folder that no lesson uses yet" onclick="cxS3Sync()">Lessons from S3<\/button>' : '') +
       (c.cur.length > 1 ? '<button type="button" class="cxlk" onclick="cxFoldAll(' + (anyOpen ? 1 : 0) + ')">' + ic(anyOpen ? 'fold' : 'down') + (anyOpen ? ' Collapse all' : ' Expand all') + '<\/button>' : '') +
       '<button type="button" class="cxlk" onclick="cxAct2(\'addm\')">' + ic('plus') + ' Add module<\/button><\/div><\/div>' +
       (auto ? '<div class="cxbox" style="background:var(--soft)"><b>This course’s syllabus is generated from its outline.<\/b><p class="meta" style="margin:4px 0 0">Learners now see these modules, each with a walkthrough, a guided lab and a practice task:<\/p><ol style="margin:8px 0 10px;padding-left:20px;font-size:14px">' + (c.l || []).map(function (x) { return '<li>' + esc(x) + '<\/li>'; }).join('') + '<\/ol>' +
@@ -5568,6 +5612,18 @@ window.INDIA_PLACES={
     var c = w.CED, cur = c.cur, m = cur && cur[mi];
     if (a == 'addo') { var q = m.qs[x]; if (q.o.length < 6) q.o.push(''); }
     else if (a == 'delo') { var q2 = m.qs[x]; if (q2.o.length > 2) { q2.o.splice(y, 1); if (q2.a == y) q2.a = 0; else if (q2.a > y) q2.a--; } }
+    // materials of one lesson: mi, x = module and lesson, y = the material
+    else if (/^(add|del|up|dn)lm$/.test(a)) {
+      var ls = m.ls[x], M = ls.mat = ls.mat || [];
+      if (a == 'addlm') M.push({ u: w.cxUid(), t: '', url: '' });
+      else if (a == 'dellm') { if (!w.confirmDel('material')) return; M.splice(y, 1); }
+      else if (a == 'uplm') { if (y > 0) M.splice(y - 1, 0, M.splice(y, 1)[0]); }
+      else if (y < M.length - 1) M.splice(y + 1, 0, M.splice(y, 1)[0]);
+    }
+    else if (a == 'addmm') { (m.mat = m.mat || []).push({ u: w.cxUid(), t: '', url: '' }); delete FOLD[m.u]; }
+    else if (a == 'delmm') { if (!w.confirmDel('material')) return; m.mat.splice(x, 1); }
+    else if (a == 'upmm') { if (x > 0) m.mat.splice(x - 1, 0, m.mat.splice(x, 1)[0]); }
+    else if (a == 'dnmm') { if (x < m.mat.length - 1) m.mat.splice(x + 1, 0, m.mat.splice(x, 1)[0]); }
     else if (a == 'addmat') { (c.mat = c.mat || []).push({ u: w.cxUid(), t: '', url: '' }); }
     else if (a == 'delmat') { if (!w.confirmDel('material')) return; c.mat.splice(mi, 1); }
     else if (a == 'upmat' && mi > 0) c.mat.splice(mi - 1, 0, c.mat.splice(mi, 1)[0]);
@@ -5826,17 +5882,34 @@ window.INDIA_PLACES={
     var h = _player.apply(this, arguments);
     return l && l.ex ? '<div class="card mex"><b>📘 About this module<\/b><p>' + esc(l.ex).replace(/\n{2,}/g, '<\/p><p>').replace(/\n/g, '<br>') + '<\/p><\/div>' + h : h;
   };
-  // course materials in My Learning → Resources
-  function mats(c) { return (c && c.mat || []).filter(function (x) { return x && String(x.url || '').trim(); }); }
+  // course materials in My Learning → Resources; the files of a lesson, then of its module, under the lesson
+  function mats(c, mi, li) { var o = mi == null ? c : c && c.cur && c.cur[mi]; if (li != null) o = o && o.ls[li]; return (o && o.mat || []).filter(function (x) { return x && String(x.url || '').trim(); }); }
   w.matHtml = function (c) {
     var L = mats(c); if (!L.length) return '';
     return '<h4 style="margin:16px 0 8px">📎 Course materials<\/h4><p class="meta" style="margin:0 0 8px">Open a file to read it here. View only.<\/p>' +
       L.map(function (x, k) { return '<details class="matd" ontoggle="matOpen(this,' + c.i + ',' + k + ')"><summary>' + esc(x.t || 'Material ' + (k + 1)) + '<\/summary><div class="matb"><\/div><\/details>'; }).join('');
   };
-  w.matOpen = function (el, ci, k) {
+  w.modMatN = function (c, mi) { return mi == null ? 0 : mats(c, mi).length; };
+  w.lsMat = function (c, l) {
+    var m = l && l.cx && l.cmi != null && c && c.cur && c.cur[l.cmi], li = m ? m.ls.findIndex(function (x) { return x.u === l.cx.u; }) : -1;
+    return li < 0 ? '' : matList(c, l.cmi, li);
+  };
+  w.modMat = function (c, mi) { return mi == null ? '' : matList(c, mi); };
+  function matList(c, mi, li) {
+    var L = mats(c, mi, li), at = li == null ? mi : mi + ',' + li, name = 'Materials for this ' + (li == null ? 'module' : 'lesson'); if (!L.length) return '';
+    return '<section class="card modm' + (li == null ? '' : ' lsnm') + '" aria-label="' + name + '"><h4>' + ic('clip') + ' ' + name + ' <span class="cxmm-n">' + L.length + '<\/span><\/h4>' +
+      L.map(function (x, k) { return '<details class="matd" ontoggle="matOpen(this,' + c.i + ',' + k + ',' + at + ')"><summary>' + kindTag(x.url) + '<span>' + esc(x.t || 'Material ' + (k + 1)) + '<\/span><\/summary><div class="matb"><\/div><\/details>'; }).join('') + '<\/section>';
+  }
+  w.matOpen = function (el, ci, k, mi, li) {
     if (!el.open) return;
     var b = el.querySelector('.matb'); if (!b || b.getAttribute('data-on')) return; b.setAttribute('data-on', '1');
-    var x = mats(w.cf(ci))[k]; if (!x) return;
+    var x = mats(w.cf(ci), mi, li)[k]; if (!x) return;
+    if (fileKind(x.url)[1] == 'i') {
+      var pic = function (u) { b.innerHTML = u ? '<img class="mati" draggable="false" oncontextmenu="return false" src="' + esc(u) + '" alt="' + esc(x.t || '') + '">' : '<p class="meta">🔒 This file opens only for enrolled learners. Please log in again.<\/p>'; };
+      var pk = w.sbmKey && w.sbmKey(x.url);
+      if (pk && w.sbmSigned) { b.innerHTML = '<p class="meta">⏳ Opening the picture…<\/p>'; w.sbmSigned(pk, pic); } else pic(String(x.url).trim());
+      return;
+    }
     // a .zip (lab files, code) cannot be shown in the page: the learner downloads it
     if (/\.zip(\?|#|$)/i.test(x.url) || /\.zip$/i.test(String(x.t || ''))) {
       var url = String(x.url).trim(), key = w.sbmKey && w.sbmKey(url);
@@ -5846,7 +5919,7 @@ window.INDIA_PLACES={
       return w.sbmSigned ? w.sbmSigned(key, function (u) { if (u) a(u); else b.innerHTML = '<p class="meta">🔒 This file opens only for enrolled learners. Please log in again.<\/p>'; }) : null;
     }
     var v = /\.(mp4|m4v|webm|mov|ogg)(\?|#|$)/i.test(x.url) || /youtu|vimeo/i.test(x.url);
-    b.innerHTML = w.cxPlayer({ id: 'mat_' + ci + '_' + k, t: x.t, cx: { ty: v ? 'video' : 'doc', url: String(x.url).trim() } });
+    b.innerHTML = w.cxPlayer({ id: 'mat_' + ci + (mi == null ? '' : '_m' + mi) + (li == null ? '' : '_l' + li) + '_' + k, t: x.t, cx: { ty: v ? 'video' : 'doc', url: String(x.url).trim() } });
   };
 
   var G = '#admin #cx_top ', css = '#cx_top{padding:0!important;overflow:visible}#cx_top>.cxpane,#cx_top>#cx_err{margin:18px 22px}.cxpane[hidden],.cxmd[hidden],.cxqw[hidden]{display:none!important}' +
@@ -5866,7 +5939,7 @@ window.INDIA_PLACES={
     '.cxgw{border:1px solid #e8edf3;border-radius:12px}.cxg{display:grid;grid-template-columns:20px 38px minmax(150px,1fr) 128px 108px minmax(130px,210px) 76px;gap:12px;align-items:center;padding:9px 12px}.cxgh{background:#f6f8fb;border-radius:12px 12px 0 0;font:600 12.5px Inter,sans-serif;color:#55606e}.cxgr{border-top:1px solid #eef1f5}.cxgr.ed{background:#f4f7fc;box-shadow:inset 3px 0 0 #0b3272}.cxgr.over{box-shadow:inset 0 2px 0 #0b3272}' +
     '.cxdg{display:grid;color:#a3adba;cursor:grab}.cxic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#eaf0fa;color:#0b3272}.cxic.doc{background:#ffeedd;color:#c25a07}.cxic.read{background:#eef1f5;color:#4b5768}.cxic.test{background:#eff7e1;color:#4a7a10}.cxgr b.cxgt{font-size:14.5px;font-weight:600;color:#0f1f3d;min-width:0;overflow-wrap:anywhere}' +
     G + '.cxg input,' + G + '.cxg select{margin:0;padding:8px 10px;font-size:13.5px;min-height:0;height:38px;width:100%;min-width:0;box-sizing:border-box}' + G + '.cxg select{padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 fill=%27none%27 stroke=%27%2355606e%27 stroke-width=%272%27%3E%3Cpath d=%27m2 4 4 4 4-4%27/%3E%3C/svg%3E") no-repeat right 9px center}.cxtyx{font-size:13.5px;padding:8px 10px;color:#1f2d44}.cxpl{justify-self:start;max-width:100%;box-sizing:border-box;padding:5px 11px;border-radius:8px;background:#f1f4f8;color:#334155;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cxpl.f{background:#eaf0fa;color:#0b3272}.cxpl.no{background:none;padding-left:0;color:#8a94a3}' +
-    '.cxac{display:flex;gap:4px;justify-content:flex-end}.cxgh span:last-child{text-align:right}.cxrs{display:flex;gap:4px;min-width:0}.cxrs .cxi{border-color:#dfe6ee;background:#fff}.cxtx{grid-column:3/-1;margin:0}' +
+    '.cxac{display:flex;gap:4px;justify-content:flex-end}.cxgh span:last-child{text-align:right}.cxrs{display:flex;gap:4px;min-width:0}.cxrs .cxi{border-color:#dfe6ee;background:#fff}.cxtx{grid-column:3/-1;margin:0}.cxaws>label{display:block;margin:0 0 6px;font:600 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#334155}.cxopt{font:500 12px Inter,sans-serif;font-weight:500;color:#55606e;background:#e8eef8;border-radius:6px;padding:2px 7px;margin-left:4px}.cxaws .cxrs{gap:8px;flex-wrap:wrap}.cxaws .cxrs input[type]{display:none}.cxaws .cxrs>input{flex:1 1 220px;width:auto}.cxaws .btn{flex:none;display:inline-flex;gap:8px;align-items:center;margin:0;padding:0 16px;min-height:38px;font-size:13.5px}.cxadd{display:inline-flex;gap:6px;align-items:center;cursor:pointer;background:#e8eef8!important;color:#0b3272!important;font-weight:600!important}.cxadd svg{width:15px;height:15px;flex:none}.cxadd:hover{background:#d9e4f5!important}' +
     '.cxmn{position:relative;display:inline-block}.cxmn>summary{list-style:none}.cxmn>div{position:absolute;right:0;top:38px;z-index:6;min-width:170px;padding:6px;background:#fff;border:1px solid #e3e8ef;border-radius:12px;box-shadow:0 14px 34px -12px rgba(15,31,61,.35)}.cxmn button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 12px;font:500 14px Inter,sans-serif;color:#1f2d44;cursor:pointer}.cxmn button:hover{background:#f1f5fb}.cxmn button.del{color:#b42318}' +
     '.cxgr.as .cxac{padding-right:38px}.cxqw{margin-top:12px}.cxbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;background:#fff;padding:14px 22px;border-top:1px solid #e3e8ef;border-radius:0 0 16px 16px}' +
     // narrow: each lesson is a small card (icon, title, actions; then type, time and file)
@@ -5879,6 +5952,10 @@ window.INDIA_PLACES={
     '.cxup{text-transform:none;letter-spacing:0}.cxtools{display:flex;gap:2px;flex-wrap:wrap;align-items:center}.cxjd{margin:12px 0}.cxjd>summary{cursor:pointer;margin-bottom:4px}.cxjadd{margin-top:14px;background:var(--sf2)}' +
     '.mex{background:var(--soft);margin:0 0 12px;line-height:1.65}.mex p{margin:6px 0 0}' +
     '.matd{border:1px solid var(--ln);border-radius:12px;margin:8px 0;background:var(--sf)}.matd>summary{cursor:pointer;padding:12px 14px;font-weight:600}.matb{padding:0 12px 12px}' +
+    '.cxmm{border:1px dashed #b9c7dc;border-radius:12px;padding:14px;margin-top:14px;background:#fbfcfe;transition:background .15s,border-color .15s}.cxmm.on{background:#eff7e1;border-color:#76b82a}.cxmm-h{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.cxmm-h>div:first-child{flex:1 1 260px;min-width:0}.cxmm-h b,.modm h4{display:flex;align-items:center;gap:8px;font-size:15px;color:#0f1f3d}.cxmm-h p{margin:2px 0 0;font-size:13px}.cxmm-b{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cxmm-b .btn{display:inline-flex;gap:8px;align-items:center;margin:0}.cxmm-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#e8eef8;color:#0b3272;font:700 12px Inter,sans-serif}.cxmm-e{margin:12px 0 0;padding:16px;text-align:center;font-size:13.5px;color:#55606e;background:#f4f7fc;border-radius:10px}' +
+    '.cxmm.lsnm{margin-top:4px;background:#fff}.cxgm{min-width:0}.cxgm b{display:block;font:inherit;overflow-wrap:anywhere}.cxlm{display:inline-flex;align-items:center;gap:5px;margin:3px 0 0;padding:0;border:0;background:none;color:#15428f;font:600 12.5px Inter,sans-serif;cursor:pointer}.cxlm svg{width:13px;height:13px;flex:none}.cxlm:hover{text-decoration:underline}' +
+    '.cxmr{display:grid;grid-template-columns:52px minmax(0,1.2fr) minmax(0,1fr) 34px;gap:10px;align-items:center;margin-top:10px}.mk{display:grid;place-items:center;width:52px;height:30px;box-sizing:border-box;flex:none;border-radius:8px;background:#eef1f5;color:#4b5768;font:800 11px Inter,sans-serif;letter-spacing:.03em}.mk.p{background:#ffeedd;color:#b04f04}.mk.f{background:#fde8e8;color:#a12626}.mk.d,.mk.v{background:#e8eef8;color:#0b3272}.mk.x,.mk.i{background:#eff7e1;color:#43700d}' + G + '.cxmr input{margin:0;padding:8px 10px;font-size:13.5px;min-height:0;height:38px;width:100%;min-width:0;box-sizing:border-box}@container (max-width:560px){.cxmr{grid-template-columns:52px minmax(0,1fr) 34px}.cxmr>:nth-child(3){grid-column:2/3;grid-row:2}.cxmr>.cxmn{grid-column:3;grid-row:1}}' +
+    '.modm{margin:16px 0;padding:16px}.modm h4{margin:0 0 10px}.modm .matd>summary{display:flex;align-items:center;gap:12px;list-style:none}.modm .matd>summary::-webkit-details-marker{display:none}.modm .matd>summary>span:last-child{min-width:0;overflow-wrap:anywhere}.modm .matd>summary:after{content:"";width:8px;height:8px;flex:none;margin:0 4px 0 auto;border:solid #55606e;border-width:0 2px 2px 0;transform:rotate(45deg)}.modm .matd[open]>summary:after{transform:rotate(-135deg)}.modm .matd:last-child{margin-bottom:0}.matv,.mati{display:block;width:100%;height:auto;border-radius:10px;background:#0f1f3d}.mati{background:none}' +
     '.cxp{border:1px solid var(--ln);border-radius:16px;padding:16px 18px;margin:0 0 14px;background:var(--sf);scroll-margin-top:80px}.cxp>h4{margin:0 0 4px;font-size:17px}.cxhelp{margin:0 0 8px;font-size:12.5px}.cxp label{margin-top:10px}.cxp>label:first-of-type{margin-top:4px}' +
     '.cxcap{display:grid;grid-template-columns:90px 1fr;gap:10px}#cx_cur{scroll-margin-top:90px}' +
     '@media(max-width:600px){#cx_top>.cxpane,#cx_top>#cx_err{margin:12px}.cxhd{padding:16px 14px;position:relative}.cxhd-t{padding-right:44px}.cxhd-x{position:absolute;top:14px;right:14px}.cxhd h2{font-size:20px}.cxtabs{padding:0 4px}.cxp,.cxbox{padding:12px}.cxm>summary{padding:11px 10px;gap:10px;flex-wrap:wrap}.cxm-n{order:5;width:100%;padding-left:48px;margin-top:-8px}.cxm-b{padding:4px 8px 12px}.cxl{padding:10px}.cxev{padding:10px}.cxbar{padding:12px 14px}.cxbar .btn{flex:1}}';
@@ -11305,10 +11382,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=my70ci2w"></script>
-<script src="flow.js?v=my70ci2w"></script>
-<script src="course-cloud.js?v=my70ci2w"></script>
-<script src="site-live.js?v=my70ci2w"></script>
-<script src="course-page.js?v=my70ci2w"></script>
+<script src="embed.js?v=my78d2qo"></script>
+<script src="flow.js?v=my78d2qo"></script>
+<script src="course-cloud.js?v=my78d2qo"></script>
+<script src="site-live.js?v=my78d2qo"></script>
+<script src="course-page.js?v=my78d2qo"></script>
 </body>
 </html>

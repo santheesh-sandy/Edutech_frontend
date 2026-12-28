@@ -367,9 +367,7 @@
         list: function (q) { return api('GET', '/api/admin/media' + (q && q.courseNumber ? '?courseNumber=' + encodeURIComponent(q.courseNumber) : '')); },
         // the file through this server (when the browser cannot reach S3 itself); onProgress(0…1)
         put: function (id, file, onProgress) { return fresh().then(function () { return xhrPut(base + '/api/admin/media/' + encodeURIComponent(id) + '/file', file, onProgress, true); }); },
-        direct: function (url, file, type, onProgress) { return xhrPut(url, file, onProgress, false, type); },
-        // lessons from the course's S3 folder: no body = what would be added; { apply, auto } = add / auto on-off
-        sync: function (n, body) { var p = '/api/admin/s3-sync/' + encodeURIComponent(n); return body ? api('POST', p, body) : api('GET', p); }
+        direct: function (url, file, type, onProgress) { return xhrPut(url, file, onProgress, false, type); }
       },
       rpc: function (fn) {
         var call = { hub_accounts: ['GET', 'login-accounts'], hub_password_set: ['POST', 'confirm-password-setup'] }[fn];

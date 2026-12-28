@@ -1,8 +1,10 @@
 /* ingage EduTech – Admin → Courses → Edit: the full course editor (every course, course 1 included).
  * - A header (name, status, size, Save) and one tab per tab of the course page: Overview … Placement.
- * - Syllabus: modules (click one to fold or open it) with a table of lessons (type, title, duration, link or upload /
+ * - Syllabus: modules (click one to fold or open it) with a table of lessons (type, title, duration, AWS upload or link (required) /
  *   reading text), edited in their row and moved by dragging; module explanation and video; and an MCQ test with settings
  *   (pass mark %, shuffle questions, shuffle options, 2–6 options per question).
+ * - Lesson materials and module materials (optional): extra files of one lesson, or of a whole module (notes, lab files, sheets, pictures, videos), many at once; learners see
+ *   them under the lessons of that module.
  * - Course materials: PPT / PDF / Word / Excel files for the whole course (learners: My Learning → Resources, view only).
  * - Jobs & internships: tick the listings this course leads to, edit their details, or add a new one.
  * - IT Network System Administrator (course 1) can be switched from its course files to this editor; lesson and test
@@ -13,7 +15,7 @@
   'use strict';
   var esc = function (v) { return w.esc(v); };
   var FOLD = {}; // modules the admin folded in this visit (open by default)
-  var DOCS = '.ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx';
+  var DOCS = '.ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx', MATS = DOCS + ',.zip,.jpg,.jpeg,.png,.webp,.mp4,.m4v,.webm,.mov';
 
   function up(path, acc, lbl) {
     return '<label class="btn o cxup" title="Upload a file from this computer">⬆ ' + lbl + '<input type="file" accept="' + acc + '" hidden onchange="cxUp(this,\'' + path + '\')"></label>';
@@ -29,6 +31,7 @@
     x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', down: '<path d="m6 9 6 6 6-6"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     more: '<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>', drag: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
     video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/>', doc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M8 9h8M8 12h5"/>', read: '<path d="M6 3h9l4 4v14H6V3Z"/><path d="M9 11h7M9 15h7M9 7h3"/>',
+    clip: '<path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.400 8.400a1.700 1.700 0 0 1-2.400-2.400L14.500 7"/>', link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
     test: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/>', up: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', fold: '<path d="m7 14 5-5 5 5"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>'; }
@@ -90,17 +93,21 @@
   function menu(items) {
     return '<details class="cxmn"><summary class="cxi" title="More" aria-label="More">' + ic('more') + '</summary><div>' + items.map(function (i) { return '<button type="button"' + (i[2] ? ' class="' + i[2] + '"' : '') + ' onclick="' + i[1] + '">' + i[0] + '</button>'; }).join('') + '</div></details>';
   }
+  function awsFix(path) { return ' onchange="this.value=cxAws(this.value);cxSet(\'' + path + '\',this.value)"'; } // a pasted S3 link becomes the plain address
+  function lsFile(Q, x) { return '<input type="file" accept="' + (x.ty == 'video' ? 'video/*' : DOCS) + '" hidden onchange="cxUp(this,\'' + Q + '.url\')">'; }
   function lessonRow(m, mi, x, li) {
     var Q = 'cur.' + mi + '.ls.' + li, ed = EDL && EDL.u == x.u, res = resName(x), at = mi + ',' + li;
     var h = '<div class="cxg cxgr' + (ed ? ' ed' : '') + '" data-m="' + mi + '" data-l="' + li + '"><span class="cxdg" draggable="true" title="Drag to move" aria-hidden="true">' + ic('drag') + '</span><span class="cxic ' + x.ty + '">' + ic(x.ty) + '</span>';
-    if (!ed) return h + '<b class="cxgt">' + esc(x.t || 'Untitled lesson') + '</b>' + typeSel(Q, x) + '<span class="cxpl' + (x.du ? '' : ' no') + '">' + esc(x.du || 'No time') + '</span>' +
-      '<span class="cxpl f' + (res ? '' : ' no') + '" title="' + esc(x.ty == 'read' ? '' : x.url) + '">' + esc(res || (x.ty == 'read' ? 'No text yet' : 'No file yet')) + '</span>' +
+    var nm = (x.mat || []).length;
+    if (!ed) return h + '<span class="cxgt cxgm"><b>' + esc(x.t || 'Untitled lesson') + '</b><button type="button" class="cxlm" title="Extra files of this lesson (optional)" onclick="cxLs(' + at + ')">' + ic('clip') + ' ' + (nm ? many(nm, 'material') : 'Add materials') + '</button></span>' + typeSel(Q, x) + '<span class="cxpl' + (x.du ? '' : ' no') + '">' + esc(x.du || 'No time') + '</span>' +
+      (res || x.ty == 'read' ? '<span class="cxpl f' + (res ? '' : ' no') + '" title="' + esc(x.ty == 'read' ? '' : x.url) + '">' + esc(res || 'No text yet') + '</span>' : '<label class="cxpl f cxup cxadd" title="Required: upload the file of this lesson">' + ic('up') + ' Upload file' + lsFile(Q, x) + '</label>') +
       '<span class="cxac">' + ibtn('pen', 'Edit lesson', 'cxLs(' + at + ')') + menu([['Move up', "cxAct2('upl'," + at + ')'], ['Move down', "cxAct2('dnl'," + at + ')'], ['Remove', "cxAct2('dell'," + at + ')', 'del']]) + '</span></div>';
     return h + inp(Q + '.t', x.t, 'Lesson title', ' class="cxgt" aria-label="Lesson title" id="cx_le"') + typeSel(Q, x) + inp(Q + '.du', x.du, '20 min', ' aria-label="Duration"') +
-      (x.ty == 'read' ? '<span class="meta">Write the lesson below</span>' : '<span class="cxrs">' + inp(Q + '.url', x.url, 'Link or upload', ' aria-label="Link of the ' + (x.ty == 'video' ? 'video (YouTube, Vimeo, Drive or .mp4)' : 'file (PPT, PDF, Word, Excel, Google Docs or Drive)') + '"') +
-        '<label class="cxi cxup" title="Upload a file from this computer" aria-label="Upload a file">' + ic('up') + '<input type="file" accept="' + (x.ty == 'video' ? 'video/*' : DOCS) + '" hidden onchange="cxUp(this,\'' + Q + '.url\')"></label></span>') +
+      (x.ty == 'read' ? '<span class="meta">Write the lesson below</span>' : '<span class="cxpl f' + (res ? '' : ' no') + '">' + esc(res || 'No file yet') + '</span>') +
       '<span class="cxac">' + ibtn('ok', 'Done', 'cxLsOk()', 'yes') + ibtn('x', 'Undo the changes', 'cxLsX(' + at + ')', 'no') + '</span>' +
-      (x.ty == 'read' ? '<textarea class="cxtx" rows="5" aria-label="Lesson text" oninput="cxSet(\'' + Q + '.tx\',this.value)" placeholder="Write the lesson. Leave an empty line between paragraphs.">' + esc(x.tx) + '</textarea>' : '') + '</div>';
+      (x.ty == 'read' ? '<textarea class="cxtx" rows="5" aria-label="Lesson text" oninput="cxSet(\'' + Q + '.tx\',this.value)" placeholder="Write the lesson. Leave an empty line between paragraphs.">' + esc(x.tx) + '</textarea>' :
+        '<div class="cxtx cxaws"><label for="cx_lurl">' + (x.ty == 'video' ? 'Video' : 'File') + ' from AWS *</label><div class="cxrs"><input id="cx_lurl" value="' + esc(x.url || '') + '" oninput="cxSet(\'' + Q + '.url\',this.value)"' + awsFix(Q + '.url') + ' placeholder="Paste an AWS S3 link' + (x.ty == 'video' ? ', YouTube, Vimeo or Drive link' : ', Google Docs or Drive link') + '">' +
+        '<label class="btn cxup">' + ic('up') + ' Upload to AWS' + lsFile(Q, x) + '</label></div></div>') + '<div class="cxtx">' + matBlock(x, mi, li) + '</div></div>';
   }
   function mcqBlock(m, mi) {
     var P = 'cur.' + mi, n = m.qs.length;
@@ -118,29 +125,49 @@
     }).join('');
     return h + btn('addq', [mi], '+ Add question', '') + '</div>';
   }
+  // the files of one lesson, or of one module (no li): upload many at once (or drop them here), or add a link
+  function fileKind(u) {
+    u = String(u || '').trim(); var x = (/\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(u) || [])[1]; x = x ? x.toLowerCase() : '';
+    if (/youtu|vimeo/i.test(u) || /^(mp4|m4v|webm|mov|og[gv])$/.test(x)) return ['VIDEO', 'v']; if (/^pptx?$/.test(x)) return ['PPT', 'p']; if (/^docx?$/.test(x)) return ['DOC', 'd'];
+    if (/^xlsx?$/.test(x)) return ['XLS', 'x']; if (x == 'pdf') return ['PDF', 'f']; if (x == 'zip') return ['ZIP', 'z']; if (/^(jpe?g|png|webp|gif)$/.test(x)) return ['IMG', 'i']; return ['LINK', 'l'];
+  }
+  function kindTag(u) { var k = fileKind(u); return '<span class="mk ' + k[1] + '" aria-hidden="true">' + k[0] + '</span>'; }
+  function matBlock(m, mi, li) {
+    var L = m.mat || [], one = li != null, S = one ? mi + ',' + li : '' + mi, K = one ? 'lm' : 'mm', R = 'cur.' + mi + (one ? '.ls.' + li : '') + '.mat.';
+    return '<div class="cxmm' + (one ? ' lsnm' : '') + '" ondragover="cxMatOver(event,this)" ondragleave="this.classList.remove(\'on\')" ondrop="cxMatDrop(event,this,' + S + ')"><div class="cxmm-h"><div><b>' + ic('clip') + (one ? ' Lesson materials' : ' Module materials') + ' <i class="cxopt">optional</i>' + (L.length ? ' <span class="cxmm-n">' + L.length + '</span>' : '') + '</b><p class="meta">' + (one ? 'Notes, lab files, sheets, pictures or videos for this lesson only.' : 'Files for every lesson of this module. For one lesson only, add them in that lesson.') + '</p></div>' +
+      '<div class="cxmm-b"><button type="button" class="cxlk" onclick="cxAct2(\'add' + K + '\',' + S + ')">' + ic('link') + ' Add link</button><label class="btn cxup">' + ic('up') + ' Upload files<input type="file" multiple accept="' + MATS + '" hidden onchange="var f=[].slice.call(this.files);this.value=\'\';cxMatUp(f,' + S + ')"></label></div></div>' +
+      (L.length ? L.map(function (x, k) {
+        var P = R + k, at = S + ',' + k, up1 = String(x.url || '').trim(), stored = /^sbm:|amazonaws\.com/i.test(up1);
+        return '<div class="cxmr">' + kindTag(x.url) + inp(P + '.t', x.t, 'Name learners see', ' aria-label="Material name"') +
+          (stored ? '<span class="cxpl f" title="' + esc(resName({ ty: 'doc', url: up1 })) + '">' + esc(resName({ ty: 'doc', url: up1 })) + '</span>' : inp(P + '.url', x.url, 'AWS or other https:// link', ' aria-label="Link of the material"' + awsFix(P + '.url'))) +
+          menu([['Move up', "cxAct2('up" + K + "'," + at + ')'], ['Move down', "cxAct2('dn" + K + "'," + at + ')'], ['Remove', "cxAct2('del" + K + "'," + at + ')', 'del']]) + '</div>';
+      }).join('') : '<p class="cxmm-e">No materials yet. Upload files or drop them here.</p>') + '</div>';
+  }
+  function hasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && [].indexOf.call(t, 'Files') > -1; }
+  w.cxMatOver = function (e, el) { if (!hasFiles(e)) return; e.preventDefault(); el.classList.add('on'); };
+  w.cxMatDrop = function (e, el, mi, li) { el.classList.remove('on'); if (!hasFiles(e)) return; e.preventDefault(); w.cxMatUp(e.dataTransfer.files, mi, li); };
   function modCard(m, mi) {
     var P = 'cur.' + mi, open = !FOLD[m.u], t = sumMin(m), n = m.qs.length, qo = !!SUB[m.u + 'q'], dOn = !!SUB[m.u + 'd'], u = esc(m.u);
     return '<details class="cxm"' + (open ? ' open' : '') + ' ontoggle="cxFoldOne(\'' + u + '\',this.open)">' +
-      '<summary><span class="cxno">' + ('0' + (mi + 1)).slice(-2) + '</span><b class="cxm-t">' + esc(m.t || 'Untitled module') + '</b><span class="cxm-n">' + many(m.ls.length, 'lesson') + (t ? ' • ' + hm(t) : '') + '</span><span class="cxch">' + ic('down') + '</span></summary>' +
+      '<summary><span class="cxno">' + ('0' + (mi + 1)).slice(-2) + '</span><b class="cxm-t">' + esc(m.t || 'Untitled module') + '</b><span class="cxm-n">' + many(m.ls.length, 'lesson') + (t ? ' • ' + hm(t) : '') + ((m.mat || []).length ? ' • ' + many(m.mat.length, 'file') : '') + '</span><span class="cxch">' + ic('down') + '</span></summary>' +
       '<div class="cxm-b"><div class="cxm-act"><button type="button" class="cxlk" aria-expanded="' + dOn + '" onclick="cxSub(\'' + u + 'd\')">' + ic('pen') + ' Module details</button><button type="button" class="cxlk" onclick="cxAct2(\'addl\',' + mi + ')">' + ic('plus') + ' Add lesson</button>' +
       menu([['Move module up', "cxAct2('upm'," + mi + ')'], ['Move module down', "cxAct2('dnm'," + mi + ')'], ['Remove module', "cxAct2('delm'," + mi + ')', 'del']]) + '</div>' +
       '<div class="cxmd"' + (dOn ? '' : ' hidden') + '><label>Module title *</label>' + inp(P + '.t', m.t, 'e.g. Getting started') +
       '<label>Module explanation <span class="meta cxsm">(learners see it at the start of the module)</span></label><textarea rows="3" oninput="cxSet(\'' + P + '.ex\',this.value)" placeholder="What this module covers and what learners will be able to do">' + esc(m.ex || '') + '</textarea>' +
       '<div class="cxev"><b class="cxh">Module explanation video</b> <span class="meta cxsm">optional · learners watch it first; this module’s slides become view-only attachments</span>' +
       '<div class="two"><div><label>Video title</label>' + inp(P + '.evt', m.evt, 'e.g. Module ' + (mi + 1) + ' explained') + '</div><div><label>Duration</label>' + inp(P + '.evd', m.evd, '12 min') + '</div></div>' +
-      '<label>Video link or upload</label><div class="cxrow">' + inp(P + '.ev', m.ev, 'YouTube, Vimeo, Drive, .mp4 or upload') + up(P + '.ev', 'video/*', 'Upload video') + '</div></div></div>' +
+      '<label>Video link or upload</label><div class="cxrow">' + inp(P + '.ev', m.ev, 'AWS, YouTube, Vimeo, Drive link or upload', awsFix(P + '.ev')) + up(P + '.ev', 'video/*', 'Upload video') + '</div></div></div>' +
       '<div class="cxgw"><div class="cxg cxgh"><span></span><span></span><span>Lesson</span><span>Type</span><span>Duration</span><span>Resource</span><span>Actions</span></div>' +
       (m.ls.length ? '' : '<p class="meta" style="margin:12px">No lessons yet. Use “Add lesson”.</p>') + m.ls.map(function (x, li) { return lessonRow(m, mi, x, li); }).join('') +
       // the module's MCQ test is the last step of the module
       '<div class="cxg cxgr as"><span></span><span class="cxic test">' + ic('test') + '</span><b class="cxgt">MCQ test</b><span class="cxtyx">Assessment</span><span class="cxpl' + (n ? '' : ' no') + '">' + (n ? 'Pass ' + pmOf(m, n) + ' of ' + n : '—') + '</span><span class="cxpl f' + (n ? '' : ' no') + '">' + (n ? many(n, 'question') : 'No questions') + '</span>' +
       '<span class="cxac"><button type="button" class="cxi' + (qo ? ' yes' : '') + '" aria-expanded="' + qo + '" title="' + (qo ? 'Close the questions' : 'Edit the questions') + '" aria-label="' + (qo ? 'Close the questions' : 'Edit the questions') + '" onclick="cxSub(\'' + u + 'q\')">' + ic(qo ? 'fold' : 'pen') + '</button></span></div>' +
-      '</div><div class="cxqw"' + (qo ? '' : ' hidden') + '>' + mcqBlock(m, mi) + '</div></div></details>';
+      '</div><div class="cxqw"' + (qo ? '' : ' hidden') + '>' + mcqBlock(m, mi) + '</div>' + matBlock(m, mi) + '</div></details>';
   }
   w.cxCurEd = function (c) {
     (c.cur || []).forEach(function (m) { if (!m.u) m.u = w.cxUid(); m.ls = m.ls || []; m.qs = m.qs || []; m.ls.forEach(function (x) { if (!x.u) x.u = w.cxUid(); }); });
     var auto = w.CE != 'new' && w.CE != 1 && !c.cur.length, anyOpen = c.cur.some(function (m) { return !FOLD[m.u]; });
     return '<div class="cxsh"><div><h3 id="cx_cur">Syllabus</h3><p class="meta">Lessons unlock in order. A module’s MCQ test must be passed before the next module.</p></div><div class="cxtools">' +
-      (w.CE !== 'new' && w.cxS3Sync ? '<button type="button" class="cxlk" title="Adds files in this course\'s S3 folder that no lesson uses yet" onclick="cxS3Sync()">Lessons from S3</button>' : '') +
       (c.cur.length > 1 ? '<button type="button" class="cxlk" onclick="cxFoldAll(' + (anyOpen ? 1 : 0) + ')">' + ic(anyOpen ? 'fold' : 'down') + (anyOpen ? ' Collapse all' : ' Expand all') + '</button>' : '') +
       '<button type="button" class="cxlk" onclick="cxAct2(\'addm\')">' + ic('plus') + ' Add module</button></div></div>' +
       (auto ? '<div class="cxbox" style="background:var(--soft)"><b>This course’s syllabus is generated from its outline.</b><p class="meta" style="margin:4px 0 0">Learners now see these modules, each with a walkthrough, a guided lab and a practice task:</p><ol style="margin:8px 0 10px;padding-left:20px;font-size:14px">' + (c.l || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
@@ -176,6 +203,18 @@
     var c = w.CED, cur = c.cur, m = cur && cur[mi];
     if (a == 'addo') { var q = m.qs[x]; if (q.o.length < 6) q.o.push(''); }
     else if (a == 'delo') { var q2 = m.qs[x]; if (q2.o.length > 2) { q2.o.splice(y, 1); if (q2.a == y) q2.a = 0; else if (q2.a > y) q2.a--; } }
+    // materials of one lesson: mi, x = module and lesson, y = the material
+    else if (/^(add|del|up|dn)lm$/.test(a)) {
+      var ls = m.ls[x], M = ls.mat = ls.mat || [];
+      if (a == 'addlm') M.push({ u: w.cxUid(), t: '', url: '' });
+      else if (a == 'dellm') { if (!w.confirmDel('material')) return; M.splice(y, 1); }
+      else if (a == 'uplm') { if (y > 0) M.splice(y - 1, 0, M.splice(y, 1)[0]); }
+      else if (y < M.length - 1) M.splice(y + 1, 0, M.splice(y, 1)[0]);
+    }
+    else if (a == 'addmm') { (m.mat = m.mat || []).push({ u: w.cxUid(), t: '', url: '' }); delete FOLD[m.u]; }
+    else if (a == 'delmm') { if (!w.confirmDel('material')) return; m.mat.splice(x, 1); }
+    else if (a == 'upmm') { if (x > 0) m.mat.splice(x - 1, 0, m.mat.splice(x, 1)[0]); }
+    else if (a == 'dnmm') { if (x < m.mat.length - 1) m.mat.splice(x + 1, 0, m.mat.splice(x, 1)[0]); }
     else if (a == 'addmat') { (c.mat = c.mat || []).push({ u: w.cxUid(), t: '', url: '' }); }
     else if (a == 'delmat') { if (!w.confirmDel('material')) return; c.mat.splice(mi, 1); }
     else if (a == 'upmat' && mi > 0) c.mat.splice(mi - 1, 0, c.mat.splice(mi, 1)[0]);
@@ -434,17 +473,34 @@
     var h = _player.apply(this, arguments);
     return l && l.ex ? '<div class="card mex"><b>📘 About this module</b><p>' + esc(l.ex).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>') + '</p></div>' + h : h;
   };
-  // course materials in My Learning → Resources
-  function mats(c) { return (c && c.mat || []).filter(function (x) { return x && String(x.url || '').trim(); }); }
+  // course materials in My Learning → Resources; the files of a lesson, then of its module, under the lesson
+  function mats(c, mi, li) { var o = mi == null ? c : c && c.cur && c.cur[mi]; if (li != null) o = o && o.ls[li]; return (o && o.mat || []).filter(function (x) { return x && String(x.url || '').trim(); }); }
   w.matHtml = function (c) {
     var L = mats(c); if (!L.length) return '';
     return '<h4 style="margin:16px 0 8px">📎 Course materials</h4><p class="meta" style="margin:0 0 8px">Open a file to read it here. View only.</p>' +
       L.map(function (x, k) { return '<details class="matd" ontoggle="matOpen(this,' + c.i + ',' + k + ')"><summary>' + esc(x.t || 'Material ' + (k + 1)) + '</summary><div class="matb"></div></details>'; }).join('');
   };
-  w.matOpen = function (el, ci, k) {
+  w.modMatN = function (c, mi) { return mi == null ? 0 : mats(c, mi).length; };
+  w.lsMat = function (c, l) {
+    var m = l && l.cx && l.cmi != null && c && c.cur && c.cur[l.cmi], li = m ? m.ls.findIndex(function (x) { return x.u === l.cx.u; }) : -1;
+    return li < 0 ? '' : matList(c, l.cmi, li);
+  };
+  w.modMat = function (c, mi) { return mi == null ? '' : matList(c, mi); };
+  function matList(c, mi, li) {
+    var L = mats(c, mi, li), at = li == null ? mi : mi + ',' + li, name = 'Materials for this ' + (li == null ? 'module' : 'lesson'); if (!L.length) return '';
+    return '<section class="card modm' + (li == null ? '' : ' lsnm') + '" aria-label="' + name + '"><h4>' + ic('clip') + ' ' + name + ' <span class="cxmm-n">' + L.length + '</span></h4>' +
+      L.map(function (x, k) { return '<details class="matd" ontoggle="matOpen(this,' + c.i + ',' + k + ',' + at + ')"><summary>' + kindTag(x.url) + '<span>' + esc(x.t || 'Material ' + (k + 1)) + '</span></summary><div class="matb"></div></details>'; }).join('') + '</section>';
+  }
+  w.matOpen = function (el, ci, k, mi, li) {
     if (!el.open) return;
     var b = el.querySelector('.matb'); if (!b || b.getAttribute('data-on')) return; b.setAttribute('data-on', '1');
-    var x = mats(w.cf(ci))[k]; if (!x) return;
+    var x = mats(w.cf(ci), mi, li)[k]; if (!x) return;
+    if (fileKind(x.url)[1] == 'i') {
+      var pic = function (u) { b.innerHTML = u ? '<img class="mati" draggable="false" oncontextmenu="return false" src="' + esc(u) + '" alt="' + esc(x.t || '') + '">' : '<p class="meta">🔒 This file opens only for enrolled learners. Please log in again.</p>'; };
+      var pk = w.sbmKey && w.sbmKey(x.url);
+      if (pk && w.sbmSigned) { b.innerHTML = '<p class="meta">⏳ Opening the picture…</p>'; w.sbmSigned(pk, pic); } else pic(String(x.url).trim());
+      return;
+    }
     // a .zip (lab files, code) cannot be shown in the page: the learner downloads it
     if (/\.zip(\?|#|$)/i.test(x.url) || /\.zip$/i.test(String(x.t || ''))) {
       var url = String(x.url).trim(), key = w.sbmKey && w.sbmKey(url);
@@ -454,7 +510,7 @@
       return w.sbmSigned ? w.sbmSigned(key, function (u) { if (u) a(u); else b.innerHTML = '<p class="meta">🔒 This file opens only for enrolled learners. Please log in again.</p>'; }) : null;
     }
     var v = /\.(mp4|m4v|webm|mov|ogg)(\?|#|$)/i.test(x.url) || /youtu|vimeo/i.test(x.url);
-    b.innerHTML = w.cxPlayer({ id: 'mat_' + ci + '_' + k, t: x.t, cx: { ty: v ? 'video' : 'doc', url: String(x.url).trim() } });
+    b.innerHTML = w.cxPlayer({ id: 'mat_' + ci + (mi == null ? '' : '_m' + mi) + (li == null ? '' : '_l' + li) + '_' + k, t: x.t, cx: { ty: v ? 'video' : 'doc', url: String(x.url).trim() } });
   };
 
   var G = '#admin #cx_top ', css = '#cx_top{padding:0!important;overflow:visible}#cx_top>.cxpane,#cx_top>#cx_err{margin:18px 22px}.cxpane[hidden],.cxmd[hidden],.cxqw[hidden]{display:none!important}' +
@@ -474,7 +530,7 @@
     '.cxgw{border:1px solid #e8edf3;border-radius:12px}.cxg{display:grid;grid-template-columns:20px 38px minmax(150px,1fr) 128px 108px minmax(130px,210px) 76px;gap:12px;align-items:center;padding:9px 12px}.cxgh{background:#f6f8fb;border-radius:12px 12px 0 0;font:600 12.5px Inter,sans-serif;color:#55606e}.cxgr{border-top:1px solid #eef1f5}.cxgr.ed{background:#f4f7fc;box-shadow:inset 3px 0 0 #0b3272}.cxgr.over{box-shadow:inset 0 2px 0 #0b3272}' +
     '.cxdg{display:grid;color:#a3adba;cursor:grab}.cxic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#eaf0fa;color:#0b3272}.cxic.doc{background:#ffeedd;color:#c25a07}.cxic.read{background:#eef1f5;color:#4b5768}.cxic.test{background:#eff7e1;color:#4a7a10}.cxgr b.cxgt{font-size:14.5px;font-weight:600;color:#0f1f3d;min-width:0;overflow-wrap:anywhere}' +
     G + '.cxg input,' + G + '.cxg select{margin:0;padding:8px 10px;font-size:13.5px;min-height:0;height:38px;width:100%;min-width:0;box-sizing:border-box}' + G + '.cxg select{padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 fill=%27none%27 stroke=%27%2355606e%27 stroke-width=%272%27%3E%3Cpath d=%27m2 4 4 4 4-4%27/%3E%3C/svg%3E") no-repeat right 9px center}.cxtyx{font-size:13.5px;padding:8px 10px;color:#1f2d44}.cxpl{justify-self:start;max-width:100%;box-sizing:border-box;padding:5px 11px;border-radius:8px;background:#f1f4f8;color:#334155;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cxpl.f{background:#eaf0fa;color:#0b3272}.cxpl.no{background:none;padding-left:0;color:#8a94a3}' +
-    '.cxac{display:flex;gap:4px;justify-content:flex-end}.cxgh span:last-child{text-align:right}.cxrs{display:flex;gap:4px;min-width:0}.cxrs .cxi{border-color:#dfe6ee;background:#fff}.cxtx{grid-column:3/-1;margin:0}' +
+    '.cxac{display:flex;gap:4px;justify-content:flex-end}.cxgh span:last-child{text-align:right}.cxrs{display:flex;gap:4px;min-width:0}.cxrs .cxi{border-color:#dfe6ee;background:#fff}.cxtx{grid-column:3/-1;margin:0}.cxaws>label{display:block;margin:0 0 6px;font:600 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#334155}.cxopt{font:500 12px Inter,sans-serif;font-weight:500;color:#55606e;background:#e8eef8;border-radius:6px;padding:2px 7px;margin-left:4px}.cxaws .cxrs{gap:8px;flex-wrap:wrap}.cxaws .cxrs input[type]{display:none}.cxaws .cxrs>input{flex:1 1 220px;width:auto}.cxaws .btn{flex:none;display:inline-flex;gap:8px;align-items:center;margin:0;padding:0 16px;min-height:38px;font-size:13.5px}.cxadd{display:inline-flex;gap:6px;align-items:center;cursor:pointer;background:#e8eef8!important;color:#0b3272!important;font-weight:600!important}.cxadd svg{width:15px;height:15px;flex:none}.cxadd:hover{background:#d9e4f5!important}' +
     '.cxmn{position:relative;display:inline-block}.cxmn>summary{list-style:none}.cxmn>div{position:absolute;right:0;top:38px;z-index:6;min-width:170px;padding:6px;background:#fff;border:1px solid #e3e8ef;border-radius:12px;box-shadow:0 14px 34px -12px rgba(15,31,61,.35)}.cxmn button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 12px;font:500 14px Inter,sans-serif;color:#1f2d44;cursor:pointer}.cxmn button:hover{background:#f1f5fb}.cxmn button.del{color:#b42318}' +
     '.cxgr.as .cxac{padding-right:38px}.cxqw{margin-top:12px}.cxbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;background:#fff;padding:14px 22px;border-top:1px solid #e3e8ef;border-radius:0 0 16px 16px}' +
     // narrow: each lesson is a small card (icon, title, actions; then type, time and file)
@@ -487,6 +543,10 @@
     '.cxup{text-transform:none;letter-spacing:0}.cxtools{display:flex;gap:2px;flex-wrap:wrap;align-items:center}.cxjd{margin:12px 0}.cxjd>summary{cursor:pointer;margin-bottom:4px}.cxjadd{margin-top:14px;background:var(--sf2)}' +
     '.mex{background:var(--soft);margin:0 0 12px;line-height:1.65}.mex p{margin:6px 0 0}' +
     '.matd{border:1px solid var(--ln);border-radius:12px;margin:8px 0;background:var(--sf)}.matd>summary{cursor:pointer;padding:12px 14px;font-weight:600}.matb{padding:0 12px 12px}' +
+    '.cxmm{border:1px dashed #b9c7dc;border-radius:12px;padding:14px;margin-top:14px;background:#fbfcfe;transition:background .15s,border-color .15s}.cxmm.on{background:#eff7e1;border-color:#76b82a}.cxmm-h{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.cxmm-h>div:first-child{flex:1 1 260px;min-width:0}.cxmm-h b,.modm h4{display:flex;align-items:center;gap:8px;font-size:15px;color:#0f1f3d}.cxmm-h p{margin:2px 0 0;font-size:13px}.cxmm-b{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cxmm-b .btn{display:inline-flex;gap:8px;align-items:center;margin:0}.cxmm-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#e8eef8;color:#0b3272;font:700 12px Inter,sans-serif}.cxmm-e{margin:12px 0 0;padding:16px;text-align:center;font-size:13.5px;color:#55606e;background:#f4f7fc;border-radius:10px}' +
+    '.cxmm.lsnm{margin-top:4px;background:#fff}.cxgm{min-width:0}.cxgm b{display:block;font:inherit;overflow-wrap:anywhere}.cxlm{display:inline-flex;align-items:center;gap:5px;margin:3px 0 0;padding:0;border:0;background:none;color:#15428f;font:600 12.5px Inter,sans-serif;cursor:pointer}.cxlm svg{width:13px;height:13px;flex:none}.cxlm:hover{text-decoration:underline}' +
+    '.cxmr{display:grid;grid-template-columns:52px minmax(0,1.2fr) minmax(0,1fr) 34px;gap:10px;align-items:center;margin-top:10px}.mk{display:grid;place-items:center;width:52px;height:30px;box-sizing:border-box;flex:none;border-radius:8px;background:#eef1f5;color:#4b5768;font:800 11px Inter,sans-serif;letter-spacing:.03em}.mk.p{background:#ffeedd;color:#b04f04}.mk.f{background:#fde8e8;color:#a12626}.mk.d,.mk.v{background:#e8eef8;color:#0b3272}.mk.x,.mk.i{background:#eff7e1;color:#43700d}' + G + '.cxmr input{margin:0;padding:8px 10px;font-size:13.5px;min-height:0;height:38px;width:100%;min-width:0;box-sizing:border-box}@container (max-width:560px){.cxmr{grid-template-columns:52px minmax(0,1fr) 34px}.cxmr>:nth-child(3){grid-column:2/3;grid-row:2}.cxmr>.cxmn{grid-column:3;grid-row:1}}' +
+    '.modm{margin:16px 0;padding:16px}.modm h4{margin:0 0 10px}.modm .matd>summary{display:flex;align-items:center;gap:12px;list-style:none}.modm .matd>summary::-webkit-details-marker{display:none}.modm .matd>summary>span:last-child{min-width:0;overflow-wrap:anywhere}.modm .matd>summary:after{content:"";width:8px;height:8px;flex:none;margin:0 4px 0 auto;border:solid #55606e;border-width:0 2px 2px 0;transform:rotate(45deg)}.modm .matd[open]>summary:after{transform:rotate(-135deg)}.modm .matd:last-child{margin-bottom:0}.matv,.mati{display:block;width:100%;height:auto;border-radius:10px;background:#0f1f3d}.mati{background:none}' +
     '.cxp{border:1px solid var(--ln);border-radius:16px;padding:16px 18px;margin:0 0 14px;background:var(--sf);scroll-margin-top:80px}.cxp>h4{margin:0 0 4px;font-size:17px}.cxhelp{margin:0 0 8px;font-size:12.5px}.cxp label{margin-top:10px}.cxp>label:first-of-type{margin-top:4px}' +
     '.cxcap{display:grid;grid-template-columns:90px 1fr;gap:10px}#cx_cur{scroll-margin-top:90px}' +
     '@media(max-width:600px){#cx_top>.cxpane,#cx_top>#cx_err{margin:12px}.cxhd{padding:16px 14px;position:relative}.cxhd-t{padding-right:44px}.cxhd-x{position:absolute;top:14px;right:14px}.cxhd h2{font-size:20px}.cxtabs{padding:0 4px}.cxp,.cxbox{padding:12px}.cxm>summary{padding:11px 10px;gap:10px;flex-wrap:wrap}.cxm-n{order:5;width:100%;padding-left:48px;margin-top:-8px}.cxm-b{padding:4px 8px 12px}.cxl{padding:10px}.cxev{padding:10px}.cxbar{padding:12px 14px}.cxbar .btn{flex:1}}';

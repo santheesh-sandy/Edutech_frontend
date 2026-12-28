@@ -132,20 +132,12 @@ The browser sends the file straight to S3 when the bucket allows it. Add this in
   - off: `rm ~/ingage/ingage-frontend/maintenance.on`
   No nginx reload needed. Open pages go back to the site by themselves within 20 s after it is off.
 
-## Lessons from Amazon S3 (automatic)
+## Lesson files on Amazon S3
 
-Upload lesson files to the course's S3 folder (the folder its lessons already use, else a folder named like the course),
-then in **Admin → Courses → Edit → 🔄 Lessons from S3**:
+In **Admin → Courses → Edit → Syllabus**, click the pencil of a lesson. Its file is required (only materials are optional):
 
-- the list shows every file no lesson uses yet, and the module it goes to. Nothing changes until you click **Add**.
-- module from the file or folder name: `Module_02_…`, `Module-02_Session-1_…`, `M02-L01-P01_…`, `Mod 4 - T3`, `Module 02/…`.
-  A module that does not exist yet is added at the end ("Module 7"). Files without a module number go to the module
-  **More videos & slides**. Videos become video lessons; .pptx / .pdf / .docx / .xlsx become slide/document lessons.
-- existing modules, lessons, titles, order and tests never change. Rename or move the new lessons in the editor afterwards.
-- tick **Add new files automatically** and the server adds new files of that course every 10 minutes
-  (`S3_SYNC_MINUTES` in `backend/.env` changes the interval). Learners' progress is worked out again after each add.
-- course 1 (IT Network System Administrator) already builds its lessons from its folder and is left alone.
-- the editor reloads after an add. Do not keep an old editor tab open and save it: it would not have the new lessons.
+- **Upload to AWS** sends a file from the computer to the course's S3 folder and fills in the link, or
+- paste the link of a file that is already in S3 (the object URL, a console link or `s3://ingage-lms/…`), YouTube, Vimeo or Drive.
 
 Videos and slides open straight from AWS: enrolled learners and staff get signed S3 links (valid `MEDIA_LINK_HOURS`,
 default 6 hours), so the bucket stays private and `PUBLIC_API_URL` is not involved.
