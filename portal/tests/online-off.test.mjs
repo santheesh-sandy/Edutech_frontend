@@ -132,13 +132,15 @@ test('Admin → Learners is one page: each learner once, with the skill assessme
   assert.deepEqual(s.errors, []);
 });
 
-test('a course given free shows Free (not its price) to that learner; a package course shows Included; others keep the price', async () => {
+test('a paid course given free by Admin still shows its price; only a fee-0 course shows Free; a package course shows Included', async () => {
   const s = await loadSite({ storage: LEARN }); const w = s.w;
   const [a, b, c] = w.cxVis().filter((x) => !x.soon && +x.f > 0);
   w.localStorage.setItem('sf_enr', JSON.stringify({ [EM]: { [a.i]: { amt: 0, pm: 'Free access (Admin)', date: '21/12/2026', done: [] }, [b.i]: { amt: 0, pm: 'Package · Silver', date: '21/12/2026', done: [] } } }));
   w.US = { email: EM, name: 'R Learner', role: 's' };
   const card = (x) => { const d = w.document.createElement('div'); d.innerHTML = w.card(x); return text(d.querySelector('.lxp .cfee')); };
-  assert.match(card(a), /^Free ₹[\d,]+ · yours$/);
+  assert.match(card(a), /^₹[\d,]+ incl\. GST$/);
+  assert.doesNotMatch(w.cvHtml(a.i), /🎁/, 'course page: the price too');
+  assert.equal(card(Object.assign({}, a, { f: 0 })), 'Free');
   assert.match(card(b), /^Included in your package/);
   assert.match(card(c), /^₹[\d,]+ incl\. GST$/);
   assert.equal(w.myFree(c), '');
