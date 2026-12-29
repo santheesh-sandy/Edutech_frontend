@@ -83,7 +83,7 @@ test('Admin → Learners is one page: each learner once, with the skill assessme
   assert.equal(doc.querySelector('.lrpx').getAttribute('aria-label'), 'Close');
   doc.querySelector('.lrpx').click(); await sleep(10);
   assert.equal(rows().length, 2, 'back to all learners');
-  assert.match(text(doc.querySelector('.adnums')), /Total learners ?2.*Learning ?0.*Completed ?0.*No course yet ?2.*MIRP interested ?1/);
+  assert.match(text(doc.querySelector('.adnums')), /Total learners ?2.*Learning ?0.*Completed ?0.*No course yet ?2.*MIRP interested ?1.*Testing ?0/);
   // status and the Filters panel
   w.adPeopleSet('f', 'learn'); assert.match(rows().join(), /No learner matches/); w.adPeopleSet('f', 'all');
   w.adPeopleSet('open', true); assert.equal(doc.querySelectorAll('.adflt select').length, 3);
@@ -144,6 +144,25 @@ test('a course given free shows Free (not its price) to that learner; a package 
   assert.equal(w.myFree(c), '');
   w.US = null;
   assert.match(card(a), /incl\. GST/, 'signed out: the price');
+});
+
+test('Admin → Learners: an account with only courses given by Admin is under Testing, not in the learner numbers', async () => {
+  const s = await loadSite({ storage: LEARN }); const w = s.w, doc = w.document;
+  w.US = { email: 'admin@ingage.in', name: 'Admin', role: 'a' }; w.upd(); w.AT = 'ln'; w.location.hash = '#admin'; await sleep(80);
+  const c = w.cxVis().filter((x) => !x.soon && +x.f > 0), given = { amt: 0, pm: 'Free access (Admin)', date: '21/12/2026', done: [] }, paid = { amt: 500, pm: 'UPI', date: '21/12/2026', done: [] };
+  const us = {}; ['tester', 'buyer', 'both', 'fresh'].forEach((n) => { us[n + '@x.in'] = { n, h: '' }; });
+  w.localStorage.setItem('sf_users', JSON.stringify(us));
+  w.localStorage.setItem('sf_enr', JSON.stringify({ 'tester@x.in': { [c[0].i]: given, [c[1].i]: given }, 'buyer@x.in': { [c[0].i]: paid }, 'both@x.in': { [c[0].i]: paid, [c[1].i]: given } }));
+  w.eval("AT='ln'"); w.adRender(); await sleep(10);
+  const mails = () => [...doc.querySelectorAll('#adlt tr[data-e]')].map((r) => r.dataset.e).sort();
+  assert.match(text(doc.querySelector('.adnums')), /Total learners ?3.*Learning ?2.*Completed ?0.*No course yet ?1.*MIRP interested ?0.*Testing ?1/);
+  assert.deepEqual(mails(), ['both@x.in', 'buyer@x.in', 'fresh@x.in']);
+  doc.querySelector('.adnum.test').click(); await sleep(10);
+  assert.deepEqual(mails(), ['tester@x.in']); assert.equal(text(doc.querySelector('#adlt .adst')), 'Testing');
+  w.adPeopleF('all'); w.adSearch('tester'); assert.deepEqual(mails(), ['tester@x.in'], 'a search still finds it'); w.adSearch('');
+  w.adLearnerDetail('tester@x.in'); await sleep(10); assert.match(text(doc.querySelector('.lrpn')), /tester ?Testing/);
+  assert.equal(w.adData().stu, 3);
+  assert.deepEqual(s.errors, []);
 });
 
 test('a package payment: the invoice and Admin → Payments show what was paid, once for all its courses, never ₹0', async () => {

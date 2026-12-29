@@ -174,7 +174,7 @@
   }
   function kpis(O) {
     var D = O.D, cards = [
-      ['#2f7cf6', ico('users') || '👥', Object.keys(D.us).length, 'Total Students', '<span class="ovd nu">All time</span>', 'ln'],
+      ['#2f7cf6', ico('users') || '👥', D.stu, 'Total Students', '<span class="ovd nu">All time</span>', 'ln'],
       ['#16a34a', ico('cap') || ico('book') || '🎓', D.pays.length, 'Total Enrollments', trend(O.cur.length, O.prev.length), 'pay'],
       ['#4a7a10', '₹', inr(D.rev), 'Total Revenue (Incl. GST)', trend(O.sum(O.cur), O.sum(O.prev)), 'pay'],
       ['#f97316', ico('award') || '🏅', D.fin.length, 'Certificates Earned', '<span class="ovd nu">All time</span>', 'cert']];
