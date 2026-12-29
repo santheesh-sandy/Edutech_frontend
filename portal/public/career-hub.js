@@ -516,7 +516,7 @@
   }
   /* admin layout: one left menu with short headings, and the page on the right */
   var HEAD = { ov: 'MAIN', dbt: 'LEARNING', jobs: 'CAREERS' };
-  var LICO = { ov: 'chart', crs: 'book', ln: 'cap', husr: 'users', hcol: 'building', hbat: 'calendar', hamb: 'globe', pay: 'card', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
+  var LICO = { ov: 'chart', crs: 'book', pkg: 'award', ln: 'cap', husr: 'users', hcol: 'building', hbat: 'calendar', hamb: 'globe', pay: 'card', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
   function layout(b) {
     if (b.querySelector(':scope > .adl')) return;
     var bar = b.querySelector(':scope > .xo'); if (!bar) return;

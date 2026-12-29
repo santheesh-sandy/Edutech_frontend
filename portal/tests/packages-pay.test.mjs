@@ -232,3 +232,31 @@ test('Packages: no banner without recommended courses; with a package, the recom
   assert.equal(rows.filter((x) => /Recommended for you/.test(text(x))).length, 1);
   assert.deepEqual(s.errors, []);
 });
+
+test('Admin → Packages: every package with its sales; edit, hide and show; the course page has the MIRP picture', async () => {
+  const s = await loadSite({ url: 'https://site.test/#home', storage: { sf_sess: JSON.stringify({ email: 'boss@test.in', name: 'Boss', role: 'a' }) }, api: { url: 'https://api.test', key: 'k' } }); const w = s.w;
+  w.US = { email: 'boss@test.in', name: 'Boss', role: 'a' }; w.sbOn = () => true;
+  let list = PKGS.map((p, i) => ({ ...plain(p), isActive: true, sold: i, active: i })); const sent = []; let fail = null;
+  w.sbGet = (cb) => cb({ admin: (n) => Promise.resolve({ data: n == 'packages' ? { packages: plain(list) } : {} }),
+    savePackage: (code, body) => { sent.push([code, plain(body)]); if (fail) return Promise.resolve({ error: { message: fail } });
+      list = list.map((p) => (p.packageCode == code ? { ...p, ...plain(body) } : p)); return Promise.resolve({ data: { package: plain(list.find((p) => p.packageCode == code)) } }); } });
+  w.sw = () => Promise.resolve({ isConfirmed: true });
+  const box = w.document.createElement('div'); w.document.body.appendChild(box); box.innerHTML = w.adPkgs(); await sleep(30);
+  assert.equal(box.querySelectorAll('.apkc').length, 2);
+  assert.match(text(box.querySelectorAll('.apkc')[1]), /Gold.*Visible.*₹6,999.*5 courses.*₹1,500.*Sold ?1.*Running now ?1.*Show to learners/);
+  w.adPkgShow('bronze'); await sleep(30);
+  assert.deepEqual(sent.pop(), ['bronze', { isActive: false }]);
+  assert.match(text(box.querySelector('.apkc.off')), /Bronze.*Hidden/);
+  assert.equal(box.querySelector('.apkc.off [role=switch]').getAttribute('aria-checked'), 'false');
+  w.adPkgEdit('gold');
+  const set = (i, v) => { box.querySelector('#' + i).value = v; };
+  set('apk_price', ''); w.adPkgSave(); assert.match(text(box.querySelector('#apk_msg')), /Type the price/); assert.equal(sent.length, 0);
+  set('apk_price', '7499'); set('apk_f1', '2 Projects'); fail = 'No.'; w.adPkgSave(); await sleep(30);
+  assert.equal(text(box.querySelector('#apk_msg')), 'No.'); assert.equal(box.querySelector('#apk_price').value, '7499', 'what was typed stays'); fail = null; sent.length = 0;
+  w.adPkgSave(); await sleep(30);
+  assert.deepEqual([sent[0][0], sent[0][1].price, sent[0][1].courseLimit, sent[0][1].features[1], sent[0][1].features[3]], ['gold', 7499, 5, ['Projects', '2 Projects'], ['Mentor sessions', '']]);
+  assert.match(text(box), /₹7,499/);
+  assert.match(w.demo(w.cf(27)), /class="xp xpc" style="[^"]*mirp-banner\.svg/, 'the banner of the course page'); assert.doesNotMatch(w.demo(w.cf(6)), /xpc/);
+  assert.match(w.card(w.cf(27)), /<img src="\/assets\/courses\/mirp-banner\.svg"/);
+  assert.deepEqual(s.errors, []);
+});

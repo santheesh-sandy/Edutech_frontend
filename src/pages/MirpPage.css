@@ -1,7 +1,9 @@
 /* Manufacturing Industry Readiness Program page (/mirp): the site's navy and green */
 .mirp { --mn: #0b3272; --mg: #7fae2e; --ml: #e3e8ef; color: #0f1f3d; padding-bottom: 60px; }
 .mirp-hero { background: linear-gradient(135deg, #0b3272 0%, #12408f 60%, #1d5a2a 140%); color: #fff; padding: 120px 0 56px; }
-.mirp-hero-in { max-width: 920px; }
+.mirp-hero-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 44px; align-items: center; }
+.mirp-pic { width: 100%; height: auto; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 24px 60px rgba(4, 18, 46, 0.45); }
+@media (max-width: 960px) { .mirp-hero-in { grid-template-columns: 1fr; gap: 30px; } }
 .mirp-kicker { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 13px; }
 .mirp-hero h1 { color: #fff; font-size: clamp(28px, 4.4vw, 46px); line-height: 1.15; margin: 16px 0 12px; }
 .mirp-hero h1 span { color: #b9e27a; }

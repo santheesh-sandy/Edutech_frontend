@@ -111,7 +111,7 @@ test('Admin: Learners, Users, College registrations and Batches are separate pag
   await asAdmin(w, 'hreg');
   assert.equal(w.AT, 'ln', 'the old Fee payments page opens Learners');
   const side = [...doc.querySelectorAll('.ads .chip')].map(text);
-  assert.deepEqual(side.slice(0, 8), ['Overview', 'Courses', 'Learners', 'Users', 'College registrations', 'Batches', 'Ambassadors', 'Payments']);
+  assert.deepEqual(side.slice(0, 9), ['Overview', 'Courses', 'Packages', 'Learners', 'Users', 'College registrations', 'Batches', 'Ambassadors', 'Payments']);
   assert.ok(!side.some((t) => /Fee payment|Students|QR|Skill scores|^Registrations|Career Readiness/.test(t)), side.join());
   assert.deepEqual([...doc.querySelectorAll('.ads .sdgh')].map(text), ['MAIN', 'LEARNING', 'CAREERS']);
   // Learners: nobody of the staff, each learner once, the paid course listed

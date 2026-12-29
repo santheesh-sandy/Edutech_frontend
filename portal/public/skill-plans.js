@@ -801,7 +801,12 @@
     if (c) return '<div class="pkcr on" title="' + esc(p.pay.creditFrom || '') + ' bought: ' + rs(c) + ' off ' + esc(p.name) + '"><small>' + esc(p.pay.creditFrom || 'Earlier package') + ' → ' + esc(p.name) + '</small>🎁 Credit applied <b>− ' + rs(c) + '</b></div>';
     return p.skillCredit ? '<div class="pkcr" title="Once this package is paid, its credit comes off a higher package">🏅 Buy it: get ' + rs(p.skillCredit) + ' off your next upgrade</div>' : '';
   }
-  var CREDIT_NOTE = '<p class="spnote">Every package you buy gives you credit: Bronze ₹500, Silver ₹1,000, Gold ₹1,500, Platinum ₹2,000. It comes off the next higher package (Bronze → Silver → Gold → Platinum; Platinum again for Platinum), once, after your payment is confirmed.</p>';
+  // the packages on sale and their credits, as Admin → Packages has them now
+  function creditNote(list) {
+    var L = list.filter(function (p) { return p.skillCredit > 0; }), top = list[list.length - 1]; if (!L.length) return '';
+    return '<p class="spnote">Every package you buy gives you credit: ' + L.map(function (p) { return esc(p.name) + ' ' + rs(p.skillCredit); }).join(', ') + '. It comes off the next higher package' +
+      (list.length > 1 ? ' (' + list.map(function (p) { return esc(p.name); }).join(' → ') + '; ' + esc(top.name) + ' again for ' + esc(top.name) + ')' : '') + ', once, after your payment is confirmed.</p>';
+  }
   // the courses the skill assessment recommended (MIRP: the MIRP course), newest report; numbers
   function recNums() { return ((SP.report && SP.report.recommendedCourses) || []).map(function (c) { return +c.courseNumber; }); }
   // a banner above the package cards (the cards stay short): the courses the skill assessment recommended and the package
@@ -856,7 +861,7 @@
     }).join('');
     return (A ? activeView(A) : '<div class="sdsh"><div><h3 style="margin:0">Yearly packages</h3><p class="meta" style="margin:4px 0 0">One payment, many courses: open the courses you choose, any time during the year.</p></div>' +
         (SP.report || !SP.reportOk ? '' : '<button type="button" class="lk" onclick="spStart()">Not sure? Take the skill assessment →</button>') + '</div>') +
-      (A ? '<h3 class="sds">Upgrade or renew</h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁</span><div><b>' + rs(M.credit.amount) + ' credit</b> from your ' + esc(M.credit.fromPackage || '') + ' package. It comes off a higher package (shown on its card).</div></div>' : '') + (A ? '' : recBanner()) + '<div class="sppk">' + cards + '</div>' + CREDIT_NOTE +
+      (A ? '<h3 class="sds">Upgrade or renew</h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁</span><div><b>' + rs(M.credit.amount) + ' credit</b> from your ' + esc(M.credit.fromPackage || '') + ' package. It comes off a higher package (shown on its card).</div></div>' : '') + (A ? '' : recBanner()) + '<div class="sppk">' + cards + '</div>' + creditNote(M.packages) +
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments</h3><div class="card" style="margin:0" data-keep>' + hist + '</div>' : '');
   };
 

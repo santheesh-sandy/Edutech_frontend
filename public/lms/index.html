@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=my87phbu"></script>
+<script src="embed-early.js?v=my8dw5hs"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -524,6 +524,8 @@
       learnerStatus: function (body) { return api('PATCH', '/api/admin/learner-status', body); },
       // Admin → Ambassadors: approve or pause one
       ambassadorStatus: function (id, body) { return api('PATCH', '/api/admin/ambassadors/' + encodeURIComponent(id), body); },
+      // Admin → Packages: change one (price, credit, courses, text, isActive)
+      savePackage: function (code, body) { return api('PATCH', '/api/admin/packages/' + encodeURIComponent(code), body); },
       admin: function (what, q) {
         var qs = Object.keys(q || {}).filter(function (k) { return q[k] != null && q[k] !== ''; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
         return api('GET', '/api/admin/' + what + (qs ? '?' + qs : ''));
@@ -886,6 +888,7 @@ details.fq p{color:var(--mu);margin:12px 0 0;animation:vin .35s var(--ease)}
 .xd .sc.on{opacity:1;transform:none}
 .xd h4{margin:0;font-size:clamp(16px,2.4vw,24px)}.xd p{margin:0;color:#b4c3e0;font-size:13px}.xd ul{text-align:left;margin:0;padding:0;list-style:none;font-size:14px}.xd li{padding:3px 0}.xd li:before{content:"✓ ";color:var(--brt)}
 .xp{position:absolute;inset:0;z-index:3;display:grid;place-items:end center;padding-bottom:10px;background:rgba(6,18,38,.5);border:0;cursor:pointer;color:#fff;font:700 14px Inter,sans-serif;transition:background .2s}.xp:hover{background:rgba(6,18,38,.45)}
+.xp.xpc{background-size:cover;background-position:center}
 .xp b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--br);color:#0a1224;font-size:18px;margin:0 auto 4px;transition:transform .25s var(--ease)}.xp:hover b{transform:scale(1.12)}
 .xc{display:flex;align-items:center;gap:10px;margin:10px 0 16px;font-size:13px;color:var(--mu)}
 .xc button{border:0;background:var(--soft);color:var(--tx);border-radius:8px;width:36px;height:32px;cursor:pointer;transition:background .2s}.xc button:hover{background:var(--ln)}.xc .prog{flex:1;margin:0}
@@ -1551,7 +1554,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=my87phbu">
+<link rel="stylesheet" href="embed.css?v=my8dw5hs">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1763,7 +1766,7 @@ window.CAPS=window.CAPS||{};var UPC_IMG={};var CYBER_CUR,MAD_CUR,MAD_IMG,EV_CUR,
 })(window);
 
 </script>
-<script src="content.js?v=my87phbu"></script>
+<script src="content.js?v=my8dw5hs"></script>
 <script>
 /* slide viewer settings (used by deckFrame / drive-media.js); defined first so the very first render already has them */
 var DECK_V='20261124';
@@ -1799,7 +1802,7 @@ var C=[
 {i:23,soon:1,d:"Electronics",e:"🎛️",img:UPC_IMG[23],t:"Embedded System Design, C & Micro Controller Programming",h:40,f:4999,s:"Design embedded systems and program microcontrollers in C: digital I/O, timers, interrupts, ADC, serial communication, sensors, displays and real projects.",l:["Learn embedded system basics: microcontrollers, memory and peripherals.","Program in C for embedded devices: data types, pointers, bit operations.","Control GPIO, LEDs, switches, keypads and LCD displays.","Use timers, interrupts and PWM.","Read sensors with the ADC and talk to devices over UART, I2C and SPI.","Debug, simulate and test firmware on real boards."],o:["Write embedded C programs for a microcontroller board.","Interface sensors, keypads and displays.","Build a complete embedded project from circuit to firmware.","Debug hardware and firmware problems step by step.","Be ready for embedded software trainee and firmware roles."],k:["Embedded C","Microcontrollers","Firmware"]},
 {i:24,soon:1,d:"Software",e:"🧪",img:UPC_IMG[24],t:"Software Testing & Automation",h:40,f:4999,s:"Test software like a professional: manual testing, test cases, bug reporting, Selenium automation, API testing and CI pipelines.",l:["Understand the software testing life cycle and testing types.","Write test plans, test cases and bug reports.","Do functional, regression and exploratory testing by hand.","Automate web tests with Selenium.","Test APIs with Postman.","Run automated tests in a CI pipeline."],o:["Write a full test plan and test cases for a web app.","Report bugs clearly in a bug tracker.","Build a Selenium automation suite.","Test a REST API end to end.","Be ready for QA tester and automation test engineer roles."],k:["Manual testing","Selenium","API testing"]},
 {i:25,soon:1,d:"Design",e:"🖌️",img:UPC_IMG[25],t:"UI/UX Design",h:40,f:4999,s:"Design apps and websites people enjoy using: user research, wireframes, Figma, prototypes, usability testing and a portfolio.",l:["Learn UX principles and the design thinking process.","Research users and create personas and journey maps.","Sketch wireframes and plan information architecture.","Design interfaces in Figma with grids, colour and typography.","Build interactive prototypes and design systems.","Run usability tests and improve the design."],o:["Design a mobile app from research to high-fidelity screens.","Build a clickable Figma prototype.","Create a small design system of components.","Run and report a usability test.","Be ready for junior UI and UX designer roles."],k:["Figma","Wireframing","Prototyping"]},
-{i:27,start:"2027-01-02",cur:MIRP_CUR,pk:["silver","gold","platinum"],nocap:1,d:"Manufacturing",e:"🏭",t:"Manufacturing Industry Readiness Program (MIRP)",h:80,f:4999,mode:"Hybrid · 10 days",s:"Get job-ready for manufacturing in 10 days: applied maths, physics and chemistry, shop-floor communication, quality and safety, then hands-on measurement, assembly and inspection, with a skill scorecard and placement support.",l:["Apply maths to tolerances, conversions and production rates.","Use physics and chemistry ideas behind machines, materials and lubricants.","Solve shop-floor problems with fishbone and 5 Why.","Read SOPs, report defects and hand over a shift clearly.","Work safely with PPE, 5S, inspection and traceability.","Measure with vernier calipers and micrometers and read drawings."],o:["Measure and inspect parts against drawing tolerances.","Follow assembly procedures and torque discipline.","Identify defects and contain suspect parts.","Earn a MIRP skill scorecard across 8 competency areas.","Prepare a readiness profile and resume for manufacturing roles.","Be ready for production, quality and assembly trainee roles."],k:["Manufacturing","Quality","Measurement"],tech:["Vernier calipers","Micrometers","Engineering drawings","Torque wrench","5S","Fishbone and 5 Why","SOPs","PPE"],why:"Manufacturing plants need entry-level people who can measure, follow SOPs, spot defects and work safely from day one. MIRP builds exactly those skills in 10 days and proves them with a weighted skill scorecard that employers can read.",apps:["Measuring and inspecting machined parts against drawings","Assembling components with the right tools, fasteners and torque","Finding defects and containing suspect parts","Keeping the shop floor safe and organised with PPE and 5S","Reporting problems and handing over a shift clearly"],biz:"Automotive, auto-component and precision-engineering plants lose time and money when new joiners need months of training. A MIRP candidate already knows tolerances, measurement, assembly discipline, quality checks and safety, so the plant gets a productive trainee faster and with fewer defects."}];
+{i:27,img:"/assets/courses/mirp-banner.svg",start:"2027-01-02",cur:MIRP_CUR,pk:["silver","gold","platinum"],nocap:1,d:"Manufacturing",e:"🏭",t:"Manufacturing Industry Readiness Program (MIRP)",h:80,f:4999,mode:"Hybrid · 10 days",s:"Get job-ready for manufacturing in 10 days: applied maths, physics and chemistry, shop-floor communication, quality and safety, then hands-on measurement, assembly and inspection, with a skill scorecard and placement support.",l:["Apply maths to tolerances, conversions and production rates.","Use physics and chemistry ideas behind machines, materials and lubricants.","Solve shop-floor problems with fishbone and 5 Why.","Read SOPs, report defects and hand over a shift clearly.","Work safely with PPE, 5S, inspection and traceability.","Measure with vernier calipers and micrometers and read drawings."],o:["Measure and inspect parts against drawing tolerances.","Follow assembly procedures and torque discipline.","Identify defects and contain suspect parts.","Earn a MIRP skill scorecard across 8 competency areas.","Prepare a readiness profile and resume for manufacturing roles.","Be ready for production, quality and assembly trainee roles."],k:["Manufacturing","Quality","Measurement"],tech:["Vernier calipers","Micrometers","Engineering drawings","Torque wrench","5S","Fishbone and 5 Why","SOPs","PPE"],why:"Manufacturing plants need entry-level people who can measure, follow SOPs, spot defects and work safely from day one. MIRP builds exactly those skills in 10 days and proves them with a weighted skill scorecard that employers can read.",apps:["Measuring and inspecting machined parts against drawings","Assembling components with the right tools, fasteners and torque","Finding defects and containing suspect parts","Keeping the shop floor safe and organised with PPE and 5S","Reporting problems and handing over a shift clearly"],biz:"Automotive, auto-component and precision-engineering plants lose time and money when new joiners need months of training. A MIRP candidate already knows tolerances, measurement, assembly discipline, quality checks and safety, so the plant gets a productive trainee faster and with fewer defects."}];
 var AIDEF={1:{jr:['Network Support Engineer','Junior Network Administrator','NOC Engineer (L1)','System Administrator (L1)','IT Help Desk Engineer'],ind:['IT services & managed service providers','Telecom & internet providers','Banking & financial services IT','Data centres & cloud providers','Government & PSU IT'],pre:['Basic computer skills','No prior networking experience needed']},
 2:{jr:['PCB Design Engineer (Trainee)','Electronics Test Technician','Hardware Design Intern','Embedded Hardware Technician'],ind:['Electronics manufacturing (EMS)','Consumer electronics','Automotive & EV electronics','IoT device makers','Defence & aerospace electronics'],pre:['Basic computer skills','Basic physics or electronics is helpful']},
 3:{jr:['GIS Analyst','Terrain Modeling Specialist','Remote Sensing Analyst','Survey Technician'],ind:['Urban planning','Agriculture','Forestry & environment','Disaster management','Mining'],pre:['Basic computer skills','Familiarity with maps is helpful']},
@@ -1868,7 +1871,7 @@ function enr(){return ld('sf_enr',{})}
 function myE(){return US?(enr()[US.email]||{}):{}}
 function li(a){return a.map(function(x){return '<li>'+x+'<\/li>'}).join('')}
 var VP={};
-function vp(id,S,sec,lbl){VP[id]={n:S.length,sec:sec,t:0,T:null};return '<div class="xd" id="'+id+'">'+S.map(function(x,i){return '<div class="sc'+(i?'':' on')+'">'+x+'<\/div>'}).join('')+'<button class="xp" id="'+id+'_o" onclick="vpT(\''+id+'\')"><div><b>▶<\/b>'+(lbl||'Play')+'<\/div><\/button><\/div><div class="xc"><button id="'+id+'_b" onclick="vpT(\''+id+'\')">▶<\/button><div class="prog"><i id="'+id+'_r" style="width:0"><\/i><\/div><span id="'+id+'_m">0:00 / 0:'+p2(sec)+'<\/span><\/div>'}
+/* cover (optional): a picture that covers the slides until play is pressed */function vp(id,S,sec,lbl,cover){VP[id]={n:S.length,sec:sec,t:0,T:null};return '<div class="xd" id="'+id+'">'+S.map(function(x,i){return '<div class="sc'+(i?'':' on')+'">'+x+'<\/div>'}).join('')+'<button class="xp'+(cover?' xpc" style="background-image:linear-gradient(rgba(6,18,38,0) 45%,rgba(6,18,38,.78)),url(&quot;'+esc(cover)+'&quot;)':'')+'" id="'+id+'_o" onclick="vpT(\''+id+'\')"><div><b>▶<\/b>'+(lbl||'Play')+'<\/div><\/button><\/div><div class="xc"><button id="'+id+'_b" onclick="vpT(\''+id+'\')">▶<\/button><div class="prog"><i id="'+id+'_r" style="width:0"><\/i><\/div><span id="'+id+'_m">0:00 / 0:'+p2(sec)+'<\/span><\/div>'}
 function vpD(id){var v=VP[id];if(!$(id))return;var t=Math.min(v.sec,v.t),k=Math.min(v.n-1,Math.floor(t/(v.sec/v.n)));document.querySelectorAll('#'+id+' .sc').forEach(function(e,i){e.classList.toggle('on',i==k)});$(id+'_r').style.width=(t/v.sec*100)+'%';$(id+'_m').textContent='0:'+p2(Math.floor(t))+' / 0:'+p2(v.sec)}
 function vpS(id){var v=VP[id];if(v&&v.T){clearInterval(v.T);v.T=null}}
 function vpStopAll(){for(var k in VP)vpS(k)}
@@ -1876,7 +1879,7 @@ function demoStop(){vpStopAll()}
 function vpT(id){var v=VP[id];if(v.T){vpS(id);$(id+'_b').textContent='▶';return}if(v.t>=v.sec)v.t=0;var st=Date.now()-v.t*1000;$(id+'_o').style.display='none';$(id+'_b').textContent='⏸';v.T=setInterval(function(){if(!$(id)){vpS(id);return}v.t=(Date.now()-st)/1000;if(v.t>=v.sec){v.t=v.sec;vpS(id);$(id+'_b').textContent='↻'}vpD(id)},150);vpD(id)}
 function promo(){$('pr').innerHTML=vp('promo',['<div style="font-size:48px">🎓<\/div><h4>ingage EduTech<\/h4><p>Learn · Upskill · Grow<\/p>','<h4>IT Network System Administrator<\/h4><p>Networking · Servers · Firewalls · Troubleshooting<\/p>','<h4>Live projects &amp; expert mentors<\/h4><p>Labs in every module, capstone projects<\/p>','<h4>Certificate &amp; placement support<\/h4><p>Portfolio reviews and mock interviews<\/p>','<div style="font-size:44px">🚀<\/div><h4>Reserve your seat<\/h4><p>Pick a course and enroll today<\/p>'],30,'Watch intro video (30 sec)')}
 function demo(c){if(DEMO[c.i])return '<video controls controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" playsinline src="'+DEMO[c.i]+'" style="width:100%;border-radius:14px;margin-bottom:14px"><\/video>';
-return vp('dm',['<div style="font-size:52px">'+c.e+'<\/div><h4>'+c.t+'<\/h4><p>'+c.s+'<\/p>','<span class="pill">Step 1 · Learn<\/span><h4>What you’ll learn<\/h4><ul>'+li(c.l.slice(0,2))+'<\/ul>','<span class="pill">Step 2 · Practice<\/span><h4>Hands-on labs<\/h4><ul>'+li(c.l.slice(2,4))+'<\/ul>','<span class="pill">Step 3 · Build<\/span><h4>You’ll walk away with<\/h4><ul>'+li(c.o.slice(0,2))+'<\/ul>','<div style="font-size:44px">🚀<\/div><h4>Start learning today<\/h4><p>'+c.h+' hours · Enroll now<\/p>'],30,'Watch 30-sec demo')}
+return vp('dm',['<div style="font-size:52px">'+c.e+'<\/div><h4>'+c.t+'<\/h4><p>'+c.s+'<\/p>','<span class="pill">Step 1 · Learn<\/span><h4>What you’ll learn<\/h4><ul>'+li(c.l.slice(0,2))+'<\/ul>','<span class="pill">Step 2 · Practice<\/span><h4>Hands-on labs<\/h4><ul>'+li(c.l.slice(2,4))+'<\/ul>','<span class="pill">Step 3 · Build<\/span><h4>You’ll walk away with<\/h4><ul>'+li(c.o.slice(0,2))+'<\/ul>','<div style="font-size:44px">🚀<\/div><h4>Start learning today<\/h4><p>'+c.h+' hours · Enroll now<\/p>'],30,'Watch 30-sec demo',c.i==27?c.img:'')}
 var CHAT_API='';/* LIVE AI: URL of your chat backend returning {"reply":"..."}. Empty = /api/chat of the backend when CFG.api is set (or of this address on localhost). Never put AI keys here. */
 var CH=[],KW={network:1,networking:1,ccna:1,router:1,server:1,servers:1,sysadmin:1,administrator:1,pcb:2,kicad:2,tinkercad:2,"circuit board":2,arduino:2,breadboard:2,lidar:3,"point cloud":3,terrain:3,dem:3,gis:3,ar:4,vr:4,xr:4,unity:4,"digital twin":5,"architectural visualization":18,"architectural visualisation":18,archviz:18,"3d rendering":18,"industrial metaverse":19,metaverse:19,"game development":20,"game developer":20,"game dev":20,"graphic design":21,"graphic designer":21,photoshop:21,illustrator:21,"embedded system":23,"embedded systems":23,embedded:23,microcontroller:23,microcontrollers:23,"micro controller":23,"c programming":23,"embedded c":23,stm32:23,"8051":23,firmware:23,"software testing":24,"test automation":24,"automation testing":24,selenium:24,"manual testing":24,tester:24,"qa testing":24,"ui/ux":25,"ui ux":25,"ux design":25,"ui design":25,"ux designer":25,"ui designer":25,figma:25,"user experience":25,"data warehousing":22,"data warehouse":22,etl:22,"data engineering":22,"data engineer":22,"digital marketing":17,seo:17,marketing:17,"google ads":17,"social media":17,"social media marketing":17,"email marketing":17,"content marketing":17,"affiliate marketing":17,"influencer marketing":17,"sensor integration":16,"sensors integration":16,"motor driver":16,"motor drivers":16,l298n:16,actuator:16,actuators:16,"network essentials":15,"networking basics":15,"basic networking":15,"networking fundamentals":15,"industry 4.0":14,"industry 5.0":14,"industry 4":14,"industry 5":14,iiot:14,"industrial iot":14,"smart manufacturing":14,"smart factory":14,modbus:14,"opc ua":14,opcua:14,influxdb:14,"data analytics":13,"data analysis":13,"data analyst":13,"data science":13,"data scientist":13,"machine learning":13,python:13,pandas:13,numpy:13,visualization:13,visualisation:13,"big data":13,nlp:13,"computer network":12,"computer networks":12,"lan and wan":12,"lan & wan":12,lan:12,wan:12,"sd-wan":12,sdwan:12,ospf:12,bgp:12,subnetting:12,"network cabling":11,cabling:11,"structured cabling":11,crimping:11,rj45:11,fibre:11,fiber:11,"optical fibre":11,"optical fiber":11,otdr:11,wireshark:11,grafana:11,iperf:11,"internet of things":10,iot:10,esp32:10,blynk:10,mqtt:10,thingspeak:10,"node red":10,kodular:10,simulation:5,cyber:6,security:6,"ethical hacking":6,flutter:7,dart:7,"mobile app":7,"mobile apps":7,android:7,ios:7,"app development":7,ev:8,evs:8,"electric vehicle":8,"electric vehicles":8,bms:8,"ev charging":8,robot:9,robots:9,robotics:9,"industrial robot":9,"teach pendant":9,plc:9,cobot:9};
 /* match the most specific keyword first: phrases before single words ("network cabling" before "network") */
@@ -2229,7 +2232,7 @@ function adPgBar(k,n){if(n<=PGN)return '';var last=Math.ceil(n/PGN)-1,p=PGS[k]||
 function adPgGo(k,dl){PGS[k]=Math.max(0,(PGS[k]||0)+dl);if(PGF[k])PGF[k]();else adRender();var m=$('adb');if(m&&m.scrollIntoView)m.scrollIntoView({block:'start'})}
 function adRender(){if(PGT!==AT){PGT=AT;PGS={}}var D=adData(),h='';
  if(AT=='sk'||AT=='mirp')AT='ln'; /* Skill scores and MIRP are part of Learners (skill-plans.js adPeople) */
- var T=[['ov','📊 Overview'],['crs','📚 Courses'],['ln','👩‍🎓 Learners'],['pay','💳 Payments'],['perr','⚠️ Payment errors'],['dbt','💬 Doubts'+(D.openD?' ('+D.openD+')':'')],['task','🧪 Practical tasks'+(D.openT?' ('+D.openT+')':'')],['mcq','📝 MCQ results'],['cert','🎓 Certificates'],['jobs','💼 Jobs & internships'],['apps','📨 Applications'+(D.newA?' ('+D.newA+')':'')],['hack','🏆 Hackathons']];
+ var T=[['ov','📊 Overview'],['crs','📚 Courses'],['pkg','📦 Packages'],['ln','👩‍🎓 Learners'],['pay','💳 Payments'],['perr','⚠️ Payment errors'],['dbt','💬 Doubts'+(D.openD?' ('+D.openD+')':'')],['task','🧪 Practical tasks'+(D.openT?' ('+D.openT+')':'')],['mcq','📝 MCQ results'],['cert','🎓 Certificates'],['jobs','💼 Jobs & internships'],['apps','📨 Applications'+(D.newA?' ('+D.newA+')':'')],['hack','🏆 Hackathons']];
  h+='<div class="xo" style="margin:6px 0 20px;display:flex;flex-wrap:wrap;gap:8px">'+T.map(function(x){return '<span style="flex:0 0 auto" class="chip'+(AT==x[0]?' on':'')+'" onclick="AT=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div>';
  var st=function(n,l,t){return '<div class="card"'+(t?' style="cursor:pointer" onclick="AT=\''+t+'\';adRender()"':'')+'><div class="stat">'+n+'<\/div>'+l+'<\/div>'};
  var tbl=function(hd,rows,empty){var all=rows.length;rows=adPg('t',rows);return '<div class="tw"><table style="width:100%"><thead><tr>'+hd.map(function(x){return '<th align="left">'+x+'<\/th>'}).join('')+'<\/tr><\/thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="'+hd.length+'" class="meta">'+empty+'<\/td><\/tr>')+'<\/tbody><\/table><\/div>'+adPgBar('t',all)};
@@ -2237,6 +2240,7 @@ function adRender(){if(PGT!==AT){PGT=AT;PGS={}}var D=adData(),h='';
  else if(AT=='crs'){h+=CE?cxEditor():cxList()}
  else if(AT=='ln'&&window.adPeople){h+=adPeople()}
  else if(AT=='pay'){h+='<div class="card"><div class="jb"><b>Payments &amp; invoices<\/b><button class="btn o" onclick="adExport()">⬇ Export CSV<\/button><\/div>'+tbl(['Invoice','Learner','Company / GSTIN','Mode','Amount','Date',''],D.pays.map(function(p){var b=p.x.bill||{};return '<tr><td>'+esc(p.x.inv||'—')+'<\/td><td>'+esc(p.n)+'<div class="meta" style="font-size:12px">'+esc(p.e)+'<br>📚 '+esc(p.t)+'<\/div><\/td><td>'+(b.co?esc(b.co)+'<div class="meta" style="font-size:12px">'+esc(b.gstin||'')+'<\/div>':'—')+'<\/td><td>'+esc(p.x.pm||'—')+'<\/td><td>'+fee(p.x.amt)+'<\/td><td>'+esc(p.x.date)+'<\/td><td>'+(p.ci==null?p.x.inv&&!p.x.pkg?'<button class="btn o" onclick="payRcpt(\''+esc(p.no)+'\')">Invoice<\/button>':'<span class="meta">'+(p.x.pkg?'Invoice when a course is opened':p.x.wait?'Invoice after first login':'Invoice not issued yet')+'<\/span>':'<button class="btn o" onclick="rcpt(\''+esc(p.e)+'\','+p.ci+')">Invoice<\/button>')+'<\/td><\/tr>'}),'No payments yet.')+'<\/div>'}
+ else if(AT=='pkg'){h+=window.adPkgs?adPkgs():''}
  else if(AT=='perr'){h+=window.adPerr?adPerr():''}
  else if(AT=='dbt'){var ds=D.ds.filter(function(x){return ADF=='all'||(ADF=='open'?!x[2].a:!!x[2].a)});
   h+='<div class="card"><div class="jb"><b>Student doubts<\/b><div class="xo">'+[['open','Open ('+D.openD+')'],['ans','Answered ('+(D.ds.length-D.openD)+')'],['all','All ('+D.ds.length+')']].map(function(x){return '<span class="chip'+(ADF==x[0]?' on':'')+'" onclick="ADF=\''+x[0]+'\';adRender()">'+x[1]+'<\/span>'}).join('')+'<\/div><\/div><p class="meta" style="margin-top:6px">Doubts come from the chat assistant and the LMS. Learners see your reply under <b>My doubts<\/b> in the chat.<\/p>'+
@@ -3968,6 +3972,113 @@ window.INDIA_PLACES={
       '.lrpi{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font-size:14.5px}.lrpi>.meta,.lrpi>table{flex:1 0 100%}.lrpsc{display:flex;align-items:center;gap:14px;max-width:560px;margin:10px 0;font-size:14.5px}.lrpsc span{flex:0 0 190px}.lrpsc .adbar{flex:1}.lrp{position:relative}.lrph{padding-right:56px}.lrpx{position:absolute;top:18px;right:18px;width:42px;height:42px;border:1px solid #cfd8e6;border-radius:50%;background:#fff;color:#0f1b33;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.lrpx:hover{background:#eef4ff}@media(max-width:560px){.lrptb th{width:120px}.lrpsc span{flex-basis:120px}}';
     w.document.head.appendChild(st);
   } catch (e) { /* no head */ }
+})(window);
+
+</script>
+<script>
+/* ingage EduTech – Admin → 📦 Packages (staff only): every yearly package with its price, credit, number of courses and text,
+ * how many were sold, and a switch that shows it to learners or hides it. Saved on the server (GET /api/admin/packages,
+ * PATCH /api/admin/packages/:code → MongoDB subscriptionPackages); learners see the change the next time they open Packages.
+ * A learner who already bought a package keeps it as bought, also when it is changed or hidden here.
+ */
+(function (w) {
+  'use strict';
+  var d = w.document, $ = function (i) { return d.getElementById(i); };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var inr = function (n) { return '₹' + (+n || 0).toLocaleString('en-IN'); };
+  var A = { list: null, err: '', edit: '', msg: '', busy: false };
+  var FEATURES = ['Courses', 'Use cases', 'Projects', 'Hackathons', 'Practical labs', 'Assessment', 'Certification', 'Internship screening', 'Placement preparation', 'Employer connect'];
+
+  function client(cb) {
+    if (!(w.sbOn && w.sbOn())) return cb(null);
+    w.sbGet(function (c) { cb(c && c.admin && c.savePackage ? c : null); });
+  }
+  function load() {
+    client(function (c) {
+      if (!c) { A.err = 'This needs the InGage backend.'; return draw(); }
+      c.admin('packages').then(function (r) {
+        A.err = r.error ? (r.status == 404 ? 'The server has not been updated with package editing yet.' : r.error.message || 'Could not load the packages.') : '';
+        if (!r.error) A.list = (r.data && r.data.packages) || [];
+        draw();
+      }, function () { A.err = 'Could not reach the server. Please try again.'; draw(); });
+    });
+  }
+  function toast(t) { if (w.sw) w.sw({ toast: true, position: 'top-end', icon: 'success', title: t, timer: 2200, showConfirmButton: false }); }
+  // body → the server; the list then shows what the server saved
+  function save(code, body, done) {
+    if (A.busy) return; A.busy = true;
+    client(function (c) {
+      var end = function (e, p) { A.busy = false; if (!e) A.list = A.list.map(function (x) { return x.packageCode == p.packageCode ? p : x; }); done(e); };
+      if (!c) return end('This needs the InGage backend.');
+      c.savePackage(code, body).then(function (r) { if (r.error || !r.data || !r.data.package) end((r.error && r.error.message) || 'Could not save. Please try again.'); else end(null, r.data.package); },
+        function () { end('Could not reach the server. Please try again.'); });
+    });
+  }
+  var of = function (code) { return (A.list || []).filter(function (p) { return p.packageCode == code; })[0]; };
+  var courses = function (p) { return p.courseLimit == null ? 'All courses' : p.courseLimit + ' course' + (p.courseLimit == 1 ? '' : 's'); };
+
+  function css() {
+    if ($('apkcss')) return; var s = d.createElement('style'); s.id = 'apkcss';
+    s.textContent = '.apk{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:18px}.apkc{display:flex;flex-direction:column;background:#fff;border:1px solid #e3e8ef;border-top:5px solid var(--pc,#0b3272);border-radius:16px;padding:18px}' +
+      '.apkc.off{background:#f7f8fa}.apkc.off .apkb{opacity:.6}.apkt{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.apkt h3{margin:0;font-size:19px;color:#0f1f3d}.apkt small{color:#5b6779}' +
+      '.apks{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#e6f4d7;color:#3f6d10;white-space:nowrap}.apks.off{background:#e8ebf0;color:#4b5768}.apkp{font-size:28px;font-weight:800;color:#0b3272;margin:10px 0 12px}.apkp small{font-size:13px;font-weight:600;color:#5b6779}' +
+      '.apkb dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:0 0 16px;font-size:14px}.apkb dt{color:#5b6779}.apkb dd{margin:0;font-weight:700;color:#0f1f3d;text-align:right}.apka{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid #eef2f7}' +
+      '.apkw{display:inline-flex;align-items:center;gap:9px;border:0;background:none;padding:6px 0;font:600 14px Inter,sans-serif;color:#0f1f3d;cursor:pointer}.apkw i{position:relative;width:42px;height:24px;border-radius:99px;background:#b9c2cf;transition:background .2s}.apkw i:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}' +
+      '.apkw[aria-checked=true] i{background:#5e9620}.apkw[aria-checked=true] i:after{transform:translateX(18px)}.apkw:focus-visible{outline:2px solid #0b3272;outline-offset:3px;border-radius:8px}' +
+      '.apkf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 18px;margin:16px 0}.apkf label,.apkl label{display:block;font-weight:600;font-size:13.5px;margin:0 0 5px}.apkf input,.apkl input{width:100%;box-sizing:border-box;margin:0}.apkf input[type=color]{height:44px;padding:4px}.apkf .wide{grid-column:1/-1}.apkf .ck{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:500}.apkf .ck input{width:auto}' +
+      '.apkl{display:grid;gap:10px;margin:8px 0 18px}.apkl div{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:12px}.apkl label{margin:0}.apkm{color:#b3261e;font-weight:600;margin:0 0 12px}@media(max-width:640px){.apkl div{grid-template-columns:1fr;gap:4px}}';
+    d.head.appendChild(s);
+  }
+  function card(p) {
+    var on = p.isActive, c = esc(p.packageCode);
+    return '<div class="apkc' + (on ? '' : ' off') + '" style="--pc:' + esc(p.color || '#0b3272') + '"><div class="apkb"><div class="apkt"><div><h3>' + esc(p.name) + '<\/h3><small>' + esc(p.stage || 'No stage name') + '<\/small><\/div><span class="apks' + (on ? '' : ' off') + '">' + (on ? 'Visible' : 'Hidden') + '<\/span><\/div>' +
+      '<div class="apkp">' + inr(p.price) + ' <small>a year<\/small><\/div><dl><dt>Opens<\/dt><dd>' + courses(p) + '<\/dd><dt>Credit for the next upgrade<\/dt><dd>' + (p.skillCredit ? inr(p.skillCredit) : '—') + '<\/dd><dt>Sold<\/dt><dd>' + p.sold + '<\/dd><dt>Running now<\/dt><dd>' + p.active + '<\/dd><\/dl><\/div>' +
+      '<div class="apka"><button type="button" class="apkw" role="switch" aria-checked="' + on + '" aria-label="Show ' + esc(p.name) + ' to learners" onclick="adPkgShow(\'' + c + '\')"><i><\/i>Show to learners<\/button><button type="button" class="btn o hbsm" onclick="adPkgEdit(\'' + c + '\')">Edit<\/button><\/div><\/div>';
+  }
+  function form(p) {
+    var inp = function (id, l, v, more, wide) { return '<div' + (wide ? ' class="wide"' : '') + '><label for="' + id + '">' + l + '<\/label><input id="' + id + '" value="' + esc(v) + '" ' + (more || '') + '><\/div>'; };
+    var all = p.courseLimit == null, got = p.features || [], names = got.map(function (f) { return f[0]; });
+    A.names = names.concat(FEATURES.filter(function (n) { return names.indexOf(n) < 0; }));
+    return '<div class="card"><button type="button" class="btn o hbsm" onclick="adPkgEdit(\'\')">← Back to packages<\/button><h3 style="margin:12px 0 2px">Edit ' + esc(p.name) + '<\/h3><p class="meta" style="margin:0">Learners who already bought this package keep it as they bought it.<\/p>' +
+      '<div class="apkf">' + inp('apk_name', 'Name', p.name, 'maxlength="40"') + inp('apk_stage', 'Stage name', p.stage || '', 'maxlength="60" placeholder="e.g. Practise"') + inp('apk_price', 'Price a year (₹, GST included)', p.price, 'type="number" min="1" step="1" inputmode="numeric"') +
+      inp('apk_credit', 'Upgrade credit (₹)', p.skillCredit || 0, 'type="number" min="0" step="1" inputmode="numeric"') +
+      '<div><label for="apk_limit">Courses it opens<\/label><input id="apk_limit" type="number" min="1" step="1" inputmode="numeric" value="' + (all ? '' : p.courseLimit) + '"' + (all ? ' disabled' : '') + '><label class="ck"><input id="apk_all" type="checkbox"' + (all ? ' checked' : '') + ' onchange="document.getElementById(\'apk_limit\').disabled=this.checked"> All courses<\/label><\/div>' +
+      inp('apk_color', 'Colour', /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#0b3272', 'type="color"') + inp('apk_note', 'Note under the features', p.note || '', 'maxlength="300"', 1) + '<\/div>' +
+      '<b>What it includes<\/b><p class="meta" style="margin:4px 0 12px">Leave a line empty to show it as “Not included”.<\/p><div class="apkl">' + A.names.map(function (n, i) { var f = got[names.indexOf(n)]; return '<div><label for="apk_f' + i + '">' + esc(n) + '<\/label><input id="apk_f' + i + '" maxlength="120" value="' + esc((f && f[1]) || '') + '" placeholder="Not included"><\/div>'; }).join('') + '<\/div>' +
+      '<p class="apkm" id="apk_msg" role="alert">' + esc(A.msg) + '<\/p><button type="button" class="btn" id="apk_save" onclick="adPkgSave()">Save package<\/button> <button type="button" class="btn o" onclick="adPkgEdit(\'\')">Cancel<\/button><\/div>';
+  }
+  function html() {
+    if (A.err && !A.list) return '<div class="card"><b>Packages<\/b><p class="meta">' + esc(A.err) + '<\/p><button type="button" class="btn o" onclick="adPkgLoad()">Try again<\/button><\/div>';
+    if (!A.list) return '<div class="card"><p class="meta" style="margin:0">Loading packages…<\/p><\/div>';
+    if (A.edit && of(A.edit)) return form(of(A.edit));
+    return '<div class="card"><h3 style="margin:0">Packages<\/h3><p class="meta" style="margin:4px 0 0">Change a price or what a package includes, or hide it from learners. A hidden package is not shown or sold; learners who bought it keep it.<\/p>' +
+      '<div class="apk">' + A.list.map(card).join('') + '<\/div><\/div>';
+  }
+  function draw() { var b = $('apk'); if (b) b.innerHTML = html(); }
+  w.adPkgs = function () { css(); if (!A.edit) setTimeout(load, 0); return '<div id="apk">' + html() + '<\/div>'; };
+  w.adPkgLoad = function () { A.err = ''; draw(); load(); };
+  w.adPkgEdit = function (code) { A.edit = code; A.msg = ''; draw(); w.scrollTo(0, 0); };
+  w.adPkgShow = function (code) {
+    var p = of(code); if (!p) return;
+    var go = function () { save(code, { isActive: !p.isActive }, function (e) { draw(); if (e) { if (w.sw) w.sw({ icon: 'warning', title: 'Not changed', text: e, confirmButtonText: 'OK' }); } else toast(p.name + (p.isActive ? ' is hidden from learners' : ' is visible to learners')); }); };
+    if (!p.isActive || !w.sw) return go();
+    w.sw({ icon: 'question', title: 'Hide ' + p.name + '?', text: 'Learners can no longer see or buy it. ' + (p.active ? p.active + ' running now will continue.' : 'You can show it again any time.'), showCancelButton: true, confirmButtonText: 'Hide', cancelButtonText: 'Cancel' }).then(function (r) { if (r && r.isConfirmed) go(); });
+  };
+  w.adPkgSave = function () {
+    var p = of(A.edit); if (!p || A.busy) return;
+    var v = function (i) { return $(i).value.trim(); }, n = function (i) { return v(i) === '' ? null : Number(v(i)); }, all = $('apk_all').checked;
+    var say = function (m) { A.msg = m; $('apk_msg').textContent = m; };
+    if (!v('apk_name')) return say('Type the package name.');
+    if (!(n('apk_price') >= 1)) return say('Type the price.');
+    if (!all && !(n('apk_limit') >= 1)) return say('Type how many courses it opens, or tick All courses.');
+    say(''); $('apk_save').disabled = true; $('apk_save').textContent = 'Saving…';
+    save(p.packageCode, { name: v('apk_name'), stage: v('apk_stage'), price: n('apk_price'), skillCredit: n('apk_credit') || 0, courseLimit: all ? null : n('apk_limit'), color: v('apk_color'), note: v('apk_note'),
+      features: A.names.map(function (x, i) { return [x, v('apk_f' + i)]; }) }, function (e) {
+      if (e) { say(e); $('apk_save').disabled = false; $('apk_save').textContent = 'Save package'; return; }
+      w.adPkgEdit(''); toast(v2(p.packageCode) + ' saved');
+    });
+  };
+  function v2(code) { var p = of(code); return p ? p.name : 'Package'; }
 })(window);
 
 </script>
@@ -8568,7 +8679,7 @@ window.INDIA_PLACES={
   }
   /* admin layout: one left menu with short headings, and the page on the right */
   var HEAD = { ov: 'MAIN', dbt: 'LEARNING', jobs: 'CAREERS' };
-  var LICO = { ov: 'chart', crs: 'book', ln: 'cap', husr: 'users', hcol: 'building', hbat: 'calendar', hamb: 'globe', pay: 'card', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
+  var LICO = { ov: 'chart', crs: 'book', pkg: 'award', ln: 'cap', husr: 'users', hcol: 'building', hbat: 'calendar', hamb: 'globe', pay: 'card', dbt: 'chat', task: 'flask', jobs: 'brief', apps: 'mail', hack: 'trophy', cert: 'award', mcq: 'list', perr: 'alert' };
   function layout(b) {
     if (b.querySelector(':scope > .adl')) return;
     var bar = b.querySelector(':scope > .xo'); if (!bar) return;
@@ -10509,7 +10620,12 @@ window.INDIA_PLACES={
     if (c) return '<div class="pkcr on" title="' + esc(p.pay.creditFrom || '') + ' bought: ' + rs(c) + ' off ' + esc(p.name) + '"><small>' + esc(p.pay.creditFrom || 'Earlier package') + ' → ' + esc(p.name) + '<\/small>🎁 Credit applied <b>− ' + rs(c) + '<\/b><\/div>';
     return p.skillCredit ? '<div class="pkcr" title="Once this package is paid, its credit comes off a higher package">🏅 Buy it: get ' + rs(p.skillCredit) + ' off your next upgrade<\/div>' : '';
   }
-  var CREDIT_NOTE = '<p class="spnote">Every package you buy gives you credit: Bronze ₹500, Silver ₹1,000, Gold ₹1,500, Platinum ₹2,000. It comes off the next higher package (Bronze → Silver → Gold → Platinum; Platinum again for Platinum), once, after your payment is confirmed.<\/p>';
+  // the packages on sale and their credits, as Admin → Packages has them now
+  function creditNote(list) {
+    var L = list.filter(function (p) { return p.skillCredit > 0; }), top = list[list.length - 1]; if (!L.length) return '';
+    return '<p class="spnote">Every package you buy gives you credit: ' + L.map(function (p) { return esc(p.name) + ' ' + rs(p.skillCredit); }).join(', ') + '. It comes off the next higher package' +
+      (list.length > 1 ? ' (' + list.map(function (p) { return esc(p.name); }).join(' → ') + '; ' + esc(top.name) + ' again for ' + esc(top.name) + ')' : '') + ', once, after your payment is confirmed.<\/p>';
+  }
   // the courses the skill assessment recommended (MIRP: the MIRP course), newest report; numbers
   function recNums() { return ((SP.report && SP.report.recommendedCourses) || []).map(function (c) { return +c.courseNumber; }); }
   // a banner above the package cards (the cards stay short): the courses the skill assessment recommended and the package
@@ -10564,7 +10680,7 @@ window.INDIA_PLACES={
     }).join('');
     return (A ? activeView(A) : '<div class="sdsh"><div><h3 style="margin:0">Yearly packages<\/h3><p class="meta" style="margin:4px 0 0">One payment, many courses: open the courses you choose, any time during the year.<\/p><\/div>' +
         (SP.report || !SP.reportOk ? '' : '<button type="button" class="lk" onclick="spStart()">Not sure? Take the skill assessment →<\/button>') + '<\/div>') +
-      (A ? '<h3 class="sds">Upgrade or renew<\/h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁<\/span><div><b>' + rs(M.credit.amount) + ' credit<\/b> from your ' + esc(M.credit.fromPackage || '') + ' package. It comes off a higher package (shown on its card).<\/div><\/div>' : '') + (A ? '' : recBanner()) + '<div class="sppk">' + cards + '<\/div>' + CREDIT_NOTE +
+      (A ? '<h3 class="sds">Upgrade or renew<\/h3>' : '') + (M.credit && M.credit.amount ? '<div class="spcred" role="status"><span style="font-size:22px">🎁<\/span><div><b>' + rs(M.credit.amount) + ' credit<\/b> from your ' + esc(M.credit.fromPackage || '') + ' package. It comes off a higher package (shown on its card).<\/div><\/div>' : '') + (A ? '' : recBanner()) + '<div class="sppk">' + cards + '<\/div>' + creditNote(M.packages) +
       (hist ? '<h3 class="sds" style="margin-top:26px">My package payments<\/h3><div class="card" style="margin:0" data-keep>' + hist + '<\/div>' : '');
   };
 
@@ -11388,10 +11504,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=my87phbu"></script>
-<script src="flow.js?v=my87phbu"></script>
-<script src="course-cloud.js?v=my87phbu"></script>
-<script src="site-live.js?v=my87phbu"></script>
-<script src="course-page.js?v=my87phbu"></script>
+<script src="embed.js?v=my8dw5hs"></script>
+<script src="flow.js?v=my8dw5hs"></script>
+<script src="course-cloud.js?v=my8dw5hs"></script>
+<script src="site-live.js?v=my8dw5hs"></script>
+<script src="course-page.js?v=my8dw5hs"></script>
 </body>
 </html>

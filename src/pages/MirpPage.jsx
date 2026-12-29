@@ -63,6 +63,7 @@ export default function MirpPage({ onNavigate }) {
     <main className="mirp">
       <section className="mirp-hero">
         <div className="container mirp-hero-in">
+          <div>
           <span className="mirp-kicker"><Factory size={16} /> InGage industry program</span>
           <h1>Manufacturing Industry Readiness Program <span>(MIRP)</span></h1>
           <p>Get job-ready for manufacturing in 10 days: the engineering basics, shop-floor communication, quality and safety, then hands-on measurement, assembly and inspection, with a skill scorecard and placement support.</p>
@@ -76,6 +77,8 @@ export default function MirpPage({ onNavigate }) {
             <button type="button" className="mirp-btn" onClick={enroll}>Enroll in MIRP <ArrowRight size={18} /></button>
             <button type="button" className="mirp-btn o" onClick={() => onNavigate && onNavigate("/contact-us")}>Talk to a counselor</button>
           </div>
+          </div>
+          <img className="mirp-pic" src="/assets/courses/mirp-banner.svg" width="1200" height="675" alt="A factory line with a robot arm, machined gears, a caliper and a quality check screen" />
         </div>
       </section>
 
@@ -143,7 +146,7 @@ export default function MirpPage({ onNavigate }) {
 
       <section className="container mirp-sec mirp-end">
         <h2>Ready to start your manufacturing career?</h2>
-        <p>Enroll online, or choose MIRP as one of the courses in a yearly package such as Bronze.</p>
+        <p>Enroll online, or choose MIRP as one of the courses in a Silver, Gold or Platinum yearly package.</p>
         <button type="button" className="mirp-btn" onClick={enroll}>Enroll in MIRP <ArrowRight size={18} /></button>
       </section>
     </main>
