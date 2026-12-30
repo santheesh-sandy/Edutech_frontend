@@ -296,36 +296,13 @@
       return { name: file.name, size: file.size, type: file.type || '', at: new Date().toISOString(), f: f };
     });
   }
-  function cvSummary(cv) {
-    var n = Object.keys(cv.f || {}).length;
-    return '✅ <b>' + esc(cv.name) + '</b> (' + Math.max(1, Math.round(cv.size / 1024)) + ' KB)' +
-      (n ? ' · read ' + n + ' details for your Resume builder' : ' · saved (we could not read its text, you can fill the builder yourself)');
-  }
-  // sign-up form
-  w.CVP = null; // { cv, file } chosen on the sign-up form, kept until the account exists
-  w.cvPick = function (inp) {
-    var file = inp.files && inp.files[0];
-    w.CVP = null;
-    if (!file) { cvStatus('scvs', ''); return; }
-    cvStatus('scvs', 'Reading your resume…');
-    cvRead(file).then(function (cv) { w.CVP = { cv: cv, file: file }; cvStatus('scvs', cvSummary(cv)); },
-      function (e) { inp.value = ''; cvStatus('scvs', '<span style="color:#b3261e">' + esc(e.message) + '</span>'); });
-  };
-  // used by signup(): what to store with the new account (metadata stays small: fields only, no file)
-  w.cvLocal = function () { return w.CVP ? w.CVP.cv : undefined; };
+  w.CVP = null; // { cv, file } of a resume imported in the Resume builder, until it is uploaded
   function myCv() { var u = w.US && (w.ld('sf_users', {}) || {})[w.US.email]; return (u && u.cv) || null; }
   w.myCv = myCv;
   function setCv(cv) {
     if (!w.US) return; var us = w.ld('sf_users', {}), e = w.US.email;
     us[e] = us[e] || { n: w.US.name, h: '', p: 'email' }; us[e].cv = cv; w.sv('sf_users', us);
   }
-  // after sign-in: attach a resume chosen on the sign-up form to this account, and upload it when the backend is on
-  var _go = w.go;
-  w.go = function (s) {
-    var r = _go.apply(this, arguments);
-    if (s && s.role != 'a' && w.CVP && !myCv()) setCv(w.CVP.cv);
-    return r;
-  };
   // cloud-sync calls this after each pull (c = server client)
   w.cvSync = function (c, uid) {
     if (!c || !uid || !w.US) return;

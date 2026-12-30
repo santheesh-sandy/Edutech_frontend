@@ -64,7 +64,6 @@
     });
     Array.prototype.forEach.call(d.querySelectorAll('#lw .pv'), function (pv) { if (getComputedStyle(pv).position == 'static') pv.style.position = 'relative'; wm(pv); });
   }
-  w.ptDecorate = decorate;
   if (w.MutationObserver) {
     var T = null;
     new MutationObserver(function () { clearTimeout(T); T = setTimeout(decorate, 30); }).observe(d.documentElement, { childList: true, subtree: true });

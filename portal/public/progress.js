@@ -109,7 +109,6 @@
       if (!(w.msAction && w.msAction(ci, top))) toast(ci, top, newRec, !!recBefore);
     })();
   }
-  w.msCelebrate = celebrate;
 
   /* ---------- hook into the learning page ---------- */
   var _mark = w.mark, inMark = 0;

@@ -68,7 +68,7 @@
         needs: ['EV types and how they work', 'Motors, inverters and controllers', 'Battery basics and safety', 'Charging equipment', 'Electrical safety and diagnostics'],
         covers: ['EV types, motors, power electronics and batteries (Module 1)', 'Powertrain: motors, inverters, controllers (Module 3)', 'Charging basics and standards (Modules 2, 4)', 'BMS, battery safety and thermal management (Modules 5-6)'],
         gaps: 'Hands-on work on real vehicles, high-voltage safety certification and brand-specific diagnostic tools are not covered; they are learned at service centres.',
-        next: ['Finish all 6 modules and the MCQ tests', 'Complete a capstone project', 'Look for apprenticeships or internships at EV service centres', 'Get a high-voltage safety training certificate'],
+        next: ['Finish all 6 modules and the MCQ tests', 'Complete a capstone project', 'Look for internships at EV service centres', 'Get a high-voltage safety training certificate'],
         timing: 'The course is 40 hours: about 5-6 weeks at 8 hours a week. Workshop experience after that varies; there is no fixed timeline.' },
       { role: 'BMS Technician', course: 8,
         needs: ['SOC and SOH', 'Cell balancing', 'Thermal management', 'BMS hardware and CAN communication', 'Battery safety'],

@@ -30,12 +30,8 @@
     return { to: change(to, 'to'), from: change(from, 'from'), name: function (k) { return has(to, k) ? to[k] : k; } };
   }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
-  // the same change for every item of a list, or every value of an object
+  // the same change for every item of a list
   function each(m) { var f = function (d) { return function (v) { return Array.isArray(v) ? v.map(m[d]) : v; }; }; return { to: f('to'), from: f('from') }; }
-  function values(m) {
-    var f = function (d) { return function (v) { if (!isObj(v)) return v; var o = {}; Object.keys(v).forEach(function (k) { o[k] = m[d](v[k]); }); return o; }; };
-    return { to: f('to'), from: f('from') };
-  }
   // a small list with fixed places (['Trainer', 2, 5]) ↔ an object with names
   function tuple(names) {
     return {

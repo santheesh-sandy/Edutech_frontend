@@ -61,7 +61,7 @@
     roles: ['Production Trainee', 'Quality Inspector (Trainee)', 'Assembly Technician', 'Machine Operator (CNC trainee)', 'Maintenance Technician (Trainee)'],
   };
 
-  /* ---------- Admin → Learning → MIRP: every enrolled learner with progress and the skill scorecard ----------
+  /* ---------- Admin → Learners: every learner enrolled in MIRP with progress and the skill scorecard ----------
    * (the program's days, sessions and tests are edited in Admin → Courses, course 27) */
   function rows(D) {
     var M = w.MIRP;
@@ -71,25 +71,6 @@
       return { n: u.n || e.split('@')[0], e: e, p: p, S: S, date: en.date || '' };
     }).sort(function (a, b) { return b.S.readiness - a.S.readiness || b.p - a.p; });
   }
-  w.adMirp = function (D) {
-    var M = w.MIRP, esc = w.esc, R = rows(D), ready = R.filter(function (r) { return r.S.ready; }).length;
-    var th = M.areas.map(function (a) { return '<th title="' + esc(a[1]) + '">' + esc(a[1].split(' ')[a[1].indexOf('Applied') == 0 ? 1 : 0]) + ' <small>' + a[2] + '%</small></th>'; }).join('');
-    var body = R.map(function (r) {
-      return '<tr><td><b>' + esc(r.n) + '</b><div class="meta">' + esc(r.e) + '</div></td><td>' + r.p + '%</td>' + r.S.areas.map(function (a) { return '<td>' + (a.percent == null ? '—' : a.percent + '%') + '</td>'; }).join('') +
-        '<td><b>' + r.S.readiness + '%</b><div class="meta">' + esc(r.S.band) + '</div></td></tr>';
-    }).join('');
-    return '<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3 style="margin:0">🏭 Manufacturing Industry Readiness Program</h3>' +
-      '<p class="meta" style="margin:4px 0 0">' + R.length + ' enrolled · ' + ready + ' placement-ready (all 8 areas assessed, 75% or more) · days, sessions and tests are edited in Courses → course ' + ID + '.</p></div>' +
-      '<button class="btn o" type="button" onclick="adMirpCsv()">⬇ Download CSV</button></div>' +
-      (R.length ? '<div style="overflow:auto;margin-top:14px"><table class="mrpadm" style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr><th align="left">Learner</th><th>Progress</th>' + th + '<th>Readiness</th></tr></thead><tbody>' + body + '</tbody></table></div>'
-        : '<p class="meta" style="margin:14px 0 0">No learner is enrolled in MIRP yet.</p>') + '</div>';
-  };
   // email (lower case) → { p: progress %, S: scorecard } of every learner enrolled in MIRP (Admin → Learners)
   w.adMirpMap = function (D) { var m = {}; rows(D || w.adData()).forEach(function (r) { m[String(r.e).toLowerCase()] = r; }); return m; };
-  w.adMirpCsv = function () {
-    var M = w.MIRP, R = rows(w.adData());
-    w.csvDl('mirp-scorecards.csv', [['Learner', 'Email', 'Progress %'].concat(M.areas.map(function (a) { return a[1] + ' (' + a[2] + '%)'; }), ['Readiness %', 'Band'])].concat(R.map(function (r) {
-      return [r.n, r.e, r.p].concat(r.S.areas.map(function (a) { return a.percent == null ? '' : a.percent; }), [r.S.readiness, r.S.band]);
-    })));
-  };
 })(window);

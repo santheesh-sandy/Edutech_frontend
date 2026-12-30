@@ -6,7 +6,6 @@
  */
 (function (w) {
   'use strict';
-  var ID = 27;
   // per day, in the order of w.MIRP.days: [[[session title, text], …], [[question, [4 options], answer index], …]]
   var DAYS = [
     [[

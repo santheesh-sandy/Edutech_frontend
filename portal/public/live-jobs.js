@@ -1,16 +1,18 @@
 /* ingage EduTech – live internships and jobs matched to the courses.
  * The server collects them every day (GET /api/live-jobs → MongoDB liveJobs). Shown on the Internships page, in
- * Dashboard → Internships & Jobs (the learner's own courses first), and in Admin → Jobs & internships (hide, update now).
- * Visitors see the job only: no pay and no apply button.
+ * Dashboard → Internships & Jobs, and in Admin → Jobs & internships (hide, update now).
+ * A learner sees only the openings of the courses they have. The job only: no pay and no apply button.
+ * Requests: a learner's page asks for their courses only (none without a course); every list is asked for once and used
+ * again; Admin's list is asked for again after 5 minutes.
  */
 (function (w) {
   'use strict';
   var d = w.document, $ = function (i) { return d.getElementById(i); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var link = function (u) { return /^https?:\/\//i.test(u || '') ? u : ''; };
-  var STEP = 10, TYPES = [['', 'All'], ['Internship', 'Internships'], ['Fresher job', 'Fresher jobs'], ['Apprenticeship', 'Apprenticeships']];
-  var J = { list: null, courses: [], at: null, err: '', busy: false, type: '', q: '', course: null, city: '', n: STEP };
-  var A = { list: null, courses: [], st: {}, err: '', busy: false, q: '', course: '', n: 20, upd: false };
+  var STEP = 10, TYPES = [['', 'All'], ['Internship', 'Internships'], ['Fresher job', 'Jobs']];
+  var J = { list: null, key: '', courses: [], at: null, err: '', busy: false, type: '', q: '', course: null, city: '', n: STEP };
+  var A = { list: null, asked: 0, courses: [], st: {}, err: '', busy: false, q: '', course: '', n: 20, upd: false };
 
   function client(cb) { if (!(w.sbOn && w.sbOn() && w.sbGet)) return cb(null); w.sbGet(function (c) { cb(c && c.liveJobs ? c : null); }); }
   var day = function (v) { var t = v ? new Date(v) : null; return t && !isNaN(t) ? t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : ''; };
@@ -22,26 +24,29 @@
   var hasAny = function (j, ids) { return (j.courseNumbers || []).some(function (n) { return ids.indexOf(n) > -1; }); };
   var words = function (q, t) { t = t.toLowerCase(); return q.toLowerCase().split(/\s+/).every(function (x) { return t.indexOf(x) > -1; }); };
 
+  // a learner: only the openings of the courses they have. Anyone else (visitor, staff): every matched opening
+  var learner = function () { return !!(w.US && w.US.role != 'a'); };
+  var want = function () { return learner() ? 'c' + mine().sort(function (a, b) { return a - b; }).join(',') : ''; };
   function load() {
-    if (J.busy) return; J.busy = true;
+    var key = want(), ids = learner() ? mine() : null;
+    if (J.busy && J.key == key) return;
+    J.key = key; J.list = null; J.course = ''; J.city = ''; J.err = '';
+    if (ids && !ids.length) { J.list = []; J.busy = false; return draw(); }
+    J.busy = true;
     client(function (c) {
-      var end = function (e) { J.busy = false; J.err = e || ''; draw(); };
+      var end = function (e) { if (J.key != key) return; J.busy = false; J.err = e || ''; draw(); };
       if (!c) return end('off');
-      c.liveJobs.list().then(function (r) {
+      c.liveJobs.list(ids).then(function (r) {
+        if (J.key != key) return; // signed in or a course added meanwhile: the newer request counts
         if (r.error || !r.data) return end(r.status == 404 ? 'off' : 'fail');
         J.list = r.data.data || []; J.courses = r.data.courses || []; J.at = r.data.updatedAt; end();
       }, function () { end('fail'); });
     });
   }
-  // the learner's own courses first, when they have openings; everything otherwise
-  function course() {
-    if (J.course != null) return J.course;
-    var m = mine(); return m.length && (J.list || []).some(function (j) { return hasAny(j, m); }) ? 'mine' : '';
-  }
   function fits(j, skipType) {
-    var c = course();
+    var c = J.course;
     if (!skipType && J.type && j.jobType != J.type) return false;
-    if (c == 'mine' ? !hasAny(j, mine()) : c && !hasAny(j, [+c])) return false;
+    if (c && !hasAny(j, [+c])) return false;
     if (J.city && (j.cities || []).indexOf(J.city) < 0) return false;
     return !J.q || words(J.q, [j.title, j.companyName, j.location, (j.cities || []).join(' '), j.jobType].concat((j.courseNumbers || []).map(function (n) { return nameOf(J.courses, n); })).join(' '));
   }
@@ -58,46 +63,54 @@
       '@media(max-width:860px){.ljf{grid-template-columns:1fr 1fr}.ljl>li{grid-template-columns:1fr}}@media(max-width:480px){.ljf{grid-template-columns:1fr}.ljl>li{padding:15px 16px}}';
     d.head.appendChild(s);
   }
-  function tags(j, courses, first) {
-    var c = (j.courseNumbers || []).slice().sort(function (a, b) { return (first.indexOf(b) > -1) - (first.indexOf(a) > -1); }), names = c.map(function (n) { return nameOf(courses, n); }).filter(Boolean);
-    return '<div class="ljg"><span>' + esc(j.jobType) + '</span>' + names.slice(0, 2).map(function (n) { return '<span class="c">' + esc(n) + '</span>'; }).join('') +
+  function tags(j, courses) {
+    var names = (j.courseNumbers || []).map(function (n) { return nameOf(courses, n); }).filter(Boolean);
+    return '<div class="ljg"><span>' + (j.jobType == 'Internship' ? 'Internship' : 'Job') + '</span>' + names.slice(0, 2).map(function (n) { return '<span class="c">' + esc(n) + '</span>'; }).join('') +
       (names.length > 2 ? '<span class="c" title="' + esc(names.slice(2).join(', ')) + '">+' + (names.length - 2) + ' more</span>' : '') + '</div>';
   }
   function row(j) {
-    var n = left(j), sel = course(), first = sel == 'mine' ? mine() : sel ? [+sel] : mine();
-    return '<li><div><h4>' + esc(j.title) + '</h4><p class="ljo">' + esc(j.companyName) + ' <span>· ' + esc(j.location || 'Location not stated') + '</span></p>' + tags(j, J.courses, first) + '</div>' +
+    var n = left(j);
+    return '<li><div><h4>' + esc(j.title) + '</h4><p class="ljo">' + esc(j.companyName) + ' <span>· ' + esc(j.location || 'Location not stated') + '</span></p>' + tags(j, J.courses) + '</div>' +
       '<div class="ljd">' + (j.experience ? '<span>Experience: ' + esc(j.experience) + '</span>' : '') +
       (n == null ? '<span>' + esc(j.lastDateText || 'No last date given') + '</span>' : '<span' + (n <= 3 ? ' class="hot"' : '') + '>' + day(j.closesAt) + ' · ' + leftText(n) + '</span>') + '</div></li>';
   }
   function results() {
-    var L = J.list.filter(function (j) { return fits(j); }).sort(soon), pool = J.list.filter(function (j) { return fits(j, true); });
+    var L = J.list.filter(function (j) { return fits(j); }).sort(soon), all = J.list.filter(function (j) { return fits(j, true); });
     return '<div class="ljt" role="group" aria-label="Type of opening">' + TYPES.map(function (t) {
-      return '<button type="button" aria-pressed="' + (t[0] == J.type) + '" onclick="ljSet(\'type\',\'' + t[0] + '\')">' + t[1] + '<b>' + pool.filter(function (j) { return !t[0] || j.jobType == t[0]; }).length + '</b></button>'; }).join('') + '</div>' +
-      '<ul class="ljl">' + (L.slice(0, J.n).map(row).join('') || '<li class="lje">Nothing matches right now. Choose “All courses” or clear the search.</li>') + '</ul>' +
+      return '<button type="button" aria-pressed="' + (t[0] == J.type) + '" onclick="ljSet(\'type\',\'' + t[0] + '\')">' + t[1] + '<b>' + all.filter(function (j) { return !t[0] || j.jobType == t[0]; }).length + '</b></button>'; }).join('') + '</div>' +
+      '<ul class="ljl">' + (L.slice(0, J.n).map(row).join('') || '<li class="lje">Nothing matches right now. Choose another course or city, or clear the search.</li>') + '</ul>' +
       (L.length > J.n ? '<p class="ljm"><button type="button" class="btn o" onclick="ljMore()">Show more (' + (L.length - J.n) + ')</button></p>' : '');
   }
   function html() {
     if (!J.list) return J.err ? '<div class="ljh"><h2>Live openings</h2></div><div class="card lje">The openings could not load. <button type="button" class="btn o hbsm" onclick="ljLoad()">Try again</button></div>' : '<div class="card lje" role="status">Loading live openings…</div>';
-    var opt = function (v, t, on) { return '<option value="' + esc(v) + '"' + (String(on) == String(v) ? ' selected' : '') + '>' + esc(t) + '</option>'; }, c = course(), cities = {};
-    J.list.forEach(function (j) { (j.cities || []).forEach(function (x) { cities[x] = (cities[x] || 0) + 1; }); });
-    return '<div class="ljh"><h2>Live openings for our courses</h2><p>' + J.list.length + ' open now' + (J.at ? ' · Updated ' + day(J.at) : '') + '</p></div>' +
+    var opt = function (v, t, on) { return '<option value="' + esc(v) + '"' + (String(on) == String(v) ? ' selected' : '') + '>' + esc(t) + '</option>'; }, c = J.course || '', cities = {}, P = J.list, own = learner();
+    if (own && !P.length) return '<div class="ljh"><h2>Live openings for your courses</h2></div><div class="card lje">' + (J.key != 'c' ? 'No internships or jobs for your courses right now. New ones are added every day.' : 'Internships and jobs for your course are shown here once you have a course.') + '</div>';
+    P.forEach(function (j) { (j.cities || []).forEach(function (x) { cities[x] = (cities[x] || 0) + 1; }); });
+    return '<div class="ljh"><h2>Live openings for ' + (own ? 'your' : 'our') + ' courses</h2><p>' + P.length + ' open now' + (J.at ? ' · Updated ' + day(J.at) : '') + '</p></div>' +
       '<div class="ljf"><div><label for="lj_q">Search</label><input id="lj_q" type="search" value="' + esc(J.q) + '" placeholder="Role, company or city" autocomplete="off" oninput="ljSet(\'q\',this.value)"></div>' +
-      '<div><label for="lj_c">Course</label><select id="lj_c" onchange="ljSet(\'course\',this.value)">' + (mine().length ? opt('mine', 'My courses', c) : '') + opt('', 'All courses', c) + J.courses.map(function (x) { return opt(x.courseNumber, x.title, c); }).join('') + '</select></div>' +
+      '<div><label for="lj_c">Course</label><select id="lj_c" onchange="ljSet(\'course\',this.value)">' + opt('', own ? 'All my courses' : 'All courses', c) + J.courses.map(function (x) { return opt(x.courseNumber, x.title, c); }).join('') + '</select></div>' +
       '<div><label for="lj_p">City</label><select id="lj_p" onchange="ljSet(\'city\',this.value)">' + opt('', 'All cities', J.city) + Object.keys(cities).sort(function (a, b) { return cities[b] - cities[a]; }).map(function (x) { return opt(x, x + ' (' + cities[x] + ')', J.city); }).join('') + '</select></div></div>' +
       '<div id="ljr" aria-live="polite">' + results() + '</div><p class="ljn">These openings are from other companies. We don’t run their hiring.</p>';
   }
+  // nothing to show: the server has no openings, or is not updated yet. A learner is told why instead
+  var off = function () { return J.err == 'off' || !!(J.list && !J.list.length && !learner()); };
   function draw() {
-    [].forEach.call(d.querySelectorAll('.ljw'), function (b) { b.hidden = J.err == 'off' || !!(J.list && !J.list.length); b.innerHTML = b.hidden ? '' : html(); });
+    [].forEach.call(d.querySelectorAll('.ljw'), function (b) { b.hidden = off(); b.innerHTML = b.hidden ? '' : html(); });
   }
   // data-keep: last dates stay readable (public/lms/embed.js removes dates from learner pages)
-  // the panel; the list loads once and stays while the page is open
-  w.ljPanel = function () { css(); if (!J.list && !J.err) setTimeout(load, 0); var off = J.err == 'off' || (J.list && !J.list.length); return '<div class="ljw" data-keep' + (off ? ' hidden' : '') + '>' + (off ? '' : html()) + '</div>'; };
+  // the panel; the list loads once and stays while the page is open (again only for another account or a new course)
+  w.ljPanel = function () {
+    css(); if (J.key != want()) { J.list = null; J.err = ''; }
+    if (!J.list && !J.err) setTimeout(load, 0);
+    return '<div class="ljw" data-keep' + (off() ? ' hidden' : '') + '>' + (off() ? '' : html()) + '</div>';
+  };
   w.ljLoad = function () { J.err = ''; draw(); load(); };
   w.ljSet = function (k, v) { J[k] = k == 'q' ? String(v).trim() : v; J.n = STEP; [].forEach.call(d.querySelectorAll('.ljw #ljr'), function (b) { b.innerHTML = results(); }); };
   w.ljMore = function () { J.n += STEP * 2; [].forEach.call(d.querySelectorAll('.ljw #ljr'), function (b) { b.innerHTML = results(); }); };
 
   /* ---------- Admin → Jobs & internships ---------- */
   function aLoad() {
+    A.asked = Date.now();
     client(function (c) {
       if (!c || !c.admin) { A.err = 'This needs the InGage backend.'; return aDraw(); }
       c.admin('live-jobs').then(function (r) {
@@ -125,7 +138,7 @@
   }
   function aDraw() { var b = $('lja'); if (b) b.innerHTML = aHtml(); }
   function aList() { var b = $('ljar'); if (b) b.innerHTML = aRows(); }
-  w.ljAdmin = function () { css(); setTimeout(aLoad, 0); return '<div class="card" id="lja" style="margin-bottom:22px">' + aHtml() + '</div>'; };
+  w.ljAdmin = function () { css(); if (Date.now() - A.asked > 300000) { A.asked = Date.now(); setTimeout(aLoad, 0); } return '<div class="card" id="lja" style="margin-bottom:22px">' + aHtml() + '</div>'; };
   w.ljALoad = function () { A.err = ''; aDraw(); aLoad(); };
   w.ljASet = function (k, v) { A[k] = k == 'q' ? String(v).trim() : v; A.n = 20; aList(); };
   w.ljAMore = function () { A.n += 40; aList(); };

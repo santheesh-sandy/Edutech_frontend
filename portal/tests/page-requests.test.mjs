@@ -19,7 +19,7 @@ async function page(hash, storage = {}) {
         members: { data: { totals: { members: 1, learning: 1, completed: 0, averageProgress: 40 }, members: [{ fullName: 'Ravi <i>', joinedOn: '2026-12-01T00:00:00Z', courses: [{ courseTitle: 'Cyber Security', progressPercent: 40 }] }] } },
         user: { ...user, isStaff: hash === 'admin', role: hash === 'admin' ? 'admin' : 'student' },
         'staff-dashboard': { data: { questions: [], profiles: [], progress: [], staff: [], students: [], payments: [], avatar: null } },
-        'learner-dashboard': { data: { profile: { fullName: 'Learner' }, progress: { enrollments: {}, lmsData: {} },
+        'learner-dashboard': { data: { profile: { fullName: 'Learner' }, progress: { enrollments: 'ingage-auth' in storage ? [{ courseNumber: 1, invoiceNumber: 'INV-1', amountPaid: 4999, completedLessons: [] }] : {}, lmsData: {} },
           student: { studentCode: 'ING-012345', email: user.email } } },
         'course-catalog': [], 'login-options': { googleClientId: 'g1' },
         login: { ...session, user: { ...user, isStaff: hash === 'admin', role: hash === 'admin' ? 'admin' : 'student' } }, 'learner-profiles': { data: hash === 'admin' ? [] : { fullName: 'Learner' } },
@@ -48,6 +48,17 @@ test('learner sign-in skips staff, checkout and mentor requests and loads one ca
   w.hShowDoubts();
   await sleep(30);
   assert.deepEqual(requests, ['mentor-questions']);
+});
+
+test('progress the server already has is not saved again when the page opens; a change is saved once', async () => {
+  const { w, requests } = await page('learn', {
+    'ingage-auth': JSON.stringify({ user, expires_at: session.expiresAt }), sf_sess: JSON.stringify({ email: user.email, name: 'Learner', role: 's' }), sf_users: JSON.stringify({ [user.email]: { n: 'Learner', p: 'email' } }),
+  });
+  await sleep(300);
+  const saves = () => requests.filter((r) => r === 'learning-progress').length;
+  assert.ok(requests.includes('learner-dashboard')); assert.equal(w.myE()[1].inv, 'INV-1', 'the course is shown'); assert.equal(saves(), 0);
+  w.lmsS({ visits: 2 }); await sleep(1400);
+  assert.equal(saves(), 1);
 });
 
 test('staff login opens without learner providers or catalog, closing it loads landing courses', async () => {

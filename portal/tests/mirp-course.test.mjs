@@ -88,18 +88,10 @@ test('no MIRP Program menu without the enrolment; an old link opens the dashboar
   assert.ok(w.document.querySelector('.sdwel'));
 });
 
-test('Admin → MIRP: enrolled learners with progress, every area and the readiness score; CSV download', async () => {
+test('Admin → Learners: MIRP progress, every area and the readiness score of an enrolled learner', async () => {
   const s = await learner([27], { c27_m1q: { s: 4 } }); const w = s.w;
-  const h = w.document.createElement('div'); h.innerHTML = w.adMirp(w.adData()); w.document.body.appendChild(h);
-  assert.match(text(h), /1 enrolled · 0 placement-ready/);
-  assert.match(text(h), /Mirp Learner|mirp\.learner/);
-  assert.equal(h.querySelectorAll('tbody tr').length, 1);
-  assert.equal(h.querySelectorAll('thead th').length, 11, 'learner, progress, 8 areas, readiness');
-  assert.match(text(h.querySelector('tbody tr')), /80%.*12%/);
-  let csv = null; const dl = w.csvDl; w.csvDl = (n, rows) => { csv = [n, rows]; }; w.adMirpCsv(); w.csvDl = dl;
-  assert.equal(csv[0], 'mirp-scorecards.csv');
-  assert.deepEqual(JSON.parse(JSON.stringify(csv[1][0].slice(0, 4))), ['Learner', 'Email', 'Progress %', 'Applied Mathematics (15%)']);
-  assert.equal(csv[1][1][1], EMAIL);
+  const r = w.adMirpMap()[EMAIL.toLowerCase()];
+  assert.equal(r.S.areas.length, 8); assert.equal(r.S.areas[0].percent, 80); assert.equal(r.S.readiness, 12);
 });
 
 test('the MIRP program (scorecard, banner, Admin report) is in mirp.js, which a backend build keeps; mirp-course.js is content only', async () => {
@@ -111,6 +103,6 @@ test('the MIRP program (scorecard, banner, Admin report) is in mirp.js, which a 
   assert.match(build, /\[\\w\]\+-course\|upcoming-courses/);
   assert.doesNotMatch('mirp.js', /^(?:[\w]+-course|upcoming-courses)\.js$/);
   const prog = await readFile(new URL('../public/mirp.js', import.meta.url), 'utf8');
-  assert.match(prog, /w\.MIRP = \{/); assert.match(prog, /w\.adMirp = /);
+  assert.match(prog, /w\.MIRP = \{/); assert.match(prog, /w\.adMirpMap = /);
   assert.doesNotMatch(await readFile(new URL('../public/mirp-course.js', import.meta.url), 'utf8'), /w\.MIRP = |w\.adMirp/);
 });

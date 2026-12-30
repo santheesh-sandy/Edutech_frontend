@@ -36,7 +36,7 @@
     frameScroll.__frameSafe = true;
     w.Element.prototype.scrollIntoView = frameScroll;
   }
-  var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, PHONE = /^\+?[0-9][0-9\s-]{7,16}$/;
+  var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
   /* ---------- Google Sheet + Drive (Apps Script web app) ---------- */
   function cfg() { return (w.CFG && w.CFG.sheet) || {}; }
@@ -49,7 +49,6 @@
     r.onerror = function () { cb('Could not read the file. Please choose it again.'); };
     r.readAsDataURL(file);
   }
-  w.fileRead = readFile;
   // send one answer (and an optional file) to the Google Sheet; cb(error, { fileUrl })
   w.sheetSend = function (kind, data, file, cb) {
     if (!w.sheetOn()) return cb(null, {});
@@ -87,12 +86,6 @@
     host.insertBefore(s, $('courses').nextSibling);
     return s;
   }
-  var q = function (n, lab, inner, req, help, bad) { return '<fieldset class="fxq' + (bad ? ' bad' : '') + '"><legend><span class="fxn">' + n + '</span>' + lab + (req ? ' <i>*</i>' : '') + '</legend>' + (help ? '<p class="fxh">' + help + '</p>' : '') + inner + '</fieldset>'; };
-  var radios = function (name, opts, val) { return '<div class="fxopts">' + opts.map(function (o) { var v = typeof o == 'string' ? o : o[0], l = typeof o == 'string' ? o : o[1]; return '<label class="fxpick"><input type="radio" name="' + name + '" value="' + esc(v) + '"' + (val === v ? ' checked' : '') + '><span>' + esc(l) + '</span></label>'; }).join('') + '</div>'; };
-  var checks = function (name, opts, vals) { return '<div class="fxopts">' + opts.map(function (o) { return '<label class="fxpick"><input type="checkbox" name="' + name + '" value="' + esc(o) + '"' + ((vals || []).indexOf(o) > -1 ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>'; };
-  var val = function (name) { var e = d.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; };
-  var vals = function (name) { return Array.prototype.map.call(d.querySelectorAll('input[name="' + name + '"]:checked'), function (e) { return e.value; }); };
-  var txt = function (id) { return String(($(id) || {}).value || '').trim(); };
 
   /* ===== College registration =====
    * Step 1 of College Registration → Fee Payment. The server checks every field and saves it in

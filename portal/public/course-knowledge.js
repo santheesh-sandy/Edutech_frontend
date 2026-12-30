@@ -249,7 +249,6 @@
       '<p class="meta" style="margin:6px 0 0">All of these are free to download for learning, except Windows Server/Windows 10, which use evaluation ISOs in VirtualBox.</p>';
   }
   function sure(h) { if (w.AILIVE) w.AILIVE.sure = 1; return h; }
-  w.cnHwAnswer = hwAnswer; w.cnSwAnswer = swAnswer;
   var _route = w.aiRoute;
   w.aiRoute = function (q) {
     var s = String(q).toLowerCase();

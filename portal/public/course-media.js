@@ -214,6 +214,5 @@
       return '<div class="vm" data-sbm="' + w.esc(key) + '" data-lid="' + w.esc(l.id) + '">⏳ Loading ' + (l.cx.ty == 'video' ? 'video' : 'slides') + '…</div>';
     };
   }
-  w.sbmResolve = resolveAll;
   w.sbmSigned = signed; // a private file's short-lived link (e.g. a .zip course material to download)
 })(window);

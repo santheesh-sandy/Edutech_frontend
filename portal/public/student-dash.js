@@ -74,7 +74,6 @@
     var x = bought() ? ['explore', 'Explore courses', 'compass'] : stage() ? ['plans', 'View packages', 'card'] : ['skills', 'Take the skill assessment', 'chart'];
     return '<button type="button" class="' + cls + '" onclick="sdTab(\'' + x[0] + '\')">' + (icon ? icon(x[2]) : '') + x[1] + (icon ? '' : ' →') + '</button>';
   }
-  w.sdAllowed = function (t) { var s = stage(); return s == null || allowed(t, s); };
   function bar() {
     var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book']].concat(mirpOn() ? [['mirp', 'MIRP Program', 'target']] : [], [['explore', 'Explore Courses', 'compass'], ['GROW'], ['skills', 'Skill Assessment', 'chart'], ['score', 'Assessment Score', 'target'], ['plans', 'Packages', 'card'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['amb', 'Ambassador', 'globe'], ['profile', 'Profile', 'user']]);
     if (learningOnly()) T = T.filter(function (t) { return t[0] != 'amb' && GROW_CAREER.indexOf(t[0]) < 0; });
@@ -91,7 +90,6 @@
   /* ---------- MIRP (Manufacturing Industry Readiness Program, course 27 – mirp-course.js) ----------
    * the dedicated learning page: the 10-day plan with each day's progress, the skill scorecard, internships and placement */
   function mirpOn() { var M = w.MIRP; return !!(M && w.cf(M.id) && enrolled().indexOf(String(M.id)) > -1); }
-  w.sdMirpOn = mirpOn;
   function mirp() {
     var M = w.MIRP; if (!mirpOn()) { SD.tab = 'home'; return home(); }
     var c = w.cf(M.id), e = w.myE()[M.id] || {}, done = e.done || [], lq = (w.lmsG && w.lmsG().lq) || {}, S = M.score(lq), P = pct(M.id), ms = [];
@@ -432,7 +430,6 @@
     if (t != 'explore') SD.q = ''; SD.tab = t; SD.play = false; SD.cert = 0; draw(); w.scrollTo(0, 0); };
   w.sdOpen = function (k) { w.LC = k; w.LS = null; SD.tab = 'mine'; SD.play = true; draw(); w.scrollTo(0, 0); };
   // open a dashboard tab from anywhere (e.g. the Internships link → "Internships & Jobs")
-  w.sdGo = function (t) { if (inDash()) return w.sdTab(t); SD.next = t; w.nav('learn'); };
 
   function css() {
     if ($('sdcss')) return; var s = d.createElement('style'); s.id = 'sdcss';

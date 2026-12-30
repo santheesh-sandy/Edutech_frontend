@@ -39,19 +39,6 @@ html = html
   // the pop-up library from the CDN no longer blocks the first paint of this large page (every use checks window.Swal)
   .replace(/<script src="(https:\/\/cdn\.jsdelivr\.net\/npm\/sweetalert2[^"]*)"><\/script>/i, '<script defer src="$1"></script>');
 
-// Course videos from the content sheets (content.js): loaded just before the portal's main script, and applied to its
-// course list right after it is built, before saved admin edits (sf_cx) are merged in.
-html = addContent(html, VER);
-function addContent(h, ver) {
-  if (/src="content\.js/.test(h)) return h;
-  const at = h.indexOf('var C=[');
-  const hook = "(function(){try{var x=JSON.parse(localStorage.getItem('sf_cx')";
-  if (at < 0 || h.indexOf(hook) < 0) { console.warn('content.js not wired in: the portal page changed (var C / sf_cx not found)'); return h; }
-  const tag = h.lastIndexOf('<script', at);
-  h = h.slice(0, tag) + `<script src="content.js?v=${ver}"></script>\n` + h.slice(tag);
-  return h.replace(hook, () => 'if(window.lmsContent)window.lmsContent(C);\n' + hook);
-}
-
 // Small fixes to the portal's own code (each one is skipped with a warning when the portal no longer has that code)
 export const PATCHES = [
   // chatbot: with a course picked, the "Compare" and "Internships & placement" topics have no course answer; they

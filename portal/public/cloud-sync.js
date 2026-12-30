@@ -114,8 +114,7 @@
         }
         if (Object.keys(want).length > Object.keys(serverP).length) c.from('profiles').upsert(want).then(function () {});
         C.pulling = 0; C.loaded = true;
-        var srvE = {}; Object.keys(srv).forEach(function (k) { srvE[k] = srv[k]; });
-        C.sent = C.uid + stable({ e: srvE, l: sl }); // the server copy: nothing to upload unless this browser had more
+        C.sent = keyOf(srv, sl); // the server copy: nothing to upload unless this browser had more
         C.srvCourses = {}; Object.keys(srv).forEach(function (k) { C.srvCourses[k] = 1; });
         push(true); // upload anything that only existed in this browser (and doubts without an id)
         if (w.cvSync) w.cvSync(c, C.uid); // resume chosen at sign-up → private "resumes" bucket
@@ -147,6 +146,11 @@
     if (v && typeof v == 'object') return '{' + Object.keys(v).sort().filter(function (k) { return v[k] !== undefined; }).map(function (k) { return JSON.stringify(k) + ':' + stable(v[k]); }).join(',') + '}';
     return JSON.stringify(v === undefined ? null : v);
   }
+  // what is compared with the server's copy; the course title is only sent along, the server does not keep it
+  function keyOf(ens, lm) {
+    var e = {}; Object.keys(ens).forEach(function (k) { e[k] = Object.assign({}, ens[k]); delete e[k].t; });
+    return C.uid + stable({ e: e, l: lm });
+  }
   function payload(e) {
     var mine = w.enr()[e] || {}, ens = {};
     Object.keys(mine).forEach(function (k) { var c = w.cf(+k); ens[k] = Object.assign({}, mine[k], c ? { t: c.t } : {}); });
@@ -160,7 +164,7 @@
   }
   function doPush() {
     var e = email(); if (!C.uid || !e || C.pulling || C.staffing || !w.US || w.US.role !== 's') return;
-    var P = payload(e), ens = P.ens, lm = P.lm, doubts = P.doubts, key = C.uid + stable({ e: ens, l: lm });
+    var P = payload(e), ens = P.ens, lm = P.lm, doubts = P.doubts, key = keyOf(ens, lm);
     cli(function (c) {
       if (key !== C.sent) {
         C.sent = key;

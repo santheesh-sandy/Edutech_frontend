@@ -360,7 +360,8 @@
       savePackage: function (code, body) { return api('PATCH', '/api/admin/packages/' + encodeURIComponent(code), body); },
       // internships and jobs matched to the courses (live-jobs.js); hide and refresh: Admin only
       liveJobs: {
-        list: function () { return api('GET', '/api/live-jobs'); },
+        // courses: [1, 6] = only the openings of these courses
+        list: function (courses) { return api('GET', '/api/live-jobs' + (courses ? '?courses=' + courses.join(',') : '')); },
         hide: function (id, isHidden) { return api('PATCH', '/api/admin/live-jobs/' + encodeURIComponent(id), { isHidden: isHidden }); },
         refresh: function () { return api('POST', '/api/admin/live-jobs/refresh'); }
       },

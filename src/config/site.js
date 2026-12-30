@@ -3,7 +3,6 @@ export const CONTACT_EMAIL = "noreply@ingageedutech.com";
 // Log in happens on this website (the learning portal on /courses), never on another site.
 export const PORTAL_LOGIN_URL = "/login";
 export const PROGRAMS_PATH = "/google-certified-career-programs/";
-export const PROGRAMS_LABEL = "Google Certified Career Programs";
 
 // Business identity shown on the Contact page, legal policies and footers.
 // Payment gateways check that these match the KYC documents submitted to them,

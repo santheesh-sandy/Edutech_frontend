@@ -81,7 +81,6 @@
     if (!status) return 'Online payment could not start. Why: we could not reach our server (no internet, or the server is restarting). Please check your connection and try again.' + OTHER;
     return 'Online payment could not start. Why: ' + (msg ? msg.replace(/\.?$/, '.') : 'CCAvenue did not accept the order (error ' + status + ').') + ' Please try again in a minute.' + OTHER;
   }
-  w.payWhy = why;
 
   w.payCheckout = function (o, cb) {
     o = o || {};

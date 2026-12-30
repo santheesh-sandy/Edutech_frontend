@@ -18,7 +18,7 @@ async function site(o = {}) {
   w.sbOn = () => true;
   const answer = o.answer || { data: { data: o.data || DATA, courses: COURSES, updatedAt: inDays(-1) } };
   let admin = { data: DATA.map((j, i) => ({ ...j, isHidden: i == 1 })), courses: COURSES, status: { isOn: true, updatedAt: inDays(-1), found: 1000, matched: 3, error: '' } };
-  w.sbGet = (cb) => cb({ liveJobs: { list: () => Promise.resolve(answer), hide: (id, h) => { calls.push([id, h]); return Promise.resolve({ data: {} }); }, refresh: () => { calls.push(['refresh']); return Promise.resolve(o.refresh || { data: {} }); } }, admin: () => Promise.resolve({ data: admin }) });
+  w.sbGet = (cb) => cb({ liveJobs: { list: (ids) => { calls.push(['list', ids && ids.join()]); return Promise.resolve(answer.error || !ids ? answer : { data: { ...answer.data, data: answer.data.data.filter((j) => j.courseNumbers.some((n) => ids.includes(n))).map((j) => ({ ...j, courseNumbers: j.courseNumbers.filter((n) => ids.includes(n)) })), courses: COURSES.filter((c) => ids.includes(c.courseNumber)) } }); }, hide: (id, h) => { calls.push([id, h]); return Promise.resolve({ data: {} }); }, refresh: () => { calls.push(['refresh']); return Promise.resolve(o.refresh || { data: {} }); } }, admin: () => Promise.resolve({ data: admin }) });
   const box = w.document.createElement('div'); w.document.body.appendChild(box);
   return Object.assign(s, { calls, box });
 }
@@ -42,13 +42,14 @@ test('visitors: every opening with its courses and last date, without pay or an 
   assert.deepEqual(s.errors, []);
 });
 
-test('a learner sees the openings of their own courses first; all of them when their course has none', async () => {
-  for (const [own, want, chosen] of [[6, 1, 'mine'], [3, 3, '']]) {
-    const s = await site(), w = s.w;
-    w.US = { email: 'asha@test.in', name: 'Asha', role: 's' }; w.myE = () => ({ [own]: {} });
-    s.box.innerHTML = w.ljPanel(); await sleep(30);
-    assert.equal(rows(s.box).length, want); assert.equal(s.box.querySelector('#lj_c').value, chosen);
-  }
+test('a learner sees only the openings and names of the courses they have', async () => {
+  const as = async (own) => { const s = await site({ data: [...DATA, job('d', 'Security and SEO Intern', [6, 17])] }), w = s.w; w.US = { email: 'asha@test.in', name: 'Asha', role: 's' }; w.myE = () => own; s.box.innerHTML = w.ljPanel(); await sleep(30); s.box.innerHTML = w.ljPanel(); await sleep(10); asked = s.calls; return s.box; }; let asked;
+  const b = await as({ 6: {} });
+  assert.deepEqual(asked, [['list', '6']], 'one request, for the own course only');
+  assert.deepEqual(rows(b), ['Cyber Security Internship', 'Security and SEO Intern']); assert.match(text(b), /for your courses.*2 open now/);
+  assert.doesNotMatch(text(b), /Digital Marketing|All courses/); assert.deepEqual([...b.querySelectorAll('#lj_c option')].map(text), ['All my courses', 'Cyber Security Essentials']);
+  assert.match(text(await as({ 3: {} })), /No internships or jobs for your courses right now/);
+  assert.match(text(await as({})), /once you have a course/); assert.deepEqual(asked, [], 'no course: no request');
 });
 
 test('nothing is shown when the server has no openings or is not updated yet; a failure can be tried again', async () => {
@@ -64,7 +65,7 @@ test('it is on the Internships page and in Admin → Jobs & internships, where o
   const s = await site(), w = s.w;
   w.renderIntern(); await sleep(30);
   assert.match(text(w.document.getElementById('internship')), /Live openings for our courses/);
-  s.box.innerHTML = w.ljAdmin(); await sleep(30);
+  s.calls.length = 0; s.box.innerHTML = w.ljAdmin(); await sleep(30);
   assert.deepEqual([...s.box.querySelectorAll('td a')].map((a) => a.getAttribute('href')), ['https://jobs.test/a', 'https://jobs.test/b'], 'Admin can open the opening; an unsafe link gets no button');
   assert.match(text(s.box), /Live openings \(2 visible, 1 hidden\).*3 of 1000 openings match a course/);
   w.ljHide('a'); await sleep(10);

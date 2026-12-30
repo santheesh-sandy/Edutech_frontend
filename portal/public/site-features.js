@@ -235,7 +235,7 @@
   function courseLeft(c) {
     var I0 = COURSE_INFO[c.i] || { tech: c.k || [], why: '', apps: [] }, D = sylData(c),
       // texts edited in Admin → Courses → Edit → 2. Course page win over the built-in ones
-      I = { tech: c.tech && c.tech.length ? c.tech : I0.tech || [], why: c.why != null && c.why !== '' ? c.why : I0.why, apps: c.apps && c.apps.length ? c.apps : I0.apps || [] }, PL = c.plc || PLACEMENT, st = sylStats(c, D), jr = c.jr || [], fr = freshRange(c);
+      I = { tech: c.tech && c.tech.length ? c.tech : I0.tech || [], why: c.why != null && c.why !== '' ? c.why : I0.why, apps: c.apps && c.apps.length ? c.apps : I0.apps || [] }, PL = c.plc || PLACEMENT, jr = c.jr || [], fr = freshRange(c);
     var topics = D.filter(function (m) { return !m.cap; }).map(function (m) { return m.t; });
     var caps = w.capSectionHtml ? w.capSectionHtml(c) : '';
     var nav = [['overview', 'Overview'], ['learn', 'Learn'], ['syl', 'Syllabus']].concat(caps ? [['capstones', 'Capstones']] : [], [['industry', 'Industry'], ['outcomes', 'Outcomes'], ['careers', 'Careers'], ['placement', 'Placement']]);
@@ -330,8 +330,12 @@
   /* =====================================================================
    *  2. INTERNSHIP PAGE
    * ===================================================================== */
+  // a learner with courses: the roles of those courses only
+  function ownIds() { return w.US && w.US.role != 'a' && w.myE ? Object.keys(w.myE()) : []; }
   function internRoles() {
-    return w.JOBS.map(function (j, i) { return [j, i]; }).filter(function (x) { return w.jobOn(x[1]) && /intern|trainee/i.test(x[0][0] + ' ' + x[0][1]); });
+    var ids = ownIds(), own = [];
+    ids.forEach(function (k) { own = own.concat(((w.cf && w.cf(k)) || {}).jobs || []); });
+    return w.JOBS.map(function (j, i) { return [j, i]; }).filter(function (x) { return (!ids.length || own.indexOf(x[1]) > -1) && w.jobOn(x[1]) && /intern|trainee/i.test(x[0][0] + ' ' + x[0][1]); });
   }
   function moduleUnlocks() { // what each progress milestone unlocks (learner-journey.js)
     var S = w.STAGE;
@@ -373,7 +377,7 @@
       '<div style="margin-top:16px">' + myStatus() + '</div>' + (w.ljPanel ? '<div style="margin-top:30px">' + w.ljPanel() + '</div>' : '') + internBody() + '</div>';
   }
   function internBody() {
-    var I = INTERN, roles = internRoles(), V = w.cxVis();
+    var I = INTERN, roles = internRoles(), mine = ownIds(), V = mine.length ? mine.map(w.cf).filter(Boolean) : w.cxVis();
     return '<h2>How it works</h2><ol class="ip-steps">' + I.steps.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + esc(s[1]) + '</li>'; }).join('') + '</ol>' +
       '<h2>100% Placement Assistance</h2><p class="sub">Every learner gets full placement support, from internship to first job.</p>' +
       '<div class="cx-stats">' + w.PLACEMENT.stats.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +

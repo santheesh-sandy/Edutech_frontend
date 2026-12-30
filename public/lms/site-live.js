@@ -1,11 +1,10 @@
 /* ingage EduTech – live updates between Admin and learners (the backend).
  *
- * 1. Learners: course changes saved in Admin appear on pages that are already open, without a reload. The page listens
- *    for changes to site_courses (live updates) and also re-reads the course list every 60 seconds while it
- *    is visible and whenever the learner comes back to the tab, so it works even where Realtime is not switched on.
+ * 1. Learners: course changes saved in Admin appear on pages that are already open, without a reload. The course
+ *    list is checked every 5 minutes while the page is visible and whenever the learner comes back to the tab.
  * 2. Admin: a form sent on the site (College registration, mentor doubt)
- *    shows up in Admin at once: a notice "New … from …" with View, and the open list refreshes itself (Realtime, plus
- *    a check every 15 seconds while Admin is open). A page is never redrawn while the admin is typing in it.
+ *    shows up in Admin: a notice "New … from …" with View, and the open list refreshes itself (one
+ *    request a minute while Admin is open and visible). A page is never redrawn while the admin is typing in it.
  * 3. Each course can have its own intro video: Admin → Courses → Edit course → "Course intro video link" (YouTube,
  *    Vimeo, Google Drive or .mp4). It is saved with the course and plays at the top of that course's page; without a
  *    link the animated intro slides show, as before.
@@ -19,8 +18,6 @@
   function on() { return !!(w.sbOn && w.sbOn()); }
   if (!on()) return;
 
-  var CACHE = 'sf_cx_srv';
-  function readJ(k, dflt) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? dflt : v; } catch (e) { return dflt; } }
   function esc(v) { return w.esc ? w.esc(v) : String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function isAdmin() { return !!(w.US && w.US.role == 'a'); }
   function isStaff() { return isAdmin() && !!(w.CLOUD && w.CLOUD.staff); }
@@ -34,12 +31,9 @@
     try { if (w.Swal && w.Swal.isVisible() && !d.querySelector('.swal2-toast')) return true; } catch (e) { /* none */ }
     return !!w.CE; // course editor open
   }
-  function rows() { var S = w.COURSE_SYNC; return (S && Array.isArray(S.rows) && S.rows.length ? S.rows : readJ(CACHE, [])) || []; }
   function client(cb) { try { w.sbGet(cb); } catch (e) { /* offline */ } }
 
   /* ---------- 1. learners: course changes without a reload ---------- */
-  var lastSig = '';
-  function sigRows() { return rows().map(function (r) { return r.id + ':' + (r.deleted ? 1 : 0) + ':' + JSON.stringify(r.data || {}).length; }).join(','); }
   // the course page a learner has open: draw it again with the new details, at the same scroll position
   function redrawCourse() {
     try {
@@ -49,19 +43,14 @@
       var y = w.scrollY; cv.innerHTML = w.cvHtml(w.CVI); w.scrollTo(0, y);
     } catch (e) { /* the page is changing */ }
   }
-  var pullT = null;
-  function pullCourses(soon) {
-    clearTimeout(pullT);
-    pullT = setTimeout(function () {
-      if (!w.courseSyncLoad) return;
-      var S = w.COURSE_SYNC, before = S && S.sig;
-      w.courseSyncLoad();
-      // course-sync redraws the course lists and My Learning; the open course page and the intro video are redrawn here
-      setTimeout(function () {
-        lastSig = sigRows();
-        if (S && S.sig && S.sig !== before) redrawCourse();
-      }, 2500);
-    }, soon ? 300 : 0);
+  function pullCourses() {
+    if (!w.courseSyncLoad) return;
+    var S = w.COURSE_SYNC, before = S && S.sig;
+    w.courseSyncLoad();
+    // course-sync redraws the course lists and My Learning; the open course page and the intro video are redrawn here
+    setTimeout(function () {
+      if (S && S.sig && S.sig !== before) redrawCourse();
+    }, 2500);
   }
   // every 5 minutes (unchanged lists answer "304 not changed"), and on coming back to the tab when the last check is over a minute old
   w.SITE_LIVE_POLL = 1;
@@ -70,11 +59,9 @@
   d.addEventListener('visibilitychange', function () { if (visible() && !recent()) pullCourses(); });
 
   /* ---------- 2. Admin: new form submissions at once ---------- */
-  var SRC = [
-    { t: 'college_registrations', cols: 'code,college,created_at', label: function (r) { return 'College registration' + (r.college ? ' from ' + String(r.college).slice(0, 60) : ''); }, open: function () { w.AT = 'hcol'; } },
-    { t: 'doubts', cols: 'id,question,created_at', label: function (r) { return 'Mentor doubt: ' + String(r.question || '').slice(0, 60); }, open: function () { w.AT = 'dbt'; } },
-  ];
-  var since = {}, ticking = false, pendingRedraw = false, startedAt = new Date().toISOString();
+  // kind of form → where Admin shows it
+  var KIND = { college: { tab: 'hcol', label: 'College registration from ' }, question: { tab: 'dbt', label: 'Mentor doubt: ' } };
+  var since = new Date().toISOString(), askedAt = 0, ticking = false, pendingRedraw = false;
   function redraw() {
     if (!inAdmin() || !w.adRender) return;
     if (busyUser()) { pendingRedraw = true; return; }
@@ -86,66 +73,32 @@
     } catch (e) { /* not ready */ }
   }
   function notify(list) {
-    var first = list[0], n = list.length, title = n == 1 ? '🔔 New: ' + first.text : '🔔 ' + n + ' new submissions · latest: ' + first.text;
+    var label = function (x) { return KIND[x.kind].label + x.text; }, first = list[0], n = list.length, title = n == 1 ? '🔔 New: ' + label(first) : '🔔 ' + n + ' new submissions · latest: ' + label(first);
     if (!w.Swal || (w.Swal.isVisible() && !d.querySelector('.swal2-toast'))) { if (w.console) w.console.info(title); return; }
     w.Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: title, showConfirmButton: true, confirmButtonText: 'View', showCloseButton: true, timer: 12000, timerProgressBar: true, background: '#ffffff', color: '#0f1f3d', confirmButtonColor: '#12306b' })
-      .then(function (r) { if (r && r.isConfirmed) { try { first.open(first.row); if (w.location.hash != '#admin') w.location.hash = '#admin'; pendingRedraw = false; if (w.hubResetView) w.hubResetView(); redraw(); } catch (e) { /* none */ } } });
+      .then(function (r) { if (r && r.isConfirmed) { try { w.AT = KIND[first.kind].tab; if (w.location.hash != '#admin') w.location.hash = '#admin'; pendingRedraw = false; if (w.hubResetView) w.hubResetView(); redraw(); } catch (e) { /* none */ } } });
   }
+  // one request a minute while Admin is open; coming back to it asks again only after 30 seconds
   function check() {
-    if (ticking || !isStaff() || !visible()) return;
-    ticking = true;
-    var left = SRC.length, fresh = [];
+    if (ticking || !inAdmin() || !isStaff() || !visible() || Date.now() - askedAt < 30000) return;
+    ticking = true; askedAt = Date.now();
+    var done = function () { ticking = false; };
     client(function (c) {
-      SRC.forEach(function (s) {
-        var from = since[s.t] || startedAt;
-        c.from(s.t).select(s.cols).gt('created_at', from).order('created_at', { ascending: false }).limit(20).then(function (r) {
-          if (r && !r.error && Array.isArray(r.data) && r.data.length) {
-            since[s.t] = r.data[0].created_at;
-            r.data.forEach(function (row) { fresh.push({ text: s.label(row), row: row, open: s.open, at: row.created_at }); });
-          }
-          done();
-        }, done);
-      });
+      if (!c || !c.admin) return done();
+      c.admin('new-forms', { since: since }).then(function (r) {
+        done();
+        var list = (!r.error && r.data && r.data.data || []).filter(function (x) { return KIND[x.kind]; });
+        if (!list.length) return;
+        since = list[0].sentAt; // newest first
+        notify(list);
+        redraw();
+      }, done);
     });
-    function done() {
-      if (--left > 0) return;
-      ticking = false;
-      if (!fresh.length) return;
-      fresh.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
-      notify(fresh);
-      redraw();
-    }
   }
-  setInterval(function () { if (inAdmin()) check(); }, 15000);
+  setInterval(check, 60000);
   setInterval(function () { if (pendingRedraw && !busyUser()) redraw(); }, 2000);
-  d.addEventListener('visibilitychange', function () { if (visible() && inAdmin()) check(); });
-  w.addEventListener('hashchange', function () { if (inAdmin()) setTimeout(check, 500); });
-
-  /* ---------- Realtime: instant, where it is switched on ---------- */
-  var live = null;
-  function subscribe() {
-    client(function (c) {
-      if (!c || !c.channel || live) return;
-      try {
-        live = c.channel('ingage-live');
-        live.on('postgres_changes', { event: '*', schema: 'public', table: 'site_courses' }, function () { pullCourses(true); });
-        ['college_registrations', 'doubts'].forEach(function (t) {
-          live.on('postgres_changes', { event: 'INSERT', schema: 'public', table: t }, function () { if (isStaff()) setTimeout(check, 300); });
-        });
-        live.subscribe();
-      } catch (e) { live = null; }
-    });
-  }
-  // after a staff login the channel is opened again, so it uses the staff session (Realtime follows table access rules)
-  if (typeof w.go == 'function') {
-    var _go = w.go;
-    w.go = function (s) {
-      var r = _go.apply(this, arguments);
-      if (s && s.role == 'a') setTimeout(function () { client(function (c) { try { if (live && c.removeChannel) c.removeChannel(live); } catch (e) { /* none */ } live = null; subscribe(); }); }, 1500);
-      return r;
-    };
-  }
-  subscribe();
+  d.addEventListener('visibilitychange', check);
+  w.addEventListener('hashchange', function () { setTimeout(check, 500); });
 
   /* ---------- 3. course intro video (one per course) ---------- */
   // Admin → Courses → Edit course → "Course intro video link". Saved with the course (field iv), so every learner gets
@@ -309,5 +262,5 @@
     extras();
   }
   hookAll();
-  w.addEventListener('load', function () { hookAll(); lastSig = sigRows(); });
+  w.addEventListener('load', function () { hookAll(); });
 })(window);

@@ -17,7 +17,7 @@
  */
 (function (w) {
   'use strict';
-  var CACHE = 'sf_cx_srv', SYNCED = 'sf_cx_synced', JOBID = 999999, JSYNC = 'sf_jobs_synced', HACKID = 999998, HSYNC = 'sf_hack_synced';
+  var CACHE = 'sf_cx_srv', TAG = 'sf_cx_tag', SYNCED = 'sf_cx_synced', JOBID = 999999, JSYNC = 'sf_jobs_synced', HACKID = 999998, HSYNC = 'sf_hack_synced';
   var S = { rows: [], known: {}, loaded: false, pushing: false, lastError: '' };
   w.COURSE_SYNC = S;
   function on() { return !!(w.sbOn && w.sbOn()); }
@@ -118,6 +118,17 @@
     try { if (sessionStorage.getItem('lms-auth-pending') === '1') return false; } catch (e) {}
     return true;
   }
+  // the saved copy keeps no video links. A list without any (visitors) is saved whole, with its tag: after a reload the
+  // server only says "not changed" instead of sending it again. The tag is for this caller and this build of the page.
+  var build = function () { return w.document.lastModified; };
+  function saveCopy(rows) {
+    var full = JSON.stringify(rows), copy = full.replace(/https?:\/\/[^"]*\/api\/media\/[^"]*/g, '');
+    try {
+      localStorage.removeItem(TAG); localStorage.setItem(CACHE, copy);
+      if (copy === full && S.etag) writeJ(TAG, { tag: S.etag, who: S.who, build: build() });
+    } catch (e) {}
+  }
+  function savedTag() { var t = readJ(TAG, null); return t && t.who === S.who && t.build === build() && Array.isArray(readJ(CACHE, null)) ? t.tag : null; }
   function load() {
     if (!on() || !w.CFG || !w.fetch || !needsCatalog()) return;
     if (S.loading && S.who === who()) return;
@@ -129,21 +140,27 @@
     // "304 not changed" comes back without the list
     // signed in: the login cookie goes with the request (credentials); signed out: the public key
     var hd = { apikey: w.CFG.api.key, Authorization: 'Bearer ' + w.CFG.api.key };
-    if (S.etag && S.loaded) hd['If-None-Match'] = S.etag;
+    var kept = S.loaded ? null : savedTag(), tag = S.loaded ? S.etag : kept;
+    if (tag) hd['If-None-Match'] = tag;
     w.fetch(u, { cache: 'no-store', headers: hd, credentials: 'include' })
       .then(function (r) {
         if (r.status == 304) return r.text().then(function () { return null; }); // read the empty answer so the request ends normally
         if (!r.ok) throw new Error('HTTP ' + r.status);
+        kept = null;
         S.etag = (r.headers && r.headers.get && r.headers.get('ETag')) || null;
         return r.json();
       })
       .then(function (rows) {
-        if (rows === null && my === S.seq) { S.at = Date.now(); recheck(S.rows || []); return; } // not changed since the last answer
+        // first answer of this page is "not changed": the saved copy is the server's list
+        var again = rows === null && !!kept && !S.loaded;
+        if (again && my === S.seq) S.etag = kept;
+        if (rows === null && !again && my === S.seq) { S.at = Date.now(); recheck(S.rows || []); return; } // not changed since the last answer
+        if (again) rows = readJ(CACHE, null);
         if (!Array.isArray(rows) || my !== S.seq) return;
-        rows = w.API_NAMES.rows('site_courses', rows);
+        if (!again) rows = w.API_NAMES.rows('site_courses', rows);
         var g = msig(rows), same = g === S.sig;
         S.rows = rows; S.loaded = true; S.sig = g; S.at = Date.now();
-        writeJ(CACHE, JSON.parse(JSON.stringify(rows).replace(/https?:\/\/[^"]*\/api\/media\/[^"]*/g, ''))); // the saved copy keeps no video links
+        if (!again) saveCopy(rows);
         if (!same) { var ch = apply(rows); if (prune(rows) || ch) refresh(); }
         else apply(rows); // same courses, fresh video links: swap them in quietly (a playing video keeps playing)
         recheck(rows);

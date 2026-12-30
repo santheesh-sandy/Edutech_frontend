@@ -68,7 +68,6 @@
       return LIVE + x.pathname + x.search + x.hash;
     } catch (e) { return LIVE + '/'; }
   }
-  w.lmsLiveLink = live;
   if (typeof w.setPwLink == 'function') { var _pw = w.setPwLink; w.setPwLink = function () { return live(_pw.apply(this, arguments)); }; }
 
   /* ---------- 3. social sign-in in the full window ---------- */
