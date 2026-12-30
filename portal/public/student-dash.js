@@ -145,7 +145,7 @@
     var list = byP.slice(0, 4).map(function (k) {
       var c = w.cf(k), p = pct(k);
       return '<div class="sdci sdc" role="button" tabindex="0" onclick="sdOpen(' + k + ')"><div class="im">' + (c.img ? '<img src="' + c.img + '" alt="" loading="lazy">' : c.e) + '</div><div class="sdcx"><h4>' + esc(c.t) + '</h4>' + bar(p) +
-        '<span class="lnk">' + (waits(k) ? 'Starts ' + w.courseStartDay(c, 1) : p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + ic('next') + '</span></div></div>';
+        '<span class="lnk">' + (waits(k) ? '<span>Starts ' + w.courseStartDay(c, 1) + '</span>' : p >= 100 ? 'Review course' : p > 0 ? 'Continue learning' : 'Start learning') + ic('next') + '</span></div></div>';
     }).join('');
     var art = '<svg viewBox="0 0 220 150" class="sdart" aria-hidden="true"><rect x="18" y="38" width="184" height="96" rx="22" fill="#eaf0fa"/><rect x="58" y="14" width="104" height="124" rx="12" fill="#fff" stroke="#d9e3f3" stroke-width="2"/>' +
       '<circle cx="84" cy="44" r="11" fill="#8cc63f"/><path d="M70 66c2-9 26-9 28 0" fill="#8cc63f"/><rect x="104" y="36" width="44" height="6" rx="3" fill="#d3ddef"/><rect x="104" y="50" width="34" height="6" rx="3" fill="#d3ddef"/>' +
@@ -268,7 +268,7 @@
   }
   function jobs() {
     var ids = enrolled(), roles = ids.map(function (k) { var c = w.cf(k), h = w.careerAside ? w.careerAside(c, { mi: null }) : ''; return h ? '<div class="card"><b class="meta" style="display:block;margin-bottom:4px">' + esc(c.t) + '</b>' + h + '</div>' : ''; }).join('');
-    return intro('Internships & jobs', 'Internships and entry-level roles your course prepares you for. Build a resume for each role you like.') + sub() +
+    return intro('Internships & jobs', 'Internships and entry-level roles your course prepares you for. Build a resume for each role you like.') + (w.ljPanel ? w.ljPanel() : '') + sub() +
       (gate('jobs') || safe('nxJobs')) + (roles ? '<h3 class="sds" style="margin-top:30px">Roles your courses prepare you for</h3><div class="grid g2">' + roles + '</div>' : '') +
       // the internship programme (only for signed-in students: the public Internships page opens this tab)
       (w.internDash ? '<div class="sdip">' + (function () { try { return w.internDash(); } catch (e) { return ''; } })() + '</div>' : '');

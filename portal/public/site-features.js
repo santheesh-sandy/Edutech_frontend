@@ -370,7 +370,7 @@
       '<div class="ip-cta"><a class="btn pb" style="background:var(--br);color:#0a1224" onclick="nav(\'courses\')">Start with a course →</a>' +
       '<a class="btn ip-ghost" onclick="ipAsk()">Ask the AI assistant</a></div></div>' +
       '<div class="ip-facts">' + I.facts.map(function (f) { return '<div class="ip-fact"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span></div>'; }).join('') + '</div>' +
-      '<div style="margin-top:16px">' + myStatus() + '</div>' + internBody() + '</div>';
+      '<div style="margin-top:16px">' + myStatus() + '</div>' + (w.ljPanel ? '<div style="margin-top:30px">' + w.ljPanel() + '</div>' : '') + internBody() + '</div>';
   }
   function internBody() {
     var I = INTERN, roles = internRoles(), V = w.cxVis();

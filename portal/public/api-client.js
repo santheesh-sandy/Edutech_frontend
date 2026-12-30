@@ -358,6 +358,12 @@
       ambassadorStatus: function (id, body) { return api('PATCH', '/api/admin/ambassadors/' + encodeURIComponent(id), body); },
       // Admin → Packages: change one (price, credit, courses, text, isActive)
       savePackage: function (code, body) { return api('PATCH', '/api/admin/packages/' + encodeURIComponent(code), body); },
+      // internships and jobs matched to the courses (live-jobs.js); hide and refresh: Admin only
+      liveJobs: {
+        list: function () { return api('GET', '/api/live-jobs'); },
+        hide: function (id, isHidden) { return api('PATCH', '/api/admin/live-jobs/' + encodeURIComponent(id), { isHidden: isHidden }); },
+        refresh: function () { return api('POST', '/api/admin/live-jobs/refresh'); }
+      },
       admin: function (what, q) {
         var qs = Object.keys(q || {}).filter(function (k) { return q[k] != null && q[k] !== ''; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
         return api('GET', '/api/admin/' + what + (qs ? '?' + qs : ''));
