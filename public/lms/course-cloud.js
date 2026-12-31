@@ -72,6 +72,13 @@
       }, 0);
     } else if (msg) toast('info', msg);
   }
+  // the role saved in this browser follows the server
+  function setRole(role) {
+    var t = w.STF && w.STF[role], co = role === 'coordinator' ? 1 : 0;
+    if (!t || !isAdmin() || ((w.US.co || 0) === co && w.US.ttl === t[1])) return;
+    w.US.co = co; w.US.ttl = t[1];
+    try { w.sv('sf_sess', w.US); } catch (e) { /* none */ }
+  }
   // check that the signed-in admin has a live server session and is staff
   function verify(cb) {
     cb = cb || function () {};
@@ -80,7 +87,7 @@
     function end(state, why) {
       V.state = state; V.why = why || ''; V.at = Date.now();
       var q = V.wait || []; V.wait = [];
-      if (state == 'ok' && w.CLOUD) w.CLOUD.staff = true;
+      if (state == 'ok' && w.CLOUD) w.CLOUD.staff = !(w.US && w.US.co); // a coordinator reads Admin → Ambassadors only
       if (state == 'no') demote(why);
       q.forEach(function (f) { try { f(state == 'ok'); } catch (e) { /* none */ } });
       if (state === 'ok' || w.AT === 'crs') redrawAdmin();
@@ -95,6 +102,7 @@
           var account = s && s.data && s.data.user;
           if (account && account.id === ses.user.id && account.isStaff === true) {
             if (w.CLOUD && !w.CLOUD.uid) w.CLOUD.uid = ses.user.id;
+            setRole(account.role);
             return end('ok');
           }
           if (s && s.error && s.error.status !== 401 && s.error.status !== 403) return end('offline', 'Could not check your staff account: ' + s.error.message);

@@ -46,7 +46,8 @@
   function local() { return (w.ld && w.ld(LK, [])) || []; }
   function saveLocal(rows) { if (w.sv) w.sv(LK, rows); }
   function sb() { return !!(w.sbOn && w.sbOn() && w.sbGet); }
-  function staffCloud() { return sb() && !!(w.CLOUD && w.CLOUD.staff); }
+  function coord() { return !!(w.US && w.US.co); } // an Ambassador Coordinator: only Admin → Ambassadors (the server allows nothing else)
+  function staffCloud() { return sb() && !!(w.CLOUD && (w.CLOUD.staff || (coord() && w.CLOUD.uid))); }
   function uid() { return (w.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function nowIso() { return new Date().toISOString(); }
   // an API row (one flat record) → a row of the lists
@@ -132,11 +133,44 @@
       c.rpc('hub_accounts').then(function (r) {
         if (!r || r.error || !Array.isArray(r.data)) return end([]);
         end(r.data.filter(function (a) { return a.email; }).map(function (a) {
-          return { email: String(a.email).toLowerCase(), name: a.full_name || '', phone: a.phone || '', at: a.created_at, last: a.last_sign_in_at || '', ok: !!a.confirmed_at, via: a.provider || 'email', staff: a.staff_role || '' };
+          return { id: a.id, email: String(a.email).toLowerCase(), name: a.full_name || '', phone: a.phone || '', at: a.created_at, last: a.last_sign_in_at || '', ok: !!a.confirmed_at, via: a.provider || 'email', staff: a.staff_role || '' };
         }));
       }, function () { end([]); });
     });
   }
+  // Admin → Users: staff logins, added and changed by admins
+  var ROLES = { admin: ['ADMIN', 'Admin: everything'], coordinator: ['COORDINATOR', 'Coordinator: Ambassadors only'], mentor: ['MENTOR', 'Mentor: everything except staff logins'] };
+  function amAdmin() { var me = String((w.US && w.US.email) || '').toLowerCase(); return staffCloud() && (H.acc || []).some(function (a) { return a.email == me && a.staff == 'admin'; }); }
+  function staffCall(fn, ok) {
+    w.sbGet(function (c) { fn(c).then(function (r) { if (r.error) return fail(r.error.message); H.acc = null; w.adRender(); ok((r.data && r.data.data) || {}); }, function (e) { fail(e && e.message); }); });
+  }
+  w.hubStaffEdit = function (id) {
+    var a = (H.acc || []).filter(function (x) { return x.id == id; })[0], lab = function (i, t) { return '<label for="' + i + '" style="display:block;text-align:left;font-weight:600;margin:10px 0 4px">' + t + '</label>'; };
+    var inp = function (i, t, type, more) { return lab(i, t) + '<input id="' + i + '" class="swal2-input" style="width:100%;margin:0" type="' + type + '" ' + more + '>'; };
+    w.Swal.fire({ title: a ? 'Change role' : 'Add staff login', width: 520, showCancelButton: true, confirmButtonText: a ? 'Save' : 'Add', focusConfirm: false,
+      html: (a ? '<p class="meta" style="margin:0">' + esc(a.email) + '</p>' : inp('hs_n', 'Name', 'text', 'maxlength="120" autocomplete="off"') + inp('hs_e', 'Work email', 'email', 'autocomplete="off"')) +
+        lab('hs_r', 'Role') + '<select id="hs_r" class="swal2-select" style="width:100%;margin:0">' + Object.keys(ROLES).map(function (r) { return '<option value="' + r + '"' + (a && a.staff == r ? ' selected' : '') + '>' + ROLES[r][1] + '</option>'; }).join('') + '</select>' +
+        (a ? '' : inp('hs_p', 'Password (optional)', 'password', 'autocomplete="new-password"') + '<p class="meta" style="text-align:left;margin:6px 0 0">Leave it empty to email a link where they choose their own password.</p>'),
+      preConfirm: function () {
+        var v = function (i) { return $(i) ? $(i).value : ''; }, o = { email: a ? a.email : v('hs_e').trim(), fullName: v('hs_n').trim(), role: v('hs_r') }, p = v('hs_p'), bad = a ? '' : !o.fullName ? 'Please enter the name.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email) ? 'Please enter a valid email.' : p && (p.length < 8 || p.length > 72 || !/[A-Za-z]/.test(p) || !/\d/.test(p)) ? 'Password must be 8–72 characters with at least one letter and one number.' : '';
+        if (bad) { w.Swal.showValidationMessage(bad); return false; }
+        if (p) o.password = p;
+        o.redirectTo = location.origin + location.pathname; return o;
+      }
+    }).then(function (res) {
+      if (!res.isConfirmed) return;
+      staffCall(function (c) { return c.staffSave(res.value); }, function (r) {
+        if (a) return toast('Role changed');
+        w.sw({ icon: r.emailSent === false ? 'warning' : 'success', title: 'Staff login added', confirmButtonText: 'OK', text: r.email + (r.passwordKept ? ' already had an account: it keeps its own password.' : r.emailSent ? ' was sent a link to choose a password.' : r.emailSent === false ? ' could not be emailed. Ask them to use “Forgot password?” on the login page.' : ' can log in with the password you typed.') });
+      });
+    });
+  };
+  w.hubStaffDel = function (id) {
+    var a = (H.acc || []).filter(function (x) { return x.id == id; })[0]; if (!a) return;
+    w.sw({ icon: 'warning', title: 'Remove staff access?', text: a.email + ' can no longer open Admin. The account itself stays, as a learner login.', showCancelButton: true, confirmButtonText: 'Remove', confirmButtonColor: '#b3261e', reverseButtons: true }).then(function (r) {
+      if (r.isConfirmed) staffCall(function (c) { return c.staffRemove(id); }, function () { toast('Access removed'); });
+    });
+  };
   /* ---------- Student and Faculty Ambassadors (Admin → Ambassadors): /api/admin/ambassadors, staff only ---------- */
   var AMBT = { student: 'Student', faculty: 'Faculty' }, AMBS = { pending: 'Waiting', active: 'Active', paused: 'Paused' };
   function ambassadors(cb) {
@@ -425,12 +459,13 @@
     // who can sign in: the admins and staff; the sign-in details of learners are one click away
     user: function () {
       var all = H.acc || [], isStaff = function (a) { return !!a.staff; }, st = all.filter(isStaff), ln = all.filter(function (a) { return !a.staff; });
+      var me = String((w.US && w.US.email) || '').toLowerCase(), can = V.who != 'learner' && amAdmin();
       var rs = (V.who == 'learner' ? ln : st).filter(function (a) { return match({ n: a.name, e: a.email, p: a.phone }, V.q); }), nl = '<span class="meta">—</span>';
-      return head('Users', 'Accounts that can sign in. Learners and their courses are on the Learners page.', '') +
+      return head('Users', 'Accounts that can sign in. Learners and their courses are on the Learners page.', can ? btn('+ Add staff login', 'hubStaffEdit()') : '') +
         search('Search name or email', chip('Admin & staff (' + st.length + ')', "hubV('who','staff')", V.who != 'learner') + chip('Learner logins (' + ln.length + ')', "hubV('who','learner')", V.who == 'learner')) +
-        table(['Name', 'Role', 'Signs in with', 'Joined', 'Last login'], pageOf(rs).map(function (a) {
-          return '<tr><td><b>' + esc(a.name || a.email.split('@')[0]) + '</b><div class="meta">' + esc(a.email) + '</div>' + (a.phone ? '<div class="meta">' + esc(a.phone) + '</div>' : '') + '</td><td><span class="hbrole">' + (a.staff ? a.staff == 'admin' ? 'ADMIN' : 'STAFF' : 'LEARNER') + '</span></td><td><span class="hbp hbvia">' + esc(VIA[a.via] || a.via || 'Has login') + '</span>' + (a.ok ? '' : '<div class="meta">Email not confirmed</div>') +
-            '</td><td>' + (a.at ? fmtDate(a.at) : nl) + '</td><td>' + (a.last ? fmtDate(a.last, 1) : staffCloud() ? '<span class="meta">Never</span>' : nl) + '</td></tr>';
+        table(['Name', 'Role', 'Signs in with', 'Joined', 'Last login'].concat(can ? [''] : []), pageOf(rs).map(function (a) {
+          return '<tr><td><b>' + esc(a.name || a.email.split('@')[0]) + '</b><div class="meta">' + esc(a.email) + '</div>' + (a.phone ? '<div class="meta">' + esc(a.phone) + '</div>' : '') + '</td><td><span class="hbrole">' + (a.staff ? (ROLES[a.staff] || ['STAFF'])[0] : 'LEARNER') + '</span></td><td><span class="hbp hbvia">' + esc(VIA[a.via] || a.via || 'Has login') + '</span>' + (a.ok ? '' : '<div class="meta">Email not confirmed</div>') +
+            '</td><td>' + (a.at ? fmtDate(a.at) : nl) + '</td><td>' + (a.last ? fmtDate(a.last, 1) : staffCloud() ? '<span class="meta">Never</span>' : nl) + '</td>' + (!can ? '' : a.email == me ? '<td><span class="meta">You</span></td>' : '<td><div class="hbact">' + btn('Change role', "hubStaffEdit('" + a.id + "')", 'o hbsm') + btn('Remove', "hubStaffDel('" + a.id + "')", 'o hbsm hbdel') + '</div></td>') + '</tr>';
         }), V.q ? 'No account matches.' : V.who == 'learner' ? 'No learner accounts yet.' : 'No staff accounts to show. Sign in with your staff email to see them.') + pager(rs.length);
     }
   };
@@ -469,6 +504,7 @@
     var nw = function () {
       // a page reload keeps the page that was open (this browser tab only)
       if (!nw.__back) { nw.__back = 1; try { var sa = sessionStorage.getItem('sf_at'); if (sa && TAB[sa] && w.AT == 'ov') w.AT = sa; var ba = w.pageBack && w.pageBack('admin'); if (ba) w.AT = ba; } catch (e) { /* storage blocked */ } }
+      if (coord()) w.AT = 'hamb';
       if (w.AT != 'ln' && w.adLearnerOpen) w.adLearnerOpen(''); // another page closes the learner that was open
       if (w.AT == 'hreg' || w.AT == 'hstu') w.AT = 'ln'; // the old Fee payments and Students pages: learners are on one page
       try { sessionStorage.setItem('sf_at', w.AT); } catch (e) { /* storage blocked */ }
@@ -484,6 +520,7 @@
           it.setAttribute('onclick', "AT='" + x[0] + "';hubResetView();adRender()"); it.textContent = x[1];
           if (at) { at.insertAdjacentElement('afterend', it); at = it; } else bar.appendChild(it);
         });
+        if (coord()) Array.prototype.slice.call(bar.children).forEach(function (c) { if (!/AT='hamb'/.test(c.getAttribute('onclick') || '')) c.remove(); });
       }
       adminOn();
       if (mine) {

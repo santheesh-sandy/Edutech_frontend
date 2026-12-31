@@ -717,7 +717,7 @@ var MINP=499,CKF={},COUPONS={INGAGE10:10,WELCOME5:5},CP=0,CPA=0,CPC='';/* % code
 var DEMO={},DT=null,DE=0,CK=0,PM='upi',LC=0,LS=null,PEND=null;/* DEMO: add real videos, e.g. DEMO[2]='videos/data-analytics.mp4' */
 function cf(i){return C.filter(function(x){return x.i==i})[0]}
 function nav(h){if(location.hash=='#'+h)route();else location.hash=h}
-function enr(){return ld('sf_enr',{})}
+/* every course record has its list of finished lessons, also one saved without it */function enr(){var a=ld('sf_enr',{});Object.keys(a).forEach(function(e){var u=a[e]||{};Object.keys(u).forEach(function(k){if(u[k]&&!Array.isArray(u[k].done))u[k].done=[]})});return a}
 function myE(){return US?(enr()[US.email]||{}):{}}
 function li(a){return a.map(function(x){return '<li>'+x+'</li>'}).join('')}
 var VP={};
@@ -906,10 +906,12 @@ function sbOn(){return !!(CFG.api&&CFG.api.url&&CFG.api.key)}
 function sbGet(cb){if(SB)return cb(SB);(function(f){f()})(function(){try{SB=window.ingageApi.createClient(CFG.api.url,CFG.api.key,{auth:{persistSession:true,detectSessionInUrl:true}});
  SB.auth.onAuthStateChange(function(ev,ses){if(ev=='PASSWORD_RECOVERY'){showLogin();step(7);return}if(ev=='SIGNED_IN'&&ses&&ses.user)sbUser(ses.user,!sbFlag())});cb(SB)}catch(e){if(window.console)console.error('sbGet:',e);err('Sign-in could not start. Check CFG.api.')}})}
 function sbFlag(){try{return sessionStorage.getItem('sf_oauth')}catch(e){return null}}
+/* staff roles: name when none is saved, title in the top bar. co: a coordinator, who opens Ambassadors only */
+var STF={admin:['Admin','Administrator'],mentor:['Mentor','Mentor'],coordinator:['Coordinator','Ambassador Coordinator']};
 function sbUser(u,quiet){var e=(u.email||'').toLowerCase();if(!e)return;if(US&&US.email==e&&quiet)return;var m=u.user_metadata||{},n=m.full_name||m.name||e.split('@')[0],pv=(u.app_metadata&&u.app_metadata.provider)||'email',us=ld('sf_users',{});
  if(!us[e]){us[e]={n:n,h:'',p:pv,ph:m.phone||''};if(!quiet)AK='new'}sv('sf_users',us);try{sessionStorage.removeItem('sf_oauth');var pd=sessionStorage.getItem('sf_pend');sessionStorage.removeItem('sf_pend');if(pd)PEND=+pd}catch(x){}
- /* a staff account (the server says isStaff) opens Admin, never the student dashboard and its skill assessment */var st=u.isStaff===true;if(st&&window.CLOUD){CLOUD.uid=u.id;CLOUD.staff=true}
- var ss=st?{email:e,name:m.full_name||m.name||(u.role==='mentor'?'Mentor':'Admin'),role:'a',ttl:u.role==='mentor'?'Mentor':'Administrator'}:{email:e,name:us[e].n,role:'s'};if(quiet){US=ss;sv('sf_sess',ss);upd();route();return}go(ss)}
+ /* a staff account (the server says isStaff) opens Admin, never the student dashboard and its skill assessment */var st=u.isStaff===true;if(st&&window.CLOUD){CLOUD.uid=u.id;CLOUD.staff=u.role!=='coordinator'}
+ var ss=st?{email:e,name:m.full_name||m.name||(STF[u.role]||STF.admin)[0],role:'a',ttl:(STF[u.role]||STF.admin)[1],co:u.role==='coordinator'?1:0}:{email:e,name:us[e].n,role:'s'};if(quiet){US=ss;sv('sf_sess',ss);upd();route();return}go(ss)}
 function authBusy(id,on,txt){var b=$(id);if(!b)return;if(on){b.dataset.t=b.textContent;b.textContent=txt||'Please wait…';b.disabled=true}else{b.textContent=b.dataset.t||b.textContent;b.disabled=false}}
 function okMsg(id,h){var x=$(id);if(x)x.innerHTML='<div class="ok" style="display:block;margin:0 0 14px">'+h+'</div>';authPop(h,1)}
 function login(){var v=mail('le');if(!v)return;EM=v;var p=$('lp').value;if(!p){err('Please enter your password.');return}

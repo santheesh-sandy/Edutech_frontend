@@ -357,6 +357,9 @@
         unlock: function (courseNumber) { return api('POST', '/api/packages/unlock', { courseNumber: courseNumber }); }
       },
       // Admin → Learners → Delete: the sign-in accounts and everything stored for them → { data: { erased, kept } }
+      // Admin → Users: a staff login (admin, mentor or coordinator)
+      staffSave: function (body) { return api('POST', '/api/admin/staff', body); },
+      staffRemove: function (id) { return api('DELETE', '/api/admin/staff/' + encodeURIComponent(id)); },
       eraseAccounts: function (emails) { return api('DELETE', '/rest/v1/login-accounts', { emails: emails }); },
       // staff reports (/api/admin/…): { data, error }; e.g. admin('payment-errors', { days: 90 })
       // Admin → Applications / Practical tasks: { email, jobIndex, status } or { email, taskStatus }

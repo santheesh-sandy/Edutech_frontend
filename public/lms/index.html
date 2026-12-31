@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=myb6gc1k"></script>
+<script src="embed-early.js?v=myb97doe"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -521,6 +521,9 @@
         unlock: function (courseNumber) { return api('POST', '/api/packages/unlock', { courseNumber: courseNumber }); }
       },
       // Admin → Learners → Delete: the sign-in accounts and everything stored for them → { data: { erased, kept } }
+      // Admin → Users: a staff login (admin, mentor or coordinator)
+      staffSave: function (body) { return api('POST', '/api/admin/staff', body); },
+      staffRemove: function (id) { return api('DELETE', '/api/admin/staff/' + encodeURIComponent(id)); },
       eraseAccounts: function (emails) { return api('DELETE', '/rest/v1/login-accounts', { emails: emails }); },
       // staff reports (/api/admin/…): { data, error }; e.g. admin('payment-errors', { days: 90 })
       // Admin → Applications / Practical tasks: { email, jobIndex, status } or { email, taskStatus }
@@ -1530,7 +1533,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=myb6gc1k">
+<link rel="stylesheet" href="embed.css?v=myb97doe">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -1821,7 +1824,7 @@ var MINP=499,CKF={},COUPONS={INGAGE10:10,WELCOME5:5},CP=0,CPA=0,CPC='';/* % code
 var DEMO={},DT=null,DE=0,CK=0,PM='upi',LC=0,LS=null,PEND=null;/* DEMO: add real videos, e.g. DEMO[2]='videos/data-analytics.mp4' */
 function cf(i){return C.filter(function(x){return x.i==i})[0]}
 function nav(h){if(location.hash=='#'+h)route();else location.hash=h}
-function enr(){return ld('sf_enr',{})}
+/* every course record has its list of finished lessons, also one saved without it */function enr(){var a=ld('sf_enr',{});Object.keys(a).forEach(function(e){var u=a[e]||{};Object.keys(u).forEach(function(k){if(u[k]&&!Array.isArray(u[k].done))u[k].done=[]})});return a}
 function myE(){return US?(enr()[US.email]||{}):{}}
 function li(a){return a.map(function(x){return '<li>'+x+'<\/li>'}).join('')}
 var VP={};
@@ -2010,10 +2013,12 @@ function sbOn(){return !!(CFG.api&&CFG.api.url&&CFG.api.key)}
 function sbGet(cb){if(SB)return cb(SB);(function(f){f()})(function(){try{SB=window.ingageApi.createClient(CFG.api.url,CFG.api.key,{auth:{persistSession:true,detectSessionInUrl:true}});
  SB.auth.onAuthStateChange(function(ev,ses){if(ev=='PASSWORD_RECOVERY'){showLogin();step(7);return}if(ev=='SIGNED_IN'&&ses&&ses.user)sbUser(ses.user,!sbFlag())});cb(SB)}catch(e){if(window.console)console.error('sbGet:',e);err('Sign-in could not start. Check CFG.api.')}})}
 function sbFlag(){try{return sessionStorage.getItem('sf_oauth')}catch(e){return null}}
+/* staff roles: name when none is saved, title in the top bar. co: a coordinator, who opens Ambassadors only */
+var STF={admin:['Admin','Administrator'],mentor:['Mentor','Mentor'],coordinator:['Coordinator','Ambassador Coordinator']};
 function sbUser(u,quiet){var e=(u.email||'').toLowerCase();if(!e)return;if(US&&US.email==e&&quiet)return;var m=u.user_metadata||{},n=m.full_name||m.name||e.split('@')[0],pv=(u.app_metadata&&u.app_metadata.provider)||'email',us=ld('sf_users',{});
  if(!us[e]){us[e]={n:n,h:'',p:pv,ph:m.phone||''};if(!quiet)AK='new'}sv('sf_users',us);try{sessionStorage.removeItem('sf_oauth');var pd=sessionStorage.getItem('sf_pend');sessionStorage.removeItem('sf_pend');if(pd)PEND=+pd}catch(x){}
- /* a staff account (the server says isStaff) opens Admin, never the student dashboard and its skill assessment */var st=u.isStaff===true;if(st&&window.CLOUD){CLOUD.uid=u.id;CLOUD.staff=true}
- var ss=st?{email:e,name:m.full_name||m.name||(u.role==='mentor'?'Mentor':'Admin'),role:'a',ttl:u.role==='mentor'?'Mentor':'Administrator'}:{email:e,name:us[e].n,role:'s'};if(quiet){US=ss;sv('sf_sess',ss);upd();route();return}go(ss)}
+ /* a staff account (the server says isStaff) opens Admin, never the student dashboard and its skill assessment */var st=u.isStaff===true;if(st&&window.CLOUD){CLOUD.uid=u.id;CLOUD.staff=u.role!=='coordinator'}
+ var ss=st?{email:e,name:m.full_name||m.name||(STF[u.role]||STF.admin)[0],role:'a',ttl:(STF[u.role]||STF.admin)[1],co:u.role==='coordinator'?1:0}:{email:e,name:us[e].n,role:'s'};if(quiet){US=ss;sv('sf_sess',ss);upd();route();return}go(ss)}
 function authBusy(id,on,txt){var b=$(id);if(!b)return;if(on){b.dataset.t=b.textContent;b.textContent=txt||'Please wait…';b.disabled=true}else{b.textContent=b.dataset.t||b.textContent;b.disabled=false}}
 function okMsg(id,h){var x=$(id);if(x)x.innerHTML='<div class="ok" style="display:block;margin:0 0 14px">'+h+'<\/div>';authPop(h,1)}
 function login(){var v=mail('le');if(!v)return;EM=v;var p=$('lp').value;if(!p){err('Please enter your password.');return}
@@ -5171,9 +5176,9 @@ window.INDIA_PLACES={
           w.err('This account is not set up as ingage staff yet. Ask the site owner to add it.');
           return;
         }
-        C.uid = user.id; C.staff = true; w.EM = v;
+        C.uid = user.id; C.staff = user.role !== 'coordinator'; w.EM = v;
         C.verifiedLogin = user.id;
-        try { var um = user.user_metadata || {}, mentor = user.role === 'mentor'; w.go({ email: v, name: um.full_name || um.name || (mentor ? 'Mentor' : 'Admin'), role: 'a', ttl: mentor ? 'Mentor' : 'Administrator' }); }
+        try { var um = user.user_metadata || {}, t = w.STF[user.role] || w.STF.admin; w.go({ email: v, name: um.full_name || um.name || t[0], role: 'a', ttl: t[1], co: user.role === 'coordinator' ? 1 : 0 }); }
         finally { C.verifiedLogin = null; }
       }).catch(function () { C.staffing = 0; w.authBusy(btn, 0); w.err('Could not reach the sign-in service. Check your internet connection.'); });
     });
@@ -8288,7 +8293,8 @@ window.INDIA_PLACES={
   function local() { return (w.ld && w.ld(LK, [])) || []; }
   function saveLocal(rows) { if (w.sv) w.sv(LK, rows); }
   function sb() { return !!(w.sbOn && w.sbOn() && w.sbGet); }
-  function staffCloud() { return sb() && !!(w.CLOUD && w.CLOUD.staff); }
+  function coord() { return !!(w.US && w.US.co); } // an Ambassador Coordinator: only Admin → Ambassadors (the server allows nothing else)
+  function staffCloud() { return sb() && !!(w.CLOUD && (w.CLOUD.staff || (coord() && w.CLOUD.uid))); }
   function uid() { return (w.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function nowIso() { return new Date().toISOString(); }
   // an API row (one flat record) → a row of the lists
@@ -8374,11 +8380,44 @@ window.INDIA_PLACES={
       c.rpc('hub_accounts').then(function (r) {
         if (!r || r.error || !Array.isArray(r.data)) return end([]);
         end(r.data.filter(function (a) { return a.email; }).map(function (a) {
-          return { email: String(a.email).toLowerCase(), name: a.full_name || '', phone: a.phone || '', at: a.created_at, last: a.last_sign_in_at || '', ok: !!a.confirmed_at, via: a.provider || 'email', staff: a.staff_role || '' };
+          return { id: a.id, email: String(a.email).toLowerCase(), name: a.full_name || '', phone: a.phone || '', at: a.created_at, last: a.last_sign_in_at || '', ok: !!a.confirmed_at, via: a.provider || 'email', staff: a.staff_role || '' };
         }));
       }, function () { end([]); });
     });
   }
+  // Admin → Users: staff logins, added and changed by admins
+  var ROLES = { admin: ['ADMIN', 'Admin: everything'], coordinator: ['COORDINATOR', 'Coordinator: Ambassadors only'], mentor: ['MENTOR', 'Mentor: everything except staff logins'] };
+  function amAdmin() { var me = String((w.US && w.US.email) || '').toLowerCase(); return staffCloud() && (H.acc || []).some(function (a) { return a.email == me && a.staff == 'admin'; }); }
+  function staffCall(fn, ok) {
+    w.sbGet(function (c) { fn(c).then(function (r) { if (r.error) return fail(r.error.message); H.acc = null; w.adRender(); ok((r.data && r.data.data) || {}); }, function (e) { fail(e && e.message); }); });
+  }
+  w.hubStaffEdit = function (id) {
+    var a = (H.acc || []).filter(function (x) { return x.id == id; })[0], lab = function (i, t) { return '<label for="' + i + '" style="display:block;text-align:left;font-weight:600;margin:10px 0 4px">' + t + '<\/label>'; };
+    var inp = function (i, t, type, more) { return lab(i, t) + '<input id="' + i + '" class="swal2-input" style="width:100%;margin:0" type="' + type + '" ' + more + '>'; };
+    w.Swal.fire({ title: a ? 'Change role' : 'Add staff login', width: 520, showCancelButton: true, confirmButtonText: a ? 'Save' : 'Add', focusConfirm: false,
+      html: (a ? '<p class="meta" style="margin:0">' + esc(a.email) + '<\/p>' : inp('hs_n', 'Name', 'text', 'maxlength="120" autocomplete="off"') + inp('hs_e', 'Work email', 'email', 'autocomplete="off"')) +
+        lab('hs_r', 'Role') + '<select id="hs_r" class="swal2-select" style="width:100%;margin:0">' + Object.keys(ROLES).map(function (r) { return '<option value="' + r + '"' + (a && a.staff == r ? ' selected' : '') + '>' + ROLES[r][1] + '<\/option>'; }).join('') + '<\/select>' +
+        (a ? '' : inp('hs_p', 'Password (optional)', 'password', 'autocomplete="new-password"') + '<p class="meta" style="text-align:left;margin:6px 0 0">Leave it empty to email a link where they choose their own password.<\/p>'),
+      preConfirm: function () {
+        var v = function (i) { return $(i) ? $(i).value : ''; }, o = { email: a ? a.email : v('hs_e').trim(), fullName: v('hs_n').trim(), role: v('hs_r') }, p = v('hs_p'), bad = a ? '' : !o.fullName ? 'Please enter the name.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email) ? 'Please enter a valid email.' : p && (p.length < 8 || p.length > 72 || !/[A-Za-z]/.test(p) || !/\d/.test(p)) ? 'Password must be 8–72 characters with at least one letter and one number.' : '';
+        if (bad) { w.Swal.showValidationMessage(bad); return false; }
+        if (p) o.password = p;
+        o.redirectTo = location.origin + location.pathname; return o;
+      }
+    }).then(function (res) {
+      if (!res.isConfirmed) return;
+      staffCall(function (c) { return c.staffSave(res.value); }, function (r) {
+        if (a) return toast('Role changed');
+        w.sw({ icon: r.emailSent === false ? 'warning' : 'success', title: 'Staff login added', confirmButtonText: 'OK', text: r.email + (r.passwordKept ? ' already had an account: it keeps its own password.' : r.emailSent ? ' was sent a link to choose a password.' : r.emailSent === false ? ' could not be emailed. Ask them to use “Forgot password?” on the login page.' : ' can log in with the password you typed.') });
+      });
+    });
+  };
+  w.hubStaffDel = function (id) {
+    var a = (H.acc || []).filter(function (x) { return x.id == id; })[0]; if (!a) return;
+    w.sw({ icon: 'warning', title: 'Remove staff access?', text: a.email + ' can no longer open Admin. The account itself stays, as a learner login.', showCancelButton: true, confirmButtonText: 'Remove', confirmButtonColor: '#b3261e', reverseButtons: true }).then(function (r) {
+      if (r.isConfirmed) staffCall(function (c) { return c.staffRemove(id); }, function () { toast('Access removed'); });
+    });
+  };
   /* ---------- Student and Faculty Ambassadors (Admin → Ambassadors): /api/admin/ambassadors, staff only ---------- */
   var AMBT = { student: 'Student', faculty: 'Faculty' }, AMBS = { pending: 'Waiting', active: 'Active', paused: 'Paused' };
   function ambassadors(cb) {
@@ -8667,12 +8706,13 @@ window.INDIA_PLACES={
     // who can sign in: the admins and staff; the sign-in details of learners are one click away
     user: function () {
       var all = H.acc || [], isStaff = function (a) { return !!a.staff; }, st = all.filter(isStaff), ln = all.filter(function (a) { return !a.staff; });
+      var me = String((w.US && w.US.email) || '').toLowerCase(), can = V.who != 'learner' && amAdmin();
       var rs = (V.who == 'learner' ? ln : st).filter(function (a) { return match({ n: a.name, e: a.email, p: a.phone }, V.q); }), nl = '<span class="meta">—<\/span>';
-      return head('Users', 'Accounts that can sign in. Learners and their courses are on the Learners page.', '') +
+      return head('Users', 'Accounts that can sign in. Learners and their courses are on the Learners page.', can ? btn('+ Add staff login', 'hubStaffEdit()') : '') +
         search('Search name or email', chip('Admin & staff (' + st.length + ')', "hubV('who','staff')", V.who != 'learner') + chip('Learner logins (' + ln.length + ')', "hubV('who','learner')", V.who == 'learner')) +
-        table(['Name', 'Role', 'Signs in with', 'Joined', 'Last login'], pageOf(rs).map(function (a) {
-          return '<tr><td><b>' + esc(a.name || a.email.split('@')[0]) + '<\/b><div class="meta">' + esc(a.email) + '<\/div>' + (a.phone ? '<div class="meta">' + esc(a.phone) + '<\/div>' : '') + '<\/td><td><span class="hbrole">' + (a.staff ? a.staff == 'admin' ? 'ADMIN' : 'STAFF' : 'LEARNER') + '<\/span><\/td><td><span class="hbp hbvia">' + esc(VIA[a.via] || a.via || 'Has login') + '<\/span>' + (a.ok ? '' : '<div class="meta">Email not confirmed<\/div>') +
-            '<\/td><td>' + (a.at ? fmtDate(a.at) : nl) + '<\/td><td>' + (a.last ? fmtDate(a.last, 1) : staffCloud() ? '<span class="meta">Never<\/span>' : nl) + '<\/td><\/tr>';
+        table(['Name', 'Role', 'Signs in with', 'Joined', 'Last login'].concat(can ? [''] : []), pageOf(rs).map(function (a) {
+          return '<tr><td><b>' + esc(a.name || a.email.split('@')[0]) + '<\/b><div class="meta">' + esc(a.email) + '<\/div>' + (a.phone ? '<div class="meta">' + esc(a.phone) + '<\/div>' : '') + '<\/td><td><span class="hbrole">' + (a.staff ? (ROLES[a.staff] || ['STAFF'])[0] : 'LEARNER') + '<\/span><\/td><td><span class="hbp hbvia">' + esc(VIA[a.via] || a.via || 'Has login') + '<\/span>' + (a.ok ? '' : '<div class="meta">Email not confirmed<\/div>') +
+            '<\/td><td>' + (a.at ? fmtDate(a.at) : nl) + '<\/td><td>' + (a.last ? fmtDate(a.last, 1) : staffCloud() ? '<span class="meta">Never<\/span>' : nl) + '<\/td>' + (!can ? '' : a.email == me ? '<td><span class="meta">You<\/span><\/td>' : '<td><div class="hbact">' + btn('Change role', "hubStaffEdit('" + a.id + "')", 'o hbsm') + btn('Remove', "hubStaffDel('" + a.id + "')", 'o hbsm hbdel') + '<\/div><\/td>') + '<\/tr>';
         }), V.q ? 'No account matches.' : V.who == 'learner' ? 'No learner accounts yet.' : 'No staff accounts to show. Sign in with your staff email to see them.') + pager(rs.length);
     }
   };
@@ -8711,6 +8751,7 @@ window.INDIA_PLACES={
     var nw = function () {
       // a page reload keeps the page that was open (this browser tab only)
       if (!nw.__back) { nw.__back = 1; try { var sa = sessionStorage.getItem('sf_at'); if (sa && TAB[sa] && w.AT == 'ov') w.AT = sa; var ba = w.pageBack && w.pageBack('admin'); if (ba) w.AT = ba; } catch (e) { /* storage blocked */ } }
+      if (coord()) w.AT = 'hamb';
       if (w.AT != 'ln' && w.adLearnerOpen) w.adLearnerOpen(''); // another page closes the learner that was open
       if (w.AT == 'hreg' || w.AT == 'hstu') w.AT = 'ln'; // the old Fee payments and Students pages: learners are on one page
       try { sessionStorage.setItem('sf_at', w.AT); } catch (e) { /* storage blocked */ }
@@ -8726,6 +8767,7 @@ window.INDIA_PLACES={
           it.setAttribute('onclick', "AT='" + x[0] + "';hubResetView();adRender()"); it.textContent = x[1];
           if (at) { at.insertAdjacentElement('afterend', it); at = it; } else bar.appendChild(it);
         });
+        if (coord()) Array.prototype.slice.call(bar.children).forEach(function (c) { if (!/AT='hamb'/.test(c.getAttribute('onclick') || '')) c.remove(); });
       }
       adminOn();
       if (mine) {
@@ -9378,7 +9420,7 @@ window.INDIA_PLACES={
     if (!bar) { bar = d.createElement('div'); bar.className = 'dtop'; host.insertBefore(bar, host.firstChild); }
     var cur = d.querySelector(adm ? '.ads .chip.on' : '.sda .sdt button.on'), t = cur ? cur.textContent.replace(/\(\d+\)/g, '').replace(/^[^A-Za-z0-9]+/, '').trim() : '';
     var u = w.US || {}, nm = String(u.name || u.email || '').trim(), ini = nm.split(/\s+/).map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
-    var html = '<button type="button" class="dtm" onclick="dashNav()" aria-label="Open menu">' + ico('menu') + '<\/button><h1>' + esc(t || (adm ? 'Overview' : 'Dashboard')) + '<small>' + (adm ? 'InGage Admin Console' : 'InGage Student dashboard') + '<\/small><\/h1>' +
+    var html = '<button type="button" class="dtm" onclick="dashNav()" aria-label="Open menu">' + ico('menu') + '<\/button><h1>' + esc(t || (adm ? 'Overview' : 'Dashboard')) + '<small>' + (adm ? u.co ? 'InGage Coordinator' : 'InGage Admin Console' : 'InGage Student dashboard') + '<\/small><\/h1>' +
       (adm || (w.sdBought && !w.sdBought()) ? '' : '<label class="dts">' + ico('search') + '<input type="search" placeholder="Search courses or careers" aria-label="Search courses" onkeydown="if(event.key==\'Enter\'&&window.sdFind)sdFind(this.value)"><\/label>') +
       '<span class="dtu"><i title="Change profile photo">' + esc(ini || '🙂') + '<\/i><span><b>' + esc(nm || 'Signed in') + '<\/b><small>' + esc(adm ? u.ttl || 'Administrator' : 'Student') + '<\/small><\/span><\/span>';
     if (bar.innerHTML != html) bar.innerHTML = html;
@@ -11756,10 +11798,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=myb6gc1k"></script>
-<script src="flow.js?v=myb6gc1k"></script>
-<script src="course-cloud.js?v=myb6gc1k"></script>
-<script src="site-live.js?v=myb6gc1k"></script>
-<script src="course-page.js?v=myb6gc1k"></script>
+<script src="embed.js?v=myb97doe"></script>
+<script src="flow.js?v=myb97doe"></script>
+<script src="course-cloud.js?v=myb97doe"></script>
+<script src="site-live.js?v=myb97doe"></script>
+<script src="course-page.js?v=myb97doe"></script>
 </body>
 </html>
