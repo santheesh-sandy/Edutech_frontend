@@ -1,5 +1,5 @@
 /* ingage EduTech – live internships and jobs matched to the courses.
- * The server collects them every day (GET /api/live-jobs → MongoDB liveJobs). Shown on the Internships page, in
+ * The server collects them every Friday (GET /api/live-jobs → MongoDB liveJobs). Shown on the Internships page, in
  * Dashboard → Internships & Jobs, and in Admin → Jobs & internships (hide, update now).
  * A learner sees only the openings of the courses they have. The job only: no pay and no apply button.
  * Requests: a learner's page asks for their courses only (none without a course); every list is asked for once and used
@@ -84,7 +84,7 @@
   function html() {
     if (!J.list) return J.err ? '<div class="ljh"><h2>Live openings</h2></div><div class="card lje">The openings could not load. <button type="button" class="btn o hbsm" onclick="ljLoad()">Try again</button></div>' : '<div class="card lje" role="status">Loading live openings…</div>';
     var opt = function (v, t, on) { return '<option value="' + esc(v) + '"' + (String(on) == String(v) ? ' selected' : '') + '>' + esc(t) + '</option>'; }, c = J.course || '', cities = {}, P = J.list, own = learner();
-    if (own && !P.length) return '<div class="ljh"><h2>Live openings for your courses</h2></div><div class="card lje">' + (J.key != 'c' ? 'No internships or jobs for your courses right now. New ones are added every day.' : 'Internships and jobs for your course are shown here once you have a course.') + '</div>';
+    if (own && !P.length) return '<div class="ljh"><h2>Live openings for your courses</h2></div><div class="card lje">' + (J.key != 'c' ? 'No internships or jobs for your courses right now. New ones are added every Friday.' : 'Internships and jobs for your course are shown here once you have a course.') + '</div>';
     P.forEach(function (j) { (j.cities || []).forEach(function (x) { cities[x] = (cities[x] || 0) + 1; }); });
     return '<div class="ljh"><h2>Live openings for ' + (own ? 'your' : 'our') + ' courses</h2><p>' + P.length + ' open now' + (J.at ? ' · Updated ' + day(J.at) : '') + '</p></div>' +
       '<div class="ljf"><div><label for="lj_q">Search</label><input id="lj_q" type="search" value="' + esc(J.q) + '" placeholder="Role, company or city" autocomplete="off" oninput="ljSet(\'q\',this.value)"></div>' +
@@ -131,7 +131,7 @@
     if (!A.list) return '<b>Live openings</b><p class="meta">' + (A.err ? esc(A.err) + ' <button type="button" class="btn o hbsm" onclick="ljALoad()">Try again</button>' : 'Loading…') + '</p>';
     var s = A.st, hid = A.list.filter(function (j) { return j.isHidden; }).length;
     return '<div class="jb"><b>Live openings (' + (A.list.length - hid) + ' visible' + (hid ? ', ' + hid + ' hidden' : '') + ')</b>' + (s.isOn ? '<button type="button" class="btn o" onclick="ljUpdate()"' + (A.upd ? ' disabled' : '') + '>' + (A.upd ? 'Updating…' : 'Update now') + '</button>' : '') + '</div>' +
-      '<p class="meta" style="margin:6px 0 0">Internships and jobs of other companies, collected automatically once a day and matched to our courses. ' + (s.updatedAt ? 'Last updated ' + day(s.updatedAt) + ': ' + s.matched + ' of ' + s.found + ' openings match a course.' : 'Not updated yet.') + (s.isOn ? '' : ' Automatic updates are switched off on the server.') + '</p>' +
+      '<p class="meta" style="margin:6px 0 0">Internships and jobs of other companies, collected automatically every Friday and matched to our courses. ' + (s.updatedAt ? 'Last updated ' + day(s.updatedAt) + ': ' + s.matched + ' of ' + s.found + ' openings match a course.' : 'Not updated yet.') + (s.isOn ? '' : ' Automatic updates are switched off on the server.') + '</p>' +
       (s.error || A.err ? '<p role="alert" style="color:#b3261e;font-weight:600;margin:8px 0 0">' + esc(A.err || 'The last try did not work: ' + s.error) + '</p>' : '') +
       '<div class="ljf" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:14px"><div><label for="lja_q">Search</label><input id="lja_q" type="search" value="' + esc(A.q) + '" placeholder="Role, company or city" oninput="ljASet(\'q\',this.value)"></div><div><label for="lja_c">Course</label><select id="lja_c" onchange="ljASet(\'course\',this.value)"><option value="">All courses</option>' +
       A.courses.map(function (c) { var n = A.list.filter(function (j) { return hasAny(j, [c.courseNumber]); }).length; return '<option value="' + c.courseNumber + '"' + (A.course == c.courseNumber ? ' selected' : '') + '>' + esc(c.title) + ' (' + n + ')</option>'; }).join('') + '</select></div></div><div id="ljar">' + aRows() + '</div>';
