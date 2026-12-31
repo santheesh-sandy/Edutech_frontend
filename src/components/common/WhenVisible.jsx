@@ -1,8 +1,8 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import ErrorBoundary from "./ErrorBoundary";
 
-// Mount API-backed sections shortly before they enter the viewport.
-export default function WhenVisible({ children, id }) {
+// Mount API-backed sections shortly before they enter the viewport. `waitClass`: styles of the empty place before that.
+export default function WhenVisible({ children, id, waitClass }) {
   const marker = useRef(null);
   const [visible, setVisible] = useState(() => typeof IntersectionObserver === "undefined");
 
@@ -18,7 +18,7 @@ export default function WhenVisible({ children, id }) {
     return () => observer.disconnect();
   }, [visible]);
 
-  const placeholder = <div id={id} ref={marker} style={{ minHeight: 320 }} aria-hidden="true" />;
+  const placeholder = <div id={id} ref={marker} className={waitClass} style={waitClass ? undefined : { minHeight: 320 }} aria-hidden="true" />;
   if (!visible) return placeholder;
   return (
     <ErrorBoundary>

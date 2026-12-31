@@ -61,12 +61,14 @@
   /* The menu grows with the learner: new → Skill Assessment + Profile; assessment completed → + Dashboard, Assessment Score, Packages;
    * paid → + My Courses, Explore and the career steps, each opening at its course progress (30% resume … 100% certificate, alumni). */
   var MIN_STAGE = { home: 1, score: 1, plans: 1, mine: 2, mirp: 2, explore: 2, view: 2, prog: 2, resume: 2, jobs: 2, prep: 2, cert: 2, alumni: 2, amb: 2 };
+  // an ambassador always has the Ambassador page, also before buying a course; it opens too when asked for (the website's ambassador pages)
+  function isAmb() { return !!(w.ambMine && w.ambMine()); }
   function stage() {
     if (!student() || learningOnly()) return 2;
     var s = w.spStage ? w.spStage(enrolled().length > 0 || !!(SD.stu && gPrograms(SD.stu).length)) : 2; // paid: a course, or an InGage + Google program on the student record
     return s == null ? SD.stage : (SD.stage = s); // null: the skill report is still loading
   }
-  var allowed = function (t, st) { return (MIN_STAGE[t] || 0) <= st; };
+  var allowed = function (t, st) { return (MIN_STAGE[t] || 0) <= st || (t == 'amb' && (isAmb() || SD.tab == 'amb')); };
   // something is bought: Explore and the career tools are open. Before that the way in is the assessment, then a package.
   function bought() { return stage() == 2; }
   w.sdBought = bought;
@@ -76,7 +78,7 @@
   }
   function bar() {
     var n = enrolled().length, T = [['home', 'Dashboard', 'home'], ['LEARNING'], ['mine', 'My Courses' + (n ? ' (' + n + ')' : ''), 'book']].concat(mirpOn() ? [['mirp', 'MIRP Program', 'target']] : [], [['explore', 'Explore Courses', 'compass'], ['GROW'], ['skills', 'Skill Assessment', 'chart'], ['score', 'Assessment Score', 'target'], ['plans', 'Packages', 'card'], ['CAREER'], ['resume', 'Resume Builder', 'file'], ['jobs', 'Internships & Jobs', 'brief'], ['prep', 'Placement Preparation', 'target'], ['cert', 'Certification', 'award'], ['alumni', 'Alumni Community', 'users'], ['ACCOUNT'], ['amb', 'Ambassador', 'globe'], ['profile', 'Profile', 'user']]);
-    if (learningOnly()) T = T.filter(function (t) { return t[0] != 'amb' && GROW_CAREER.indexOf(t[0]) < 0; });
+    if (learningOnly()) T = T.filter(function (t) { return (t[0] != 'amb' || isAmb()) && GROW_CAREER.indexOf(t[0]) < 0; });
     var st = stage(); if (st == null) st = 0; T = T.filter(function (t) { return t.length == 1 || allowed(t[0], st); });
     T = T.filter(function (t, i) { return t.length > 1 || (T[i + 1] && T[i + 1].length > 1); }); // no heading over an empty group
     // a career step below its milestone shows the % it opens at
@@ -156,7 +158,7 @@
       '<button type="button" class="sdcrl" onclick="sdTab(\'cert\')">' + ic('award') + '<span>Certification</span>' + ic('next') + '</button></aside>';
     var only = learningOnly() || !bought();
     if (only) side = '';
-    return '<div class="sdwel"><small>Student dashboard</small><h1>Welcome back, ' + esc(nm) + '</h1></div><div class="sdhome' + (only ? ' solo' : '') + '"><div class="sdhm">' + (w.spHomeCard && !learningOnly() ? w.spHomeCard() : '') + hero + '<div class="sdkpi">' + kpi + '</div>' +
+    return '<div class="sdwel"><small>Student dashboard</small><h1>Welcome back, ' + esc(nm) + '</h1></div><div class="sdhome' + (only ? ' solo' : '') + '"><div class="sdhm">' + (w.spHomeCard && !learningOnly() ? w.spHomeCard() : '') + hero + (w.ambHomeCard ? w.ambHomeCard() : '') + '<div class="sdkpi">' + kpi + '</div>' +
       (list ? '<div class="sdsh"><h3>My courses</h3>' + (ids.length > 4 ? '<button type="button" class="lk" onclick="sdTab(\'mine\')">View all ' + ids.length + ' →</button>' : '') + '</div><div class="sdmc">' + list + '</div>' : '') + '</div>' + side + '</div>';
   }
   // search box in the top bar: Explore, filtered
@@ -365,7 +367,7 @@
   var orig = null;
   function snap() { return [w.LC, w.LS, w.LTAB].join('|'); }
   // a learner with no skill report yet: the pre-assessment page opens over the dashboard first (skill-plans.js)
-  function draw() { try { draw0(); } finally { SD.snap = snap(); if (w.dashTopBar) w.dashTopBar(); if (w.pageKeep) w.pageKeep(); if (w.spGate && !learningOnly()) w.spGate(student(), Object.keys(w.myE ? w.myE() : {}).length); } }
+  function draw() { try { draw0(); } finally { SD.snap = snap(); if (w.dashTopBar) w.dashTopBar(); if (w.pageKeep) w.pageKeep(); if (w.spGate && !learningOnly() && SD.tab != 'amb') w.spGate(student(), Object.keys(w.myE ? w.myE() : {}).length); } }
   // a refresh opens the same dashboard page again (page-memory.js)
   w.dashHere = function () {
     var p = SD.tab == 'prog' && SD.P && SD.P[SD.pv];
@@ -401,7 +403,7 @@
       return;
     }
     if (w.vpStopAll) w.vpStopAll();
-    lw.innerHTML = '<div class="sdl">' + side() + '<div class="sdm"><div class="sdpanel">' + ({ home: home, mine: mine, explore: explore, view: view, prog: prog, resume: resume, jobs: jobs, prep: prep, cert: cert, alumni: alumni, profile: profile, mirp: mirp, skills: function () { return w.spAssess ? w.spAssess() : ''; }, score: function () { return w.spAssess ? w.spAssess(true) : ''; }, plans: function () { return w.spPlans ? w.spPlans() : ''; } }[SD.tab] || mine)() + '</div></div></div>';
+    lw.innerHTML = '<div class="sdl">' + side() + '<div class="sdm"><div class="sdpanel">' + ({ home: home, mine: mine, explore: explore, view: view, prog: prog, resume: resume, jobs: jobs, prep: prep, cert: cert, alumni: alumni, profile: profile, mirp: mirp, skills: function () { return w.spAssess ? w.spAssess() : ''; }, score: function () { return w.spAssess ? w.spAssess(true) : ''; }, plans: function () { return w.spPlans ? w.spPlans() : ''; }, amb: function () { return w.ambPanel ? w.ambPanel() : ''; } }[SD.tab] || mine)() + '</div></div></div>';
     if (SD.tab == 'explore' || (SD.tab == 'cert' && !SD.cert)) programs();
     loadStudent();
   }
@@ -426,7 +428,6 @@
   // skill-plans.js: redraw after its data arrives (only while the dashboard shows one of its panels)
   w.sdDraw = function () { if (inDash() && w.US && !(SD.tab == 'mine' && SD.play)) draw(); };
   w.sdTab = function (t) {
-    if (t == 'amb') { w.top.location.href = (/ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://www.ingageedutech.com') + '/student-ambassador'; return; } // a page of the website; it knows this login
     if (t != 'explore') SD.q = ''; SD.tab = t; SD.play = false; SD.cert = 0; draw(); w.scrollTo(0, 0); };
   w.sdOpen = function (k) { w.LC = k; w.LS = null; SD.tab = 'mine'; SD.play = true; draw(); w.scrollTo(0, 0); };
   // open a dashboard tab from anywhere (e.g. the Internships link → "Internships & Jobs")
@@ -455,7 +456,7 @@
   // a tab asked for before the dashboard opened (e.g. Internships → Internships & Jobs, also across a sign-in), 30 minutes
   function takeNext() {
     if (SD.next) return;
-    try { var nt = JSON.parse(sessionStorage.getItem('sf_next_tab') || 'null'); sessionStorage.removeItem('sf_next_tab'); if (nt && Date.now() - nt.at < 18e5) SD.next = nt.t; } catch (e) { /* storage blocked */ }
+    try { var nt = JSON.parse(sessionStorage.getItem('sf_next_tab') || 'null'); sessionStorage.removeItem('sf_next_tab'); if (nt && Date.now() - nt.at < 18e5) { SD.next = nt.t; if (nt.kind) w.AMB_KIND = nt.kind; } } catch (e) { /* storage blocked */ }
   }
   function hook() {
     if (typeof w.renderLearn != 'function' || w.renderLearn.__sd) return;

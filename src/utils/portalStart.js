@@ -58,6 +58,14 @@ export const signedIn = () => {
     return null;
   }
 };
+// the student dashboard opens on its Ambassador page, also after a login (portal: student-dash.js takeNext)
+export const askAmbassadorTab = (kind) => {
+  try {
+    sessionStorage.setItem("sf_next_tab", JSON.stringify({ t: "amb", kind, at: Date.now() }));
+  } catch {
+    /* storage blocked */
+  }
+};
 // the login itself (who and until when; the tokens are in cookies only the server reads)
 export const savedLogin = () => {
   try {

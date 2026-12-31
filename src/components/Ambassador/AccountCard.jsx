@@ -1,11 +1,10 @@
-// The ambassador account card: log in, join (first the login, then who you are) and a new password. Google, or the learner
-// login of this browser, can stand for the email and password in both.
+// The ambassador account card: log in, join (first the login, then who you are) and a new password. Google can stand for
+// the email and password in both. A student uses the student login: everything is inside their dashboard.
 import { useEffect, useState } from "react";
 import { AlertCircle, Check, CheckCircle2, Circle, Eye, EyeOff, GraduationCap } from "lucide-react";
 import { ambassadorService } from "../../services";
 import { isValidEmail } from "../../utils/formSubmit";
 import { googleAccessToken, prepareGoogle } from "../../utils/googleSignIn";
-import { signedIn } from "../../utils/portalStart";
 import { TYPES } from "./ambassadorTypes";
 
 const RULES = [
@@ -77,14 +76,13 @@ const GoogleMark = () => (
   </svg>
 );
 
-export default function AccountCard({ type, resetToken, onSignedIn }) {
+export default function AccountCard({ type, resetToken, onSignedIn, onStudentLogin }) {
   const [view, setView] = useState(resetToken ? "reset" : "login");
-  const [form, setForm] = useState({}); // with joinToken: known from Google or the learner login, no password needed
+  const [form, setForm] = useState({}); // with joinToken: known from Google, no password needed
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [clientId, setClientId] = useState(null); // no Google button until its script is ready
-  const [learner] = useState(() => { const u = signedIn(); return u?.role === "s" ? u : null; }); // logged in to the student dashboard
 
   useEffect(() => {
     let here = true;
@@ -116,7 +114,6 @@ export default function AccountCard({ type, resetToken, onSignedIn }) {
     const accessToken = await googleAccessToken(clientId);
     return accessToken ? enter(await ambassadorService.google({ accessToken, ambassadorType: type })) : false;
   });
-  const withLearner = () => run(async () => enter(await ambassadorService.learner(type)));
   // logged in, or no ambassador account yet: the form opens with what is known
   const enter = (answer) => {
     if (answer.join) {
@@ -167,9 +164,9 @@ export default function AccountCard({ type, resetToken, onSignedIn }) {
       )}
       <h2 id="amb-account-title">{VIEWS[view].heading}</h2>
       {joining && <div className="amb-stage" style={{ "--done": view === "join" ? "50%" : "100%" }}><i /><span>Step {view === "join" ? 1 : 2} of 2</span></div>}
-      {start && (clientId || learner) && (
+      {start && (
         <>
-          {learner && <button type="button" className="amb-google" onClick={withLearner} disabled={busy}><GraduationCap size={20} aria-hidden="true" /><span>Continue as {learner.name || learner.email}</span></button>}
+          <button type="button" className="amb-google" onClick={onStudentLogin} disabled={busy}><GraduationCap size={20} aria-hidden="true" /><span>Use my student login</span></button>
           {clientId && <button type="button" className="amb-google" onClick={withGoogle} disabled={busy}><GoogleMark />Continue with Google</button>}
           <div className="amb-or">or use your email</div>
         </>

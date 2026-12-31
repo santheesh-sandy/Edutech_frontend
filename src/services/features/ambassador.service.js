@@ -15,23 +15,6 @@ export const ambassadorService = {
   login: (form) => send("POST", API.ambassador("login"), form),
   // logged in, or { join: { email, fullName, joinToken } } when there is no account yet
   google: (form) => send("POST", API.ambassador("google-login"), form),
-  // the learner who is logged in on this browser: the same answers as google (join: also phone and college)
-  learner: async (ambassadorType) => {
-    const open = () => send("POST", API.ambassador("learner-login"), { ambassadorType });
-    try {
-      return await open();
-    } catch (error) {
-      if (error.status !== 401) throw error;
-    }
-    // the short login token ran out: renewed while the login itself is still good
-    try {
-      await send("POST", API.refreshSession);
-    } catch (error) {
-      if (error.status === 401) error.message = "Your learner login has ended. Please log in to your dashboard, then come back here.";
-      throw error;
-    }
-    return open();
-  },
   logout: () => send("POST", API.ambassador("logout")),
   forgotPassword: (email) => send("POST", API.ambassador("forgot-password"), { email, pageUrl: pageUrl() }),
   resetPassword: (token, password) => send("POST", API.ambassador("reset-password"), { token, password }),

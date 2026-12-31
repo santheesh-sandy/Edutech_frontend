@@ -317,6 +317,7 @@
             profile: N.rows('profiles', data.profile),
             progress: N.rows('learner_state', data.progress),
             student: N.rows('student_records', data.student || null),
+            ambassador: data.ambassador || null, // { ambassadorType, status } of a learner who is also an ambassador
             payments: data.payments || [] // Google programs paid by this learner, with their invoice
           };
         });
@@ -327,6 +328,12 @@
       coupon: function (code, course, forPackage) { return api('GET', '/api/website/coupons/' + encodeURIComponent(code) + (course ? '?course=' + encodeURIComponent(course) : forPackage ? '?for=package' + (typeof forPackage == 'string' ? '&package=' + encodeURIComponent(forPackage) : '') : '')); },
       // checkout: whose ambassador code it is (referral-code.js)
       referral: function (code) { return api('GET', '/api/ambassador/referral/' + encodeURIComponent(code)); },
+      // Dashboard → Ambassador (ambassador-tab.js), with the student login
+      ambassador: {
+        open: function (body) { return api('POST', '/api/ambassador/learner-login', body || {}); },
+        join: function (body) { return api('POST', '/api/ambassador/join', body); },
+        members: function () { return api('GET', '/api/ambassador/members'); }
+      },
       // College Registration form (hub-forms.js): its choices, and one registration → { registrationNumber, … }
       // a website form (Contact …) → saved in MongoDB websiteFormSubmissions: { type, subject, page, fields: { Label: value } }
       forms: { send: function (body) { return api('POST', '/api/forms', body); } },

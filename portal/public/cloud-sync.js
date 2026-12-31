@@ -23,7 +23,7 @@
     var uid = ses && ses.user ? ses.user.id : null;
     if (uid !== C.uid) {
       C.uid = uid; C.user = uid ? ses.user : null;
-      C.staff = false; C.pulling = 0; C.loaded = false; C.student = undefined; C.adT = 0; C.sent = null;
+      C.staff = false; C.pulling = 0; C.loaded = false; C.student = undefined; C.ambassador = null; C.adT = 0; C.sent = null;
       clearTimeout(C.pushT);
     }
     if (uid) Promise.resolve().then(loadLearner);
@@ -88,12 +88,12 @@
         if (uid !== C.uid) return;
         if (e !== email()) { C.pulling = 0; return; }
         var prof = data.profile, st = data.progress;
-        if (dashboard) { C.student = data.student || null; C.myPays = data.payments || []; }
+        if (dashboard) { C.student = data.student || null; C.myPays = data.payments || []; C.ambassador = data.ambassador || null; }
         w.CLOUD_AVATAR = { id: C.uid, url: (prof && prof.avatar) || null }; // flow.js uses it instead of asking again
         // enrollments: the server copy only. An enrolment saved earlier in this browser (an old account with the same
         // email, a deleted test account, an unpaid try) is not shown: the server only keeps paid / approved ones.
         var all = w.enr(), srv = (st && st.enrollments) || {}, mergedE = {};
-        Object.keys(srv).forEach(function (k) { var v = Object.assign({}, srv[k]); delete v.t; mergedE[k] = v; });
+        Object.keys(srv).forEach(function (k) { var v = Object.assign({}, srv[k]); delete v.t; if (!Array.isArray(v.done)) v.done = []; mergedE[k] = v; });
         all[e] = mergedE; save('sf_enr', all);
         // LMS state: server keys win, browser-only keys are kept; doubts come from the doubts table
         var lmsAll = w.ld('sf_lms', {}), lm = lmsAll[e] || {}, sl = (st && st.lms) || {};

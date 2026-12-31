@@ -1,15 +1,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import Stats from "./components/Stats";
-import About from "./components/About";
+import HomePage from "./components/Home/HomePage";
 import Courses from "./components/Courses";
-import WhenVisible from "./components/common/WhenVisible";
-import EnterprisePartners from "./components/EnterprisePartners";
-import CenterOfExcellence from "./components/CenterOfExcellence";
-import Ecosystem from "./components/Ecosystem";
-import InternshipsHackathonsGallery from "./components/InternshipsHackathonsGallery";
-import Testimonials from "./components/Testimonials";
 import Footer from "./components/Footer/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import ErrorBoundary from "./components/common/ErrorBoundary";
@@ -179,7 +171,7 @@ function App() {
     }
   }, []);
 
-  const handleNavigate = useCallback((path) => {
+  const handleNavigate = useCallback((path, { replace = false } = {}) => {
     if (typeof window === "undefined") return;
     window.__siteNavigated = true; // no longer the page the browser loaded (see LearningPortal.jsx)
     // Log in: open the Courses page and its login on this website
@@ -207,7 +199,7 @@ function App() {
       return;
     }
     const hashPart = path.includes("#") ? path.slice(path.indexOf("#") + 1) : "";
-    window.history.pushState({}, "", path);
+    window.history[replace ? "replaceState" : "pushState"]({}, "", path);
     clearFailedRequests(); // a page that failed to load is asked for again
     setCurrentPath(normalizePath(path));
 
@@ -342,44 +334,7 @@ function App() {
       case "notFound":
         return <NotFound onNavigate={handleNavigate} />;
       default:
-        return (
-          /* Main Website Homepage */
-          <main>
-            {/* 2. Hero Section */}
-            <Hero onNavigate={handleNavigate} />
-
-            {/* The hero shows at once; the sections below load on their own (text: src/mocks/home.mock.json, courses: API) */}
-            <ErrorBoundary>
-              <Suspense fallback={<PageLoader />}>
-                {/* 3. Trusted By & Statistics Strip */}
-                <Stats />
-
-                {/* 4. About InGage (CII Honor & 3 Features) */}
-                <About onNavigate={handleNavigate} />
-
-                {/* 5. Google-Certified Tracks & Catalog */}
-                <WhenVisible id="courses">
-                  <Courses onNavigate={handleNavigate} />
-                </WhenVisible>
-
-                {/* 6. Enterprise Partners (Oracle & IBM) */}
-                <EnterprisePartners />
-
-                {/* 7. Complete Center of Excellence (6 CoE Tiles) */}
-                <CenterOfExcellence onNavigate={handleNavigate} />
-
-                {/* 8. Partner / Ecosystem (TN Skill & Pan-India) */}
-                <Ecosystem />
-
-                {/* 9. Structured Internships & Hackathons */}
-                <InternshipsHackathonsGallery onNavigate={handleNavigate} />
-
-                {/* 10. Student Testimonials */}
-                <Testimonials onNavigate={handleNavigate} />
-              </Suspense>
-            </ErrorBoundary>
-          </main>
-        );
+        return <HomePage onNavigate={handleNavigate} loader={<PageLoader />} />;
     }
   };
 

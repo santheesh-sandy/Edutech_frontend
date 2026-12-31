@@ -4,106 +4,87 @@
     "cards": [
       {
         "id": "coe-labs",
-        "icon": "🔬",
         "title": "CoE Labs",
         "description": "Set up advanced tech labs inside colleges."
       },
       {
         "id": "certified-courses",
-        "icon": "📑",
         "title": "Certified Courses",
-        "description": "Google, IBM & Oracle programs global certifications."
+        "description": "Google, IBM & Oracle programs with global certifications."
       },
       {
         "id": "practical-training",
-        "icon": "👏",
         "title": "Practical Training",
         "description": "Real projects building portfolio-ready skills."
       },
       {
         "id": "placements",
-        "icon": "💼",
         "title": "Placements",
         "description": "10,000+ students placed every year."
       },
       {
         "id": "internships",
-        "icon": "👨‍💻",
         "title": "Internships",
         "description": "Gain practical experience. Available in-person or remote."
       },
       {
         "id": "hackathons",
-        "icon": "🚀",
         "title": "Hackathons",
         "description": "Compete and build solutions. Join in-person or remote."
       },
       {
         "id": "seminars",
-        "icon": "🎤",
         "title": "Seminars",
         "description": "Learn from industry leaders. Attend in-person or remote."
       },
       {
         "id": "bootcamps",
-        "icon": "🛠️",
         "title": "Bootcamps",
-        "description": "Intense skill building sessions. Engage in-person or remote."
+        "description": "Intensive skill-building sessions. Join in-person or remote."
       }
     ]
   },
   "stats": [
     {
       "value": "5,00,000+",
-      "label": "STUDENTS TRAINED",
-      "color": "green"
+      "label": "STUDENTS TRAINED"
     },
     {
       "value": "1,750+",
-      "label": "PARTNER COLLEGES",
-      "color": "blue"
+      "label": "PARTNER COLLEGES"
     },
     {
       "value": "75+",
-      "label": "COE LABS BUILT",
-      "color": "navy"
+      "label": "COE LABS BUILT"
     },
     {
       "value": "50+",
-      "label": "HACKATHONS/YEAR",
-      "color": "amber"
+      "label": "HACKATHONS / YEAR"
     },
     {
       "value": "10,000+",
-      "label": "PLACEMENTS/YEAR",
-      "color": "green"
+      "label": "PLACEMENTS / YEAR"
     },
     {
       "value": "10,000+",
-      "label": "INTERNSHIPS/SEM",
-      "color": "blue"
+      "label": "INTERNSHIPS / SEM"
     },
     {
       "value": "1,00,000+",
-      "label": "CAMPUS-TO-CORP",
-      "color": "orange"
+      "label": "CAMPUS-TO-CORP"
     },
     {
       "value": "3,000+",
-      "label": "FDPS DELIVERED",
-      "color": "navy"
+      "label": "FDPS DELIVERED"
     }
   ],
   "enterprisePartners": {
-    "badge": "GLOBAL CERTIFICATIONS",
-    "heading": "Enterprise Partners",
-    "description": "Access massive libraries of certified programs backed by the world's leading technology",
+    "description": "Access massive libraries of certified programs backed by the world's leading technology companies.",
     "partners": [
       {
         "brand": "ORACLE",
         "logo": "/assets/brand/oracle-logo.svg",
         "headline": "20+ Courses • Foundations to Pro",
-        "badgeColor": "red",
         "features": [
           "Cloud Infrastructure",
           "AI / Machine Learning"
@@ -114,7 +95,6 @@
         "brand": "IBM",
         "logo": "/assets/brand/ibm-logo.png",
         "headline": "15+ Programs • Digital Credentials",
-        "badgeColor": "blue",
         "features": [
           "Cybersecurity",
           "Cloud & DevOps"
@@ -124,90 +104,107 @@
     ]
   },
   "centerOfExcellence": {
-    "heading": "Complete Center of Excellence",
-    "description": "End-to-end turnkey physical laboratory setups engineered to transform campus infrastructure into Industry 4.0 innovation hubs.",
+    "description": "Transform your campus with world-class, multi-domain laboratories equipped for experiential research, prototyping, and industry-grade skilling.",
     "technologies": [
       {
         "id": "drone",
         "name": "Drone Tech",
-        "sub": "Complete Center of Excellence",
         "desc": "Autonomous UAV assembly, telemetry flight controllers, drone mapping, and DGCA-compliant pilot training setups.",
         "image": "/assets/coe/drone-lab.jpg"
       },
       {
         "id": "agri",
         "name": "Agri Tech",
-        "sub": "Complete Center of Excellence",
         "desc": "Precision agriculture IoT sensors, soil moisture spectral telemetry, smart greenhouse controls, and crop health models.",
         "image": "/assets/coe/agritech-lab.jpg"
       },
       {
         "id": "metaverse",
         "name": "Metaverse",
-        "sub": "Complete Center of Excellence",
         "desc": "Spatial computing hardware, Unity/Unreal XR simulation suites, haptic feedback testbeds, and multi-user digital twins.",
         "image": "/assets/coe/metaverse-lab.jpg"
       },
       {
         "id": "robotics",
         "name": "Robotics",
-        "sub": "Complete Center of Excellence",
         "desc": "6-axis robotic arm articulation, ROS 2 firmware integration, industrial PLC programming, and kinematics test stations.",
         "image": "/assets/coe/robotics-lab.jpg"
       },
       {
         "id": "embedded",
         "name": "Embedded",
-        "sub": "Complete Center of Excellence",
         "desc": "ARM Cortex architectures, FreeRTOS microkernel programming, PCB design workstations, and hardware-in-the-loop debugging.",
         "image": "/assets/coe/embedded-lab.jpg"
       },
       {
         "id": "edge-iot",
         "name": "Edge & IoT",
-        "sub": "Complete Center of Excellence",
         "desc": "Industrial MQTT telemetry test benches, smart sensor arrays, edge AI inferencing nodes, and SCADA gateway integration.",
-        "image": "/assets/coe/embedded-lab.jpg"
+        "image": "/assets/coe/coe-flagship-hero.jpg"
       }
     ]
   },
   "ecosystem": {
-    "title": "InGage EduTech",
-    "badge": "EduTech",
-    "flagship": "TN SKILL & TNSDC GLOBAL PARTNER",
-    "partnerProgram": "AUTHORIZED ACADEMIC PARTNER",
-    "initiatives": [
-      "PAN-INDIA CAMPUS SCALING PRESENCE",
-      "STATE-WIDE DIGITAL UPSKILLING"
-    ],
-    "subBadge": "ECOSYSTEM PAN-INDIA SCALING PRESENCE",
-    "leadMessage": "Backed by technology giants including",
-    "subMessage": "Trusted active infrastructure matrix",
+    "description": "We work with the Tamil Nadu government, technology companies and colleges to make students job-ready.",
     "pillars": [
       {
-        "title": "TN Skill Integration",
-        "desc": "Direct deployment partner supporting the Tamil Nadu Government's TN Skill Development Mission (TNSDC), delivering high-impact technological literacy across engineering colleges."
+        "id": "government",
+        "title": "Tamil Nadu government",
+        "desc": "We bring technology training to engineering colleges across the state with TN Skill (TNSDC)."
       },
       {
-        "title": "Global Partner Ecosystem",
-        "desc": "Backed by technology giants including Google, Oracle, IBM, Skill India, and ICT Academy, establishing institutional testbeds and certified curriculum pipelines."
+        "id": "technology",
+        "title": "Technology companies",
+        "desc": "Students learn industry courses and earn certificates recognised around the world."
       },
       {
-        "title": "Pan-India Scaling Presence",
-        "desc": "Trusted active infrastructure matrix covering more than 1,750+ partner colleges and over 5,00,000+ students trained on campus with job-ready skills."
+        "id": "colleges",
+        "title": "Partner colleges",
+        "desc": "More than 5,00,000 students trained on campus, with 75+ CoE labs built.",
+        "stat": "1,750+"
       }
     ]
   },
   "internshipsAndHackathons": {
     "internships": {
-      "heading": "Structured Academic Internships",
-      "stat": "10,00,000+ INTERNSHIPS/SEM",
-      "desc": "Semester-long industrial project internships where students work on real-world engineering problem statements under guided mentorship."
+      "description": "Semester-long industrial project internships where students work on real-world engineering problem statements under guided mentorship.",
+      "stat": "10,000+",
+      "statLabel": "INTERNSHIPS/SEM",
+      "points": [
+        {
+          "title": "Guided Industrial Mentorship",
+          "desc": "Students work directly with verified corporate mentors and technical project leads."
+        },
+        {
+          "title": "Capstone Deployment",
+          "desc": "Real GitHub repositories, cloud deployments, and verified project deliverables."
+        },
+        {
+          "title": "Placement Acceleration",
+          "desc": "Top performers directly recommended into corporate hiring pipelines."
+        }
+      ],
+      "statNote": "Delivered Across 1,750+ Colleges"
     },
     "hackathons": {
-      "heading": "National Innovation Hackathons",
-      "stat": "50+ HACKATHONS/YEAR",
-      "desc": "Annual competitive hackathons challenging students to architect innovative solutions in Drone Tech, Agri Tech, AI, and IoT."
+      "description": "Annual competitive hackathons challenging students to architect innovative solutions in Drone Tech, Agri Tech, AI, and IoT.",
+      "stat": "50+",
+      "statLabel": "HACKATHONS/YEAR",
+      "points": [
+        {
+          "title": "₹25L+ Annual Cash Grants",
+          "desc": "Competitive prize money distributed directly to top student innovator teams."
+        },
+        {
+          "title": "Industry Jury Evaluation",
+          "desc": "Solutions scored by senior architects and security directors from tech giants."
+        },
+        {
+          "title": "Direct Placement Fast-Tracks",
+          "desc": "Winners & finalist teams qualify for direct core technical interviews."
+        }
+      ],
+      "statNote": "Cloud • AI • Drone • IoT • VR"
     }
   },
   "testimonials": [

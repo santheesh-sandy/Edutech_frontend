@@ -1,14 +1,15 @@
 // /student-ambassador and /faculty-ambassador: one page, two kinds of account. Signed out: what an ambassador does, and the
 // card to log in or join. Signed in: the referral link and the members (components/Ambassador).
+// A student who is logged in never needs this page: it opens inside their dashboard (portal: ambassador-tab.js).
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, BookOpen, Clock, LogOut, PauseCircle } from "lucide-react";
+import { AlertCircle, Clock, LogOut, PauseCircle } from "lucide-react";
 import BrandLogo from "../components/common/BrandLogo";
 import AccountCard from "../components/Ambassador/AccountCard";
 import HowItWorks from "../components/Ambassador/HowItWorks";
 import { Members, ShareLink } from "../components/Ambassador/AmbassadorDashboard";
 import { TYPES } from "../components/Ambassador/ambassadorTypes";
 import { ambassadorService } from "../services";
-import { signedIn } from "../utils/portalStart";
+import { askAmbassadorTab, signedIn } from "../utils/portalStart";
 import { CONTACT_EMAIL } from "../config/site";
 import "./AmbassadorPage.css";
 
@@ -40,13 +41,22 @@ export default function AmbassadorPage({ type, onNavigate }) {
   const [me, setMe] = useState(undefined); // undefined: asking the server, null: signed out
   const [error, setError] = useState("");
 
+  const [student] = useState(() => signedIn()?.role === "s");
+  const toDashboard = student && !resetToken;
+
+  const openDashboard = useCallback((path, options) => {
+    askAmbassadorTab(type);
+    onNavigate(path, options);
+  }, [type, onNavigate]);
+
   const load = useCallback(() => {
     setError("");
     ambassadorService.me().then(setMe, (err) => setError(err.message));
   }, []);
   useEffect(() => {
-    load();
-  }, [load]);
+    if (toDashboard) openDashboard("/courses#learn", { replace: true });
+    else load();
+  }, [load, toDashboard, openDashboard]);
 
   const logout = async () => {
     try {
@@ -60,14 +70,13 @@ export default function AmbassadorPage({ type, onNavigate }) {
   const mine = me && !resetToken && me.ambassadorType === type;
   const other = me && !resetToken && me.ambassadorType !== type;
   const welcome = me === null || !!resetToken;
-  const learner = signedIn()?.role === "s";
+  if (toDashboard) return <main className="amb-page"><p className="amb-loading" role="status">Opening your dashboard…</p></main>;
   return (
     <main className="amb-page">
       <div className="amb-top">
         <div className="container amb-top-inner">
           <a href="/" aria-label="InGage EduTech home" onClick={(e) => { e.preventDefault(); onNavigate("/"); }}><BrandLogo size="small" /></a>
           <div className="amb-top-links">
-            {learner && <button type="button" className="btn btn-secondary" onClick={() => onNavigate("/courses#learn")}><BookOpen size={16} aria-hidden="true" /><span>My courses</span></button>}
             {me && !resetToken && <button type="button" className="btn btn-secondary" onClick={logout}><LogOut size={16} aria-hidden="true" /><span>Log out</span></button>}
           </div>
         </div>
@@ -80,7 +89,8 @@ export default function AmbassadorPage({ type, onNavigate }) {
               <h1>{text.headline}</h1>
               <p>{text.lead}</p>
             </div>
-            <AccountCard key={type} type={type} resetToken={resetToken} onSignedIn={(a) => (resetToken ? window.location.reload() : setMe(a))} />
+            <AccountCard key={type} type={type} resetToken={resetToken} onSignedIn={(a) => (resetToken ? window.location.reload() : setMe(a))}
+              onStudentLogin={() => openDashboard(student ? "/courses#learn" : "/login")} />
             <div className="amb-tour">
               <HowItWorks key={type} type={type} />
               <p className="amb-switch">{text.otherAsk} <a href={`/${text.other}-ambassador`} onClick={(e) => { e.preventDefault(); onNavigate(`/${text.other}-ambassador`); }}>Go to {TYPES[text.other].title}</a></p>
