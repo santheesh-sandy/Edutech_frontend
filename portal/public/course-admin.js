@@ -254,12 +254,12 @@
   w.cxJobsEd = function (c) {
     if (!w.CEJ || !w.CEJR) startJobs();
     var one = w.CE == 1, J = w.CEJ, mine;
-    var h = '<section class="cxbox"><h3>Jobs &amp; internships</h3>';
+    var h = '<section class="cxbox"><h3>Job roles this course prepares for</h3><p class="meta" style="margin:0 0 8px">Used for resumes and career guidance. Real openings are added in <b>Jobs &amp; internships</b>.</p>';
     if (one) {
       var R = w.CEJR, set = {};
       Object.keys(R).forEach(function (k) { (R[k] || []).forEach(function (i) { set[i] = 1; }); });
       mine = Object.keys(set).map(Number).filter(function (i) { return J[i]; });
-      h += '<p class="meta" style="margin:0 0 8px">Each listing unlocks when a learner completes its module (change the module links in the <b>Jobs &amp; internships</b> tab). Edit the details here or add a new listing.</p>';
+      h += '<p class="meta" style="margin:0 0 8px">Each role unlocks when a learner completes its module. Edit the details here or add a new role.</p>';
     } else {
       mine = (c.jobs || []).filter(function (i) { return J[i]; });
       h += '<p class="meta" style="margin:0 0 8px">Tick the roles this course prepares for. Learners see them on the Career page and get an eligibility popup after each module.</p>' +
@@ -267,9 +267,9 @@
           return j[3] ? '' : '<label class="cxck" style="font-size:14px"><input type="checkbox"' + (c.jobs.indexOf(ji) > -1 ? ' checked' : '') + ' onchange="cxJobTick(' + ji + ',this.checked)">' + esc(j[0]) + '</label>';
         }).join('') + '</div>';
     }
-    h += (mine.length ? '<details class="cxjd" open><summary><b>Edit details of this course’s listings (' + mine.length + ')</b></summary>' + mine.map(jobRow).join('') + '</details>' : '');
+    h += (mine.length ? '<details class="cxjd" open><summary><b>Edit details of this course’s roles (' + mine.length + ')</b></summary>' + mine.map(jobRow).join('') + '</details>' : '');
     var mods = one ? (w.CED.cur && w.CED.cur.length ? w.CED.cur.map(function (m) { return m.t; }) : w.MD.map(function (m) { return m.t; })) : null;
-    h += '<div class="cxl cxjadd"><b>+ Add a new job or internship</b><div class="two"><div><label for="cxj_t">Title *</label><input id="cxj_t" placeholder="e.g. Junior QA Tester"></div>' +
+    h += '<div class="cxl cxjadd"><b>+ Add a new role</b><div class="two"><div><label for="cxj_t">Title *</label><input id="cxj_t" placeholder="e.g. Junior QA Tester"></div>' +
       '<div><label for="cxj_k">Type *</label><select id="cxj_k"><option>Internship</option><option>Full-time</option><option>Part-time</option><option>Traineeship</option><option>Contract</option></select></div></div>' +
       '<div class="two"><div><label for="cxj_x">Details</label><input id="cxj_x" placeholder="3 months · Chennai / Remote · Stipend"></div><div><label for="cxj_d">Description</label><input id="cxj_d" placeholder="What the role does"></div></div>' +
       (one ? '<label for="cxj_m">Unlocks after module</label><select id="cxj_m">' + mods.map(function (t, n) { return '<option value="' + (n + 1) + '">Module ' + (n + 1) + ': ' + esc(t) + '</option>'; }).join('') + '</select>' : '') +

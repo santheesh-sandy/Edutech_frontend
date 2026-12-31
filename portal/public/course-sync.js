@@ -249,7 +249,7 @@
       }, function () { fail('Could not reach the server. Check your internet connection; nothing was deleted.'); });
     });
   };
-  ['cxSave', 'cxStatus', 'cxStartSave', 'adJobSave', 'adJobHide', 'adJobReset', 'adHackSave', 'adHackDel'].forEach(function (n) {
+  ['cxSave', 'cxStatus', 'cxStartSave', 'adHackSave', 'adHackDel'].forEach(function (n) {
     var f = w[n]; if (typeof f != 'function') return;
     w[n] = function () { var r = f.apply(this, arguments); setTimeout(function () { push(false); }, 50); return r; };
   });

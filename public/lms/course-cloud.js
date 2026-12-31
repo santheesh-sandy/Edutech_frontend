@@ -74,7 +74,7 @@
   }
   // the role saved in this browser follows the server
   function setRole(role) {
-    var t = w.STF && w.STF[role], co = role === 'coordinator' ? 1 : 0;
+    var t = w.STF && w.STF[role], co = (t && t[2]) || 0;
     if (!t || !isAdmin() || ((w.US.co || 0) === co && w.US.ttl === t[1])) return;
     w.US.co = co; w.US.ttl = t[1];
     try { w.sv('sf_sess', w.US); } catch (e) { /* none */ }
@@ -87,7 +87,7 @@
     function end(state, why) {
       V.state = state; V.why = why || ''; V.at = Date.now();
       var q = V.wait || []; V.wait = [];
-      if (state == 'ok' && w.CLOUD) w.CLOUD.staff = !(w.US && w.US.co); // a coordinator reads Admin → Ambassadors only
+      if (state == 'ok' && w.CLOUD) w.CLOUD.staff = !(w.US && w.US.co); // a coordinator or industry login reads its own Admin page only
       if (state == 'no') demote(why);
       q.forEach(function (f) { try { f(state == 'ok'); } catch (e) { /* none */ } });
       if (state === 'ok' || w.AT === 'crs') redrawAdmin();
@@ -187,7 +187,7 @@
     if (S) { S.rows = out; S.sig = null; S.lastError = ''; }
     try { localStorage.setItem(K.cache, JSON.stringify(out)); } catch (e) { /* storage full: next load refetches */ }
   }
-  // upload everything in the outbox; opt.jobsReset: delete the shared job listings (back to the defaults)
+  // upload everything in the outbox
   function upload(opt, done) {
     opt = opt || {}; done = done || function () {};
     if (busy) { setTimeout(function () { upload(opt, done); }, 400); return; }
@@ -196,7 +196,7 @@
     var items = list().filter(function (o) { return o && o.i && (!only || only.ids[o.i]); });
     var del = dels().filter(function (id) { return !only || (only.dels || []).indexOf(id) > -1; });
     var lj = !only || only.jobs ? localJobs() : null;
-    if (!items.length && !del.length && !lj && !opt.jobsReset) { done(true); return; }
+    if (!items.length && !del.length && !lj) { done(true); return; }
     busy = true;
     loading(opt.title || 'Saving online…');
     var sent = { items: items.map(function (o) { return [o.i, sig(o)]; }), del: del.slice(), jobs: lj ? sig(lj) : '' };
@@ -209,7 +209,7 @@
         .then(function (r) { if (r && r.isConfirmed) upload(opt, done); else done(false); });
     }
     client(function (c) {
-      var ids = items.map(function (o) { return +o.i; }).concat(del).concat(lj || opt.jobsReset ? [JOBID] : []);
+      var ids = items.map(function (o) { return +o.i; }).concat(del).concat(lj ? [JOBID] : []);
       c.from(TABLE).select().in('id', ids).then(function (q) {
         if (q && q.error) return fail(q.error);
         // a deleted row's old data is never mixed into a course saved under that id
@@ -220,8 +220,7 @@
         items.forEach(function (o) { var id = +o.i; rows.push({ id: id, data: Object.assign({}, srv[id] || {}, o, { i: id }), deleted: false }); });
         // deleted courses keep their data on the server (deleted = true), so a delete can be undone there
         del.forEach(function (id) { if (!items.some(function (o) { return +o.i == id; })) rows.push({ id: id, data: srv[id] || {}, deleted: true }); });
-        if (opt.jobsReset) rows.push({ id: JOBID, data: srv[JOBID] || {}, deleted: true });
-        else if (lj) rows.push({ id: JOBID, data: lj, deleted: false });
+        if (lj) rows.push({ id: JOBID, data: lj, deleted: false });
         c.from(TABLE).upsert(rows).then(function (r) {
           if (r && r.error) return fail(r.error);
           if (!r || !Array.isArray(r.data) || r.data.length < rows.length) return fail({ message: 'The server did not confirm the save. Your account may not be allowed to change courses.', code: '42501' });
@@ -230,7 +229,7 @@
           setList(list().filter(function (o) { return sentSig[o.i] !== sig(o); }));
           setDels(dels().filter(function (id) { return sent.del.indexOf(id) < 0; }));
           var now = localJobs();
-          if (opt.jobsReset || (now && sig(now) === sent.jobs)) { drop(K.jobs); drop(K.jr); }
+          if (now && sig(now) === sent.jobs) { drop(K.jobs); drop(K.jr); }
           updateCache(rows);
           busy = false; closeLoading();
           toast('success', opt.ok || 'Saved online – every learner now sees this');
@@ -290,20 +289,6 @@
     };
     g.__cc = 1; w.cxDel = g;
   }
-  function wrapJobsReset() {
-    var f = w.adJobReset; if (typeof f != 'function' || f.__cc) return;
-    var g = function () {
-      asStaff(function () {
-        sw({ icon: 'question', title: 'Restore default listings?', text: 'Your added or edited listings and module links will be replaced by the originals for every learner. Learner applications stay.', showCancelButton: true, confirmButtonText: 'Restore', cancelButtonText: 'Cancel' })
-          .then(function (r) {
-            if (!r || !r.isConfirmed) return;
-            upload({ jobsReset: true, title: 'Restoring listings…', ok: 'Default listings restored' }, function (ok) { if (ok) w.location.reload(); });
-          });
-      });
-    };
-    g.__cc = 1; w.adJobReset = g;
-  }
-
   /* ---------- 4. Admin → Courses: where changes are saved ---------- */
   function note() {
     var n = pendingCount(), h;
@@ -344,9 +329,7 @@
     wrapSync('cxSave', 'Course saved online – every learner now sees it');
     wrapSync('cxStatus', 'Status saved online');
     wrapSync('cxStartSave', 'Start date saved online');
-    wrapSync('adJobSave', 'Listing saved online');
-    wrapSync('adJobHide', 'Listing saved online');
-    wrapDelete(); wrapJobsReset(); wrapList();
+    wrapDelete(); wrapList();
   }
   hook();
   d.addEventListener('DOMContentLoaded', hook);

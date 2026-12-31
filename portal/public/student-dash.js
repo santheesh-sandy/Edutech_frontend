@@ -267,9 +267,8 @@
     return intro('Resume builder', 'Build an ATS-friendly resume from your course. The preview updates as you type; download it as a PDF.') + sub() + (gate('resume') || safe('nxResume'));
   }
   function jobs() {
-    var ids = enrolled(), roles = ids.map(function (k) { var c = w.cf(k), h = w.careerAside ? w.careerAside(c, { mi: null }) : ''; return h ? '<div class="card"><b class="meta" style="display:block;margin-bottom:4px">' + esc(c.t) + '</b>' + h + '</div>' : ''; }).join('');
-    return intro('Internships & jobs', 'Internships and entry-level roles your course prepares you for. Build a resume for each role you like.') + (w.ljPanel ? w.ljPanel() : '') + sub() +
-      (gate('jobs') || safe('nxJobs')) + (roles ? '<h3 class="sds" style="margin-top:30px">Roles your courses prepare you for</h3><div class="grid g2">' + roles + '</div>' : '') +
+    return intro('Internships & jobs', 'Open internships and jobs for your courses, and the roles they prepare you for.') + (w.ljPanel ? w.ljPanel() : '') + sub() +
+      (gate('jobs') || safe('nxJobs')) +
       // the internship programme (only for signed-in students: the public Internships page opens this tab)
       (w.internDash ? '<div class="sdip">' + (function () { try { return w.internDash(); } catch (e) { return ''; } })() + '</div>' : '');
   }

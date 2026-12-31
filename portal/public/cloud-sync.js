@@ -253,9 +253,9 @@
           w.err('This account is not set up as ingage staff yet. Ask the site owner to add it.');
           return;
         }
-        C.uid = user.id; C.staff = user.role !== 'coordinator'; w.EM = v;
+        C.uid = user.id; C.staff = !(w.STF[user.role] || [])[2]; w.EM = v;
         C.verifiedLogin = user.id;
-        try { var um = user.user_metadata || {}, t = w.STF[user.role] || w.STF.admin; w.go({ email: v, name: um.full_name || um.name || t[0], role: 'a', ttl: t[1], co: user.role === 'coordinator' ? 1 : 0 }); }
+        try { var um = user.user_metadata || {}, t = w.STF[user.role] || w.STF.admin; w.go({ email: v, name: um.full_name || um.name || t[0], role: 'a', ttl: t[1], co: t[2] || 0 }); }
         finally { C.verifiedLogin = null; }
       }).catch(function () { C.staffing = 0; w.authBusy(btn, 0); w.err('Could not reach the sign-in service. Check your internet connection.'); });
     });

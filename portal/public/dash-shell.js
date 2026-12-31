@@ -43,7 +43,8 @@
   var ico = w.dashIco;
 
   function on() { var h = location.hash || ''; return !!w.US && ((h == '#learn' && w.US.role != 'a') || (h == '#admin' && w.US.role == 'a')); }
-  function sync() { d.body.classList.toggle('dash-on', on()); topBar(); }
+  // dash-adm: the student chat stays closed in Admin, where it covered buttons (public/lms/embed.css)
+  function sync() { d.body.classList.toggle('dash-on', on()); d.body.classList.toggle('dash-adm', on() && !!w.US && w.US.role == 'a'); topBar(); }
   // top bar of the dashboard: the open page's name, a link back to the website and who is signed in
   function topBar() {
     if (!on()) return;
@@ -52,7 +53,7 @@
     if (!bar) { bar = d.createElement('div'); bar.className = 'dtop'; host.insertBefore(bar, host.firstChild); }
     var cur = d.querySelector(adm ? '.ads .chip.on' : '.sda .sdt button.on'), t = cur ? cur.textContent.replace(/\(\d+\)/g, '').replace(/^[^A-Za-z0-9]+/, '').trim() : '';
     var u = w.US || {}, nm = String(u.name || u.email || '').trim(), ini = nm.split(/\s+/).map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
-    var html = '<button type="button" class="dtm" onclick="dashNav()" aria-label="Open menu">' + ico('menu') + '</button><h1>' + esc(t || (adm ? 'Overview' : 'Dashboard')) + '<small>' + (adm ? u.co ? 'InGage Coordinator' : 'InGage Admin Console' : 'InGage Student dashboard') + '</small></h1>' +
+    var html = '<button type="button" class="dtm" onclick="dashNav()" aria-label="Open menu">' + ico('menu') + '</button><h1>' + esc(t || (adm ? 'Overview' : 'Dashboard')) + '<small>' + (adm ? u.co ? u.co == 2 ? 'InGage Industry Connect' : 'InGage Coordinator' : 'InGage Admin Console' : 'InGage Student dashboard') + '</small></h1>' +
       (adm || (w.sdBought && !w.sdBought()) ? '' : '<label class="dts">' + ico('search') + '<input type="search" placeholder="Search courses or careers" aria-label="Search courses" onkeydown="if(event.key==\'Enter\'&&window.sdFind)sdFind(this.value)"></label>') +
       '<span class="dtu"><i title="Change profile photo">' + esc(ini || '🙂') + '</i><span><b>' + esc(nm || 'Signed in') + '</b><small>' + esc(adm ? u.ttl || 'Administrator' : 'Student') + '</small></span></span>';
     if (bar.innerHTML != html) bar.innerHTML = html;

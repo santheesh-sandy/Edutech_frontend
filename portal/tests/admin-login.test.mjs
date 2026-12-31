@@ -65,12 +65,13 @@ test('the old in-page admin password is gone: it no longer opens Admin, and the 
 
 /* ---------- Ambassador Coordinator, and Admin → Users → staff logins ---------- */
 const AMB = { id: 'a1', ambassadorType: 'student', status: 'pending', fullName: 'Nila K', email: 'nila@test.in', phone: '9876543210', college: 'AU', department: 'CSE', referralCode: 'SA-AAAAAA', memberCount: 2 };
-async function asStaff(role, accounts = []) {
+async function asStaff(role, accounts = [], amb = AMB) {
   const s = await loadSite(SB), w = s.w, calls = [];
   fakeApi(w); let c; w.sbGet((x) => { c = x; });
   const user = { id: 'staff-1', isStaff: true, role, user_metadata: { full_name: 'Kavi R' } };
   c.auth.signInWithPassword = () => Promise.resolve({ data: { user, session: { user } }, error: null });
-  c.admin = (what) => { calls.push(what); return Promise.resolve({ data: { data: what == 'ambassadors' ? [AMB] : [] }, error: null }); };
+  c.liveJobs = {};
+  c.admin = (what) => { calls.push(what); return Promise.resolve({ data: { data: what == 'ambassadors' ? [{ ...amb }] : [] }, error: null }); };
   c.staffDashboard = () => { calls.push('staff-dashboard'); return Promise.resolve({ questions: [], profiles: [], progress: [], staff: [], students: [], payments: [] }); };
   c.rpc = (fn) => { calls.push(fn); return Promise.resolve({ data: fn == 'hub_accounts' ? accounts : [], error: null }); };
   c.staffSave = (b) => { calls.push(['save', { ...b }]); return Promise.resolve({ data: { data: { email: b.email, role: b.role, emailSent: null, passwordKept: false } }, error: null }); };
@@ -78,18 +79,50 @@ async function asStaff(role, accounts = []) {
   w.CLOUD.uid = 'staff-1';
   w.adminLogin(); await sleep(30);
   w.$('adm_e').value = 'kavi@ingage.in'; w.$('adm_p').value = 'x'; w.adminAuth(); await sleep(150);
-  return { ...s, calls, menu: () => [...w.document.querySelectorAll('.ads .chip')].map((x) => x.textContent.trim()), page: () => w.document.querySelector('.adm').textContent };
+  return { ...s, calls, client: c, menu: () => [...w.document.querySelectorAll('.ads .chip')].map((x) => x.textContent.trim()), page: () => w.document.querySelector('.adm').textContent };
 }
 
 test('a coordinator opens Ambassadors and nothing else', async () => {
   const s = await asStaff('coordinator'), w = s.w;
   assert.deepEqual([w.US.role, w.US.co, w.US.ttl, w.location.hash], ['a', 1, 'Ambassador Coordinator', '#admin']);
   assert.deepEqual(s.menu(), ['Ambassadors']);
-  assert.match(s.page(), /Nila K.*Approve/); assert.doesNotMatch(s.page(), /saved in this browser only/);
+  assert.match(s.page(), /Nila K/); assert.doesNotMatch(s.page(), /Approve\b(?! new)|Pause\b|Resume|Send message/, 'no approving, and no message before approval'); assert.doesNotMatch(s.page(), /saved in this browser only/);
   for (const at of ['ov', 'ln', 'husr', 'crs', 'pay']) { w.AT = at; w.adRender(); await sleep(20); assert.equal(w.AT, 'hamb', at); assert.deepEqual(s.menu(), ['Ambassadors']); }
   assert.deepEqual([...new Set(s.calls)], ['ambassadors'], 'nothing else is asked from the server');
   assert.match(w.document.querySelector('.dtop').textContent, /Kavi R.*Ambassador Coordinator/);
   assert.deepEqual(s.errors, []);
+});
+
+test('a coordinator reads the message of an active ambassador, then emails it', async () => {
+  const s = await asStaff('coordinator', [], { ...AMB, status: 'active' }), w = s.w, c = s.client, sent = [];
+  assert.match(s.page(), /Send message/); assert.doesNotMatch(s.page(), /Pause\b|Approve\b/);
+  c.ambassadorMessage = (id, url) => { sent.push(['read', id, url]); return Promise.resolve({ data: { data: { subject: 'Happy', text: 'Hi link', html: '<p>Hi "link"</p>' } }, error: null }); };
+  c.ambassadorSend = (id) => { sent.push(['send', id]); return Promise.resolve({ data: { data: { id, welcomeSentAt: '2026-12-31T06:00:00Z' } }, error: null }); };
+  let box, answer = { isDenied: true }; const opened = []; w.open = (u) => opened.push(u);
+  w.Swal = { fire: (o) => { box = o; return Promise.resolve(o.toast ? {} : answer); }, isVisible: () => false };
+  w.hubAmbMsg('a1'); await sleep(40);
+  const e = w.document.createElement('div'); e.innerHTML = box.html;
+  assert.equal(e.querySelector('iframe').getAttribute('srcdoc'), '<p>Hi "link"</p>'); assert.equal(e.querySelector('iframe').getAttribute('sandbox'), '');
+  assert.equal(opened[0], 'https://wa.me/919876543210?text=Hi%20link'); assert.equal(sent.length, 1, 'WhatsApp sends no email');
+  answer = { isConfirmed: true }; w.hubAmbMsg('a1'); await sleep(60);
+  assert.deepEqual(sent.at(-1), ['send', 'a1']); assert.match(s.page(), /Send again/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('Industry Connect opens Jobs & internships only', async () => {
+  const s = await asStaff('industry'), w = s.w;
+  assert.deepEqual([w.US.co, w.US.ttl, w.CLOUD.staff], [2, 'Industry Connect', false]); assert.equal(s.menu().length, 1); assert.match(s.menu()[0], /Jobs & internships/);
+  for (const at of ['ov', 'husr', 'hamb', 'crs']) { w.AT = at; w.adRender(); await sleep(20); assert.equal(w.AT, 'jobs', at); }
+  assert.deepEqual([...new Set(s.calls)], ['live-jobs'], 'nothing else is asked from the server');
+  assert.doesNotMatch(w.document.querySelector('.adm').textContent, /Restore default listings|Eligible after/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('a coordinator has one code of their own: link, WhatsApp, members', async () => {
+  const s = await asStaff('coordinator', [], { ...AMB, isMine: true, ambassadorType: 'coordinator', status: 'active', referralCode: 'CA-ABC234', memberCount: 2 }), w = s.w, box = w.document.querySelector('.hbmy'); let url = '';
+  assert.match(box.textContent, /CA-ABC234.*courses\?ref=CA-ABC234.*My members \(2\)/);
+  w.open = (u) => { url = decodeURIComponent(u); }; w.hubMyShare(); assert.match(url, /^https:\/\/wa\.me\/.*ref=CA-ABC234/s);
+  assert.equal(w.document.querySelectorAll('.adm tbody .hbcode').length, 0, 'not in the list of ambassadors');
 });
 
 test('Admin → Users: an admin adds, changes and removes staff logins; a mentor cannot', async () => {

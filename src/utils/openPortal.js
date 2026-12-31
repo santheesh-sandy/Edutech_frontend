@@ -5,7 +5,8 @@ import { savedLogin, signedIn } from "./portalStart";
 
 const WAIT_MS = 4000; // a slow server never holds the home page back longer than this
 
-const STAFF_NAMES = { mentor: "Mentor", coordinator: "Coordinator" };
+const STAFF_NAMES = { mentor: "Mentor", coordinator: "Coordinator", industry: "Industry Connect" };
+const ONE_PAGE = { coordinator: 1, industry: 2 }; // logins that open one Admin page only (the portal's STF)
 
 const keep = (key, value) => {
   try {
@@ -50,7 +51,7 @@ async function check() {
     const shown = signedIn();
     if (!shown || shown.email !== email || shown.role !== role) {
       const name = role === "a" ? STAFF_NAMES[user.role] || "Admin" : user.details?.fullName || email.split("@")[0];
-      keep("sf_sess", { email, name, role, ...(user.role === "coordinator" ? { co: 1 } : {}) });
+      keep("sf_sess", { email, name, role, ...(ONE_PAGE[user.role] ? { co: ONE_PAGE[user.role] } : {}) });
     }
     return role === "a" ? "#admin" : "#learn";
   } catch {

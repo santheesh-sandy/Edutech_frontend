@@ -34,7 +34,7 @@ test('editor: header, tabs, the first module open, with title, explanation, expl
   assert.match(adb.querySelector('.cxhd').textContent, /Live.*\d+ modules? • \d+ lessons?/s);
   assert.equal(s.w.$('cx_pane_syl').hidden, true); s.w.cxTabGo('syl'); assert.equal(s.w.$('cx_pane_syl').hidden, false); assert.equal(s.w.$('cx_pane_ov').hidden, true);
   const t = adb.textContent;
-  for (const x of ['Module explanation', 'Video title', 'LessonTypeDurationResourceActions', 'Assessment', 'Pass mark (%)', 'Shuffle questions', 'Shuffle options', '+ Add question', 'Course materials', 'Jobs & internships', '+ Add a new job or internship'])
+  for (const x of ['Module explanation', 'Video title', 'LessonTypeDurationResourceActions', 'Assessment', 'Pass mark (%)', 'Shuffle questions', 'Shuffle options', '+ Add question', 'Course materials', 'Jobs & internships', '+ Add a new role'])
     assert.ok(t.includes(x), 'shows ' + x);
   const sel = adb.querySelector('details.cxm select');
   assert.deepEqual([...sel.options].map((o) => o.value), ['video', 'doc', 'read']);

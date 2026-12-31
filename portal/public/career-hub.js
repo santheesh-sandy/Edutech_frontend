@@ -46,8 +46,9 @@
   function local() { return (w.ld && w.ld(LK, [])) || []; }
   function saveLocal(rows) { if (w.sv) w.sv(LK, rows); }
   function sb() { return !!(w.sbOn && w.sbOn() && w.sbGet); }
-  function coord() { return !!(w.US && w.US.co); } // an Ambassador Coordinator: only Admin → Ambassadors (the server allows nothing else)
-  function staffCloud() { return sb() && !!(w.CLOUD && (w.CLOUD.staff || (coord() && w.CLOUD.uid))); }
+  var ONLY = { 1: 'hamb', 2: 'jobs' }; // US.co: a coordinator opens Ambassadors only, Industry Connect opens Jobs & internships only (the server allows nothing else)
+  function only() { return (w.US && ONLY[w.US.co]) || ''; }
+  function staffCloud() { return sb() && !!(w.CLOUD && (w.CLOUD.staff || (only() && w.CLOUD.uid))); }
   function uid() { return (w.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function nowIso() { return new Date().toISOString(); }
   // an API row (one flat record) → a row of the lists
@@ -139,7 +140,7 @@
     });
   }
   // Admin → Users: staff logins, added and changed by admins
-  var ROLES = { admin: ['ADMIN', 'Admin: everything'], coordinator: ['COORDINATOR', 'Coordinator: Ambassadors only'], mentor: ['MENTOR', 'Mentor: everything except staff logins'] };
+  var ROLES = { admin: ['ADMIN', 'Admin: everything'], coordinator: ['COORDINATOR', 'Coordinator: Ambassadors only (sends messages, cannot approve)'], industry: ['INDUSTRY', 'Industry Connect: Jobs & internships only'], mentor: ['MENTOR', 'Mentor: everything except staff logins'] };
   function amAdmin() { var me = String((w.US && w.US.email) || '').toLowerCase(); return staffCloud() && (H.acc || []).some(function (a) { return a.email == me && a.staff == 'admin'; }); }
   function staffCall(fn, ok) {
     w.sbGet(function (c) { fn(c).then(function (r) { if (r.error) return fail(r.error.message); H.acc = null; w.adRender(); ok((r.data && r.data.data) || {}); }, function (e) { fail(e && e.message); }); });
@@ -172,7 +173,7 @@
     });
   };
   /* ---------- Student and Faculty Ambassadors (Admin → Ambassadors): /api/admin/ambassadors, staff only ---------- */
-  var AMBT = { student: 'Student', faculty: 'Faculty' }, AMBS = { pending: 'Waiting', active: 'Active', paused: 'Paused' };
+  var AMBT = { student: 'Student', faculty: 'Faculty', coordinator: 'Coordinator' }, AMBS = { pending: 'Waiting', active: 'Active', paused: 'Paused' };
   function ambassadors(cb) {
     var end = function (rows, err) { H.amb = rows; H.ambErr = err || ''; H.ambBusy = false; cb(); };
     H.ambBusy = true;
@@ -205,6 +206,40 @@
       }, function (e) { fail(e && e.message); });
     });
   };
+  // the one code of a coordinator, like a student ambassador's: link, invitation for WhatsApp, who joined
+  var ambLink = function (a) { return (/ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? location.origin : 'https://www.ingageedutech.com') + '/courses?ref=' + encodeURIComponent(a.referralCode); };
+  function myCode(a) {
+    if (!a) return '';
+    if (a.status != 'active') return '<div class="hbmy"><div><b>Your code is paused</b><div class="meta">Ask an InGage admin to turn it on again.</div></div></div>';
+    return '<div class="hbmy"><div><b>Your code: <span class="hbcode">' + esc(a.referralCode) + '</span></b><div class="meta">Learners who join with this link, or enter the code at checkout, are added to your members.</div><code id="hbmyl">' + esc(ambLink(a)) + '</code></div>' +
+      '<div class="hbact">' + btn('Copy link', 'hubMyCopy(this)', 'hbsm') + btn('WhatsApp', 'hubMyShare()', 'o hbsm') + btn('My members (' + (+a.memberCount || 0) + ')', "hubAmbMembers('" + a.id + "')", 'o hbsm') + '</div></div>';
+  }
+  function mineAmb() { return (H.amb || []).filter(function (a) { return a.isMine; })[0]; }
+  w.hubMyCopy = function (b) {
+    var a = mineAmb(), sel = function () { var s = w.getSelection && w.getSelection(); if (s && s.selectAllChildren) s.selectAllChildren($('hbmyl')); }; if (!a) return;
+    try { w.navigator.clipboard.writeText(ambLink(a)).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 2500); }, sel); } catch (e) { sel(); }
+  };
+  w.hubMyShare = function () {
+    var a = mineAmb(); if (!a) return;
+    w.open('https://wa.me/?text=' + encodeURIComponent('*Invitation to learn with InGage EduTech*\n\nExplore the career-focused courses of InGage EduTech.\n\n*How to join*\n1. Open this link: ' + ambLink(a) + '\n2. Create your account and choose a course.\n3. Enter the referral code *' + a.referralCode + '* when you register for the course.\n\nTeam InGage EduTech'), '_blank', 'noopener');
+  };
+  // the welcome message with the ambassador's link: read it first, then email it or open it in WhatsApp
+  w.hubAmbMsg = function (id) {
+    var a = ambOf(id), url = location.origin + location.pathname; if (!a) return;
+    w.sbGet(function (c) {
+      c.ambassadorMessage(id, url).then(function (r) {
+        if (r.error) return fail(r.error.message);
+        var m = r.data.data, ph = String(a.phone || '').replace(/\D/g, '').slice(-10);
+        w.Swal.fire({ title: 'Send message', width: 680, showCancelButton: true, showDenyButton: ph.length == 10, confirmButtonText: 'Send email', denyButtonText: 'WhatsApp', customClass: { denyButton: 'hbwa' }, cancelButtonText: 'Close', focusConfirm: false,
+          html: '<p class="meta" style="margin:0 0 4px;text-align:left"><b>To:</b> ' + esc(a.email) + '</p><p class="meta" style="margin:0 0 10px;text-align:left"><b>Subject:</b> ' + esc(m.subject) + '</p>' + (a.welcomeSentAt ? '<p class="hbbulk" style="text-align:left;background:#fff4cc;color:#6b4e00">Already emailed on ' + fmtDate(a.welcomeSentAt, 1) + '.</p>' : '') +
+            '<iframe title="Message" sandbox="" style="width:100%;height:46vh;border:1px solid #e3e8ef;border-radius:12px" srcdoc="' + esc(m.html) + '"></iframe>' }).then(function (x) {
+          if (x.isDenied) return w.open('https://wa.me/91' + ph + '?text=' + encodeURIComponent(m.text), '_blank', 'noopener');
+          if (x.isConfirmed) c.ambassadorSend(id, url).then(function (s) { if (s.error) return fail(s.error.message); a.welcomeSentAt = s.data.data.welcomeSentAt; toast('Email sent'); w.adRender(); }, function (e) { fail(e && e.message); });
+        });
+      }, function (e) { fail(e && e.message); });
+    });
+  };
+
   var VIA = { email: 'Email + password', google: 'Google', azure: 'Microsoft', apple: 'Apple', linkedin_oidc: 'LinkedIn' };
 
   /* ---------- helpers ---------- */
@@ -447,13 +482,13 @@
       }), V.q || V.st ? 'No batch matches.' : 'No batches yet. Add one to schedule a course.') + pager(rs.length);
     },
     amb: function () {
-      var all = H.amb || [], rs = all.filter(function (a) { return (!V.st || a.status == V.st) && match({ n: a.fullName, e: a.email, p: a.phone, c: a.college, r: a.referralCode }, V.q); });
-      return head('Ambassadors', 'Students and faculty who bring learners with their own link. Approve a request to open the link.', '') +
+      var my = mineAmb(), all = (H.amb || []).filter(function (a) { return a !== my; }), rs = all.filter(function (a) { return (!V.st || a.status == V.st) && match({ n: a.fullName, e: a.email, p: a.phone, c: a.college, r: a.referralCode }, V.q); });
+      return myCode(my) + head('Ambassadors', 'Students and faculty who bring learners with their own link. ' + (only() ? 'Send a message with the link to those who are active. InGage admins approve new requests.' : 'Approve a request to open the link.'), '') +
         search('Search name, college or code', chip('All (' + all.length + ')', "hubV('st','')", !V.st) + Object.keys(AMBS).map(function (s) { return chip(AMBS[s] + ' (' + all.filter(function (a) { return a.status == s; }).length + ')', "hubV('st','" + s + "')", V.st == s); }).join('')) +
         table(['Name', 'Type', 'College', 'Code', 'Members', 'Status', ''], pageOf(rs).map(function (a) {
           return '<tr><td><b>' + esc(a.fullName) + '</b><div class="meta">' + esc(a.email) + '</div><div class="meta">' + esc(a.phone) + (a.isLearner ? ' · Also a learner' : '') + '</div></td><td>' + esc(AMBT[a.ambassadorType]) + '</td><td>' + esc(a.college) + '<div class="meta">' + esc(a.department) + '</div></td><td><span class="hbcode">' + esc(a.referralCode) + '</span></td><td>' + (+a.memberCount || 0) +
             '</td><td><span class="hbp" style="background:' + ({ pending: '#fff4cc;color:#8a6200', active: '#e7f6d6;color:#3d6b0e' }[a.status] || '#eceff3;color:#55606e') + '">' + AMBS[a.status] + '</span></td><td><div class="hbact">' +
-            (a.status == 'active' ? btn('Pause', "hubAmbSet('" + a.id + "','paused')", 'o hbsm') : btn(a.status == 'pending' ? 'Approve' : 'Resume', "hubAmbSet('" + a.id + "','active')", 'hbsm')) + btn('Members', "hubAmbMembers('" + a.id + "')", 'o hbsm') + '</div></td></tr>';
+            (a.status == 'active' && a.ambassadorType != 'coordinator' ? btn(a.welcomeSentAt ? 'Send again' : 'Send message', "hubAmbMsg('" + a.id + "')", 'hbsm') : '') + (only() ? '' : a.status == 'active' ? btn('Pause', "hubAmbSet('" + a.id + "','paused')", 'o hbsm') : btn(a.status == 'pending' ? 'Approve' : 'Resume', "hubAmbSet('" + a.id + "','active')", 'hbsm')) + btn('Members', "hubAmbMembers('" + a.id + "')", 'o hbsm') + '</div></td></tr>';
         }), V.q || V.st ? 'No ambassador matches.' : 'No ambassador requests yet. They come from the Student Ambassador and Faculty Ambassador pages.') + pager(rs.length);
     },
     // who can sign in: the admins and staff; the sign-in details of learners are one click away
@@ -473,7 +508,7 @@
   /* ---------- styles ---------- */
   function css() {
     if ($('hubcss')) return; var s = d.createElement('style'); s.id = 'hubcss';
-    s.textContent = '.hblink{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f3f8ec;border:1px solid #d6e9bf;border-radius:14px;padding:12px 16px;margin:0 0 16px}.hbli{font-size:24px;line-height:1}.hblt{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px}.hblt b{font-size:14px}.hblu{font:600 13px/1.4 Inter,sans-serif;color:#15428f;word-break:break-all}.hbla{display:flex;gap:8px;flex-wrap:wrap}.hbla .btn{height:34px!important;padding:0 14px!important;font-size:13px!important}' +
+    s.textContent = '.hbmy{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:#f3f8ec;border:1px solid #d6e9bf;border-radius:14px;padding:16px 18px;margin:0 0 18px}.hbmy>div:first-child{min-width:0;flex:1 1 280px}.hbmy code{display:block;margin-top:6px;font:600 13px/1.4 Inter,sans-serif;color:#15428f;overflow-wrap:anywhere}.swal2-popup .swal2-deny.hbwa{background:#1f7a3d!important;border-color:#1f7a3d!important;color:#fff!important}.hblink{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f3f8ec;border:1px solid #d6e9bf;border-radius:14px;padding:12px 16px;margin:0 0 16px}.hbli{font-size:24px;line-height:1}.hblt{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px}.hblt b{font-size:14px}.hblu{font:600 13px/1.4 Inter,sans-serif;color:#15428f;word-break:break-all}.hbla{display:flex;gap:8px;flex-wrap:wrap}.hbla .btn{height:34px!important;padding:0 14px!important;font-size:13px!important}' +
       '.hbt{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}.hba{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hba .btn,.hba label.btn{box-sizing:border-box;height:42px;margin:0;padding:0 18px!important;font:700 14px/1 Inter,sans-serif!important;text-transform:none!important;letter-spacing:0!important;border-radius:999px!important;white-space:nowrap}' +
       '.hbf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.hbf>b{font-size:12px;letter-spacing:.08em;color:#55606e;min-width:64px}' +
       '.hbs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 14px}.hbs input,.hbs select{max-width:320px;margin:0}.hbs select{width:auto;min-width:150px}.hbn{background:#e3efff;color:#1d4fa3;font-weight:700;border-radius:999px;padding:6px 12px;font-size:13px}' +
@@ -504,7 +539,7 @@
     var nw = function () {
       // a page reload keeps the page that was open (this browser tab only)
       if (!nw.__back) { nw.__back = 1; try { var sa = sessionStorage.getItem('sf_at'); if (sa && TAB[sa] && w.AT == 'ov') w.AT = sa; var ba = w.pageBack && w.pageBack('admin'); if (ba) w.AT = ba; } catch (e) { /* storage blocked */ } }
-      if (coord()) w.AT = 'hamb';
+      if (only()) w.AT = only();
       if (w.AT != 'ln' && w.adLearnerOpen) w.adLearnerOpen(''); // another page closes the learner that was open
       if (w.AT == 'hreg' || w.AT == 'hstu') w.AT = 'ln'; // the old Fee payments and Students pages: learners are on one page
       try { sessionStorage.setItem('sf_at', w.AT); } catch (e) { /* storage blocked */ }
@@ -520,7 +555,7 @@
           it.setAttribute('onclick', "AT='" + x[0] + "';hubResetView();adRender()"); it.textContent = x[1];
           if (at) { at.insertAdjacentElement('afterend', it); at = it; } else bar.appendChild(it);
         });
-        if (coord()) Array.prototype.slice.call(bar.children).forEach(function (c) { if (!/AT='hamb'/.test(c.getAttribute('onclick') || '')) c.remove(); });
+        if (only()) Array.prototype.slice.call(bar.children).forEach(function (c) { if ((c.getAttribute('onclick') || '').indexOf("AT='" + only() + "'") < 0) c.remove(); });
       }
       adminOn();
       if (mine) {

@@ -357,7 +357,7 @@
         unlock: function (courseNumber) { return api('POST', '/api/packages/unlock', { courseNumber: courseNumber }); }
       },
       // Admin → Learners → Delete: the sign-in accounts and everything stored for them → { data: { erased, kept } }
-      // Admin → Users: a staff login (admin, mentor or coordinator)
+      // Admin → Users: a staff login (admin, mentor, coordinator or industry)
       staffSave: function (body) { return api('POST', '/api/admin/staff', body); },
       staffRemove: function (id) { return api('DELETE', '/api/admin/staff/' + encodeURIComponent(id)); },
       eraseAccounts: function (emails) { return api('DELETE', '/rest/v1/login-accounts', { emails: emails }); },
@@ -366,14 +366,20 @@
       learnerStatus: function (body) { return api('PATCH', '/api/admin/learner-status', body); },
       // Admin → Ambassadors: approve or pause one
       ambassadorStatus: function (id, body) { return api('PATCH', '/api/admin/ambassadors/' + encodeURIComponent(id), body); },
+      // the welcome message of an ambassador: read it, then email it
+      ambassadorMessage: function (id, pageUrl) { return api('GET', '/api/admin/ambassadors/' + encodeURIComponent(id) + '/message?pageUrl=' + encodeURIComponent(pageUrl)); },
+      ambassadorSend: function (id, pageUrl) { return api('POST', '/api/admin/ambassadors/' + encodeURIComponent(id) + '/message', { pageUrl: pageUrl }); },
       // Admin → Packages: change one (price, credit, courses, text, isActive)
       savePackage: function (code, body) { return api('PATCH', '/api/admin/packages/' + encodeURIComponent(code), body); },
-      // internships and jobs matched to the courses (live-jobs.js); hide and refresh: Admin only
+      // internships and jobs matched to the courses (live-jobs.js); all but the list: Admin only
       liveJobs: {
         // courses: [1, 6] = only the openings of these courses
         list: function (courses) { return api('GET', '/api/live-jobs' + (courses ? '?courses=' + courses.join(',') : '')); },
         hide: function (id, isHidden) { return api('PATCH', '/api/admin/live-jobs/' + encodeURIComponent(id), { isHidden: isHidden }); },
-        refresh: function () { return api('POST', '/api/admin/live-jobs/refresh'); }
+        refresh: function () { return api('POST', '/api/admin/live-jobs/refresh'); },
+        // openings added by staff: id '' = a new one
+        save: function (id, body) { return id ? api('PUT', '/api/admin/live-jobs/' + encodeURIComponent(id), body) : api('POST', '/api/admin/live-jobs', body); },
+        remove: function (id) { return api('DELETE', '/api/admin/live-jobs/' + encodeURIComponent(id)); }
       },
       admin: function (what, q) {
         var qs = Object.keys(q || {}).filter(function (k) { return q[k] != null && q[k] !== ''; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');

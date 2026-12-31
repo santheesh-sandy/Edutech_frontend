@@ -72,5 +72,5 @@ html.emb body:not(.dash-on) .sda .sdt button { padding: 8px 12px !important; }
 
 /* Ingage AI Assistant for everyone: the dashboard layout (Admin, and the full-screen student dashboard) hid the chat
    button. It shows on every page and for every login again. */
-html.emb body.dash-on .aiw { display: block !important; z-index: 1100; }
+html.emb body.dash-on:not(.dash-adm) .aiw { display: block !important; z-index: 1100; }
 html.emb body.dash-on .ai-fab { display: flex !important; }
