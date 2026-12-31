@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSite, sleep } from './helpers.mjs';
-import { referralMessage } from '../../src/utils/referral.js';
+import { keepReferral, referralMessage } from '../../src/utils/referral.js';
 
 const EMAIL = 'learner@test.in';
 const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
@@ -75,4 +75,10 @@ test('the WhatsApp invitation has the same words as the website page', async () 
   const s = await site({ open: () => good(NILA) });
   globalThis.window = { location: { origin: 'https://www.ingageedutech.com' } };
   try { for (const a of [NILA, { ...NILA, ambassadorType: 'faculty', college: '' }]) assert.equal(s.w.ambInvite(a), referralMessage(a)); } finally { delete globalThis.window; }
+});
+
+test('a link with the code of a student, faculty member or coordinator is remembered; other codes are not', () => {
+  const kept = (ref) => { globalThis.window = { location: { href: 'https://site.test/courses?ref=' + ref }, history: { replaceState() {} } }; globalThis.document = { cookie: '' }; try { keepReferral(); return document.cookie; } finally { delete globalThis.window; delete globalThis.document; } };
+  for (const code of ['SA-ABC234', 'FA-ABC234', 'CA-6YDQPS']) assert.match(kept(code), new RegExp('^ig_ref=' + code + ';'));
+  for (const code of ['XA-ABC234', 'CA-1', '']) assert.equal(kept(code), '');
 });

@@ -65,6 +65,7 @@ test('the old in-page admin password is gone: it no longer opens Admin, and the 
 
 /* ---------- Ambassador Coordinator, and Admin → Users → staff logins ---------- */
 const AMB = { id: 'a1', ambassadorType: 'student', status: 'pending', fullName: 'Nila K', email: 'nila@test.in', phone: '9876543210', college: 'AU', department: 'CSE', referralCode: 'SA-AAAAAA', memberCount: 2 };
+const MINE = { ...AMB, isMine: true, ambassadorType: 'coordinator', status: 'active', referralCode: 'CA-ABC234', memberCount: 1, joined: { totals: { members: 1, learning: 1, completed: 0, averageProgress: 40 }, members: [{ memberId: 'm1', fullName: 'Meena S', joinedOn: '2026-12-31T06:00:00Z', courses: [{ courseTitle: 'Cyber', progressPercent: 40 }] }] } };
 async function asStaff(role, accounts = [], amb = AMB) {
   const s = await loadSite(SB), w = s.w, calls = [];
   fakeApi(w); let c; w.sbGet((x) => { c = x; });
@@ -83,29 +84,25 @@ async function asStaff(role, accounts = [], amb = AMB) {
 }
 
 test('a coordinator opens Ambassadors and nothing else', async () => {
-  const s = await asStaff('coordinator'), w = s.w;
+  const s = await asStaff('coordinator', [], MINE), w = s.w;
   assert.deepEqual([w.US.role, w.US.co, w.US.ttl, w.location.hash], ['a', 1, 'Ambassador Coordinator', '#admin']);
   assert.deepEqual(s.menu(), ['Ambassadors']);
-  assert.match(s.page(), /Nila K/); assert.doesNotMatch(s.page(), /Approve\b(?! new)|Pause\b|Resume|Send message/, 'no approving, and no message before approval'); assert.doesNotMatch(s.page(), /saved in this browser only/);
+  assert.doesNotMatch(s.page(), /Approve|Pause|Resume|Send message|Waiting|Search/, 'their own code and members, no list of ambassadors'); assert.doesNotMatch(s.page(), /saved in this browser only/);
   for (const at of ['ov', 'ln', 'husr', 'crs', 'pay']) { w.AT = at; w.adRender(); await sleep(20); assert.equal(w.AT, 'hamb', at); assert.deepEqual(s.menu(), ['Ambassadors']); }
   assert.deepEqual([...new Set(s.calls)], ['ambassadors'], 'nothing else is asked from the server');
   assert.match(w.document.querySelector('.dtop').textContent, /Kavi R.*Ambassador Coordinator/);
   assert.deepEqual(s.errors, []);
 });
 
-test('a coordinator reads the message of an active ambassador, then emails it', async () => {
-  const s = await asStaff('coordinator', [], { ...AMB, status: 'active' }), w = s.w, c = s.client, sent = [];
-  assert.match(s.page(), /Send message/); assert.doesNotMatch(s.page(), /Pause\b|Approve\b/);
-  c.ambassadorMessage = (id, url) => { sent.push(['read', id, url]); return Promise.resolve({ data: { data: { subject: 'Happy', text: 'Hi link', html: '<p>Hi "link"</p>' } }, error: null }); };
-  c.ambassadorSend = (id) => { sent.push(['send', id]); return Promise.resolve({ data: { data: { id, welcomeSentAt: '2026-12-31T06:00:00Z' } }, error: null }); };
-  let box, answer = { isDenied: true }; const opened = []; w.open = (u) => opened.push(u);
-  w.Swal = { fire: (o) => { box = o; return Promise.resolve(o.toast ? {} : answer); }, isVisible: () => false };
-  w.hubAmbMsg('a1'); await sleep(40);
-  const e = w.document.createElement('div'); e.innerHTML = box.html;
-  assert.equal(e.querySelector('iframe').getAttribute('srcdoc'), '<p>Hi "link"</p>'); assert.equal(e.querySelector('iframe').getAttribute('sandbox'), '');
-  assert.equal(opened[0], 'https://wa.me/919876543210?text=Hi%20link'); assert.equal(sent.length, 1, 'WhatsApp sends no email');
-  answer = { isConfirmed: true }; w.hubAmbMsg('a1'); await sleep(60);
-  assert.deepEqual(sent.at(-1), ['send', 'a1']); assert.match(s.page(), /Send again/);
+test('an admin reads the message of an active ambassador, then opens it in WhatsApp; nothing is emailed', async () => {
+  const s = await asStaff('admin', [], { ...AMB, status: 'active' }), w = s.w, c = s.client;
+  w.AT = 'hamb'; w.adRender(); await sleep(60); assert.match(s.page(), /WhatsApp.*Pause/); assert.doesNotMatch(s.page(), /Send message|Send again/);
+  c.ambassadorMessage = () => Promise.resolve({ data: { data: { text: '*Hi* <b>link' } }, error: null });
+  let box, answer = {}; const opened = []; w.open = (u) => opened.push(u);
+  w.Swal = { fire: (o) => { box = o; return Promise.resolve(answer); }, isVisible: () => false };
+  w.hubAmbMsg('a1'); await sleep(40); assert.match(box.html, /<b>Hi<\/b> &#60;b/); assert.equal(opened.length, 0, 'closed: nothing opens'); assert.doesNotMatch(JSON.stringify(box), /email/i);
+  answer = { isConfirmed: true }; w.hubAmbMsg('a1'); await sleep(40);
+  assert.deepEqual(opened, ['https://wa.me/919876543210?text=' + encodeURIComponent('*Hi* <b>link')]);
   assert.deepEqual(s.errors, []);
 });
 
@@ -119,10 +116,9 @@ test('Industry Connect opens Jobs & internships only', async () => {
 });
 
 test('a coordinator has one code of their own: link, WhatsApp, members', async () => {
-  const s = await asStaff('coordinator', [], { ...AMB, isMine: true, ambassadorType: 'coordinator', status: 'active', referralCode: 'CA-ABC234', memberCount: 2 }), w = s.w, box = w.document.querySelector('.hbmy'); let url = '';
-  assert.match(box.textContent, /CA-ABC234.*courses\?ref=CA-ABC234.*My members \(2\)/);
-  w.open = (u) => { url = decodeURIComponent(u); }; w.hubMyShare(); assert.match(url, /^https:\/\/wa\.me\/.*ref=CA-ABC234/s);
-  assert.equal(w.document.querySelectorAll('.adm tbody .hbcode').length, 0, 'not in the list of ambassadors');
+  const s = await asStaff('coordinator', [], MINE), w = s.w, box = w.document.querySelector('.hbmy'); let url = '';
+  assert.match(box.textContent, /CA-ABC234.*courses\?ref=CA-ABC234/); assert.match(s.page(), /My members.*1 joined.*Meena S.*40% Cyber/);
+  w.open = (u) => { url = decodeURIComponent(u); }; w.hubMyShare(); assert.match(url, /^https:\/\/wa\.me\/.*What you get.*certificate.*ref=CA-ABC234.*Student Ambassador.*5% to 10%.*\/student-ambassador\n/s);
 });
 
 test('Admin → Users: an admin adds, changes and removes staff logins; a mentor cannot', async () => {

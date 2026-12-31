@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mybd4vz6"></script>
+<script src="embed-early.js?v=mybep8ky"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -530,9 +530,8 @@
       learnerStatus: function (body) { return api('PATCH', '/api/admin/learner-status', body); },
       // Admin → Ambassadors: approve or pause one
       ambassadorStatus: function (id, body) { return api('PATCH', '/api/admin/ambassadors/' + encodeURIComponent(id), body); },
-      // the welcome message of an ambassador: read it, then email it
+      // the welcome message of an ambassador: for WhatsApp
       ambassadorMessage: function (id, pageUrl) { return api('GET', '/api/admin/ambassadors/' + encodeURIComponent(id) + '/message?pageUrl=' + encodeURIComponent(pageUrl)); },
-      ambassadorSend: function (id, pageUrl) { return api('POST', '/api/admin/ambassadors/' + encodeURIComponent(id) + '/message', { pageUrl: pageUrl }); },
       // Admin → Packages: change one (price, credit, courses, text, isActive)
       savePackage: function (code, body) { return api('PATCH', '/api/admin/packages/' + encodeURIComponent(code), body); },
       // internships and jobs matched to the courses (live-jobs.js); all but the list: Admin only
@@ -1539,7 +1538,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mybd4vz6">
+<link rel="stylesheet" href="embed.css?v=mybep8ky">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -8520,20 +8519,22 @@ window.INDIA_PLACES={
       c.admin('ambassadors/' + encodeURIComponent(id) + '/members').then(function (r) {
         if (r.error) return fail(r.error.message);
         var d = r.data.data;
-        w.sw({ title: esc(a.fullName), width: 720, confirmButtonText: 'Close', html: '<p class="meta" style="margin:0 0 10px">' + d.totals.members + ' joined · ' + d.totals.learning + ' learning · ' + d.totals.completed + ' completed · ' + d.totals.averageProgress + '% average progress<\/p><div style="max-height:55vh;overflow:auto;text-align:left">' +
-          table(['Member', 'Joined', 'Courses'], d.members.map(function (m) {
-            return '<tr><td style="white-space:normal"><b>' + esc(m.fullName) + '<\/b><\/td><td style="white-space:nowrap">' + fmtDate(m.joinedOn) + '<\/td><td style="white-space:normal">' + (m.courses.map(function (x) { return '<div><b>' + (+x.progressPercent || 0) + '%<\/b> ' + esc(x.courseTitle) + '<\/div>'; }).join('') || '<span class="meta">No course yet<\/span>') + '<\/td><\/tr>';
-          }), 'Nobody has joined with this link yet.') + '<\/div>' });
+        w.sw({ title: esc(a.fullName), width: 720, confirmButtonText: 'Close', html: '<p class="meta" style="margin:0 0 10px">' + joinedText(d) + '<\/p><div style="max-height:55vh;overflow:auto;text-align:left">' + joinedTable(d) + '<\/div>' });
       }, function (e) { fail(e && e.message); });
     });
   };
+  function joinedText(d) { return d.totals.members + ' joined · ' + d.totals.learning + ' learning · ' + d.totals.completed + ' completed · ' + d.totals.averageProgress + '% average progress'; }
+  function joinedTable(d) {
+    return table(['Member', 'Joined', 'Courses'], d.members.map(function (m) {
+      return '<tr><td style="white-space:normal"><b>' + esc(m.fullName) + '<\/b><\/td><td style="white-space:nowrap">' + fmtDate(m.joinedOn) + '<\/td><td style="white-space:normal">' + (m.courses.map(function (x) { return '<div><b>' + (+x.progressPercent || 0) + '%<\/b> ' + esc(x.courseTitle) + '<\/div>'; }).join('') || '<span class="meta">No course yet<\/span>') + '<\/td><\/tr>';
+    }), 'Nobody has joined with this link yet.');
+  }
   // the one code of a coordinator, like a student ambassador's: link, invitation for WhatsApp, who joined
   var ambLink = function (a) { return (/ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? location.origin : 'https://www.ingageedutech.com') + '/courses?ref=' + encodeURIComponent(a.referralCode); };
   function myCode(a) {
-    if (!a) return '';
     if (a.status != 'active') return '<div class="hbmy"><div><b>Your code is paused<\/b><div class="meta">Ask an InGage admin to turn it on again.<\/div><\/div><\/div>';
     return '<div class="hbmy"><div><b>Your code: <span class="hbcode">' + esc(a.referralCode) + '<\/span><\/b><div class="meta">Learners who join with this link, or enter the code at checkout, are added to your members.<\/div><code id="hbmyl">' + esc(ambLink(a)) + '<\/code><\/div>' +
-      '<div class="hbact">' + btn('Copy link', 'hubMyCopy(this)', 'hbsm') + btn('WhatsApp', 'hubMyShare()', 'o hbsm') + btn('My members (' + (+a.memberCount || 0) + ')', "hubAmbMembers('" + a.id + "')", 'o hbsm') + '<\/div><\/div>';
+      '<div class="hbact">' + btn('Copy link', 'hubMyCopy(this)', 'hbsm') + btn('WhatsApp', 'hubMyShare()', 'o hbsm') + '<\/div><\/div>';
   }
   function mineAmb() { return (H.amb || []).filter(function (a) { return a.isMine; })[0]; }
   w.hubMyCopy = function (b) {
@@ -8542,20 +8543,18 @@ window.INDIA_PLACES={
   };
   w.hubMyShare = function () {
     var a = mineAmb(); if (!a) return;
-    w.open('https://wa.me/?text=' + encodeURIComponent('*Invitation to learn with InGage EduTech*\n\nExplore the career-focused courses of InGage EduTech.\n\n*How to join*\n1. Open this link: ' + ambLink(a) + '\n2. Create your account and choose a course.\n3. Enter the referral code *' + a.referralCode + '* when you register for the course.\n\nTeam InGage EduTech'), '_blank', 'noopener');
+    w.open('https://wa.me/?text=' + encodeURIComponent('*Invitation to learn with InGage EduTech*\n\nExplore the career-focused courses of InGage EduTech.\n\n*What you get*\n• Practical courses with hands-on projects\n• A certificate when you complete the course\n• Internships and jobs matched to your course\n• Resume builder and placement preparation\n\n*How to join*\n1. Open this link: ' + ambLink(a) + '\n2. Create your account and choose a course.\n3. Enter the referral code *' + a.referralCode + '* when you register for the course.\n\n*Become a Student Ambassador*\nShare InGage courses with your friends and get:\n• 5% to 10% commission on verified paid sales\n• A sponsored skill course\n• Certificate, recommendation letter and rewards\nJoin here: ' + new URL(ambLink(a)).origin + '/student-ambassador\n\nTeam InGage EduTech'), '_blank', 'noopener');
   };
-  // the welcome message with the ambassador's link: read it first, then email it or open it in WhatsApp
+  // the welcome message with the ambassador's link: read it first, then open it in WhatsApp
   w.hubAmbMsg = function (id) {
-    var a = ambOf(id), url = location.origin + location.pathname; if (!a) return;
+    var a = ambOf(id); if (!a) return;
     w.sbGet(function (c) {
-      c.ambassadorMessage(id, url).then(function (r) {
+      c.ambassadorMessage(id, location.origin + location.pathname).then(function (r) {
         if (r.error) return fail(r.error.message);
-        var m = r.data.data, ph = String(a.phone || '').replace(/\D/g, '').slice(-10);
-        w.Swal.fire({ title: 'Send message', width: 680, showCancelButton: true, showDenyButton: ph.length == 10, confirmButtonText: 'Send email', denyButtonText: 'WhatsApp', customClass: { denyButton: 'hbwa' }, cancelButtonText: 'Close', focusConfirm: false,
-          html: '<p class="meta" style="margin:0 0 4px;text-align:left"><b>To:<\/b> ' + esc(a.email) + '<\/p><p class="meta" style="margin:0 0 10px;text-align:left"><b>Subject:<\/b> ' + esc(m.subject) + '<\/p>' + (a.welcomeSentAt ? '<p class="hbbulk" style="text-align:left;background:#fff4cc;color:#6b4e00">Already emailed on ' + fmtDate(a.welcomeSentAt, 1) + '.<\/p>' : '') +
-            '<iframe title="Message" sandbox="" style="width:100%;height:46vh;border:1px solid #e3e8ef;border-radius:12px" srcdoc="' + esc(m.html) + '"><\/iframe>' }).then(function (x) {
-          if (x.isDenied) return w.open('https://wa.me/91' + ph + '?text=' + encodeURIComponent(m.text), '_blank', 'noopener');
-          if (x.isConfirmed) c.ambassadorSend(id, url).then(function (s) { if (s.error) return fail(s.error.message); a.welcomeSentAt = s.data.data.welcomeSentAt; toast('Email sent'); w.adRender(); }, function (e) { fail(e && e.message); });
+        var t = r.data.data.text, ph = String(a.phone || '').replace(/\D/g, '').slice(-10);
+        w.Swal.fire({ title: 'WhatsApp message', width: 600, showCancelButton: true, confirmButtonText: 'Open WhatsApp', cancelButtonText: 'Close', focusConfirm: false,
+          html: '<p class="meta" style="margin:0 0 10px;text-align:left"><b>To:<\/b> ' + esc(a.fullName) + (a.phone ? ' · ' + esc(a.phone) : '') + '<\/p><div class="hbwt">' + esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1<\/b>') + '<\/div>' }).then(function (x) {
+          if (x.isConfirmed) w.open('https://wa.me/' + (ph.length == 10 ? '91' + ph : '') + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
         });
       }, function (e) { fail(e && e.message); });
     });
@@ -8803,13 +8802,16 @@ window.INDIA_PLACES={
       }), V.q || V.st ? 'No batch matches.' : 'No batches yet. Add one to schedule a course.') + pager(rs.length);
     },
     amb: function () {
-      var my = mineAmb(), all = (H.amb || []).filter(function (a) { return a !== my; }), rs = all.filter(function (a) { return (!V.st || a.status == V.st) && match({ n: a.fullName, e: a.email, p: a.phone, c: a.college, r: a.referralCode }, V.q); });
-      return myCode(my) + head('Ambassadors', 'Students and faculty who bring learners with their own link. ' + (only() ? 'Send a message with the link to those who are active. InGage admins approve new requests.' : 'Approve a request to open the link.'), '') +
+      var my = mineAmb();
+      // a coordinator: their own code and who joined with it; the other ambassadors are for admins (the server sends none)
+      if (only()) return my && my.joined ? myCode(my) + head('My members', joinedText(my.joined), '') + joinedTable(my.joined) : head('My code', 'Your code could not be loaded. Please refresh the page.', '');
+      var all = H.amb || [], rs = all.filter(function (a) { return (!V.st || a.status == V.st) && match({ n: a.fullName, e: a.email, p: a.phone, c: a.college, r: a.referralCode }, V.q); });
+      return head('Ambassadors', 'Students and faculty who bring learners with their own link. Approve a request to open the link.', '') +
         search('Search name, college or code', chip('All (' + all.length + ')', "hubV('st','')", !V.st) + Object.keys(AMBS).map(function (s) { return chip(AMBS[s] + ' (' + all.filter(function (a) { return a.status == s; }).length + ')', "hubV('st','" + s + "')", V.st == s); }).join('')) +
         table(['Name', 'Type', 'College', 'Code', 'Members', 'Status', ''], pageOf(rs).map(function (a) {
           return '<tr><td><b>' + esc(a.fullName) + '<\/b><div class="meta">' + esc(a.email) + '<\/div><div class="meta">' + esc(a.phone) + (a.isLearner ? ' · Also a learner' : '') + '<\/div><\/td><td>' + esc(AMBT[a.ambassadorType]) + '<\/td><td>' + esc(a.college) + '<div class="meta">' + esc(a.department) + '<\/div><\/td><td><span class="hbcode">' + esc(a.referralCode) + '<\/span><\/td><td>' + (+a.memberCount || 0) +
             '<\/td><td><span class="hbp" style="background:' + ({ pending: '#fff4cc;color:#8a6200', active: '#e7f6d6;color:#3d6b0e' }[a.status] || '#eceff3;color:#55606e') + '">' + AMBS[a.status] + '<\/span><\/td><td><div class="hbact">' +
-            (a.status == 'active' && a.ambassadorType != 'coordinator' ? btn(a.welcomeSentAt ? 'Send again' : 'Send message', "hubAmbMsg('" + a.id + "')", 'hbsm') : '') + (only() ? '' : a.status == 'active' ? btn('Pause', "hubAmbSet('" + a.id + "','paused')", 'o hbsm') : btn(a.status == 'pending' ? 'Approve' : 'Resume', "hubAmbSet('" + a.id + "','active')", 'hbsm')) + btn('Members', "hubAmbMembers('" + a.id + "')", 'o hbsm') + '<\/div><\/td><\/tr>';
+            (a.status == 'active' && a.ambassadorType != 'coordinator' ? btn('WhatsApp', "hubAmbMsg('" + a.id + "')", 'hbsm') : '') + (a.status == 'active' ? btn('Pause', "hubAmbSet('" + a.id + "','paused')", 'o hbsm') : btn(a.status == 'pending' ? 'Approve' : 'Resume', "hubAmbSet('" + a.id + "','active')", 'hbsm')) + btn('Members', "hubAmbMembers('" + a.id + "')", 'o hbsm') + '<\/div><\/td><\/tr>';
         }), V.q || V.st ? 'No ambassador matches.' : 'No ambassador requests yet. They come from the Student Ambassador and Faculty Ambassador pages.') + pager(rs.length);
     },
     // who can sign in: the admins and staff; the sign-in details of learners are one click away
@@ -8829,7 +8831,7 @@ window.INDIA_PLACES={
   /* ---------- styles ---------- */
   function css() {
     if ($('hubcss')) return; var s = d.createElement('style'); s.id = 'hubcss';
-    s.textContent = '.hbmy{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:#f3f8ec;border:1px solid #d6e9bf;border-radius:14px;padding:16px 18px;margin:0 0 18px}.hbmy>div:first-child{min-width:0;flex:1 1 280px}.hbmy code{display:block;margin-top:6px;font:600 13px/1.4 Inter,sans-serif;color:#15428f;overflow-wrap:anywhere}.swal2-popup .swal2-deny.hbwa{background:#1f7a3d!important;border-color:#1f7a3d!important;color:#fff!important}.hblink{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f3f8ec;border:1px solid #d6e9bf;border-radius:14px;padding:12px 16px;margin:0 0 16px}.hbli{font-size:24px;line-height:1}.hblt{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px}.hblt b{font-size:14px}.hblu{font:600 13px/1.4 Inter,sans-serif;color:#15428f;word-break:break-all}.hbla{display:flex;gap:8px;flex-wrap:wrap}.hbla .btn{height:34px!important;padding:0 14px!important;font-size:13px!important}' +
+    s.textContent = '.hbwt{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto;background:#f3f8ec;border:1px solid #d6e9bf;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5}.hbmy{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:#f3f8ec;border:1px solid #d6e9bf;border-radius:14px;padding:16px 18px;margin:0 0 18px}.hbmy>div:first-child{min-width:0;flex:1 1 280px}.hbmy code{display:block;margin-top:6px;font:600 13px/1.4 Inter,sans-serif;color:#15428f;overflow-wrap:anywhere}.hblink{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f3f8ec;border:1px solid #d6e9bf;border-radius:14px;padding:12px 16px;margin:0 0 16px}.hbli{font-size:24px;line-height:1}.hblt{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px}.hblt b{font-size:14px}.hblu{font:600 13px/1.4 Inter,sans-serif;color:#15428f;word-break:break-all}.hbla{display:flex;gap:8px;flex-wrap:wrap}.hbla .btn{height:34px!important;padding:0 14px!important;font-size:13px!important}' +
       '.hbt{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}.hba{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hba .btn,.hba label.btn{box-sizing:border-box;height:42px;margin:0;padding:0 18px!important;font:700 14px/1 Inter,sans-serif!important;text-transform:none!important;letter-spacing:0!important;border-radius:999px!important;white-space:nowrap}' +
       '.hbf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.hbf>b{font-size:12px;letter-spacing:.08em;color:#55606e;min-width:64px}' +
       '.hbs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 14px}.hbs input,.hbs select{max-width:320px;margin:0}.hbs select{width:auto;min-width:150px}.hbn{background:#e3efff;color:#1d4fa3;font-weight:700;border-radius:999px;padding:6px 12px;font-size:13px}' +
@@ -11907,10 +11909,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mybd4vz6"></script>
-<script src="flow.js?v=mybd4vz6"></script>
-<script src="course-cloud.js?v=mybd4vz6"></script>
-<script src="site-live.js?v=mybd4vz6"></script>
-<script src="course-page.js?v=mybd4vz6"></script>
+<script src="embed.js?v=mybep8ky"></script>
+<script src="flow.js?v=mybep8ky"></script>
+<script src="course-cloud.js?v=mybep8ky"></script>
+<script src="site-live.js?v=mybep8ky"></script>
+<script src="course-page.js?v=mybep8ky"></script>
 </body>
 </html>

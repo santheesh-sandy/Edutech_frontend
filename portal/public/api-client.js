@@ -366,9 +366,8 @@
       learnerStatus: function (body) { return api('PATCH', '/api/admin/learner-status', body); },
       // Admin → Ambassadors: approve or pause one
       ambassadorStatus: function (id, body) { return api('PATCH', '/api/admin/ambassadors/' + encodeURIComponent(id), body); },
-      // the welcome message of an ambassador: read it, then email it
+      // the welcome message of an ambassador: for WhatsApp
       ambassadorMessage: function (id, pageUrl) { return api('GET', '/api/admin/ambassadors/' + encodeURIComponent(id) + '/message?pageUrl=' + encodeURIComponent(pageUrl)); },
-      ambassadorSend: function (id, pageUrl) { return api('POST', '/api/admin/ambassadors/' + encodeURIComponent(id) + '/message', { pageUrl: pageUrl }); },
       // Admin → Packages: change one (price, credit, courses, text, isActive)
       savePackage: function (code, body) { return api('PATCH', '/api/admin/packages/' + encodeURIComponent(code), body); },
       // internships and jobs matched to the courses (live-jobs.js); all but the list: Admin only

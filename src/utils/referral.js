@@ -20,7 +20,7 @@ export function referralMessage({ fullName, ambassadorType, college, referralCod
 export function keepReferral() {
   const url = new URL(window.location.href);
   const code = (url.searchParams.get("ref") || "").trim().toUpperCase();
-  if (!/^[SF]A-[A-Z0-9]{6}$/.test(code)) return;
+  if (!/^[SFC]A-[A-Z0-9]{6}$/.test(code)) return;
   const secure = url.protocol === "https:" ? "; Secure" : "";
   document.cookie = `ig_ref=${code}; Path=/; Max-Age=${DAYS * 86400}; SameSite=Lax${secure}`;
   url.searchParams.delete("ref");
