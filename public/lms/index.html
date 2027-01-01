@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="embed-early.js?v=mybep8ky"></script>
+<script src="embed-early.js?v=mycycjfw"></script>
 <meta charset="utf-8">
 <script>/* www.ingageedutech.com → ingageedutech.com: Google sign-in is allowed only on the main address (Error 400: origin_mismatch on www) */(function(l){if(/^www\./i.test(l.hostname))l.replace(l.protocol+"//"+l.host.replace(/^www\./i,"")+l.pathname+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1538,7 +1538,7 @@ body.ai-open .ai-fab:after{color:#fff}
 .jbc{display:flex;flex-direction:column;align-items:flex-start}.jbc>h3,.jbc>.meta{align-self:stretch}.jbc>.meta{flex:1}.jbf{margin-top:12px}
 
 </style>
-<link rel="stylesheet" href="embed.css?v=mybep8ky">
+<link rel="stylesheet" href="embed.css?v=mycycjfw">
 </head>
 <body>
 <header><i id="pg" style="position:absolute;left:0;bottom:-1px;height:3px;width:0;background:linear-gradient(90deg,#6fa12e,#8dc63f,#c2f06b);box-shadow:0 0 12px rgba(141,198,63,.7);border-radius:0 3px 3px 0"></i><div class="w nav">
@@ -8543,7 +8543,7 @@ window.INDIA_PLACES={
   };
   w.hubMyShare = function () {
     var a = mineAmb(); if (!a) return;
-    w.open('https://wa.me/?text=' + encodeURIComponent('*Invitation to learn with InGage EduTech*\n\nExplore the career-focused courses of InGage EduTech.\n\n*What you get*\n• Practical courses with hands-on projects\n• A certificate when you complete the course\n• Internships and jobs matched to your course\n• Resume builder and placement preparation\n\n*How to join*\n1. Open this link: ' + ambLink(a) + '\n2. Create your account and choose a course.\n3. Enter the referral code *' + a.referralCode + '* when you register for the course.\n\n*Become a Student Ambassador*\nShare InGage courses with your friends and get:\n• 5% to 10% commission on verified paid sales\n• A sponsored skill course\n• Certificate, recommendation letter and rewards\nJoin here: ' + new URL(ambLink(a)).origin + '/student-ambassador\n\nTeam InGage EduTech'), '_blank', 'noopener');
+    w.open(w.ambInviteUrl(Object.assign({}, a, { fullName: (w.US && w.US.name) || a.fullName })), '_blank', 'noopener');
   };
   // the welcome message with the ambassador's link: read it first, then open it in WhatsApp
   w.hubAmbMsg = function (id) {
@@ -11204,7 +11204,7 @@ window.INDIA_PLACES={
   var d = w.document, $ = function (i) { return d.getElementById(i); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var ic = function (k) { return w.dashIco ? w.dashIco(k) : ''; };
-  var TITLE = { student: 'Student Ambassador', faculty: 'Faculty Ambassador' };
+  var TITLE = { student: 'Student Ambassador', faculty: 'Faculty Ambassador', coordinator: 'Ambassador Coordinator' };
   var STATUS = { joined: 'No course yet', learning: 'Learning', completed: 'Completed' }, STEP = 20;
   var A = {};
   function who() { var em = (w.US && w.US.email) || ''; if (A.em !== em) A = { em: em, view: '', q: '', st: '', n: STEP, form: {} }; return A; }
@@ -11294,14 +11294,26 @@ window.INDIA_PLACES={
   /* ---------- the referral link ---------- */
   var site = function () { return /ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? location.origin : 'https://www.ingageedutech.com'; };
   var linkOf = function (code) { return site() + '/courses?ref=' + encodeURIComponent(code); };
-  // the invitation for WhatsApp: the same words as the website's ambassador page (src/utils/referral.js)
+  // the invitation for WhatsApp, in the name of the one who is logged in: the same words as the website's ambassador page (src/utils/referral.js)
   w.ambInvite = function (m) {
     var fac = m.ambassadorType == 'faculty', role = TITLE[m.ambassadorType];
-    return ['*Invitation to learn with InGage EduTech*', fac ? 'Dear Student,' : 'Dear Friend,',
-      'I am ' + m.fullName + ', ' + role + ' of InGage EduTech' + (m.college ? ' at ' + m.college : '') + '. I would like to invite you to explore the career-focused courses offered by InGage EduTech.',
-      '*How to join*\n1. Open this link: ' + linkOf(m.referralCode) + '\n2. Create your account and choose a course.\n3. Enter the referral code *' + m.referralCode + '* when you register for the course.',
-      'Please feel free to contact me if you need any help.', 'Regards,\n' + m.fullName + '\n' + role + ', InGage EduTech'].join('\n\n');
+    return ['🎯 Discover Your Career Path with InGage EduTech!',
+      fac ? 'Dear Student,' : 'Dear Friend,',
+      'I\'m ' + m.fullName + ', ' + role + ' of InGage EduTech.',
+      'Kickstart your Industry-Ready Career Today!',
+      'Explore Emerging Career Domains, follow a Structured Career Readiness Pathway, build the skills you need to become industry ready, and avail Internship and Placement Opportunities.',
+      'InGage EduTech invites you to take the first step towards your career development!',
+      'How to get started:\n1️⃣ Sign up using the link below:\n' + linkOf(m.referralCode),
+      '2️⃣ Complete the skill assessment to understand your current strengths and skill gaps.',
+      '3️⃣ Based on your assessment results, explore a suitable career guidance and skill-development pathway.',
+      '4️⃣ Get personalised guidance from a dedicated InGage career counsellor!',
+      'Don\'t just choose a course. Discover the skills and career pathway that match your potential.',
+      'Your next career step starts here! 🚀',
+      'Referral Code: ' + m.referralCode,
+      'Regards,\n' + m.fullName + '\n' + role + ' – InGage EduTech'].join('\n\n');
   };
+  // not wa.me: it turns emojis into question marks
+  w.ambInviteUrl = function (m) { return 'https://api.whatsapp.com/send?text=' + encodeURIComponent(w.ambInvite(m)); };
   w.ambCopy = function (b) {
     var sel = function () { var s = w.getSelection && w.getSelection(); if (s && s.selectAllChildren) s.selectAllChildren($('amblink')); }; // no clipboard access: the text is selected, ready to copy
     var ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 2500); };
@@ -11331,7 +11343,7 @@ window.INDIA_PLACES={
   function share(m) {
     return '<div class="card ambs"><div><h3>Your referral link<\/h3><p class="meta">Anyone who creates a new account within 30 days of opening it is added to your members. They can also enter your code <b>' + esc(m.referralCode) + '<\/b> when they buy a course.<\/p><\/div>' +
       '<div class="ambr"><code id="amblink">' + esc(linkOf(m.referralCode)) + '<\/code><button type="button" class="btn o" onclick="ambCopy(this)">Copy link<\/button>' +
-      '<a class="btn" href="https://wa.me/?text=' + encodeURIComponent(w.ambInvite(m)) + '" target="_blank" rel="noopener">Send on WhatsApp<\/a><\/div><\/div>';
+      '<a class="btn" href="' + w.ambInviteUrl(m) + '" target="_blank" rel="noopener">Send on WhatsApp<\/a><\/div><\/div>';
   }
   var day = function (v) { var t = v ? new Date(v) : null; return t && !isNaN(t) ? t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'; };
   function rows() {
@@ -11909,10 +11921,10 @@ window.INDIA_PLACES={
 })(window);
 
 </script>
-<script src="embed.js?v=mybep8ky"></script>
-<script src="flow.js?v=mybep8ky"></script>
-<script src="course-cloud.js?v=mybep8ky"></script>
-<script src="site-live.js?v=mybep8ky"></script>
-<script src="course-page.js?v=mybep8ky"></script>
+<script src="embed.js?v=mycycjfw"></script>
+<script src="flow.js?v=mycycjfw"></script>
+<script src="course-cloud.js?v=mycycjfw"></script>
+<script src="site-live.js?v=mycycjfw"></script>
+<script src="course-page.js?v=mycycjfw"></script>
 </body>
 </html>

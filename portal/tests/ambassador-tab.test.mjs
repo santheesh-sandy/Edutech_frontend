@@ -75,6 +75,9 @@ test('the WhatsApp invitation has the same words as the website page', async () 
   const s = await site({ open: () => good(NILA) });
   globalThis.window = { location: { origin: 'https://www.ingageedutech.com' } };
   try { for (const a of [NILA, { ...NILA, ambassadorType: 'faculty', college: '' }]) assert.equal(s.w.ambInvite(a), referralMessage(a)); } finally { delete globalThis.window; }
+  s.w.sdTab('amb'); await sleep(40);
+  const sent = new URL(s.w.document.querySelector('#ambx a[href*="whatsapp"]').href);
+  assert.equal(sent.host, 'api.whatsapp.com', 'wa.me breaks emojis'); assert.match(sent.searchParams.get('text'), new RegExp("^🎯 .*I'm " + NILA.fullName + ', Student Ambassador of InGage EduTech', 's'));
 });
 
 test('a link with the code of a student, faculty member or coordinator is remembered; other codes are not', () => {

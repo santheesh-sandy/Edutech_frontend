@@ -223,7 +223,7 @@
   };
   w.hubMyShare = function () {
     var a = mineAmb(); if (!a) return;
-    w.open('https://wa.me/?text=' + encodeURIComponent('*Invitation to learn with InGage EduTech*\n\nExplore the career-focused courses of InGage EduTech.\n\n*What you get*\n• Practical courses with hands-on projects\n• A certificate when you complete the course\n• Internships and jobs matched to your course\n• Resume builder and placement preparation\n\n*How to join*\n1. Open this link: ' + ambLink(a) + '\n2. Create your account and choose a course.\n3. Enter the referral code *' + a.referralCode + '* when you register for the course.\n\n*Become a Student Ambassador*\nShare InGage courses with your friends and get:\n• 5% to 10% commission on verified paid sales\n• A sponsored skill course\n• Certificate, recommendation letter and rewards\nJoin here: ' + new URL(ambLink(a)).origin + '/student-ambassador\n\nTeam InGage EduTech'), '_blank', 'noopener');
+    w.open(w.ambInviteUrl(Object.assign({}, a, { fullName: (w.US && w.US.name) || a.fullName })), '_blank', 'noopener');
   };
   // the welcome message with the ambassador's link: read it first, then open it in WhatsApp
   w.hubAmbMsg = function (id) {

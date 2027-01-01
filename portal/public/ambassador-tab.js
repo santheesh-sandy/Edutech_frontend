@@ -9,7 +9,7 @@
   var d = w.document, $ = function (i) { return d.getElementById(i); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var ic = function (k) { return w.dashIco ? w.dashIco(k) : ''; };
-  var TITLE = { student: 'Student Ambassador', faculty: 'Faculty Ambassador' };
+  var TITLE = { student: 'Student Ambassador', faculty: 'Faculty Ambassador', coordinator: 'Ambassador Coordinator' };
   var STATUS = { joined: 'No course yet', learning: 'Learning', completed: 'Completed' }, STEP = 20;
   var A = {};
   function who() { var em = (w.US && w.US.email) || ''; if (A.em !== em) A = { em: em, view: '', q: '', st: '', n: STEP, form: {} }; return A; }
@@ -99,14 +99,26 @@
   /* ---------- the referral link ---------- */
   var site = function () { return /ingageedutech\.com$|^localhost$|^127\./.test(location.hostname) ? location.origin : 'https://www.ingageedutech.com'; };
   var linkOf = function (code) { return site() + '/courses?ref=' + encodeURIComponent(code); };
-  // the invitation for WhatsApp: the same words as the website's ambassador page (src/utils/referral.js)
+  // the invitation for WhatsApp, in the name of the one who is logged in: the same words as the website's ambassador page (src/utils/referral.js)
   w.ambInvite = function (m) {
     var fac = m.ambassadorType == 'faculty', role = TITLE[m.ambassadorType];
-    return ['*Invitation to learn with InGage EduTech*', fac ? 'Dear Student,' : 'Dear Friend,',
-      'I am ' + m.fullName + ', ' + role + ' of InGage EduTech' + (m.college ? ' at ' + m.college : '') + '. I would like to invite you to explore the career-focused courses offered by InGage EduTech.',
-      '*How to join*\n1. Open this link: ' + linkOf(m.referralCode) + '\n2. Create your account and choose a course.\n3. Enter the referral code *' + m.referralCode + '* when you register for the course.',
-      'Please feel free to contact me if you need any help.', 'Regards,\n' + m.fullName + '\n' + role + ', InGage EduTech'].join('\n\n');
+    return ['🎯 Discover Your Career Path with InGage EduTech!',
+      fac ? 'Dear Student,' : 'Dear Friend,',
+      'I\'m ' + m.fullName + ', ' + role + ' of InGage EduTech.',
+      'Kickstart your Industry-Ready Career Today!',
+      'Explore Emerging Career Domains, follow a Structured Career Readiness Pathway, build the skills you need to become industry ready, and avail Internship and Placement Opportunities.',
+      'InGage EduTech invites you to take the first step towards your career development!',
+      'How to get started:\n1️⃣ Sign up using the link below:\n' + linkOf(m.referralCode),
+      '2️⃣ Complete the skill assessment to understand your current strengths and skill gaps.',
+      '3️⃣ Based on your assessment results, explore a suitable career guidance and skill-development pathway.',
+      '4️⃣ Get personalised guidance from a dedicated InGage career counsellor!',
+      'Don\'t just choose a course. Discover the skills and career pathway that match your potential.',
+      'Your next career step starts here! 🚀',
+      'Referral Code: ' + m.referralCode,
+      'Regards,\n' + m.fullName + '\n' + role + ' – InGage EduTech'].join('\n\n');
   };
+  // not wa.me: it turns emojis into question marks
+  w.ambInviteUrl = function (m) { return 'https://api.whatsapp.com/send?text=' + encodeURIComponent(w.ambInvite(m)); };
   w.ambCopy = function (b) {
     var sel = function () { var s = w.getSelection && w.getSelection(); if (s && s.selectAllChildren) s.selectAllChildren($('amblink')); }; // no clipboard access: the text is selected, ready to copy
     var ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 2500); };
@@ -136,7 +148,7 @@
   function share(m) {
     return '<div class="card ambs"><div><h3>Your referral link</h3><p class="meta">Anyone who creates a new account within 30 days of opening it is added to your members. They can also enter your code <b>' + esc(m.referralCode) + '</b> when they buy a course.</p></div>' +
       '<div class="ambr"><code id="amblink">' + esc(linkOf(m.referralCode)) + '</code><button type="button" class="btn o" onclick="ambCopy(this)">Copy link</button>' +
-      '<a class="btn" href="https://wa.me/?text=' + encodeURIComponent(w.ambInvite(m)) + '" target="_blank" rel="noopener">Send on WhatsApp</a></div></div>';
+      '<a class="btn" href="' + w.ambInviteUrl(m) + '" target="_blank" rel="noopener">Send on WhatsApp</a></div></div>';
   }
   var day = function (v) { var t = v ? new Date(v) : null; return t && !isNaN(t) ? t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'; };
   function rows() {

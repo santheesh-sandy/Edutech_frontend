@@ -118,7 +118,8 @@ test('Industry Connect opens Jobs & internships only', async () => {
 test('a coordinator has one code of their own: link, WhatsApp, members', async () => {
   const s = await asStaff('coordinator', [], MINE), w = s.w, box = w.document.querySelector('.hbmy'); let url = '';
   assert.match(box.textContent, /CA-ABC234.*courses\?ref=CA-ABC234/); assert.match(s.page(), /My members.*1 joined.*Meena S.*40% Cyber/);
-  w.open = (u) => { url = decodeURIComponent(u); }; w.hubMyShare(); assert.match(url, /^https:\/\/wa\.me\/.*What you get.*certificate.*ref=CA-ABC234.*Student Ambassador.*5% to 10%.*\/student-ambassador\n/s);
+  w.open = (u) => { url = decodeURIComponent(u); }; w.hubMyShare(); assert.match(url, /^https:\/\/api\.whatsapp\.com\/send\?text=🎯 Discover.*courses\?ref=CA-ABC234\n.*Referral Code: CA-ABC234\n/s);
+  assert.ok(url.includes("I'm " + w.US.name + ', Ambassador Coordinator of InGage EduTech.') && url.endsWith('Regards,\n' + w.US.name + '\nAmbassador Coordinator – InGage EduTech'), 'in the name of the login');
 });
 
 test('Admin → Users: an admin adds, changes and removes staff logins; a mentor cannot', async () => {

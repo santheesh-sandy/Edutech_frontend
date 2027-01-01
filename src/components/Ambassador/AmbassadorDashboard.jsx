@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Check, CheckCircle2, Copy, GraduationCap, RotateCw, Search, Share2, TrendingUp, Users } from "lucide-react";
 import { ambassadorService } from "../../services";
-import { referralLink, referralMessage } from "../../utils/referral";
+import { referralLink, referralShareUrl } from "../../utils/referral";
 import Progress from "./Progress";
 
 const STATUS = { joined: "No course yet", learning: "Learning", completed: "Completed" };
@@ -37,7 +37,7 @@ export function ShareLink({ me }) {
           {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
         </button>
-        <a className="btn btn-navy" href={`https://wa.me/?text=${encodeURIComponent(referralMessage(me))}`} target="_blank" rel="noopener noreferrer"><Share2 size={16} aria-hidden="true" /><span>Send on WhatsApp</span></a>
+        <a className="btn btn-navy" href={referralShareUrl(me)} target="_blank" rel="noopener noreferrer"><Share2 size={16} aria-hidden="true" /><span>Send on WhatsApp</span></a>
       </div>
     </section>
   );
